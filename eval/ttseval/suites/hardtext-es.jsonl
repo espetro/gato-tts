@@ -1,0 +1,14 @@
+{"id": "es-numbers-001", "lang": "es", "category": "numbers", "text": "El total es 1.247 unidades a 38,5 euros cada una."}
+{"id": "es-numbers-002", "lang": "es", "category": "numbers", "text": "La población creció de 2.403.118 a 2.511.006 en una década."}
+{"id": "es-dates-001", "lang": "es", "category": "dates", "text": "La reunión es el 3 de marzo de 2027 a las 9:45 de la mañana."}
+{"id": "es-currency-001", "lang": "es", "category": "currency", "text": "La factura es de 1.099,99 euros, pagadera en dólares o en yenes."}
+{"id": "es-ordinals-001", "lang": "es", "category": "ordinals", "text": "Llegó en 1.er lugar, ella en 2.º, y empataron en el 3.er puesto."}
+{"id": "es-urls-001", "lang": "es", "category": "urls", "text": "Descárgalo de https://ejemplo.com/archivos/informe-2026.pdf antes del viernes."}
+{"id": "es-emails-001", "lang": "es", "category": "emails", "text": "Escribe a dra.martinez-lopez@instituto-investigacion.es para el dataset."}
+{"id": "es-phones-001", "lang": "es", "category": "phones", "text": "Llama al +34 915 55 01 32 o a la extensión 4407 en horario de oficina."}
+{"id": "es-abbrev-001", "lang": "es", "category": "abbreviations", "text": "El Dr. García llegó a la Av. de la Constitución aproximadamente a las 5 p. m."}
+{"id": "es-homographs-001", "lang": "es", "category": "homographs", "text": "Yo como como un rey, pero el como del discurso nadie lo entendió."}
+{"id": "es-names-001", "lang": "es", "category": "names", "text": "Ximena Gutiérrez y Joaquín Núñez visitaron la panadería de Yoshida en Guadalajara."}
+{"id": "es-longform-001", "lang": "es", "category": "longform", "text": "El comité se reunió al amanecer. A las nueve, diecisiete testigos habían declarado, y las pruebas presentadas abarcaban casi cuatro décadas de registros públicos. La presidenta, visiblemente cansada, pidió un receso. Afuera, los reporteros esperaban bajo la lluvia, con los micrófonos listos y las cámaras apuntando a las escalinatas del juzgado. Nadie esperaba un veredicto antes del fin de semana. El abogado defensor, sin embargo, parecía inusualmente confiado, y esa confianza inquietó incluso a los observadores más experimentados de la sala."}
+{"id": "es-punctuation-001", "lang": "es", "category": "punctuation", "text": "Espera... ¿hablas en serio? ¡No, no, no! Eso fue exactamente lo que dijo: \"quizás\". Bueno, quizás no es un sí."}
+{"id": "es-codemix-001", "lang": "es", "category": "codemix", "text": "El software se descarga gratis, pero el hardware cuesta un dineral."}

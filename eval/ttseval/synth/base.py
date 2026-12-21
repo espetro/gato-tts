@@ -1,0 +1,45 @@
+"""Synthesizer protocol: the uniform interface every evaluated model exposes.
+
+Anything that can turn text into PCM is evaluable: our own artifact, a
+competitor baseline, a runtime-in-browser driving through automation, or
+a training checkpoint. Adapters are intentionally thin; the harness owns
+text selection, timing measurement and scoring so adapters cannot game
+the comparison.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import Protocol
+
+import numpy as np
+
+
+@dataclass
+class SynthResult:
+    pcm: np.ndarray
+    sample_rate: int
+    seconds_to_first_audio: float | None = None
+    seconds_total: float = 0.0
+    artifact_bytes: int | None = None
+    notes: dict = field(default_factory=dict)
+
+
+class Synthesizer(Protocol):
+    name: str
+    languages: list[str]
+
+    def synth(self, text: str, lang: str, voice: str | None = None) -> SynthResult:
+        ...
+
+
+def load_synthesizer(spec: str) -> Synthesizer:
+    """Spec format: 'kind' or 'kind:arg'. Implemented adapters are added
+    here as they land; unknown kinds fail loudly rather than silently
+    skipping a baseline."""
+    kind, _, arg = spec.partition(":")
+    if kind == "piper":
+        from ttseval.synth.piper_adapter import PiperSynth
+
+        return PiperSynth(model_path=arg or None)
+    raise ValueError(f"unknown synthesizer {spec!r}; implemented: piper")

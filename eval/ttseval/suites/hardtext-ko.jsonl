@@ -1,0 +1,14 @@
+{"id": "ko-numbers-001", "lang": "ko", "category": "numbers", "text": "총 주문량은 1,247개이고 단가는 38.5입니다."}
+{"id": "ko-numbers-002", "lang": "ko", "category": "numbers", "text": "인구는 10년 동안 2,403,118명에서 2,511,006명으로 늘었습니다."}
+{"id": "ko-dates-001", "lang": "ko", "category": "dates", "text": "회의는 2027년 3월 3일 오전 9시 45분에 있습니다."}
+{"id": "ko-dates-002", "lang": "ko", "category": "dates", "text": "그녀는 1999년 12월 25일에 태어나 2020년 1월 1일에 이사 왔습니다."}
+{"id": "ko-currency-001", "lang": "ko", "category": "currency", "text": "청구 금액은 1,099,990원이며 달러나 엔화로도 지불할 수 있습니다."}
+{"id": "ko-ordinals-001", "lang": "ko", "category": "ordinals", "text": "그는 1등으로 들어왔고, 그녀는 2등, 두 사람은 공동 3등이었습니다."}
+{"id": "ko-urls-001", "lang": "ko", "category": "urls", "text": "금요일까지 https://example.com/files/report-2026.pdf 에서 다운로드하세요."}
+{"id": "ko-emails-001", "lang": "ko", "category": "emails", "text": "데이터셋은 dr.kim@research-institute.or.kr 로 문의하세요."}
+{"id": "ko-phones-001", "lang": "ko", "category": "phones", "text": "근무 시간에 02-555-0132 또는 내선 4407번으로 전화하세요."}
+{"id": "ko-abbrev-001", "lang": "ko", "category": "abbreviations", "text": "김 박사는 오후 5시쯤 KTX를 타고 서울역에 도착했습니다."}
+{"id": "ko-names-001", "lang": "ko", "category": "names", "text": "최수지 씨와 알렉산드르 푸시킨, 그리고 응우옌 씨가 광장시장 빵집에 들렀습니다."}
+{"id": "ko-longform-001", "lang": "ko", "category": "longform", "text": "위원회는 새벽에 소집되었습니다. 아홉 시가 되자 열일곱 명의 증인이 증언을 마쳤고, 제시된 증거는 거의 사십 년에 걸친 공공 기록을 아울렀습니다. 위원장은 눈에 띄게 지친 모습으로 휴정을 선언했습니다. 밖에서는 기자들이 비를 맞으며 마이크를 준비한 채 법원 계단을 향해 카메라를 겨누고 있었습니다. 그 주말이 지나기 전에 평결이 나올 것이라고 예상한 사람은 아무도 없었습니다. 그러나 변호인은 이례적으로 자신만만해 보였고, 그 자신감은 방청석의 가장 노련한 참관인들조차 불안하게 만들었습니다."}
+{"id": "ko-punctuation-001", "lang": "ko", "category": "punctuation", "text": "잠깐... 진심이야? 아니, 아니, 아니! 그가 정확히 이렇게 말했어: \"아마도\". 글쎄, 아마도는 그렇다는 뜻이 아니야."}
+{"id": "ko-codemix-001", "lang": "ko", "category": "codemix", "text": "이 software는 무료로 받을 수 있지만 hardware는 꽤 비쌉니다."}
