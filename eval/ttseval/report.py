@@ -13,7 +13,9 @@ import time
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
-DEFAULT_DB = Path(__file__).resolve().parents[2] / "db" / "results.jsonl"
+EVAL_ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_DB = EVAL_ROOT / "db" / "results.jsonl"
+DEFAULT_RUNS_DIR = EVAL_ROOT / "runs"
 
 
 @dataclass
@@ -21,6 +23,7 @@ class ResultRow:
     kind: str  # "utterance", "aggregate", "benchmark", "cost"
     model: str
     lang: str
+    run_id: str | None = None
     timestamp: float = field(default_factory=time.time)
     utterance_id: str | None = None
     category: str | None = None

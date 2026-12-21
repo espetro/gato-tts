@@ -16,6 +16,7 @@ eval/             the evaluation harness, the verifier of record
   ttseval/          python package: suites, scoring, ASR and synth adapters, matrix runner, experiment db
   tests/            smoke tests, no GPU needed
   db/               append-only results store (gitignored contents)
+  runs/             per-run audio, manifests and summaries (gitignored bulk)
 ops/hf_jobs/      remote compute job definitions and pricing scripts
 configs/          training and export configs (planned)
 docs/             provenance register, decision log, model cards
@@ -31,7 +32,7 @@ uv venv .venv && uv pip install -e '.[dev]'
 .venv/bin/ttseval score-wer "reference text" "hypothesis text" --lang en
 ```
 
-Running an actual baseline matrix needs a synthesizer adapter (piper is the first) and an ASR backend (whisper, heavy; install with `.[whisper]` when needed, preferably on a remote GPU job rather than this Mac).
+Running an actual baseline matrix needs a synthesizer adapter (piper is the first) and ASR backends. Whisper installs with `.[whisper]`; the independent Qwen3-ASR backend installs with `.[qwen]` and is intended for the remote GPU eval worker rather than this Mac. A gated matrix should use both, for example `--asr whisper:large-v3 --asr qwen:1.7b`. A matrix run writes durable evidence under `eval/runs/<run-id>/` by default: audio, `manifest.jsonl`, `run.json` and `summary.json`. Use `--no-artifacts` only for throwaway smoke runs. Gate a completed run explicitly, for example `.venv/bin/ttseval gate eval/runs/<run-id> --max-mean-error 0.20 --max-category-error 0.30`.
 
 ## Rules that matter here
 

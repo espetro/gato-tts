@@ -11,9 +11,8 @@ import numpy as np
 
 
 class WhisperASR:
-    name = "whisper-large-v3"
-
     def __init__(self, model_name: str = "large-v3", device: str | None = None):
+        self.name = f"whisper-{model_name}"
         self.model_name = model_name
         self.device = device
         self._model = None

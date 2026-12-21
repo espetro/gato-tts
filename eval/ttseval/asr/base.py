@@ -22,8 +22,16 @@ class ASRBackend(Protocol):
 
 
 def load_backend(name: str) -> ASRBackend:
-    if name == "whisper":
+    kind, _, arg = name.partition(":")
+    if kind == "whisper":
         from ttseval.asr.whisper_asr import WhisperASR
 
-        return WhisperASR()
-    raise ValueError(f"unknown ASR backend {name!r}; implemented: whisper")
+        return WhisperASR(model_name=arg or "large-v3")
+    if kind == "qwen":
+        from ttseval.asr.qwen_asr import MODELS, QwenASR
+
+        size = (arg or "1.7b").lower()
+        if size not in MODELS:
+            raise ValueError(f"unknown qwen size {size!r}; implemented: {', '.join(sorted(MODELS))}")
+        return QwenASR(model_path=MODELS[size])
+    raise ValueError(f"unknown ASR backend {name!r}; implemented: whisper, qwen[:0.6b|1.7b]")

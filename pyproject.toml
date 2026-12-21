@@ -5,11 +5,13 @@ description = "Evaluation harness and tooling for sub-10MB multilingual TTS"
 requires-python = ">=3.11"
 dependencies = [
     "jiwer>=3.0",
+    "numpy>=1.26",
 ]
 
 [project.optional-dependencies]
 whisper = ["openai-whisper"]
 canary = []
+qwen = ["qwen-asr==0.0.6"]
 dev = ["pytest"]
 
 [project.scripts]

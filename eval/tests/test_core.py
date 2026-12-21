@@ -5,7 +5,7 @@ import json
 
 import pytest
 
-from ttseval.report import ResultRow, append_row, load_rows
+from ttseval.report import DEFAULT_DB, ResultRow, append_row, load_rows
 from ttseval.score import error_rate, metric_name, normalize
 from ttseval.suite import CATEGORIES, available_languages, load_suite
 
@@ -52,3 +52,119 @@ def test_report_roundtrip(tmp_path):
     assert rows[0]["value"] == 0.5
     assert "checkpoint" not in rows[0]  # None fields dropped
     json.loads(db.read_text().strip())  # valid json
+
+
+def test_asr_backend_specs_are_explicit_and_lazy():
+    from ttseval.asr.base import load_backend
+
+    whisper = load_backend("whisper:large-v3")
+    assert whisper.name == "whisper-large-v3"
+    qwen = load_backend("qwen:0.6b")
+    assert qwen.name == "qwen3-asr-0.6b"
+    assert qwen.model_path == "Qwen/Qwen3-ASR-0.6B"
+    with pytest.raises(ValueError):
+        load_backend("qwen:9b")
+
+
+def test_default_db_is_inside_eval_tree():
+    assert DEFAULT_DB.name == "results.jsonl"
+    assert DEFAULT_DB.parent.name == "db"
+    assert DEFAULT_DB.parent.parent.name == "eval"
+
+
+def test_matrix_writes_linked_evidence_and_gate(tmp_path, monkeypatch):
+    import numpy as np
+
+    from ttseval.gate import evaluate_gate
+    from ttseval.matrix import run_matrix
+    from ttseval.synth.base import SynthResult
+
+    reference = load_suite("en")[0].text
+
+    class DummySynth:
+        name = "dummy"
+        languages = ["en"]
+
+        def synth(self, text, lang, voice=None):
+            return SynthResult(
+                pcm=np.zeros(16000, dtype=np.float32),
+                sample_rate=16000,
+                seconds_to_first_audio=0.01,
+                seconds_total=0.02,
+                artifact_bytes=123,
+            )
+
+    class ExactASR:
+        name = "exact-asr"
+
+        def transcribe(self, pcm, sample_rate, lang):
+            return reference
+
+    class BadASR:
+        name = "bad-asr"
+
+        def transcribe(self, pcm, sample_rate, lang):
+            return "completely different words"
+
+    backends = {"exact": ExactASR(), "bad": BadASR()}
+    monkeypatch.setattr("ttseval.matrix.load_backend", lambda name: backends[name])
+
+    out_dir = tmp_path / "run"
+    db = tmp_path / "results.jsonl"
+    summary = run_matrix(
+        DummySynth(),
+        langs=["en"],
+        asr_names=["exact", "bad"],
+        runtime="test-runtime",
+        hardware="test-hardware",
+        db=db,
+        max_utterances=1,
+        out_dir=out_dir,
+        run_id="test-run",
+    )
+
+    assert summary["run_id"] == "test-run"
+    assert (out_dir / "run.json").exists()
+    assert (out_dir / "summary.json").exists()
+    assert (out_dir / "manifest.jsonl").exists()
+    assert (out_dir / "audio" / "dummy-en-numbers-001.wav").exists()
+
+    manifest = [json.loads(line) for line in (out_dir / "manifest.jsonl").read_text().splitlines()]
+    assert len(manifest) == 1
+    assert manifest[0]["run_id"] == "test-run"
+    assert len(manifest[0]["transcriptions"]) == 2
+
+    rows = load_rows(db)
+    assert len(rows) == 11  # two utterance rows, five benchmark rows, four aggregate rows
+    assert {row["run_id"] for row in rows} == {"test-run"}
+    metrics = summary["languages"]["en"]["metrics"]
+    assert metrics["wer/exact-asr"]["mean"] == 0.0
+    assert metrics["wer/bad-asr"]["mean"] > 0.0
+    assert "numbers" in summary["languages"]["en"]["categories"]
+    performance = summary["languages"]["en"]["performance"]
+    assert performance["rtf"]["mean"] == pytest.approx(0.02)
+    assert performance["artifact_bytes"]["mean"] == 123.0
+    assert summary["config"]["normalization_version"] == "v1"
+    assert len(summary["config"]["suite_hashes"]["en"]) == 64
+
+    passing = evaluate_gate(summary, max_mean_error=10.0, max_category_error=10.0)
+    assert passing.passed
+    failing = evaluate_gate(summary, max_mean_error=0.01)
+    assert not failing.passed
+    assert any("bad-asr" in failure for failure in failing.failures)
+    failing_worst = evaluate_gate(summary, max_worst_error=0.01)
+    assert not failing_worst.passed
+    assert any("worst" in failure for failure in failing_worst.failures)
+
+    with pytest.raises(FileExistsError):
+        run_matrix(
+            DummySynth(),
+            langs=["en"],
+            asr_names=["exact"],
+            runtime="test-runtime",
+            hardware="test-hardware",
+            db=db,
+            max_utterances=1,
+            out_dir=out_dir,
+            run_id="test-run-repeated",
+        )

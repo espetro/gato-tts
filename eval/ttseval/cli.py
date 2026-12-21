@@ -3,7 +3,8 @@
 Examples:
   ttseval suite list                     show languages and utterance counts
   ttseval score-wer --lang en REF HYP    normalize and score one pair
-  ttseval matrix --synth piper --lang en --asr whisper --runtime native --hardware mac-m-series
+  ttseval matrix --synth piper:model.onnx --lang en --asr whisper --runtime native --hardware mac
+  ttseval gate runs/latest --max-mean-error 0.20 --max-category-error 0.30
 """
 
 from __future__ import annotations
@@ -12,7 +13,7 @@ import argparse
 import sys
 
 from ttseval.score import error_rate, metric_name, normalize
-from ttseval.suite import CATEGORIES, available_languages, load_suite
+from ttseval.suite import available_languages, load_suite
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -29,16 +30,26 @@ def main(argv: list[str] | None = None) -> int:
     p_score.add_argument("--lang", default="en")
 
     p_matrix = sub.add_parser("matrix", help="run the baseline matrix for one model")
-    p_matrix.add_argument("--synth", required=True, help="synthesizer spec, e.g. piper or piper:/path/model.onnx")
+    p_matrix.add_argument("--synth", required=True, help="synthesizer spec, e.g. piper:/path/model.onnx")
     p_matrix.add_argument("--lang", action="append", required=True)
-    p_matrix.add_argument("--asr", action="append", default=["whisper"])
+    p_matrix.add_argument("--asr", action="append", help="ASR backend; repeatable, default whisper")
     p_matrix.add_argument("--runtime", required=True)
     p_matrix.add_argument("--hardware", required=True)
     p_matrix.add_argument("--checkpoint")
     p_matrix.add_argument("--quantization")
     p_matrix.add_argument("--seed", type=int)
     p_matrix.add_argument("--max-utterances", type=int)
-    p_matrix.add_argument("--audio-dir")
+    p_matrix.add_argument("--audio-dir", help="audio output directory; defaults to OUT_DIR/audio when --out-dir is set")
+    p_matrix.add_argument("--out-dir", help="write run.json, manifest.jsonl, summary.json and audio evidence; default eval/runs/RUN_ID")
+    p_matrix.add_argument("--no-artifacts", action="store_true", help="skip the evidence directory and write only central result rows")
+    p_matrix.add_argument("--run-id", help="stable evidence id; generated when omitted")
+
+    p_gate = sub.add_parser("gate", help="strictly gate a matrix summary")
+    p_gate.add_argument("summary", help="run directory or summary.json path")
+    p_gate.add_argument("--max-mean-error", type=float)
+    p_gate.add_argument("--max-category-error", type=float)
+    p_gate.add_argument("--max-worst-error", type=float)
+    p_gate.add_argument("--min-utterances", type=int, default=1)
 
     args = parser.parse_args(argv)
 
@@ -64,14 +75,22 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "matrix":
         from pathlib import Path
 
-        from ttseval.matrix import run_matrix
+        from ttseval.matrix import new_run_id, run_matrix
+        from ttseval.report import DEFAULT_RUNS_DIR
         from ttseval.synth.base import load_synthesizer
 
         synth = load_synthesizer(args.synth)
+        run_id = args.run_id or new_run_id(synth.name)
+        if args.no_artifacts:
+            out_dir = None
+        elif args.out_dir:
+            out_dir = Path(args.out_dir)
+        else:
+            out_dir = DEFAULT_RUNS_DIR / run_id
         summary = run_matrix(
             synth,
             langs=args.lang,
-            asr_names=args.asr,
+            asr_names=args.asr or ["whisper"],
             runtime=args.runtime,
             hardware=args.hardware,
             checkpoint=args.checkpoint,
@@ -79,11 +98,43 @@ def main(argv: list[str] | None = None) -> int:
             seed=args.seed,
             max_utterances=args.max_utterances,
             audio_dir=Path(args.audio_dir) if args.audio_dir else None,
+            out_dir=out_dir,
+            run_id=run_id,
         )
-        for lang, metrics in summary.items():
-            for metric, agg in metrics.items():
-                print(f"{synth.name} {lang} {metric}: {agg['mean']:.4f} (n={agg['n']})")
+        print(f"run_id: {summary['run_id']}")
+        for lang, lang_summary in summary["languages"].items():
+            for metric, agg in lang_summary["metrics"].items():
+                print(f"{synth.name} {lang} {metric}: {agg['mean']:.4f} (n={agg['n']}, max={agg['max']:.4f})")
+        if out_dir:
+            print(f"evidence: {out_dir}")
         return 0
+
+    if args.command == "gate":
+        from pathlib import Path
+
+        from ttseval.gate import evaluate_gate, load_summary
+
+        try:
+            summary = load_summary(Path(args.summary))
+            result = evaluate_gate(
+                summary,
+                max_mean_error=args.max_mean_error,
+                max_category_error=args.max_category_error,
+                max_worst_error=args.max_worst_error,
+                min_utterances=args.min_utterances,
+            )
+        except (OSError, ValueError, KeyError) as exc:
+            print(f"gate operational error: {exc}", file=sys.stderr)
+            return 2
+        print(f"run_id: {summary.get('run_id', 'unknown')}")
+        print(f"checked metrics: {result.checked_metrics}")
+        if result.passed:
+            print("gate: pass")
+            return 0
+        print("gate: fail")
+        for failure in result.failures:
+            print(f"- {failure}")
+        return 1
 
     return 1
 

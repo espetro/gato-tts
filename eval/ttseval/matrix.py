@@ -1,23 +1,30 @@
 """Baseline matrix runner: synth every suite utterance through a model,
-recognize with every requested ASR backend, score, and append rows.
+recognize with every requested ASR backend, score, and preserve evidence.
 
-The matrix is the product gate artifact. A run is resumable by design:
-rows are appended as they complete, and rerunning the same configuration
-is idempotent at the analysis layer because rows carry model, runtime,
-checkpoint and seed.
+The matrix is the product gate artifact. A run writes two kinds of evidence:
+detailed utterance rows in the append-only experiment database, and an optional
+run directory containing audio, a manifest, run metadata and summary metrics.
+Rows and artifacts carry a run id so later analysis can connect them without
+depending on wall-clock ordering.
 """
 
 from __future__ import annotations
 
+import hashlib
+import json
+import platform
+import sys
 import time
+import uuid
+from datetime import UTC, datetime
 from pathlib import Path
 
 import numpy as np
 
 from ttseval.asr.base import load_backend
 from ttseval.report import ResultRow, append_row
-from ttseval.score import error_rate, metric_name
-from ttseval.suite import load_suite
+from ttseval.score import NORMALIZATION_VERSION, error_rate, metric_name
+from ttseval.suite import load_suite, suite_hash
 from ttseval.synth.base import Synthesizer
 
 
@@ -33,32 +40,103 @@ def run_matrix(
     seed: int | None = None,
     max_utterances: int | None = None,
     audio_dir: Path | None = None,
+    out_dir: Path | None = None,
+    run_id: str | None = None,
 ) -> dict:
     backends = [load_backend(n) for n in asr_names]
-    summary: dict = {}
+    config = {
+        "synth": synth.name,
+        "langs": langs,
+        "asr": [b.name for b in backends],
+        "runtime": runtime,
+        "hardware": hardware,
+        "checkpoint": checkpoint,
+        "quantization": quantization,
+        "seed": seed,
+        "max_utterances": max_utterances,
+        "normalization_version": NORMALIZATION_VERSION,
+        "suite_hashes": {lang: suite_hash(lang) for lang in langs},
+    }
+    config_hash = hash_json(config)
+    if run_id is None:
+        run_id = new_run_id(synth.name, config_hash)
+    if out_dir:
+        out_dir.mkdir(parents=True, exist_ok=True)
+        if (out_dir / "run.json").exists() or (out_dir / "manifest.jsonl").exists():
+            raise FileExistsError(f"evidence directory is not empty: {out_dir}")
+        if audio_dir is None:
+            audio_dir = out_dir / "audio"
+        _write_json(
+            out_dir / "run.json",
+            {
+                "run_id": run_id,
+                "created_at": time.time(),
+                "config": config,
+                "config_hash": config_hash,
+                "environment": environment_metadata(),
+            },
+        )
+        manifest_path = out_dir / "manifest.jsonl"
+        manifest_path.write_text("", encoding="utf-8")
+    else:
+        manifest_path = None
+
+    languages: dict = {}
     for lang in langs:
         suite = load_suite(lang)
         if max_utterances:
             suite = suite[:max_utterances]
-        rows_scored = 0
         values: dict[str, list[float]] = {}
+        category_values: dict[str, dict[str, list[float]]] = {}
+        performance_values: dict[str, list[float]] = {
+            "ttfa": [],
+            "seconds_total": [],
+            "audio_seconds": [],
+            "rtf": [],
+            "artifact_bytes": [],
+        }
         for utt in suite:
             result = synth.synth(utt.text, lang)
+            audio_seconds = len(result.pcm) / result.sample_rate if result.sample_rate else 0.0
+            rtf = result.seconds_total / audio_seconds if audio_seconds > 0 else None
+            for key, value in {
+                "ttfa": result.seconds_to_first_audio,
+                "seconds_total": result.seconds_total,
+                "audio_seconds": audio_seconds,
+                "rtf": rtf,
+                "artifact_bytes": result.artifact_bytes,
+            }.items():
+                if value is not None:
+                    performance_values[key].append(float(value))
+            audio_path = None
             if audio_dir:
                 audio_dir.mkdir(parents=True, exist_ok=True)
-                _write_wav(audio_dir / f"{synth.name}-{utt.id}.wav", result.pcm, result.sample_rate)
+                audio_path = audio_dir / f"{synth.name}-{utt.id}.wav"
+                _write_wav(audio_path, result.pcm, result.sample_rate)
+            transcriptions = []
             for backend in backends:
                 hyp = backend.transcribe(result.pcm, result.sample_rate, lang)
                 metric = metric_name(lang)
+                metric_id = f"{metric}/{backend.name}"
                 value = error_rate(utt.text, hyp, lang)
+                transcriptions.append(
+                    {
+                        "backend": backend.name,
+                        "metric": metric,
+                        "metric_id": metric_id,
+                        "hypothesis": hyp,
+                        "value": value,
+                    }
+                )
                 append_row(
                     ResultRow(
                         kind="utterance",
+                        run_id=run_id,
                         model=synth.name,
                         lang=lang,
                         utterance_id=utt.id,
                         category=utt.category,
-                        metric=f"{metric}/{backend.name}",
+                        metric=metric_id,
                         value=value,
                         runtime=runtime,
                         hardware=hardware,
@@ -70,20 +148,72 @@ def run_matrix(
                             "hypothesis": hyp,
                             "ttfa": result.seconds_to_first_audio,
                             "seconds_total": result.seconds_total,
+                            "audio_seconds": audio_seconds,
+                            "rtf": rtf,
                             "artifact_bytes": result.artifact_bytes,
+                            "audio_path": str(audio_path) if audio_path else None,
+                            "normalization_version": NORMALIZATION_VERSION,
                         },
                     ),
                     db=db or _default_db(),
                 )
-                values.setdefault(f"{metric}/{backend.name}", []).append(value)
-                rows_scored += 1
-        summary[lang] = {
-            metric: {"mean": float(np.mean(v)), "n": len(v)} for metric, v in values.items()
+                values.setdefault(metric_id, []).append(value)
+                category_values.setdefault(utt.category, {}).setdefault(metric_id, []).append(value)
+            if manifest_path:
+                manifest_row = {
+                    "run_id": run_id,
+                    "utterance_id": utt.id,
+                    "lang": lang,
+                    "category": utt.category,
+                    "reference": utt.text,
+                    "audio_path": str(audio_path) if audio_path else None,
+                    "sample_rate": result.sample_rate,
+                    "synthesis": {
+                        "ttfa": result.seconds_to_first_audio,
+                        "seconds_total": result.seconds_total,
+                        "audio_seconds": audio_seconds,
+                        "rtf": rtf,
+                        "artifact_bytes": result.artifact_bytes,
+                        "notes": result.notes,
+                    },
+                    "transcriptions": transcriptions,
+                }
+                with manifest_path.open("a", encoding="utf-8") as f:
+                    f.write(json.dumps(manifest_row, ensure_ascii=False) + "\n")
+        metrics = {metric: _stats(v) for metric, v in values.items()}
+        categories = {
+            category: {metric: _stats(v) for metric, v in metric_values.items()}
+            for category, metric_values in sorted(category_values.items())
         }
-        for metric, agg in summary[lang].items():
+        performance = {
+            key: _stats(metric_values)
+            for key, metric_values in performance_values.items()
+            if metric_values
+        }
+        languages[lang] = {"metrics": metrics, "categories": categories, "performance": performance}
+        for key, agg in performance.items():
+            append_row(
+                ResultRow(
+                    kind="benchmark",
+                    run_id=run_id,
+                    model=synth.name,
+                    lang=lang,
+                    metric=f"performance/{key}",
+                    value=agg["mean"],
+                    runtime=runtime,
+                    hardware=hardware,
+                    checkpoint=checkpoint,
+                    quantization=quantization,
+                    seed=seed,
+                    extra={"n": agg["n"], "max": agg["max"], "scope": "language"},
+                ),
+                db=db or _default_db(),
+            )
+        for metric, agg in metrics.items():
             append_row(
                 ResultRow(
                     kind="aggregate",
+                    run_id=run_id,
                     model=synth.name,
                     lang=lang,
                     metric=metric,
@@ -93,11 +223,75 @@ def run_matrix(
                     checkpoint=checkpoint,
                     quantization=quantization,
                     seed=seed,
-                    extra={"n": agg["n"]},
+                    extra={"n": agg["n"], "max": agg["max"], "scope": "language"},
                 ),
                 db=db or _default_db(),
             )
+        for category, cat_metrics in categories.items():
+            for metric, agg in cat_metrics.items():
+                append_row(
+                    ResultRow(
+                        kind="aggregate",
+                        run_id=run_id,
+                        model=synth.name,
+                        lang=lang,
+                        category=category,
+                        metric=metric,
+                        value=agg["mean"],
+                        runtime=runtime,
+                        hardware=hardware,
+                        checkpoint=checkpoint,
+                        quantization=quantization,
+                        seed=seed,
+                        extra={"n": agg["n"], "max": agg["max"], "scope": "category"},
+                    ),
+                    db=db or _default_db(),
+                )
+
+    summary = {
+        "run_id": run_id,
+        "model": synth.name,
+        "config": config,
+        "config_hash": config_hash,
+        "languages": languages,
+    }
+    if out_dir:
+        _write_json(out_dir / "summary.json", summary)
     return summary
+
+
+def new_run_id(model_name: str, config_hash: str | None = None) -> str:
+    stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
+    parts = [stamp, model_name]
+    if config_hash:
+        parts.append(config_hash[:10])
+    parts.append(uuid.uuid4().hex[:8])
+    return "-".join(parts)
+
+
+def hash_json(value: dict) -> str:
+    encoded = json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    return hashlib.sha256(encoded.encode("utf-8")).hexdigest()
+
+
+def environment_metadata() -> dict:
+    return {
+        "python": sys.version.split()[0],
+        "platform": platform.platform(),
+        "machine": platform.machine(),
+    }
+
+
+def _stats(values: list[float]) -> dict:
+    return {
+        "mean": float(np.mean(values)),
+        "max": float(np.max(values)),
+        "n": len(values),
+    }
+
+
+def _write_json(path: Path, value: dict) -> None:
+    path.write_text(json.dumps(value, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
 def _default_db() -> Path:

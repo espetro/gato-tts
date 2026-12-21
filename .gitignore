@@ -5,3 +5,6 @@ eval/db/results.jsonl
 eval/db/audio/
 *.wav
 .DS_Store
+
+# local eval evidence bulk
+eval/runs/

@@ -14,6 +14,7 @@ import unicodedata
 import jiwer
 
 CER_PRIMARY_LANGS = {"ko", "ja", "zh"}
+NORMALIZATION_VERSION = "v1"
 
 _PUNCT_RE = re.compile(r"[^\w\s']", re.UNICODE)
 _SPACE_RE = re.compile(r"\s+")
