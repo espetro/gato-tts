@@ -22,6 +22,7 @@ Never use pip directly; use uv.
 4. **Normalization is versioned.** `eval/ttseval/score.py` normalization changes only with a migration note in `docs/`, because they invalidate cross-time comparisons.
 5. **Suite integrity.** Hard-text suites are append-mostly. Removing or editing an utterance invalidates historical comparisons for that id; prefer adding new ids.
 6. The Mac is orchestration-first. Heavy training or large model downloads belong on remote jobs, not this machine. Apple Silicon smoke tests must stay tiny (see stack doc, Apple Silicon policy).
+7. **Eval independence.** `eval/ttseval` is the project-owned model-development harness. `assay` is a separate machine-wide effort; copy useful measurement discipline from it, but do not make tiny-tts evaluation depend on assay or turn `ttseval` into a general eval substrate.
 
 ## Milestone position
 

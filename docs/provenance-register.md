@@ -31,10 +31,15 @@ Policy assumption under review: code and shipped weights Apache-2.0 or MIT; trai
 
 | Model | License | Status | Notes |
 |---|---|---|---|
-| openai/whisper-large-v3 | MIT | accepted | primary round-trip recognizer |
+| openai/whisper-large-v3 | Apache-2.0 | accepted | primary round-trip recognizer; implementation backend still needs pinning |
+| Systran/faster-whisper-large-v3 | MIT model card, MIT implementation | candidate | practical local Whisper-family backend; pin exact revision before gating |
+| Qwen/Qwen3-ASR-1.7B and Qwen/Qwen3-ASR-0.6B | Apache-2.0 | accepted for evaluation | independent ASR family covering en/es/fr/de/ko; remote GPU eval dependency, not shipping artifact |
+| Qwen/Qwen3-ForcedAligner-0.6B | Apache-2.0 | accepted for evaluation | forced-alignment lane for long-form stability across en/es/fr/de/ko |
 | nvidia/canary-1b-v2 | CC-BY-NC? verify | candidate | independent ASR cross-check for en/es/fr/de; verify license before gating on it |
-| icefall KsponSpeech Zipformer | check | candidate | independent Korean recognizer |
-| UTMOSv2 | check | candidate | soft naturalness signal only, never a hard gate |
+| icefall KsponSpeech Zipformer | check | candidate | independent Korean recognizer, probably superseded by Qwen3-ASR if validation agrees |
+| UTMOSv2 | pretrained-weight lineage unclear, VoiceMOS/BVCC-derived risk | research-only diagnostic | soft naturalness signal only, never a hard gate or shipped artifact dependency |
+| NISQA pretrained weights | CC BY-NC-SA 4.0 | rejected as a gate | noncommercial weights; diagnostic use requires separate review |
+| SCOREQ pretrained weights | CC BY-NC 4.0 | rejected as a gate | noncommercial weights; diagnostic use requires separate review |
 
 ## Voices
 
