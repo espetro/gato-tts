@@ -326,6 +326,16 @@ def resolve_backend(
             modules, args.manifest, args.steps, args.batch_size, args.lr, args.seed,
             grad_accum_steps=args.grad_accum_steps,
         )
+    # The presets write model_config relative to the fork root
+    # ("pocket_tts/config/<lang>.yaml"), but the training subprocess runs with
+    # cwd=shard-dir because manifest clip paths are relative to it (es-train
+    # v1, execution-discovered). Anchor the config path at the fork instead.
+    mc = getattr(train_args, "model_config", None)
+    if mc is not None and not Path(str(mc)).is_absolute():
+        try:
+            train_args.model_config = str(Path(fork) / str(mc))
+        except (TypeError, AttributeError):
+            object.__setattr__(train_args, "model_config", str(Path(fork) / str(mc)))
     backend = fork_glue.PocketBackend.create(modules, train_args, device, dtype_choice)
     if not resume:
         # First leg: Mimi-encode the shard into upstream latent format, then
