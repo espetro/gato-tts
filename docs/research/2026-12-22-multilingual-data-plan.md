@@ -164,3 +164,15 @@ bytes that fail sample verification against published CV stats.
   per its unresolved research license; KSS stays rejected (CC BY-NC-SA).
 - One item to register: the CV Kaggle mirrors add a *provenance fidelity*
   (not license) risk — third-party bytes needing sample verification.
+
+## Verification addendum 2026-12-22 eve: zeroth layout indexer-compatible
+
+Downloaded the first 20MB of the canonical OpenSLR-40 tarball and inspected:
+layout `test_data_01/003/149/149_003_2332.flac` + `149_003.trans.txt` holding
+`<stem> <text>` lines whose ids match audio stems exactly — the transtxt
+indexer resolves by stem equality, so indexing is compatible with no code
+change. Sample transcript lines are fully verbalized Korean (digits spelled
+out: "삼십 일 일" for 31st), matching the training-format consistency the
+pocket number-void analysis demands. One structural note: test split precedes
+train in tar order; seed-0 selection mixes both — acceptable for proof shards,
+revisit at scale-up if split purity matters.
