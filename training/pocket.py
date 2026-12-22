@@ -474,6 +474,11 @@ class PocketBackend:
         _, _, voice_prompt_latents, num_frames = self.modules_encode(batch)
         voice = voice_prompt_latents[0, : int(num_frames[0])].detach().clone()
         out_dir = Path(out_dir)
+        # upstream write_samples only mkdirs <run_dir>/samples one level deep
+        # (train_utils.py:139); the glue's run_dir is es_out/samples/step%08d,
+        # which does not exist yet — create it or the first sample write crashes
+        # (es-train v3, execution-discovered at step 500).
+        out_dir.mkdir(parents=True, exist_ok=True)
         write_samples(
             self.model,
             self.mimi,

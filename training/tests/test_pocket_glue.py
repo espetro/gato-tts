@@ -287,3 +287,15 @@ def test_build_lang_finetune_args_fr_de_configs(tmp_path):
     )
     assert result.returncode == 0, result.stderr
     assert "fr/de finetune args wiring ok" in result.stdout
+
+
+def test_synthesize_samples_creates_nested_output_dir():
+    """Regression for es-train v3 step-500 crash: upstream write_samples does
+    out_dir.mkdir(exist_ok=True) — one level, no parents — so the glue must
+    create the nested run_dir itself before delegating."""
+    src = (Path(__file__).parent.parent / "pocket.py").read_text()
+    synth = src[src.index("def synthesize_samples"):]
+    synth = synth[: synth.index("def restore_position")]
+    mkdir_pos = synth.index("out_dir.mkdir(parents=True, exist_ok=True)")
+    write_pos = synth.index("write_samples(")
+    assert mkdir_pos < write_pos, "parent creation must precede the write_samples call"
