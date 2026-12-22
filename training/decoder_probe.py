@@ -23,6 +23,8 @@ import argparse
 import json
 import math
 import random
+import subprocess
+import sys
 import tarfile
 import time
 import urllib.request
@@ -517,17 +519,24 @@ def cpu_rtf(model: StudentDecoder, seconds: float = 10.0, repeats: int = 3) -> f
     return round(sorted(times)[len(times) // 2] / (frames / 12.5), 5)
 
 
+def cuda_asr_works() -> bool:
+    """Probe in a child process: a missing cuDNN aborts CTranslate2 outright."""
+    probe = (
+        "import numpy as np; from faster_whisper import WhisperModel; "
+        "m = WhisperModel('small', device='cuda', compute_type='float16'); "
+        "list(m.transcribe(np.zeros(16000, dtype=np.float32), language='en')[0])"
+    )
+    return subprocess.run([sys.executable, "-c", probe]).returncode == 0
+
+
 def load_asr(device: str = "cpu"):
     """faster-whisper-small, the harness lane; GPU float16 only if it really runs."""
     from ttseval.asr.faster_whisper_asr import FasterWhisperASR
 
     if device == "cuda":
-        try:
-            asr = FasterWhisperASR("small", device="cuda", compute_type="float16")
-            asr.transcribe(np.zeros(SAMPLE_RATE, dtype=np.float32), SAMPLE_RATE, "en")
-            return asr
-        except Exception as error:  # CTranslate2 raises assorted types for missing cuDNN
-            print(f"faster-whisper cuda unavailable, using cpu int8: {error}")
+        if cuda_asr_works():
+            return FasterWhisperASR("small", device="cuda", compute_type="float16")
+        print("[asr] cuda unavailable, using cpu int8", flush=True)
     return FasterWhisperASR("small")
 
 
