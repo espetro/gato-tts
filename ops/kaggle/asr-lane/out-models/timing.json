@@ -1,0 +1,57 @@
+{
+  "device": "Tesla T4",
+  "dtype": "torch.float16",
+  "sizes": {
+    "0.6b": {
+      "model": "Qwen/Qwen3-ASR-0.6B",
+      "runs": {
+        "kitten-nano": {
+          "utterances": 20,
+          "errors": [],
+          "gpu_seconds_inference": 31.38
+        },
+        "kitten-pico": {
+          "utterances": 20,
+          "errors": [],
+          "gpu_seconds_inference": 26.872
+        },
+        "phonon-31m": {
+          "utterances": 20,
+          "errors": [],
+          "gpu_seconds_inference": 27.992
+        },
+        "pocket": {
+          "utterances": 20,
+          "errors": [],
+          "gpu_seconds_inference": 26.621
+        }
+      }
+    },
+    "1.7b": {
+      "model": "Qwen/Qwen3-ASR-1.7B",
+      "runs": {
+        "kitten-nano": {
+          "utterances": 20,
+          "errors": [],
+          "gpu_seconds_inference": 27.504
+        },
+        "kitten-pico": {
+          "utterances": 20,
+          "errors": [],
+          "gpu_seconds_inference": 27.583
+        },
+        "phonon-31m": {
+          "utterances": 20,
+          "errors": [],
+          "gpu_seconds_inference": 28.565
+        },
+        "pocket": {
+          "utterances": 20,
+          "errors": [],
+          "gpu_seconds_inference": 27.651
+        }
+      }
+    }
+  },
+  "wall_seconds_total": 371.518
+}

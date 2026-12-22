@@ -1,0 +1,10 @@
+{
+  "model": "Qwen/Qwen3-ASR-0.6B",
+  "model_size_requested": "0.6b",
+  "dtype": "torch.float16",
+  "device": "Tesla T4",
+  "utterances": 20,
+  "errors": [],
+  "gpu_seconds_inference": 32.989,
+  "wall_seconds_total": 127.558
+}
