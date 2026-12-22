@@ -346,9 +346,10 @@ SHARD_ATTACH_SUPPORT = '''
 # and shard build; anything missing or short falls back to the in-kernel
 # build, which stays the self-contained path.
 SHARD_KERNEL_SLUG = "tiny-tts-shard-build-ko"
+ATTACHED_INPUT_ROOT = Path("/kaggle/input")
 ATTACHED_SHARD_CANDIDATES = (
-    Path("/kaggle/input") / SHARD_KERNEL_SLUG / "shard",
-    Path("/kaggle/input") / SHARD_KERNEL_SLUG,
+    ATTACHED_INPUT_ROOT / SHARD_KERNEL_SLUG / "shard",
+    ATTACHED_INPUT_ROOT / SHARD_KERNEL_SLUG,
 )
 
 
@@ -377,17 +378,30 @@ def _attached_shard_valid(shard_dir: Path) -> "tuple[bool, str]":
     return True, f"{len(rows)} rows validated"
 
 
+def _attached_shard_candidates() -> "list[Path]":
+    """The expected mount paths, else any shard manifest under the input
+    root: the mount layout is Kaggle's choice, and missing it costs a
+    multi-hour rebuild that does not fit the session next to training."""
+    found = [c for c in ATTACHED_SHARD_CANDIDATES
+             if (c / "shard_manifest.jsonl").exists()]
+    if found:
+        return found
+    return sorted(p.parent for p in
+                  ATTACHED_INPUT_ROOT.rglob("shard_manifest.jsonl"))
+
+
 def acquire_shard() -> None:
     """Shard source: the attached shard-build-ko output when it validates,
     else the in-kernel build (same spec and seed, just the slow path)."""
     global SHARD_BUILDER
-    for candidate in ATTACHED_SHARD_CANDIDATES:
-        if not (candidate / "shard_manifest.jsonl").exists():
-            continue
+    candidates = _attached_shard_candidates()
+    if not candidates:
+        mark("shard_attach_missing", root=str(ATTACHED_INPUT_ROOT))
+    for candidate in candidates:
         ok, detail = _attached_shard_valid(candidate)
         if not ok:
             mark("shard_attach_rejected", dir=str(candidate), reason=detail)
-            break
+            continue
         SHARD_DIR.mkdir(parents=True, exist_ok=True)
         for item in candidate.iterdir():
             if item.name == "clips":

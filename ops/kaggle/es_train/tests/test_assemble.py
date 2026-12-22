@@ -342,6 +342,19 @@ def test_attached_shard_validation_gate(tmp_path):
     assert not ok and "unreadable" in detail
 
 
+def test_attached_shard_found_under_unexpected_mount_layout(tmp_path):
+    """A nested mount (not /kaggle/input/<slug>/) is still discovered."""
+    tree = ast.parse(assemble.kernel_source("ko"))
+    function = next(n for n in tree.body
+                    if isinstance(n, ast.FunctionDef)
+                    and n.name == "_attached_shard_candidates")
+    nested = _fake_shard(tmp_path / "notebooks" / "owner" / "slug", 1)
+    namespace = {"Path": Path, "ATTACHED_INPUT_ROOT": tmp_path,
+                 "ATTACHED_SHARD_CANDIDATES": (tmp_path / "absent",)}
+    exec(compile(ast.Module([function], []), "kernel", "exec"), namespace)
+    assert namespace["_attached_shard_candidates"]() == [nested]
+
+
 def test_wall_backstop_present():
     kernel = assemble.kernel_source("es")
     assert '"--max-seconds", TRAIN_MAX_SECONDS' in kernel
