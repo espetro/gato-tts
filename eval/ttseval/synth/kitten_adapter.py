@@ -36,7 +36,9 @@ def _name_for(repo_id: str) -> str:
 
 class KittenSynth:
     name = "kitten"
-    languages = ["en"]
+    # `languages` is set per-instance from the model config in __init__:
+    # kitten-tts-2 ships en/de/es/it/pt/ru/hi/fr, and hardcoding ["en"] here
+    # was the only thing gating the multilingual matrix lanes.
 
     def __init__(
         self,
@@ -55,6 +57,7 @@ class KittenSynth:
         self.repo_id = repo_id
         self.weights = weights
         self.name = _name_for(repo_id)
+        self.languages = list(self._model.languages)
         self._voice = voice
         self._artifact = self._artifact_bytes("en")
 
@@ -70,14 +73,18 @@ class KittenSynth:
         """
         import onnxruntime as ort
 
-        entry = self._model.config["languages"]["en"]
-        path = self._model._model_files(entry)[self._model.weights]
         so = ort.SessionOptions()
         if self._model.threads:
             so.intra_op_num_threads = self._model.threads
         so.add_session_config_entry("session.disable_prepacking", "1")
         kw = {} if self._model.providers is None else {"providers": self._model.providers}
-        self._model._sessions[path] = ort.InferenceSession(self._model._fetch(path), so, **kw)
+        for lang in self._model.languages:
+            entry = self._model.config["languages"][lang]
+            path = self._model._model_files(entry)[self._model.weights]
+            if path not in self._model._sessions:
+                self._model._sessions[path] = ort.InferenceSession(
+                    self._model._fetch(path), so, **kw
+                )
 
     def _artifact_bytes(self, lang: str) -> int | None:
         try:
