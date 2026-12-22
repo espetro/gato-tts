@@ -4,12 +4,13 @@ Ordered by critical path. Coordinator acts on this mechanically at every wake: d
 
 ## NOW (unblocked)
 
-1. **M1-G2P** — browser G2P decision+prototype [claude, in flight ctx_0d3e0a63dcb6]
+1. ~~M1-G2P~~ DONE 2026-12-22 eve: misaki JS port chosen, 97.9% held-out parity, 1.43MB brotli, budget passes (docs/research/2026-12-22-m1-g2p.md). English-only so far — multilingual G2P is its own item below.
 2. **int8-divergence** — ort-web int8 root cause [devin, in flight ctx_386f1df1130b]
-3. **qwen-divergence-analysis** — gate lane standard verdict [opencode2, in flight ctx_a949c13216d4]
-4. **pilot-measurements** — harvest fixed-version pilot when it executes [harvester job 415 watching; BLOCKED on kaggle scheduler]
-5a. **per-language-normalization** — CRITICAL PATH: v3 is English-only; es/fr/de/ko WER is noise-dominated without it (evidence: docs/research/2026-12-22-multilingual-incumbent-landscape.md addendum). Includes number-format rules per language + verifying whisper-small sufficiency vs qwen lane for non-English. [unassigned, high priority]
-5. **multilingual-data-shards** — provenance-verified corpus shards for es/fr/de/ko: extend eval audio coverage + build training shard manifests per language (Common Voice validated CC0 first choice per register; MLS CC-BY as documented fallback with attribution). No GPU needed, start NOW. [unassigned]
+3. ~~qwen-divergence-analysis~~ DONE: dual-lane design validated (whisper hallucinates reference-shaped digits); v4 normalization specified and landed; pocket numbers defect adjudicated real.
+4. ~~v4-normalization~~ DONE + verified: million-drop content errors survive, format merges canonicalize (commit 0b477af). M0 green under v4.
+5. **multilingual-data-shards** — per-language corpora provenance + shard tooling + CPU-only Kaggle packaging [kimi, in flight ctx_b31713dc2fd6]
+6. **per-language normalization es/fr/de** [claude, in flight ctx_0d3e0a63dcb6, dispatched eve]
+7. **pilot-v5 execution** — truly-fixed kernel pushed 18:45, queued; harvester job 415 watching artifact content-hash
 
 ## NEXT (blocked on above)
 
