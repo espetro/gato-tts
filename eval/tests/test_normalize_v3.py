@@ -26,7 +26,7 @@ def e3(ref: str, hyp: str) -> float:
 
 
 def test_registry():
-    assert KNOWN_NORMALIZATION_VERSIONS == ("v1", "v2", "v3", "v4")
+    assert KNOWN_NORMALIZATION_VERSIONS == ("v1", "v2", "v3", "v4", "v5")
     assert normalize("Hello, World", "ko", version="v3") == normalize("Hello, World", "ko", version="v1")
 
 

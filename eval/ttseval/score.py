@@ -10,8 +10,10 @@ version that produced it, and old versions are never mutated: v1 is frozen
 as the behavior that produced the first baseline rows, v2 adds English
 spoken-form alignment (see en_normalize.py), v3 fixes over-normalization
 and false-error bugs found by the independent audit, v4 adds format-only
-spelled-out number fixes (docs/normalization-v4-migration.md). New runs default to
-the latest version; old rows stay comparable only within their own version.
+spelled-out number fixes (docs/normalization-v4-migration.md), v5 folds es/fr/de/ko
+number words to digits (docs/normalization-v5-migration.md). New runs default to
+NORMALIZATION_VERSION (still v4: v5 is opt-in until its rows are backfilled); old
+rows stay comparable only within their own version.
 """
 
 from __future__ import annotations
@@ -23,7 +25,7 @@ import jiwer
 
 CER_PRIMARY_LANGS = {"ko", "ja", "zh"}
 NORMALIZATION_VERSION = "v4"
-KNOWN_NORMALIZATION_VERSIONS = ("v1", "v2", "v3", "v4")
+KNOWN_NORMALIZATION_VERSIONS = ("v1", "v2", "v3", "v4", "v5")
 
 _PUNCT_RE = re.compile(r"[^\w\s']", re.UNICODE)
 _SPACE_RE = re.compile(r"\s+")
@@ -77,7 +79,28 @@ def _normalize_v4(text: str, lang: str) -> str:
     return _normalize_v1(text, lang)
 
 
-_NORMALIZERS = {"v1": _normalize_v1, "v2": _normalize_v2, "v3": _normalize_v3, "v4": _normalize_v4}
+def _normalize_v5(text: str, lang: str) -> str:
+    if lang == "es":
+        from ttseval.es_normalize_v2 import normalize as _es
+
+        return _es(text)
+    if lang == "fr":
+        from ttseval.fr_normalize_v2 import normalize as _fr
+
+        return _fr(text)
+    if lang == "de":
+        from ttseval.de_normalize_v2 import normalize as _de
+
+        return _de(text)
+    if lang == "ko":
+        from ttseval.ko_normalize_v2 import normalize as _ko
+
+        return _ko(text)
+    # English (and anything without a v2 module) is v4 unchanged.
+    return _normalize_v4(text, lang)
+
+
+_NORMALIZERS = {"v1": _normalize_v1, "v2": _normalize_v2, "v3": _normalize_v3, "v4": _normalize_v4, "v5": _normalize_v5}
 
 
 def normalize(text: str, lang: str, version: str | None = None) -> str:
