@@ -153,3 +153,94 @@ def test_overlay_import_time_correctness(tmp_path):
     )
     assert result.returncode == 0, result.stderr
     assert "overlay import ok" in result.stdout
+
+
+def test_build_es_finetune_args_uses_upstream_dataclasses(tmp_path):
+    """The section-7 TrainArgs deltas, asserted against the real fork
+    dataclasses in the venue overlay layout (subprocess, like the pilot
+    wiring test). Every value is cited in build_es_finetune_args' comments."""
+    overlay = _overlay_dir(tmp_path)
+    code = (
+        "import sys; sys.path.insert(0, %r);"
+        "import training.pocket as glue;"
+        "modules = glue.load_fork_modules(glue.resolve_fork(%r));"
+        "args = glue.build_es_finetune_args(modules, '/tmp/shard_manifest.jsonl',"
+        " sample_sentences=['Una frase.', 'Dos frases.', 'Tres.'],"
+        " run_dir='/tmp/esrun', steps=3000, batch_size=8, grad_accum_steps=8, seed=0);"
+        "assert args.model_config == 'pocket_tts/config/spanish.yaml';"
+        "assert args.start_from_pretrained is True;"
+        "assert args.reset_text_embedding is False;"
+        "assert args.model_overrides == {};"
+        "assert args.data.train_jsonl == '/tmp/shard_manifest.jsonl';"
+        "assert args.data.valid_jsonl == '/tmp/shard_manifest.jsonl';"
+        "assert args.data.max_duration_sec == 12.0;"
+        "assert args.data.max_voice_prompt_sec == 5.0;"
+        "assert args.data.precompute is True;"
+        "assert args.flow.type == 'lsd' and args.flow.kwargs == {};"
+        "assert args.optim.type == 'muon';"
+        "assert args.optim.lr == 2e-5 and args.optim.muon_lr == 5e-4;"
+        "assert args.optim.schedule == 'constant';"
+        "assert args.optim.warmup_steps == 100;"
+        "assert args.batch_size == 8 and args.grad_accum_steps == 8;"
+        "assert args.max_steps == 3000 and args.seed == 0;"
+        "assert args.flow_batch_multiplier == 4;"
+        "assert args.eos_loss_weight == 0.1;"
+        "assert args.text_dropout == 0.2 and args.voice_dropout == 0.2;"
+        "assert args.stats_ema_steps == 0;"
+        "assert args.ema_decay == 0.999;"
+        "assert args.compile is False;"
+        "assert args.sample_sentences == ['Una frase.', 'Dos frases.', 'Tres.'];"
+        "assert args.sample_freq == 500;"
+        "assert args.ckpt_freq == 500 and args.num_ckpt_keep == 3;"
+        "assert str(args.run_dir) == '/tmp/esrun';"
+        "print('es finetune args wiring ok')"
+    ) % (str(overlay), str(overlay))
+    import subprocess
+
+    result = subprocess.run(
+        [sys.executable, "-c", code], capture_output=True, text=True, timeout=300,
+    )
+    assert result.returncode == 0, result.stderr
+    assert "es finetune args wiring ok" in result.stdout
+
+
+def test_pilot_preset_keeps_no_ema_and_takes_accum(tmp_path):
+    """Measurement shape unchanged: the pilot preset runs without an EMA and
+    grad_accum_steps passes through to TrainArgs."""
+    overlay = _overlay_dir(tmp_path)
+    code = (
+        "import sys; sys.path.insert(0, %r);"
+        "import training.pocket as glue;"
+        "modules = glue.load_fork_modules(glue.resolve_fork(%r));"
+        "args = glue.build_train_args(modules, '/tmp/m.jsonl', steps=10,"
+        " batch_size=4, lr=1e-4, seed=3, grad_accum_steps=2);"
+        "assert args.ema_decay == 0.0;"
+        "assert args.grad_accum_steps == 2;"
+        "print('pilot preset shape ok')"
+    ) % (str(overlay), str(overlay))
+    import subprocess
+
+    result = subprocess.run(
+        [sys.executable, "-c", code], capture_output=True, text=True, timeout=300,
+    )
+    assert result.returncode == 0, result.stderr
+    assert "pilot preset shape ok" in result.stdout
+
+
+def test_pilot_argv_new_flags():
+    """The es-finetune surface: preset choice, sentences file, accum steps."""
+    from training import pilot
+
+    args = pilot.parse_args([
+        "--steps", "3000", "--train-preset", "es-finetune",
+        "--sample-sentences-file", "/tmp/sentences.txt",
+        "--grad-accum-steps", "8", "--ckpt-every", "500", "--keep", "3",
+    ])
+    assert args.train_preset == "es-finetune"
+    assert args.sample_sentences_file == "/tmp/sentences.txt"
+    assert args.grad_accum_steps == 8
+    assert args.ckpt_every == 500 and args.keep == 3
+    default = pilot.parse_args([])
+    assert default.train_preset == "pilot"
+    assert default.grad_accum_steps == 1
+    assert default.sample_sentences_file is None

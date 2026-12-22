@@ -21,6 +21,13 @@ Upstream deviations applied here, per the stack doc's commodity-GPU controls:
   fp16 on cc < 8 runs with a GradScaler; upstream has no scaler at all.
 - everything else (model construction, flow loss, dataloader, optimizer)
   is upstream code called unmodified.
+
+Two entry shapes build TrainArgs here: ``build_train_args`` (the venue
+measurement pilot) and ``build_es_finetune_args`` (the first-shard es
+fine-tune, design doc section 7). The es preset additionally tracks
+upstream's EMA and exports the released pocket-tts safetensors format via
+upstream's own checkpointing helpers; the pilot preset keeps its original
+measurement shape (no EMA, no export).
 """
 
 from __future__ import annotations
@@ -126,6 +133,7 @@ def build_train_args(
     seed: int,
     max_duration_sec: float = 10.0,
     max_voice_prompt_sec: float = 3.0,
+    grad_accum_steps: int = 1,
 ) -> object:
     """A TrainArgs for the pilot: released English config, AdamW, no compile.
 
@@ -149,13 +157,85 @@ def build_train_args(
         model_overrides=dict(PILOT_MODEL_OVERRIDES),
         start_from_pretrained=False,
         batch_size=batch_size,
-        grad_accum_steps=1,
+        grad_accum_steps=grad_accum_steps,
         max_steps=steps,
         seed=seed,
         stats_ema_steps=20,
+        ema_decay=0.0,  # measurement shape unchanged: no EMA in the pilot run
         compile=False,
         sample_sentences=[],
         run_dir=Path("runs/pilot"),
+    )
+
+
+def build_es_finetune_args(
+    modules: SimpleNamespace,
+    manifest: str,
+    sample_sentences: list[str],
+    run_dir: str | Path,
+    steps: int = 3000,
+    batch_size: int = 8,
+    grad_accum_steps: int = 8,
+    seed: int = 0,
+) -> object:
+    """TrainArgs for the first-shard es fine-tune (design doc section 7,
+    docs/research/2026-12-22-distillation-pipeline-design.md).
+
+    Same-language fine-tune of the released Spanish weights on the es shard,
+    upstream-native: every knob below exists in the pinned fork's
+    training/args.py (citations are file:line into the fork checkout) and the
+    values come from the upstream finetune recipe
+    (training/configs/finetune.yaml) except where the design doc overrides
+    them. Deviations from upstream finetune.yaml, by design-doc decision:
+
+    - warmup_steps 100 instead of 1000 (proof run is 3000 steps, not 20k).
+    - stats_ema_steps 0 instead of 1000: keep the pretrained emb_mean/std
+      calibration; re-estimating on 59 single-narrator minutes would bias the
+      normalization the frozen-calibrated head expects.
+    - batch_size 8 x grad_accum_steps 8 (B_eff 64) instead of 64 x 1: the
+      T4-class micro-batch our dtype policy measures on.
+    - max_duration_sec 12.0 (shard clips are 10-12 s) and max_steps 3000
+      (proof envelope).
+    - sample_freq 500 (finetune.yaml leaves the upstream default 10000,
+      which would never fire at 3000 steps).
+    """
+    fork_args = modules.args
+    return fork_args.TrainArgs(
+        data=fork_args.DataArgs(
+            train_jsonl=manifest,
+            valid_jsonl=manifest,  # design doc section 7: same 320 rows
+            max_duration_sec=12.0,  # args.py:19; shard clips are 10-12 s
+            max_voice_prompt_sec=5.0,  # args.py:25; upstream finetune value
+            precompute=True,  # args.py:42-45; upstream default
+        ),
+        flow=fork_args.FlowArgs(type="lsd", kwargs={}),  # finetune.yaml:13-15
+        optim=fork_args.OptimArgs(
+            lr=2e-5,  # finetune.yaml:23 (same-language tenth-of-scratch rate)
+            muon_lr=5e-4,  # finetune.yaml:24
+            schedule="constant",  # finetune.yaml:25
+            warmup_steps=100,  # finetune.yaml:26 is 1000; design-doc shortening
+            type="muon",  # args.py:68-73, upstream default and quality recipe
+        ),
+        model_config="pocket_tts/config/spanish.yaml",
+        model_overrides={},
+        start_from_pretrained=True,  # args.py:155-158; builders.py:199-220
+        reset_text_embedding=False,  # args.py:162-165; released es tokenizer
+        batch_size=batch_size,  # args.py:168; T4 micro-batch point
+        grad_accum_steps=grad_accum_steps,  # args.py:172; B_eff >= 64
+        max_steps=steps,
+        seed=seed,
+        flow_batch_multiplier=4,  # finetune.yaml:17; upstream quality knob
+        eos_loss_weight=0.1,  # finetune.yaml:18
+        text_dropout=0.2,  # args.py:178
+        voice_dropout=0.2,  # args.py:179
+        stats_ema_steps=0,  # args.py:182; design-doc judgment call (above)
+        ema_decay=0.999,  # args.py:207; finetune.yaml:33
+        compile=False,  # args.py:190; design doc: off on this first run
+        sample_sentences=list(sample_sentences),
+        sample_freq=500,  # fires at each 500-step checkpoint (see above)
+        ckpt_freq=500,  # design doc section 7 (glue loop uses --ckpt-every)
+        num_ckpt_keep=3,  # design doc section 7 (glue loop uses --keep)
+        run_dir=Path(run_dir),
     )
 
 
@@ -178,6 +258,7 @@ class PocketBackend:
     args: object
     config: object
     modules: object | None = None
+    ema: object | None = None  # fork training.checkpointing.EMA, args.ema_decay > 0
     batches_consumed: int = 0
     steps_done: int = 0
 
@@ -218,6 +299,15 @@ class PocketBackend:
             if device.type == "cuda" and dtype_choice.use_grad_scaler
             else None
         )
+        ema = None
+        if train_args.ema_decay > 0:
+            # Upstream's own EMA (training/checkpointing.py:21-41), updated
+            # per step exactly as upstream train.py does. The pilot preset
+            # sets ema_decay=0 explicitly so the venue measurement keeps its
+            # original shape; the es-finetune preset sets 0.999.
+            from training.checkpointing import EMA
+
+            ema = EMA(model, train_args.ema_decay)
         return cls(
             model=model,
             mimi=mimi,
@@ -229,6 +319,7 @@ class PocketBackend:
             args=train_args,
             config=config,
             modules=modules,
+            ema=ema,
         )
 
     def reset_loader(self, modules: SimpleNamespace, jsonl: str) -> None:
@@ -263,9 +354,11 @@ class PocketBackend:
 
         batch = next(self.loader_iter)
         self.batches_consumed += 1
-        latents, mask, text_tokens, voice_prompt_latents, num_frames = (
-            self.modules_encode(batch)
-        )
+        # encode_batch (fork training/dataloader/encode.py:20-43) returns
+        # (latents, mask, voice_prompt_latents, num_voice_prompt_frames);
+        # text tokens ride on the batch, as upstream train.py unpacks it.
+        latents, mask, voice_prompt_latents, num_frames = self.modules_encode(batch)
+        text_tokens = batch.text_tokens
         autocast_dtype = (
             getattr(torch, self.dtype_choice.torch_dtype)
             if self.device.type == "cuda"
@@ -295,6 +388,8 @@ class PocketBackend:
             self.scaler.update()
         else:
             self.optimizer.step()
+        if self.ema is not None:
+            self.ema.update(self.model)
         self.steps_done += 1
         return loss.item(), self.args.batch_size
 
@@ -305,6 +400,55 @@ class PocketBackend:
 
     def position(self) -> dict:
         return {"batches_consumed": self.batches_consumed}
+
+    def ema_state_dict(self) -> dict | None:
+        """EMA shadow for the checkpoint payload (None when EMA is off)."""
+        return self.ema.state_dict() if self.ema is not None else None
+
+    def load_ema(self, state: dict | None) -> None:
+        """Restore the EMA shadow from a checkpoint payload."""
+        if state is None:
+            return
+        if self.ema is None:
+            from training.checkpointing import EMA
+
+            self.ema = EMA(self.model, self.args.ema_decay)
+        self.ema.load_state_dict(state)
+
+    def export_safetensors(self, path: str | Path) -> None:
+        """Pocket-tts-format export (flow_lm + mimi, EMA overlaid): the exact
+        artifact format eval/ttseval's pocket adapter loads via weights_path
+        (fork training/checkpointing.py:132-146)."""
+        from training.checkpointing import export_pocket_safetensors
+
+        export_pocket_safetensors(Path(path), self.model.flow_lm, self.mimi, self.ema)
+
+    def synthesize_samples(self, out_dir: str | Path, step: int) -> list[str]:
+        """In-run ear check: upstream write_samples (train_utils.py:109-140)
+        on the current raw weights, voiced with a real shard voice prompt.
+        One loader batch is consumed; training-time consumption is a pure
+        function of the step count, so synthesis at a given step is
+        reproducible across a kill-resume."""
+        if not self.args.sample_sentences:
+            return []
+        from training.train_utils import write_samples
+
+        batch = next(self.loader_iter)
+        _, _, voice_prompt_latents, num_frames = self.modules_encode(batch)
+        voice = voice_prompt_latents[0, : int(num_frames[0])].detach().clone()
+        out_dir = Path(out_dir)
+        write_samples(
+            self.model,
+            self.mimi,
+            self.model.flow_lm.conditioner.tokenizer.encode,
+            self.args,
+            out_dir,
+            step,
+            voice,
+            self.device,
+        )
+        return sorted(str(p) for p in (out_dir / "samples").glob("*.wav"))
+
 
     def restore_position(self, position: dict) -> None:
         """Re-advance the loader to a checkpointed batch count.

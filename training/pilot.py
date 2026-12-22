@@ -100,6 +100,26 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--seed", type=int, default=1234)
     parser.add_argument("--lr", type=float, default=3e-4)
     parser.add_argument(
+        "--train-preset",
+        choices=["pilot", "es-finetune"],
+        default="pilot",
+        help="pilot: venue measurement args (training/pocket.py build_train_args). "
+        "es-finetune: first-shard es fine-tune (build_es_finetune_args); --lr is "
+        "ignored, the preset fixes lr 2e-5 / muon 5e-4",
+    )
+    parser.add_argument(
+        "--sample-sentences-file",
+        default=None,
+        help="text file, one sentence per non-empty line: the in-run ear-check "
+        "utterances (es-finetune preset; required by that preset)",
+    )
+    parser.add_argument(
+        "--grad-accum-steps",
+        type=int,
+        default=1,
+        help="micro-batches per optimizer step (effective batch = batch_size x accum)",
+    )
+    parser.add_argument(
         "--max-seconds",
         type=float,
         default=None,
@@ -202,8 +222,9 @@ def _log_line(log_path: Path, record: dict) -> None:
 
 
 class _BudgetExhausted(Exception):
-    def __init__(self, step: int):
+    def __init__(self, step: int, finalized: dict | None = None):
         self.step = step
+        self.finalized = finalized
 
 
 # --- model backends ---
@@ -279,9 +300,32 @@ def resolve_backend(
 
     fork = fork_glue.resolve_fork(args.fork_path)
     modules = fork_glue.load_fork_modules(fork)
-    train_args = fork_glue.build_train_args(
-        modules, args.manifest, args.steps, args.batch_size, args.lr, args.seed
-    )
+    if args.train_preset == "es-finetune":
+        if not args.sample_sentences_file:
+            raise RuntimeError(
+                "es-finetune preset requires --sample-sentences-file "
+                "(the in-run ear-check utterances)"
+            )
+        sentences = [
+            line.strip()
+            for line in Path(args.sample_sentences_file).read_text().splitlines()
+            if line.strip()
+        ]
+        train_args = fork_glue.build_es_finetune_args(
+            modules,
+            args.manifest,
+            sample_sentences=sentences,
+            run_dir=Path(args.artifact_dir) / "run",
+            steps=args.steps,
+            batch_size=args.batch_size,
+            grad_accum_steps=args.grad_accum_steps,
+            seed=args.seed,
+        )
+    else:
+        train_args = fork_glue.build_train_args(
+            modules, args.manifest, args.steps, args.batch_size, args.lr, args.seed,
+            grad_accum_steps=args.grad_accum_steps,
+        )
     backend = fork_glue.PocketBackend.create(modules, train_args, device, dtype_choice)
     if not resume:
         # First leg: Mimi-encode the shard into upstream latent format, then
@@ -314,7 +358,9 @@ def _latents_manifest_path(manifest: str) -> str:
 def _config_hash(args, backend_name: str) -> str:
     return config_hash(
         {"steps": args.steps, "seed": args.seed, "batch_size": args.batch_size,
-         "lr": args.lr, "backend": backend_name}
+         "lr": args.lr, "backend": backend_name,
+         "train_preset": args.train_preset,
+         "grad_accum_steps": args.grad_accum_steps}
     )
 
 
@@ -326,6 +372,7 @@ def _payload(args, backend, step: int, dtype_choice) -> dict:
         "scaler": backend.scaler.state_dict() if backend.scaler is not None else None,
         "rng": _rng_snapshot(),
         "sampler": backend.position(),
+        "ema": backend.ema_state_dict() if hasattr(backend, "ema_state_dict") else None,
         "config": backend.config_summary(),
         "config_hash": _config_hash(args, backend.name),
         "git_revision": git_revision(),
@@ -358,6 +405,21 @@ def _verify_continuity(backend, step: int, snapshot: dict) -> dict:
     return checks
 
 
+def _finalize_run(args, artifact_dir: Path, backend, step: int) -> dict | None:
+    """Export the pocket-tts safetensors artifact and synthesize the ear-check
+    samples from the current weights. Backend-agnostic: no-op for backends
+    without the export capability (tiny backend, pilot preset)."""
+    if not hasattr(backend, "export_safetensors"):
+        return None
+    export_path = artifact_dir / "model.safetensors"
+    backend.export_safetensors(export_path)
+    samples = []
+    if hasattr(backend, "synthesize_samples"):
+        samples = backend.synthesize_samples(artifact_dir, step)
+    return {"model_safetensors": str(export_path), "samples_step": step,
+            "samples": samples}
+
+
 def _train_segment(
     args: argparse.Namespace,
     artifact_dir: Path,
@@ -366,15 +428,17 @@ def _train_segment(
     kill_step: int | None,
     log_path: Path,
     expected_snapshot: dict | None = None,
+    finalize: bool = False,
 ) -> dict:
     """Train from the newest checkpoint (or from scratch) to args.steps.
 
     With ``kill_step`` set, returns at that step after writing a checkpoint
     and snapshotting continuity references, simulating a process kill. With
     ``expected_snapshot`` set (the resume leg), verifies continuity against
-    it immediately after restoring from disk, before any further step. All
-    training state is local to this function so the kill drill tears it
-    down for real.
+    it immediately after restoring from disk, before any further step. With
+    ``finalize`` set (the run's last leg), exports model.safetensors and the
+    ear-check samples from the final weights. All training state is local to
+    this function so the kill drill tears it down for real.
     """
     ckpt_dir = artifact_dir / CHECKPOINT_SUBDIR
     resume_path = latest_checkpoint(ckpt_dir)
@@ -393,6 +457,8 @@ def _train_segment(
             backend.scaler.load_state_dict(payload["scaler"])
         _rng_restore(payload["rng"])
         backend.restore_position(payload["sampler"])
+        if hasattr(backend, "load_ema"):
+            backend.load_ema(payload.get("ema"))
         resumed_from_step = payload["step"]
         if expected_snapshot is not None:
             continuity = _verify_continuity(backend, resumed_from_step, expected_snapshot)
@@ -445,12 +511,34 @@ def _train_segment(
             checkpoint_writes.append({"step": step, "write_s": write_s, "path": str(path)})
             _log_line(log_path, {"event": "checkpoint", "step": step, "path": str(path),
                                  "write_s": round(write_s, 4), "reason": "cadence"})
+            if (
+                args.sample_sentences_file
+                and hasattr(backend, "synthesize_samples")
+                and step != args.steps
+            ):
+                # In-run ear check at each checkpoint cadence (the final step's
+                # synthesis happens in the finalize pass below). Synthesis
+                # consumes one loader batch; total consumption stays a pure
+                # function of the step count, so kill-resume reproducibility
+                # of the training stream is unaffected.
+                sample_dir = artifact_dir / "samples" / f"step{step:08d}"
+                wavs = backend.synthesize_samples(sample_dir, step)
+                _log_line(log_path, {"event": "samples", "step": step,
+                                     "dir": str(sample_dir), "wavs": wavs})
 
         if args.max_seconds is not None and time.perf_counter() - segment_start > args.max_seconds:
             payload = _payload(args, backend, step, dtype_choice)
             save_checkpoint(ckpt_dir, step, payload, keep=args.keep)
-            raise _BudgetExhausted(step)
+            finalized = None
+            if finalize:
+                finalized = _finalize_run(args, artifact_dir, backend, step)
+                _log_line(log_path, {"event": "finalize", "step": step, **(finalized or {})})
+            raise _BudgetExhausted(step, finalized)
 
+    finalized = None
+    if finalize:
+        finalized = _finalize_run(args, artifact_dir, backend, args.steps)
+        _log_line(log_path, {"event": "finalize", "step": args.steps, **(finalized or {})})
     return {
         "outcome": "completed",
         "step": args.steps,
@@ -461,6 +549,7 @@ def _train_segment(
         "checkpoint_writes": checkpoint_writes,
         "resumed_from_step": resumed_from_step,
         "resume_continuity": continuity,
+        "finalized": finalized,
     }
 
 
@@ -530,7 +619,10 @@ def main(argv: list[str] | None = None) -> int:
     kill_step = int(args.steps * 0.4) if args.kill_resume_drill else None
     drill = None
     try:
-        first = _train_segment(args, artifact_dir, device, dtype_choice, kill_step, log_path)
+        # finalize only on the run's last leg: the kill-drill leg checkpoints
+        # and dies without exporting.
+        first = _train_segment(args, artifact_dir, device, dtype_choice, kill_step, log_path,
+                               finalize=kill_step is None)
         if first["outcome"] == "completed" and kill_step is not None:
             print(f"drill skipped: --steps {args.steps} reaches the kill point "
                   f"({kill_step}) only at the end", file=sys.stderr)
@@ -545,7 +637,7 @@ def main(argv: list[str] | None = None) -> int:
             if device.type == "cuda":
                 torch.cuda.empty_cache()
             resumed = _train_segment(args, artifact_dir, device, dtype_choice, None,
-                                     log_path, expected_snapshot=snapshot)
+                                     log_path, expected_snapshot=snapshot, finalize=True)
             continuity = resumed.get("resume_continuity") or {}
             drill = {"kill_step": snapshot["step"],
                      "resumed_from_step": resumed["resumed_from_step"],
@@ -558,6 +650,11 @@ def main(argv: list[str] | None = None) -> int:
     except _BudgetExhausted as budget:
         _log_line(log_path, {"event": "budget_exhausted", "step": budget.step})
         print(f"budget exhausted at step {budget.step}; checkpoint written", file=sys.stderr)
+        if budget.finalized:
+            (artifact_dir / REPORT_FILE).write_text(json.dumps(
+                {"steps_completed": budget.step, "finalized": budget.finalized,
+                 "git_revision": git_revision(), "finished_at_unix": time.time(),
+                 "budget_exhausted": True}, indent=2, default=str) + "\n")
         return EXIT_BUDGET
     except KeyboardInterrupt:
         _log_line(log_path, {"event": "interrupted"})
@@ -572,6 +669,8 @@ def main(argv: list[str] | None = None) -> int:
         "performance": _summarize(result["step_times"], result["step_rows"]),
         "checkpoint_writes_s": [round(w["write_s"], 4) for w in result["checkpoint_writes"]],
         "drill": drill,
+        "train_preset": args.train_preset,
+        "export": result.get("finalized"),
         "git_revision": git_revision(),
         "finished_at_unix": time.time(),
     }
