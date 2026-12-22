@@ -1,0 +1,86 @@
+[
+  {
+    "id": "es-numbers-001",
+    "lang": "es",
+    "category": "numbers",
+    "reference": "El total es 1.247 unidades a 38,5 euros cada una.",
+    "verbalized": "El total es mil doscientas cuarenta y siete unidades a treinta y ocho coma cinco euros cada una."
+  },
+  {
+    "id": "es-ordinals-001",
+    "lang": "es",
+    "category": "ordinals",
+    "reference": "Llegó en 1.er lugar, ella en 2.º, y empataron en el 3.er puesto.",
+    "verbalized": "Llegó en primer lugar, ella en segundo, y empataron en el tercer puesto."
+  },
+  {
+    "id": "es-phones-001",
+    "lang": "es",
+    "category": "phones",
+    "reference": "Llama al +34 915 55 01 32 o a la extensión 4407 en horario de oficina.",
+    "verbalized": "Llama al más tres cuatro, nueve uno cinco, cinco cinco, cero uno, tres dos o a la extensión cuatro cuatro cero siete en horario de oficina."
+  },
+  {
+    "id": "es-currency-001",
+    "lang": "es",
+    "category": "currency",
+    "reference": "La factura es de 1.099,99 euros, pagadera en dólares o en yenes.",
+    "verbalized": "La factura es de mil noventa y nueve euros con noventa y nueve céntimos, pagadera en dólares o en yenes."
+  },
+  {
+    "id": "fr-numbers-001",
+    "lang": "fr",
+    "category": "numbers",
+    "reference": "Le total est de 1 247 articles à 38,5 euros pièce.",
+    "verbalized": "Le total est de mille deux cent quarante-sept articles à trente-huit virgule cinq euros pièce."
+  },
+  {
+    "id": "fr-ordinals-001",
+    "lang": "fr",
+    "category": "ordinals",
+    "reference": "Il a fini 1er, elle est arrivée 2e, et ils ont partagé la 3e place.",
+    "verbalized": "Il a fini premier, elle est arrivée deuxième, et ils ont partagé la troisième place."
+  },
+  {
+    "id": "fr-phones-001",
+    "lang": "fr",
+    "category": "phones",
+    "reference": "Appelez le +33 1 55 55 01 32 ou le poste 4407 pendant les heures de bureau.",
+    "verbalized": "Appelez le plus trois trois, un, cinq cinq, cinq cinq, zéro un, trois deux ou le poste quatre quatre zéro sept pendant les heures de bureau."
+  },
+  {
+    "id": "fr-currency-001",
+    "lang": "fr",
+    "category": "currency",
+    "reference": "La facture s'élève à 1 099,99 euros, payable en dollars ou en yens.",
+    "verbalized": "La facture s'élève à mille quatre-vingt-dix-neuf euros quatre-vingt-dix-neuf, payable en dollars ou en yens."
+  },
+  {
+    "id": "de-numbers-001",
+    "lang": "de",
+    "category": "numbers",
+    "reference": "Die Bestellung umfasst 1.247 Artikel zu je 38,5 Euro.",
+    "verbalized": "Die Bestellung umfasst tausendzweihundertsiebenundvierzig Artikel zu je achtunddreißig Komma fünf Euro."
+  },
+  {
+    "id": "de-numbers-002",
+    "lang": "de",
+    "category": "numbers",
+    "reference": "Die Bevölkerung wuchs in einem Jahrzehnt von 2.403.118 auf 2.511.006.",
+    "verbalized": "Die Bevölkerung wuchs in einem Jahrzehnt von zwei Millionen vierhundertdreitausendeinhundertachtzehn auf zwei Millionen fünfhundertelftausendsechs."
+  },
+  {
+    "id": "de-phones-001",
+    "lang": "de",
+    "category": "phones",
+    "reference": "Rufen Sie +49 30 555 0132 oder Durchwahl 4407 während der Bürozeiten an.",
+    "verbalized": "Rufen Sie plus vier neun, drei null, fünf fünf fünf, null eins drei zwei oder Durchwahl vier vier null sieben während der Bürozeiten an."
+  },
+  {
+    "id": "de-currency-001",
+    "lang": "de",
+    "category": "currency",
+    "reference": "Die Rechnung beträgt 1.099,99 Euro, zahlbar in Dollar oder Yen.",
+    "verbalized": "Die Rechnung beträgt tausendneunundneunzig Euro neunundneunzig, zahlbar in Dollar oder Yen."
+  }
+]
