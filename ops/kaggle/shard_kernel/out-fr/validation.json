@@ -1,0 +1,29 @@
+{
+  "shard_dir": "ops/kaggle/shard_kernel/out-fr",
+  "manifest": "ops/kaggle/shard_kernel/out-fr/shard/shard_manifest.jsonl",
+  "lang": "fr",
+  "clips_total": 320,
+  "clips_checked": 320,
+  "hard_failures": [],
+  "warnings": [],
+  "warning_count": 0,
+  "duplicates": {
+    "identical_audio": [],
+    "identical_transcripts": []
+  },
+  "speaker_diversity": {
+    "approximation": "MLS book id as speaker proxy (speaker-per-book for most books)",
+    "distinct_books": 39,
+    "distinct_chapters": 112,
+    "clips_per_book": {
+      "min": 1,
+      "max": 115,
+      "mean": 8.21
+    }
+  },
+  "duration_sec": {
+    "manifest_total": 3529.9,
+    "decoded_total": 3531.9
+  },
+  "ok": true
+}
