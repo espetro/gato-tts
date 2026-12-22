@@ -69,6 +69,13 @@ def test_committed_build_matches_assembly():
         assemble.metadata_dict()
 
 
+def test_kernel_enforces_the_wall_budget():
+    kernel = assemble.kernel_source()
+    assert 'deadline=marker_state["t0"] + WALL_BUDGET_S' in kernel
+    assert 'mark("wall_budget_exceeded"' in kernel
+    assert '"wall_budget_exceeded": result["wall_budget_exceeded"]' in kernel
+
+
 def test_no_credentials_in_kernel():
     kernel = assemble.kernel_source()
     for forbidden in ("KAGGLE_KEY", "KAGGLE_USERNAME"):

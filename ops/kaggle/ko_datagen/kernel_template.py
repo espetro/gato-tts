@@ -157,7 +157,11 @@ def run_synthesis(jobs, voices) -> dict:
         language="Korean", lang="ko", transcriber=transcriber,
         max_cer=MAX_CER, oversample=OVERSAMPLE,
         teacher_model=MODEL_ID, text_source="zeroth-korean",
-        on_progress=progress)
+        on_progress=progress, deadline=marker_state["t0"] + WALL_BUDGET_S)
+    if result["wall_budget_exceeded"]:
+        mark("wall_budget_exceeded", budget_s=WALL_BUDGET_S,
+             attempted=result["attempted"], kept=result["kept"],
+             limit=LIMIT)
     result["synth_wall_seconds"] = round(time.time() - t0, 1)
     mark("datagen_done", **{k: result[k] for k in
                             ("attempted", "kept", "kept_after_filter")
@@ -188,6 +192,7 @@ def write_summary(result: dict, exit_code: int = 0) -> None:
         "limit": LIMIT,
         "seed": SEED,
         "clips": len(rows),
+        "wall_budget_exceeded": result["wall_budget_exceeded"],
         "manifest": str(manifest),
         "provenance": str(OUT_DIR / "shard_manifest.provenance.json"),
         "sidecar": str(sidecar),
@@ -204,8 +209,8 @@ def write_summary(result: dict, exit_code: int = 0) -> None:
     (WORKING / "run_summary.json").write_text(
         json.dumps(summary, indent=2, ensure_ascii=False) + "\n")
     mark("done", **{k: summary[k] for k in
-                    ("clips", "mean_cer_in_shard", "rtf_estimate",
-                     "total_s")})
+                    ("clips", "wall_budget_exceeded", "mean_cer_in_shard",
+                     "rtf_estimate", "total_s")})
 
 
 def main() -> int:

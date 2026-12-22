@@ -10,6 +10,7 @@ from __future__ import annotations
 import io
 import json
 import tarfile
+import time
 import wave
 from pathlib import Path
 
@@ -275,3 +276,36 @@ def test_refs_to_voices_one_per_speaker(tmp_path):
         assert v.ref_audio and Path(v.ref_audio).exists()
         assert v.ref_text
         assert "CC-BY-4.0" in v.source
+
+
+@pytest.mark.parametrize("budget_calls", [0, 4])
+def test_run_datagen_stops_at_deadline(tmp_path, monkeypatch, budget_calls):
+    """The wall budget yields a partial, marked shard instead of running on."""
+    now = [1000.0]
+    monkeypatch.setattr("training.ko_datagen.time.time", lambda: now[0])
+
+    def slow_synth(text, language, voice):
+        now[0] += 10.0
+        return _mock_synth(text, language, voice)
+
+    out = tmp_path / "shard"
+    messages = []
+    result = run_datagen(_jobs(12), _voices(3), out, slow_synth, limit=6,
+                         balance_fraction=None, teacher_model="mock/teacher",
+                         text_source="test", on_progress=messages.append,
+                         deadline=1000.0 + 10.0 * budget_calls)
+    assert result["wall_budget_exceeded"] is True
+    assert result["attempted"] == result["kept"] == budget_calls
+    rows = (out / "shard_manifest.jsonl").read_text().splitlines()
+    assert len(rows) == budget_calls
+    prov = json.loads((out / "shard_manifest.provenance.json").read_text())
+    assert prov["wall_budget_exceeded"] is True
+    assert any("wall budget exceeded" in m for m in messages)
+
+
+def test_run_datagen_within_deadline_is_not_marked(tmp_path):
+    result = run_datagen(_jobs(4), _voices(2), tmp_path / "shard", _mock_synth,
+                         limit=2, balance_fraction=None,
+                         deadline=time.time() + 3600)
+    assert result["wall_budget_exceeded"] is False
+    assert result["kept"] == 2

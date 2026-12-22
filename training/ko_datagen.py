@@ -381,11 +381,17 @@ def run_datagen(jobs: list[TextJob], voices: list[Voice], out_dir: Path,
                 oversample: float = DEFAULT_OVERSAMPLE,
                 balance_fraction: float | None = DEFAULT_SPEAKER_CAP_FRACTION,
                 teacher_model: str = TEACHER_MODEL_DEFAULT,
-                text_source: str = "", on_progress=None) -> dict:
+                text_source: str = "", on_progress=None,
+                deadline: float | None = None) -> dict:
     """Full lane: texts x voices -> synth -> filter -> balanced manifest.
 
     Attempts up to `ceil(limit * oversample)` jobs, stopping early once
     `limit` clips pass the gates. Returns the run summary dict.
+
+    `deadline` is an epoch time (`time.time()` scale). No new attempt starts
+    once it has passed; the clips kept so far are written as a partial shard
+    and `wall_budget_exceeded` is set in the summary and the provenance
+    sidecar. A synthesis call that is already running is not interrupted.
     """
     out_dir = Path(out_dir)
     (out_dir / "clips").mkdir(parents=True, exist_ok=True)
@@ -396,7 +402,14 @@ def run_datagen(jobs: list[TextJob], voices: list[Voice], out_dir: Path,
     max_attempts = min(len(pairs), int(limit * oversample + 0.999))
     records: list[SynthRecord] = []
     kept_count = 0
+    out_of_time = False
     for i, (job, voice) in enumerate(pairs[:max_attempts]):
+        if deadline is not None and time.time() >= deadline:
+            out_of_time = True
+            if on_progress:
+                on_progress(f"wall budget exceeded after {i}/{max_attempts} "
+                            f"attempts ({kept_count} kept); writing partial shard")
+            break
         rec = synthesize_job(synthesizer, job, voice, out_dir, language, seed)
         filter_records([rec], out_dir, transcriber=transcriber,
                        max_cer=max_cer, lang=lang)
@@ -410,6 +423,7 @@ def run_datagen(jobs: list[TextJob], voices: list[Voice], out_dir: Path,
     kept_records, balance_info = balance_shard(records, limit, seed,
                                              balance_fraction)
     summary_extra = dict(balance_info)
+    summary_extra["wall_budget_exceeded"] = out_of_time
     summary_extra["attempted"] = len(records)
     summary_extra["kept_after_filter"] = sum(1 for r in records if r.kept)
     summary_extra["dropped"] = sum(1 for r in records if not r.kept)
@@ -424,6 +438,7 @@ def run_datagen(jobs: list[TextJob], voices: list[Voice], out_dir: Path,
         "attempted": len(records),
         "kept": len(kept_records),
         "balance": balance_info,
+        "wall_budget_exceeded": out_of_time,
         "out_dir": str(out_dir),
     })
     return result
