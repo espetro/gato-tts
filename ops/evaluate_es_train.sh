@@ -53,7 +53,8 @@ fi
 
 echo "== lane 1/2: faster-whisper-small =="
 .venv/bin/ttseval matrix --synth "$SPEC" --lang "$LANG" \
-  --asr faster-whisper:small --runtime kaggle-t4-finetune --hardware mac
+  --asr faster-whisper:small --runtime kaggle-t4-finetune --hardware mac \
+  --checkpoint "$WEIGHTS_ABS" --normalization-version v4
 
 echo "== lane 2/2: qwen3-asr-0.6b (dual-ASR confound control) =="
 RUN_DIR=$(ls -td eval/runs/*pocket* 2>/dev/null | head -1)
