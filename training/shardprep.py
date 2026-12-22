@@ -251,8 +251,15 @@ def probe_duration(audio: bytes, hint: str = "") -> float | None:
 
 def write_manifest(clips: list[Clip], manifest_path: Path) -> Path:
     """Write the upstream training schema: one JSON object per line,
-    {"path", "duration", "transcript"}. Relative paths keep the shard
-    relocatable (the kernel copies clips next to the manifest)."""
+    {"path", "duration", "transcript", "speaker"}. Relative paths keep the
+    shard relocatable (the kernel copies clips next to the manifest).
+
+    `speaker` is the speaker proxy the corpus indexer derived from the path
+    structure: the MLS utterance id's first token, i.e. the book id (MLS is
+    speaker-per-book for most books), or the first '-'/'_'-separated token
+    of the utterance id for transtxt corpora (LibriSpeech speaker, Zeroth
+    reader id). It is an approximation, not a ground-truth speaker label.
+    """
     manifest_path = Path(manifest_path)
     manifest_path.parent.mkdir(parents=True, exist_ok=True)
     with open(manifest_path, "w") as handle:
@@ -261,6 +268,7 @@ def write_manifest(clips: list[Clip], manifest_path: Path) -> Path:
                 "path": clip.path,
                 "duration": round(clip.duration, 3),
                 "transcript": clip.transcript,
+                "speaker": clip.speaker,
             }) + "\n")
     return manifest_path
 

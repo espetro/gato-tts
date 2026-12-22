@@ -89,8 +89,10 @@ def test_write_manifest_upstream_schema(tmp_path):
     manifest = write_manifest(clips, tmp_path / "shard_manifest.jsonl")
     lines = [json.loads(line) for line in manifest.read_text().splitlines()]
     assert lines == [
-        {"path": "clips/19-198-0000.flac", "duration": 2.5, "transcript": "transcript of 19-198-0000"},
-        {"path": "clips/19-198-0001.flac", "duration": 4.0, "transcript": "transcript of 19-198-0001"},
+        {"path": "clips/19-198-0000.flac", "duration": 2.5,
+         "transcript": "transcript of 19-198-0000", "speaker": "19"},
+        {"path": "clips/19-198-0001.flac", "duration": 4.0,
+         "transcript": "transcript of 19-198-0001", "speaker": "19"},
     ]
 
 
