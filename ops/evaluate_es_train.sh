@@ -26,9 +26,11 @@ except ImportError:
 samples = sorted(glob.glob("ops/kaggle/es_train/out/samples/*.wav"))
 sentences_file = "ops/kaggle/es_train/out/earcheck_sentences.txt"
 refs = [l.strip() for l in open(sentences_file) if l.strip()] if os.path.exists(sentences_file) else []
+import soundfile as sf
 m = WhisperModel("small", device="cpu", compute_type="int8")
 for wav in samples:
-    segs, _ = m.transcribe(wav, language="es")
+    pcm, rate = sf.read(wav)  # arrays, not paths: av.open in fw 1.2.1 is broken with av>=15
+    segs, _ = m.transcribe(pcm, language="es")
     hyp = " ".join(s.text for s in segs).strip()
     print(f"{os.path.basename(wav)}: {hyp[:110]}")
 print("references were:")
