@@ -1,18 +1,27 @@
 #!/bin/sh
-# Post-train evaluation for the first-shard es run, one command once the
-# harvest has landed in ops/kaggle/es_train/out/. Usage:
-#   sh ops/evaluate_es_train.sh [path-to-model.safetensors]
+# Post-train evaluation for a shard training run, one command once the
+# harvest has landed. Usage:
+#   sh ops/evaluate_es_train.sh [path-to-model.safetensors] [es|fr|de|ko]
+# (es is the default for backward compatibility; the name is historical)
 # Runs the trained artifact through the hardtext-es suite on both ASR lanes
 # exactly like the incumbent matrix rows it will be compared against.
 set -eu
 cd "$(dirname "$0")/.."
 
+LANG="${2:-es}"
+export EVAL_LANG="$LANG"
+case "$LANG" in
+  es) POCKET_LANG=spanish;;
+  fr) POCKET_LANG=french;;
+  de) POCKET_LANG=german;;
+  *) echo "lang $LANG not yet mapped (ko has no pocket variant)" >&2; exit 2;;
+esac
 WEIGHTS="${1:-ops/kaggle/es_train/out/model.safetensors}"
 [ -f "$WEIGHTS" ] || { echo "weights not found: $WEIGHTS" >&2; exit 1; }
 WEIGHTS_ABS="$(cd "$(dirname "$WEIGHTS")" && pwd)/$(basename "$WEIGHTS")"
 
 # weights paths contain no colons on this machine; the spec parser splits on ':'
-SPEC="pocket:spanish:weights=$WEIGHTS_ABS"
+SPEC="pocket:$POCKET_LANG:weights=$WEIGHTS_ABS"
 
 echo "== step 0: ear-check samples (in-run quality signal) =="
 if ls ops/kaggle/es_train/out/samples/*.wav >/dev/null 2>&1; then
@@ -30,7 +39,7 @@ import soundfile as sf
 m = WhisperModel("small", device="cpu", compute_type="int8")
 for wav in samples:
     pcm, rate = sf.read(wav)  # arrays, not paths: av.open in fw 1.2.1 is broken with av>=15
-    segs, _ = m.transcribe(pcm, language="es")
+    segs, _ = m.transcribe(pcm, language=os.environ.get("EVAL_LANG", "es"))
     hyp = " ".join(s.text for s in segs).strip()
     print(f"{os.path.basename(wav)}: {hyp[:110]}")
 print("references were:")
@@ -42,7 +51,7 @@ else
 fi
 
 echo "== lane 1/2: faster-whisper-small =="
-.venv/bin/ttseval matrix --synth "$SPEC" --lang es \
+.venv/bin/ttseval matrix --synth "$SPEC" --lang "$LANG" \
   --asr faster-whisper:small --runtime kaggle-t4-finetune --hardware mac
 
 echo "== lane 2/2: qwen3-asr-0.6b (dual-ASR confound control) =="
