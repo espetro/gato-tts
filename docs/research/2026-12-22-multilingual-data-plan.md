@@ -65,6 +65,12 @@ indexers and two kernel-side build paths:
   selected clips). Disk stays ~archive + shard. Used for MLS and Zeroth.
 - `build_shard_from_extract` / `build_shard` — extracted or mounted trees
   (LibriSpeech pilot, Common Voice mirror dirs).
+- `build_shard_reservoir` — single-pass streaming for corpora that do not fit
+  the kernel disk: the corpus is read straight from the HTTP response and the
+  shard is sampled while it passes (reservoir sampling, algorithm R), so
+  nothing but the shard itself lands on disk. Used for MLS German, whose
+  ~29 GB tarball does not fit the 21.0 GB kernel disk; see
+  docs/research/2026-12-22-shard-reservoir-de.md.
 
 Properties: selection is seeded and deterministic (same inputs → same shard,
 verified by test); output is the upstream pocket-tts manifest schema
