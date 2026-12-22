@@ -71,10 +71,19 @@ def load_synthesizer(spec: str) -> Synthesizer:
         # 'pocket:alba:spanish' -> explicit voice + language
         # 'pocket:spanish:weights=/path/model.safetensors' evaluates a fine-tuned
         # export (the path itself must not contain a colon)
+        # 'tokenizer=/path' overrides the derived config's tokenizer_path —
+        # required for cross-language fine-tunes whose tokenizer differs from
+        # the donor config's (ko: english.yaml arch + ko_tokenizer.json)
+        # 'langs=ko' declares which suite langs the artifact serves (default:
+        # the langs mapped to the pocket language name)
         parts = [x for x in arg.split(":") if x]
         language_names = set(_LANG_TO_POCKET.values())
         language = next((x for x in parts if x in language_names), "english")
         weights = next((x[len("weights="):] for x in parts if x.startswith("weights=")), None)
-        voice = next((x for x in parts if x not in language_names and not x.startswith("weights=")), None)
-        return PocketSynth(voice=voice, language=language, weights=weights)
+        tokenizer = next((x[len("tokenizer="):] for x in parts if x.startswith("tokenizer=")), None)
+        langs = next((x[len("langs="):].split(",") for x in parts if x.startswith("langs=")), None)
+        voice = next((x for x in parts if x not in language_names
+                      and not x.startswith(("weights=", "tokenizer=", "langs="))), None)
+        return PocketSynth(voice=voice, language=language, weights=weights,
+                           tokenizer=tokenizer, langs=langs)
     raise ValueError(f"unknown synthesizer {spec!r}; implemented: piper, kitten, kitten-wasm, phonon, pocket, melo")

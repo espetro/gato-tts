@@ -32,10 +32,11 @@ class FakeTTSModel:
         self.generated = []
 
     @classmethod
-    def load_model(cls, language=None, **kwargs):
+    def load_model(cls, language=None, config=None, **kwargs):
         assert kwargs == {}, f"adapter must not pass generation overrides, got {kwargs}"
         model = cls()
         model.loaded_language = language
+        model.loaded_config = config
         return model
 
     def get_state_for_audio_prompt(self, voice):
@@ -166,10 +167,82 @@ def test_spec_weights_token_routes_to_adapter(monkeypatch):
     captured = {}
 
     class Probe:
-        def __init__(self, voice=None, language=None, weights=None):
-            captured.update(voice=voice, language=language, weights=weights)
+        def __init__(self, voice=None, language=None, weights=None,
+                     tokenizer=None, langs=None):
+            captured.update(voice=voice, language=language, weights=weights,
+                            tokenizer=tokenizer, langs=langs)
 
     import ttseval.synth.base as base_mod
     monkeypatch.setattr("ttseval.synth.pocket_adapter.PocketSynth", Probe)
     synth = load_synthesizer("pocket:spanish:weights=/w/model.safetensors")
-    assert captured == {"voice": None, "language": "spanish", "weights": "/w/model.safetensors"}
+    assert captured == {"voice": None, "language": "spanish",
+                        "weights": "/w/model.safetensors",
+                        "tokenizer": None, "langs": None}
+
+
+def test_spec_tokenizer_and_langs_route_to_adapter(monkeypatch):
+    """The ko lane: 'pocket:english:weights=...:tokenizer=...:langs=ko'
+    reaches PocketSynth as the english donor config plus the ko tokenizer
+    override and an explicit served-lang list."""
+    captured = {}
+
+    class Probe:
+        def __init__(self, voice=None, language=None, weights=None,
+                     tokenizer=None, langs=None):
+            captured.update(voice=voice, language=language, weights=weights,
+                            tokenizer=tokenizer, langs=langs)
+
+    monkeypatch.setattr("ttseval.synth.pocket_adapter.PocketSynth", Probe)
+    load_synthesizer(
+        "pocket:english:weights=/w/m.safetensors"
+        ":tokenizer=/t/ko_tokenizer.json:langs=ko")
+    assert captured == {"voice": None, "language": "english",
+                        "weights": "/w/m.safetensors",
+                        "tokenizer": "/t/ko_tokenizer.json", "langs": ["ko"]}
+
+
+def _fake_english_fork(tmp_path, monkeypatch):
+    """A minimal fork checkout whose english.yaml carries the fields the
+    derived-config rewrite touches (indented tokenizer_path included)."""
+    configs = tmp_path / "pocket_tts" / "config"
+    configs.mkdir(parents=True)
+    (configs / "english.yaml").write_text(
+        "weights_path: hf://gated/repo/m.safetensors@deadbeef\n"
+        "weights_path_without_voice_cloning: hf://mirror/repo/m.safetensors@beef\n"
+        "flow_lm:\n  lookup_table:\n"
+        "    tokenizer_path: hf://mirror/repo/tokenizer.json@cafe\n"
+    )
+    monkeypatch.setenv("TTSEVAL_POCKET_FORK", str(tmp_path))
+    weights = tmp_path / "model.safetensors"
+    weights.write_bytes(b"fake")
+    tokenizer = tmp_path / "ko_tokenizer.json"
+    tokenizer.write_text("{}")
+    return weights, tokenizer
+
+
+def test_derived_config_rewrites_tokenizer_path(tmp_path, monkeypatch):
+    """tokenizer= swaps the (indented) tokenizer_path line for the local
+    file; without it the stock path survives untouched."""
+    weights, tokenizer = _fake_english_fork(tmp_path, monkeypatch)
+    out = pocket_adapter._derived_config(
+        "english", str(weights), str(tokenizer))
+    text = open(out).read()
+    assert f"tokenizer_path: {tokenizer.resolve()}" in text
+    assert "hf://mirror/repo/tokenizer.json" not in text
+    assert f"weights_path: {weights.resolve()}" in text
+    plain = pocket_adapter._derived_config("english", str(weights))
+    assert "hf://mirror/repo/tokenizer.json@cafe" in open(plain).read()
+
+
+def test_ko_langs_override_serves_korean(fake_fork, tmp_path, monkeypatch):
+    """langs=ko makes the english-donor artifact accept ko suite utterances
+    and reject the donor's own lang — the fine-tune serves the language it
+    was trained on, not the config's."""
+    weights, tokenizer = _fake_english_fork(tmp_path, monkeypatch)
+    synth = load_synthesizer(
+        f"pocket:english:weights={weights}:tokenizer={tokenizer}:langs=ko")
+    assert synth.languages == ["ko"]
+    result = synth.synth("안녕하세요", "ko")
+    assert result.sample_rate == 24000
+    with pytest.raises(ValueError, match="matching language variant"):
+        synth.synth("hello", "en")

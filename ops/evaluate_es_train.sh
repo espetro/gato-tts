@@ -10,18 +10,28 @@ cd "$(dirname "$0")/.."
 
 LANG="${2:-es}"
 export EVAL_LANG="$LANG"
+SPEC_EXTRA=""
 case "$LANG" in
   es) POCKET_LANG=spanish;;
   fr) POCKET_LANG=french;;
   de) POCKET_LANG=german;;
-  *) echo "lang $LANG not yet mapped (ko has no pocket variant)" >&2; exit 2;;
+  ko) POCKET_LANG=english
+      # Cross-language fine-tune: english.yaml donor architecture, but the
+      # text embedding was reset for the committed ko tokenizer, so the
+      # derived eval config must carry it (tokenizer=) and the artifact
+      # serves the ko suite (langs=ko). See training/pocket.py
+      # build_ko_finetune_args.
+      KO_TOKENIZER_ABS="$(cd "$(dirname "$0")/../training/assets/ko" && pwd)/ko_tokenizer.json"
+      [ -f "$KO_TOKENIZER_ABS" ] || { echo "ko tokenizer not found: $KO_TOKENIZER_ABS" >&2; exit 1; }
+      SPEC_EXTRA=":tokenizer=$KO_TOKENIZER_ABS:langs=ko";;
+  *) echo "lang $LANG not yet mapped" >&2; exit 2;;
 esac
 WEIGHTS="${1:-ops/kaggle/${LANG}_train/out/model.safetensors}"
 [ -f "$WEIGHTS" ] || { echo "weights not found: $WEIGHTS" >&2; exit 1; }
 WEIGHTS_ABS="$(cd "$(dirname "$WEIGHTS")" && pwd)/$(basename "$WEIGHTS")"
 
 # weights paths contain no colons on this machine; the spec parser splits on ':'
-SPEC="pocket:$POCKET_LANG:weights=$WEIGHTS_ABS"
+SPEC="pocket:$POCKET_LANG:weights=$WEIGHTS_ABS$SPEC_EXTRA"
 
 echo "== step 0: ear-check samples (in-run quality signal) =="
 if ls ops/kaggle/${LANG}_train/out/samples/*.wav >/dev/null 2>&1; then
@@ -63,4 +73,7 @@ echo "run dir: $RUN_DIR"
 .venv/bin/ttseval ingest-asr "$RUN_DIR" "$RUN_DIR/transcripts-qwen3-asr-0.6b.jsonl" \
   --backend qwen3-asr-0.6b --normalization-version v4
 
-echo "== done; compare against es incumbents: kitten-nano 0.1069 / kitten-pico 0.1650 / piper 0.7409 (wer/faster-whisper-small v4) =="
+case "$LANG" in
+  ko) echo "== done; ko has no incumbent rows yet — first readout sets the baseline ==";;
+  *)  echo "== done; compare against ${LANG} incumbents: kitten-nano 0.1069 / kitten-pico 0.1650 / piper 0.7409 (wer/faster-whisper-small v4) ==";;
+esac

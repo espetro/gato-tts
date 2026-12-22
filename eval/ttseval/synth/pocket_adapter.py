@@ -83,20 +83,32 @@ def _artifact_bytes(model, pocket_utils, language: str, voice: str) -> int | Non
         return None
 
 
-def _derived_config(language: str, weights: str) -> str:
+def _derived_config(language: str, weights: str, tokenizer: str | None = None) -> str:
     """Copy the fork's stock <language>.yaml with the safetensors bundle paths
-    pointing at a local fine-tuned export. Returns the derived YAML's path."""
+    pointing at a local fine-tuned export. `tokenizer` additionally rewrites
+    tokenizer_path — the cross-language case where the fine-tune reset the
+    text embedding for a different tokenizer than the donor config ships
+    (ko: english.yaml arch + the committed ko_tokenizer.json). Returns the
+    derived YAML's path."""
     fork = Path(os.environ.get("TTSEVAL_POCKET_FORK", _DEFAULT_FORK)).expanduser()
     stock = fork / "pocket_tts" / "config" / f"{language}.yaml"
     weights_abs = str(Path(weights).expanduser().resolve())
     if not Path(weights_abs).exists():
         raise RuntimeError(f"fine-tuned weights not found: {weights_abs}")
+    tokenizer_abs = None
+    if tokenizer is not None:
+        tokenizer_abs = str(Path(tokenizer).expanduser().resolve())
+        if not Path(tokenizer_abs).exists():
+            raise RuntimeError(f"fine-tuned tokenizer not found: {tokenizer_abs}")
     text = stock.read_text()
     lines = []
     for line in text.splitlines():
         if line.startswith("weights_path:") or line.startswith("weights_path_without_voice_cloning:"):
             key = line.split(":", 1)[0]
             lines.append(f"{key}: {weights_abs}")
+        elif tokenizer_abs is not None and line.lstrip().startswith("tokenizer_path:"):
+            indent = line[: len(line) - len(line.lstrip())]
+            lines.append(f"{indent}tokenizer_path: {tokenizer_abs}")
         else:
             lines.append(line)
     # Predefined voices resolve by the config file's stem (tts_model.py:1116)
@@ -117,19 +129,28 @@ class PocketSynth:
     name = "pocket"
 
     def __init__(self, voice: str | None = None, language: str = _DEFAULT_LANGUAGE,
-                 weights: str | None = None):
+                 weights: str | None = None, tokenizer: str | None = None,
+                 langs: list[str] | None = None):
         self.language = language
-        self.languages = [code for code, name in _LANG_TO_POCKET.items() if name == language]
+        self.languages = langs or [
+            code for code, name in _LANG_TO_POCKET.items() if name == language
+        ]
         self._voice = voice or _DEFAULT_VOICE
         TTSModel, pocket_utils = _import_fork()
         self._pocket_utils = pocket_utils
         if weights is not None:
             # Fine-tuned artifact lane: the stock language config with both
-            # bundle paths swapped for the local exported safetensors.
-            # download_if_necessary passes plain paths through unchanged.
-            self._config_path = _derived_config(language, weights)
+            # bundle paths swapped for the local exported safetensors, plus
+            # an optional tokenizer_path override for cross-language
+            # fine-tunes. download_if_necessary passes plain paths through.
+            self._config_path = _derived_config(language, weights, tokenizer)
             self._model = TTSModel.load_model(config=self._config_path)
         else:
+            if tokenizer is not None or langs is not None:
+                raise ValueError(
+                    "tokenizer=/langs= spec parts only apply to the weights= "
+                    "fine-tuned lane"
+                )
             self._model = TTSModel.load_model(language=self.language)
         self._state = self._model.get_state_for_audio_prompt(self._voice)
         self._artifact = _artifact_bytes(self._model, pocket_utils, self.language, self._voice)
