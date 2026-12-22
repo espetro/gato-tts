@@ -13,7 +13,7 @@ Ordered by critical path. Coordinator acts on this mechanically at every wake: d
 
 ## NEXT (blocked, in dependency order)
 
-7. **first-shard-training-es** — THE goal milestone. Needs: pilot cost model (6) + design doc (2) + teacher decision input (1). Kernel shape: es shard + chosen student config; expected dispatch shape mirrors pilot overlay packaging. When unblocked, this takes priority over everything.
+7. **first-shard-training-es** — THE goal milestone. Needs: pilot cost model (6) + design doc (2) + teacher decision input (1). Kernel shape: es shard + chosen student config; expected dispatch shape mirrors pilot overlay packaging. When unblocked, this takes priority over everything. STATE 2026-12-22: kernel ASSEMBLED (ops/kaggle/es_train/, design-doc section 7: es-finetune preset on the released Spanish weights, 3000 steps, B_eff 64) with glue extensions (build_es_finetune_args, upstream-EMA tracking, pocket safetensors export, in-run ear-check samples, encode_batch unpack fix) — not pushed, not run; coordinator owns the push after pilot cost model (6) lands.
 8. **shard-scale-up** — 320 clips is pipeline-proof scale; quality scale needs thousands. Parameter change in shardprep LIMIT + kernel repush once 7 proves the loop. KNOWN SKEW (validation.json): one es book contributes 115/320 clips — speaker-balancing cap per book needed at scale, plus duration distribution review.
 9. **ko-student-path** — decide melo-vs-qwen3 teacher for ko when 1 lands; melo fallback viability already documented (narration good, symbols void).
 10. **m1-runtime-remainder** — native inference, int8 workaround application, byte-budget tightening; runtime milestone work, parallel to training track.
