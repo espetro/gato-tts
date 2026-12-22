@@ -14,6 +14,31 @@ WEIGHTS_ABS="$(cd "$(dirname "$WEIGHTS")" && pwd)/$(basename "$WEIGHTS")"
 # weights paths contain no colons on this machine; the spec parser splits on ':'
 SPEC="pocket:spanish:weights=$WEIGHTS_ABS"
 
+echo "== step 0: ear-check samples (in-run quality signal) =="
+if ls ops/kaggle/es_train/out/samples/*.wav >/dev/null 2>&1; then
+  .venv/bin/python - <<'PYEOF'
+import json, glob, os
+try:
+    from faster_whisper import WhisperModel
+except ImportError:
+    print("faster-whisper not in venv; skipping sample transcription")
+    raise SystemExit(0)
+samples = sorted(glob.glob("ops/kaggle/es_train/out/samples/*.wav"))
+sentences_file = "ops/kaggle/es_train/out/earcheck_sentences.txt"
+refs = [l.strip() for l in open(sentences_file) if l.strip()] if os.path.exists(sentences_file) else []
+m = WhisperModel("small", device="cpu", compute_type="int8")
+for wav in samples:
+    segs, _ = m.transcribe(wav, language="es")
+    hyp = " ".join(s.text for s in segs).strip()
+    print(f"{os.path.basename(wav)}: {hyp[:110]}")
+print("references were:")
+for r in refs: print("  ref:", r[:110])
+print("(ear-check is eyeballed, not harness-scored: in-run samples use shard voices, not alba)")
+PYEOF
+else
+  echo "no samples dir in harvest (training may have died before step 500)"
+fi
+
 echo "== lane 1/2: faster-whisper-small =="
 .venv/bin/ttseval matrix --synth "$SPEC" --lang es \
   --asr faster-whisper:small --runtime kaggle-t4-finetune --hardware mac
