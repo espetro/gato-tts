@@ -189,12 +189,13 @@ LANG_SPECS: dict[str, LangSpec] = {
         # upstream's own finetune_language.yaml recipe donors English. The
         # preset overrides the lookup-table tokenizer to the embedded ko
         # tokenizer and resets the text embedding.
-        # Execution-unproven on this recipe (design doc section 4): the
-        # kresnik aligner's hangul coverage is verified statically against
-        # the vocab and the zeroth transcript inventory, never executed;
-        # reset_text_embedding + start_from_pretrained is pinned in
-        # training/tests/test_pocket_glue.py against the fork dataclasses
-        # and builders.py source, never run end to end.
+        # Both novel behaviors are now CPU-proven
+        # (docs/research/2026-12-22-ko-train-cpu-proof.md,
+        # training/tests/test_ko_cpu_proof.py): build_models ran the real
+        # reset path end to end, and the kresnik aligner produced word
+        # boundaries on real zeroth clips. What remains unproven is the
+        # kernel run itself: CUDA path, dataloader scale, and training
+        # dynamics on zeroth audio.
         model_config_yaml="pocket_tts/config/english.yaml",
         train_preset="ko-finetune",
         config_note="cross-language: english.yaml donor + embedded ko "
