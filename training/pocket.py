@@ -168,7 +168,15 @@ def build_train_args(
     )
 
 
-def build_es_finetune_args(
+FINETUNE_LANG_CONFIGS = {
+    "es": "pocket_tts/config/spanish.yaml",
+    "fr": "pocket_tts/config/french.yaml",
+    "de": "pocket_tts/config/german.yaml",
+}
+
+
+def build_lang_finetune_args(
+    lang: str,
     modules: SimpleNamespace,
     manifest: str,
     sample_sentences: list[str],
@@ -216,7 +224,7 @@ def build_es_finetune_args(
             warmup_steps=100,  # finetune.yaml:26 is 1000; design-doc shortening
             type="muon",  # args.py:68-73, upstream default and quality recipe
         ),
-        model_config="pocket_tts/config/spanish.yaml",
+        model_config=FINETUNE_LANG_CONFIGS[lang],
         model_overrides={},
         start_from_pretrained=True,  # args.py:155-158; builders.py:199-220
         reset_text_embedding=False,  # args.py:162-165; released es tokenizer
@@ -236,6 +244,30 @@ def build_es_finetune_args(
         ckpt_freq=500,  # design doc section 7 (glue loop uses --ckpt-every)
         num_ckpt_keep=3,  # design doc section 7 (glue loop uses --keep)
         run_dir=Path(run_dir),
+    )
+
+
+def build_es_finetune_args(
+    modules: SimpleNamespace,
+    manifest: str,
+    sample_sentences: list[str],
+    run_dir: str | Path,
+    steps: int = 3000,
+    batch_size: int = 8,
+    grad_accum_steps: int = 8,
+    seed: int = 0,
+) -> object:
+    """Backward-compatible Spanish wrapper around build_lang_finetune_args."""
+    return build_lang_finetune_args(
+        "es",
+        modules,
+        manifest,
+        sample_sentences=sample_sentences,
+        run_dir=run_dir,
+        steps=steps,
+        batch_size=batch_size,
+        grad_accum_steps=grad_accum_steps,
+        seed=seed,
     )
 
 

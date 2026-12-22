@@ -101,7 +101,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--lr", type=float, default=3e-4)
     parser.add_argument(
         "--train-preset",
-        choices=["pilot", "es-finetune"],
+        choices=["pilot", "es-finetune", "fr-finetune", "de-finetune"],
         default="pilot",
         help="pilot: venue measurement args (training/pocket.py build_train_args). "
         "es-finetune: first-shard es fine-tune (build_es_finetune_args); --lr is "
@@ -300,10 +300,16 @@ def resolve_backend(
 
     fork = fork_glue.resolve_fork(args.fork_path)
     modules = fork_glue.load_fork_modules(fork)
-    if args.train_preset == "es-finetune":
+    if args.train_preset.endswith("-finetune"):
+        finetune_lang = args.train_preset[: -len("-finetune")]
+        if finetune_lang not in fork_glue.FINETUNE_LANG_CONFIGS:
+            raise RuntimeError(
+                f"no finetune preset for language {finetune_lang!r}: "
+                f"supported: {sorted(fork_glue.FINETUNE_LANG_CONFIGS)}"
+            )
         if not args.sample_sentences_file:
             raise RuntimeError(
-                "es-finetune preset requires --sample-sentences-file "
+                f"{args.train_preset} preset requires --sample-sentences-file "
                 "(the in-run ear-check utterances)"
             )
         sentences = [
@@ -311,7 +317,8 @@ def resolve_backend(
             for line in Path(args.sample_sentences_file).read_text().splitlines()
             if line.strip()
         ]
-        train_args = fork_glue.build_es_finetune_args(
+        train_args = fork_glue.build_lang_finetune_args(
+            finetune_lang,
             modules,
             args.manifest,
             sample_sentences=sentences,

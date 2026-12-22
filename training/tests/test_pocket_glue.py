@@ -259,3 +259,31 @@ def test_pocket_backend_interface_covers_pilot_calls():
     called = sorted(set(re.findall(r"backend\.(\w+)\(", pilot_src)))
     missing = [name for name in called if not callable(getattr(pocket.PocketBackend, name, None))]
     assert not missing, f"PocketBackend missing methods pilot.py calls: {missing}"
+
+
+def test_build_lang_finetune_args_fr_de_configs(tmp_path):
+    """The fr/de presets differ from es only in model_config — same-language
+    fine-tunes of the released French/German weights, same recipe."""
+    overlay = _overlay_dir(tmp_path)
+    code = (
+        "import sys; sys.path.insert(0, %r);"
+        "import training.pocket as glue;"
+        "modules = glue.load_fork_modules(glue.resolve_fork(%r));"
+        "fr = glue.build_lang_finetune_args('fr', modules, '/tmp/m.jsonl',"
+        " sample_sentences=['Une phrase.'], run_dir='/tmp/frrun');"
+        "de = glue.build_lang_finetune_args('de', modules, '/tmp/m.jsonl',"
+        " sample_sentences=['Ein Satz.'], run_dir='/tmp/derun');"
+        "assert fr.model_config == 'pocket_tts/config/french.yaml';"
+        "assert de.model_config == 'pocket_tts/config/german.yaml';"
+        "assert fr.start_from_pretrained is True and fr.reset_text_embedding is False;"
+        "assert de.optim.lr == 2e-5 and fr.stats_ema_steps == 0;"
+        "assert sorted(glue.FINETUNE_LANG_CONFIGS) == ['de', 'es', 'fr'];"
+        "print('fr/de finetune args wiring ok')"
+    ) % (str(overlay), str(overlay))
+    import subprocess
+
+    result = subprocess.run(
+        [sys.executable, "-c", code], capture_output=True, text=True, timeout=300,
+    )
+    assert result.returncode == 0, result.stderr
+    assert "fr/de finetune args wiring ok" in result.stdout
