@@ -50,7 +50,7 @@ def read_module_sources() -> dict[str, str]:
 def metadata_dict() -> dict:
     return {
         "id": KERNEL_ID,
-        "title": "tiny-tts es first-shard training (assembled, do not edit by hand)",
+        "title": "tiny-tts es train",  # slug must exactly resolve to the metadata id or first-creation 400s
         "code_file": "kernel.py",
         "language": "python",
         "kernel_type": "script",
