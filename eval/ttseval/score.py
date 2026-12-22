@@ -57,6 +57,19 @@ def _normalize_v4(text: str, lang: str) -> str:
         from ttseval.en_normalize_v4 import normalize_english_v4
 
         return normalize_english_v4(text)
+    # Per-language modules (each versioned on its own, v1 first) live under the v4 epoch.
+    if lang == "es":
+        from ttseval.es_normalize_v1 import normalize as _es
+
+        return _es(text)
+    if lang == "fr":
+        from ttseval.fr_normalize_v1 import normalize as _fr
+
+        return _fr(text)
+    if lang == "de":
+        from ttseval.de_normalize_v1 import normalize as _de
+
+        return _de(text)
     return _normalize_v1(text, lang)
 
 
