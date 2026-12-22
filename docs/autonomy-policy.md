@@ -72,6 +72,7 @@ rule 1.
 
 - The coordinating chat dispatches Orca workers for unit work, waits on worker_done
   or coordinate timer mail, never busy-polls.
+- Test/compile starvation is real on this machine: 4 concurrent workers each running full-suite pytest pushed load average past 20 and one worker's run accumulated 9s CPU in 20min wall, mimicking a hang (2026-12-22, kimi train-kernel task). Worker specs must direct heavy test/compile runs through `coordinate run` (or at minimum `flock /tmp/tsc.lock`) and workers must treat a near-zero-CPU-rate "hang" as starvation evidence first: check `ps` for competing test runs and retry once load clears before suspecting test code.
 - Workers write reports to `/tmp` or `docs/`, send worker_done with evidence paths.
 - Watchdog: a coordinate timer job re-armed at each wake; if it fires with no worker
   activity in progress, the coordinator audits state and either continues the DAG or
