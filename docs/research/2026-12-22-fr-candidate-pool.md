@@ -88,6 +88,8 @@ Options, in the order I would try them:
 2. Make the multiplier adaptive on the measured valid fraction, that is probe until 8x the needed *valid* clips are in hand rather than 8x the candidates. This is the correct fix and it generalizes to any corpus.
 3. Keep 8x and accept a higher risk of the relaxed-cap fallback firing, with `balance_cap_relaxed` recorded in the provenance. This is the cheapest option and the worst one for balance, because the fallback exists precisely to break the cap that this task is trying to enforce.
 
+Option 2 is what landed: `training/shardprep.py` now has a fraction-aware pool mode that probes candidates until 8x the target in *valid* clips is in hand or the corpus stream is exhausted, whichever comes first, and records which of the two happened. The scale-up builds (8000 clips) use it; the 320-clip proof path keeps the legacy pool so the harvested proof shards still reproduce. See the plan doc section "The candidate pool: fraction-aware probing".
+
 ## Balance-cap feasibility under the 10% cap at 8000 clips
 
 The cap is `floor(limit * 0.10)` = 800 clips per group, and `balance_groups` creates one group per speaker plus one group per MLS book, so the cap applies on both axes.

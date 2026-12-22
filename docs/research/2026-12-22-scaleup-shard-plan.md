@@ -26,15 +26,35 @@ Clip counts and durations come from the committed proof manifests (`ops/kaggle/s
 
 | language | clips | mean clip | audio hours | corpus (opus tarball) | corpus candidates | builder | duration-valid pool | shard share of the valid pool |
 |---|---|---|---|---|---|---|---|---|
-| es | 8000 | 11.00 s | 24.4 h | `mls_spanish_opus.tar.gz`, 14.66 GB | 225494 (measured) | streaming | not measured, of the 225494 candidates | about 3.5% of the candidates |
-| fr | 8000 | 11.03 s | 24.5 h | `mls_french_opus.tar.gz`, 17.05 GB | not measured | streaming | not measured | about 3.5% (same corpus size class) |
+| es | 8000 | 11.00 s | 24.4 h | `mls_spanish_opus.tar.gz`, 14.66 GB | 225494 (measured) | streaming | about 43000 to 48000 clips (estimated, 21.2% valid fraction) | about 17% of the valid pool |
+| fr | 8000 | 11.03 s | 24.5 h | `mls_french_opus.tar.gz`, 17.05 GB | 263055 (measured) | streaming | about 46000 clips (estimated, 42000 to 51000) | about 17% of the valid pool |
 | de | 8000 | 10.99 s | 24.4 h | `mls_german_opus.tar.gz`, 29 GB | 476805 audio members (measured) | reservoir | 90144 clips (measured) | 8.9% of the valid pool |
 
-The Spanish candidate count (225494 transcript-audio pairs) is measured, from the proof run's own log (`ops/kaggle/es_train/out/bootstrap.log`, "indexed 225494 transcript-audio pairs"). The German numbers are measured, from the reservoir provenance sidecar (`ops/kaggle/shard_kernel/out-de/shard/shard_manifest.provenance.json`: `audio_members` 476805, `valid_count` 90144).
+The Spanish candidate count (225494 transcript-audio pairs) is measured, from the proof run's own log (`ops/kaggle/es_train/out/bootstrap.log`, "indexed 225494 transcript-audio pairs"). The French candidate count (263055) is measured the same way, from the French proof run's log (`ops/kaggle/shard_kernel/out-fr/tiny-tts-shard-build-fr.log`, "indexed 263055 transcript-audio pairs"). The German numbers are measured, from the reservoir provenance sidecar (`ops/kaggle/shard_kernel/out-de/shard/shard_manifest.provenance.json`: `audio_members` 476805, `valid_count` 90144).
+
+The Spanish and French duration-valid pools are estimated, not measured. The estimate and its method are in `docs/research/2026-12-22-fr-candidate-pool.md`: byte-range probes of the corpus heads give a valid fraction of 21.2% (es) and 19.2% (fr), and extrapolating against the German ground truth gives 43000 to 48000 and 42000 to 51000 valid clips respectively. The structural reason is the same in every language: every MLS segment is 10 to 20 s by construction, so the `[1 s, 12 s]` eligibility window admits only the 10 to 12 s tail, about a fifth of the corpus.
 
 Why the same clip count for three languages: the mean clip durations differ by 0.3%, so equal clip counts are equal hours, and the three runs then differ only in corpus and builder. The count is still per language (`LangSpec.scaleup_clip_count`), because German's usable corpus is genuinely thinner: the 12 s duration bound rejects about half of it (German utterances run 10-16 s), so its duration-valid pool is 90144 clips, about 275 h. An 8000-clip German shard is 8.9% of that pool, which is the number to watch, not the nominal "2.0k h" corpus.
 
-The French candidate count is not measured (no French build log is committed). It is expected to be in the same class as Spanish; the scale-up run will report it in the shard provenance sidecar, and a much smaller French pool would show up as a `balance_cap_relaxed` flag or a build failure rather than as a silent short shard.
+The French pool is now measured, and it is tighter than the plan assumed. Three consequences.
+
+First, the shard share. The French shard is 3.0% of the candidates (8000 of 263055) but about 17% of the usable valid pool (8000 of about 46000), against 8.9% for German. The scrap rate is the number to watch, not the nominal corpus size: the French shard will consume one sixth of everything usable in the corpus.
+
+Second, the speaker axis is the binding constraint, not the pool size. A 10% cap on an 8000-clip shard is 800 clips per group, and a group needs 800 valid clips, which is 17.7 corpus hours at the German rate of 45.2 valid clips per hour. The shard therefore needs at least 10 speakers holding 17.7 h each and at least 10 books holding 17.7 h each. The LibriVox API (whose reader ids and book ids match the MLS speaker and book ids exactly) puts 12 French readers above 17.7 h and 21 French books above it, so the shard is feasible with little margin, and the cap will bind on the top 10 to 12 speakers. A French shard will be far less speaker-diverse than a German one, and the 320-clip French proof shard already shows it: 36% of its clips on one speaker.
+
+Third, the builder had to change, which is the subject of the next section.
+
+## The candidate pool: fraction-aware probing
+
+The streaming builder probes a candidate pool before it balances, because the cap can only remove clips. Until now the pool was `limit * POOL_MULTIPLIER` candidates, 8 times the shard. That reads like an 8x margin but it is a margin on candidates, and only about 19% of the MLS candidates are usable (every segment is 10 to 20 s by construction, so the `[1 s, 12 s]` window admits the 10 to 12 s tail only). At the 8000-clip scale the pool held 64000 candidates, about 12200 valid clips: a 1.5x margin on the target, not 8x. The selector would have had to take 66% of every valid clip the probe saw, under a hard 800-clip cap, and the cap binds precisely because French has few enough speakers to fill the groups.
+
+The probe is now fraction-aware. `training/shardprep.py` probes candidates until `limit * POOL_MULTIPLIER` VALID clips are in hand, or until the corpus stream is exhausted, whichever comes first. The exhausted case is the normal case for MLS: French holds about 46000 valid clips in total and Spanish about 43000 to 48000, so an 64000-clip target is unreachable in both. The build then proceeds with what the corpus actually has, and the shortfall is recorded in the provenance sidecar (`pool_exhausted`, `pool_shortfall`, `valid_clips_found`, `valid_target`) and printed as a warning on the progress stream. It does not loop and it does not fail.
+
+Two things follow. The probe now walks the whole corpus instead of 64000 candidates, which is the honest cost of the semantics: the builder cannot know the corpus is exhausted without reading it to the end. And the probe set is the whole corpus, spread over every book, which is what the balanced selector needs to spread the shard over the corpus rather than over the head of the tar order.
+
+The 320-clip proof path keeps the legacy pool. The fraction-aware pool changes which candidates are probed, so the proof shards already harvested (es, fr, de, ko) would not reproduce; `training/tests/test_shardprep_pool.py` pins the proof-size build to the manifest digest of the pre-change implementation.
+
+German is unaffected by construction: `should_use_reservoir` routes it to the reservoir builder, which streams the whole corpus anyway and keeps `limit * RESERVOIR_OVERSAMPLE` clips that already passed the duration filter, so its oversample has always been a margin on valid clips. Korean is unaffected in practice: its shard is 320 clips, below the size at which the fraction-aware pool engages, and its corpus is far richer in short clips than MLS (22720 Zeroth-Korean candidates over 51.6 h, about 8.2 s per utterance against 15 s for an MLS segment, so the `[1 s, 12 s]` window admits much more of it; the exact fraction is not measured).
 
 ## Build-time budget
 
@@ -44,13 +64,13 @@ Bandwidth: the plan uses 18 MB/s, the conservative figure. The es proof run actu
 |---|---|---|---|---|
 | corpus download / stream | 815 s | 947 s | 1611 s | corpus size at 18 MB/s (de is a stream, not a download) |
 | index pass | 103 s | 120 s | in the stream | measured (es) |
-| balanced probe pass | about 250 s | about 280 s | in the stream | one extra archive walk plus 64000 duration probes |
+| balanced probe pass | about 880 s | about 1030 s | in the stream | one extra archive walk plus a duration probe of every candidate (225494 es, 263055 fr) in fraction-aware mode, at the measured 3.9 ms per probe |
 | extract pass | about 110 s | about 130 s | in the stream | one extra archive walk (the balanced builder walks the archive three times: index, probe, extract) |
-| shard build total | about 1280 s | about 1480 s | about 1730 s | sum of the above |
+| shard build total | about 1910 s | about 2230 s | about 1730 s | sum of the above |
 | opus to flac transcode | 390 s | 390 s | 390 s | measured 0.049 s/clip (15.6 s for 320 clips) |
 | CTC alignment | 3225 s | 3225 s | 3225 s | measured 0.403 s/clip (129 s for 320 clips) |
 | training (10000 steps) | 10900 s | 10900 s | 10900 s | measured 1.09 s/step median at batch 8 x accum 8, fp16, T4 |
-| session total | about 4.4 h | about 4.5 h | about 4.5 h | against a 12 h session cap |
+| session total | about 4.6 h | about 4.7 h | about 4.5 h | against a 12 h session cap |
 
 Two things drive the shape of this table.
 
@@ -92,14 +112,14 @@ What changes with the size: the absolute per-group count scales linearly (32 to 
 
 The reservoir oversample interacts with the cap and scales with it too: the reservoir keeps 4x the shard so the cap has material to spend (32000 clips for an 8000-clip shard). For German that is 35% of the whole duration-valid pool, so the German scale-up shard is a rebalanced subset of a large uniform sample rather than a small one. The uniformity argument in `docs/research/2026-12-22-shard-reservoir-de.md` still holds (the text and the acoustics are the corpus's), but the German shard's group composition is deliberately rebalanced, and the sidecar's `max_speaker_clips`, `max_book_clips` and `balance_cap_relaxed` are the evidence to read after the run.
 
-For es/fr the streaming builder probes `limit * POOL_MULTIPLIER` (8x) candidates before it balances, so the scale-up probes 64000 of the 225494 Spanish candidates and then balances inside the duration-eligible subset.
+For es/fr the streaming builder probes a candidate pool before it balances. At the scale-up size the pool is fraction-aware: the probe reads candidates until 64000 VALID clips are in hand or the corpus is exhausted, whichever comes first. For Spanish the corpus runs out first (about 43000 to 48000 valid clips out of 225494 candidates), for French as well (about 46000 out of 263055), so both scale-up builds probe the whole corpus and then balance inside the duration-eligible subset. The proof-size builds (320 clips) keep the legacy 8x candidate pool, so the harvested proof shards still reproduce.
 
 ## Provenance choices
 
 - Corpus, license (CC-BY-4.0), URL and seed (0) are unchanged from the proof. The shard is reproducible from the corpus bytes and the seed, exactly as the proof shard was.
 - The builder is not a knob in the kernel: the embedded `training/shardprep.py` resolves it at run time through `should_use_reservoir` (corpus size against the kernel disk). The kernel logs the resolved builder in the `shard_spec` marker and writes it into the run record. This is the same decision point the shard-build kernel uses, and it means a pushed kernel cannot disagree with the module it carries.
 - Consequence for German: the de proof kernel previously hard-coded the download builder, which cannot work there (29 GB does not fit the 21 GB disk). It now resolves to the reservoir builder, so the German proof kernel is runnable for the first time. This is the one behavior change in the proof artifacts; es/fr/ko change only in comments and in the extra run-record fields.
-- The scale-up shard is NOT the proof shard plus more. The reservoir's sample depends on its capacity, so an 8000-clip reservoir sample and the 320-clip proof sample are different draws, and the streaming builder's pool is 8x the limit instead of 8x 320. The scale-up shard is a new artifact with its own manifest and its own provenance sidecar; the proof shards stay where they are.
+- The scale-up shard is NOT the proof shard plus more. The reservoir's sample depends on its capacity, so an 8000-clip reservoir sample and the 320-clip proof sample are different draws, and the streaming builder's pool is the whole corpus at the scale-up size instead of 8x 320 candidates. The scale-up shard is a new artifact with its own manifest and its own provenance sidecar; the proof shards stay where they are.
 - The manifest schema is unchanged (`path`, `duration`, `transcript`, `speaker`). The scale-up manifests will carry the `speaker` field even where the committed es/fr proof manifests do not: those two were built before the field existed.
 - The shard's provenance sidecar (`shard_manifest.provenance.json`) now travels with the run, so the corpus, license, seed, clip count, builder, and the balance numbers are collectable from the Kaggle output.
 - Nothing audio is committed. At 8000 clips the manifest is about 1.9 MB (240 bytes per row, measured on the proof manifests) and the audio is 387 MB per language. The manifest is the artifact to commit after a run, if at all; the audio is not.
