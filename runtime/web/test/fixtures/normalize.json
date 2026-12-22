@@ -1,0 +1,158 @@
+[
+{
+"text": "The order total is 1,247 items at 38.5 units each.",
+"norm": "The order total is one thousand, two hundred and forty-seven items at thirty-eight point five units each."
+},
+{
+"text": "Pi is approximately 3.14159, not 3.15149.",
+"norm": "Pi is approximately three point one four one five nine, not three point one five one four nine."
+},
+{
+"text": "The population grew from 2,403,118 to 2,511,006 in one decade.",
+"norm": "The population grew from two million, four hundred and three thousand, one hundred and eighteen to two million, five hundred and eleven thousand and six inches one decade."
+},
+{
+"text": "The meeting is on March 3rd, 2027 at 9:45 AM.",
+"norm": "The meeting is on March third, twenty twenty-seven at nine forty-five AM."
+},
+{
+"text": "She was born on 12/25/1999 and moved here on January 1st, 2020.",
+"norm": "She was born on December twenty-fifth, nineteen ninety-nine and moved here on January first, twenty twenty."
+},
+{
+"text": "The invoice is $1,099.99, payable in euros at 1,023.40 or in yen.",
+"norm": "The invoice is one thousand and ninety-nine dollars and ninety-nine cents, payable in euros at one thousand and twenty-three point four zero or in yen."
+},
+{
+"text": "He finished 1st, she came 2nd, and they tied for 3rd and 4th place.",
+"norm": "He finished first, she came second, and they tied for third and fourth place."
+},
+{
+"text": "Download it from https://example.com/files/report-2026.pdf before Friday.",
+"norm": "Download it from link before Friday."
+},
+{
+"text": "Write to dr.martinez-lopez@research-institute.org for the dataset.",
+"norm": "Write to email address for the dataset."
+},
+{
+"text": "Call +1 (415) 555-0132 or extension 4407 during office hours.",
+"norm": "Call plus one, four one five, five five five, zero one three two or extension four thousand, four hundred and seven during office hours."
+},
+{
+"text": "Dr. Smith met Prof. Lee on St. Louis Ave. at approximately 5 p.m.",
+"norm": "Doctor Smith met Professor Lee on Saint Louis Avenue at approximately five PM."
+},
+{
+"text": "The FBI, CIA and NASA each issued statements, but the NSA did not.",
+"norm": "The FBI, CIA and NASA each issued statements, but the NSA did not."
+},
+{
+"text": "She read the book he had read aloud. I live where they used to live.",
+"norm": "She read the book he had read aloud. I live where they used to live."
+},
+{
+"text": "The wind will wind the clock. Tears fell as she mended the tears in the fabric.",
+"norm": "The wind will wind the clock. Tears fell as she mended the tears in the fabric."
+},
+{
+"text": "Saoirse Ronan and Chiwetel Ejiofor visited Nguyen's bakery in Albuquerque.",
+"norm": "Saoirse Ronan and Chiwetel Ejiofor visited Nguyen's bakery in Albuquerque."
+},
+{
+"text": "President Zelensky met Prime Minister Katarzyna in Reykjavik yesterday.",
+"norm": "President Zelensky met Prime Minister Katarzyna in Reykjavik yesterday."
+},
+{
+"text": "The committee convened at dawn. By nine o'clock, seventeen witnesses had testified, and the evidence presented spanned nearly four decades of public records. The chairperson, visibly tired, called for a recess. Outside, reporters waited in the rain, microphones ready, cameras pointed at the courthouse steps. Nobody expected a verdict before the end of the week. The defense attorney, however, seemed unusually confident, and that confidence unsettled even the most seasoned observers in the gallery.",
+"norm": "The committee convened at dawn. By nine o'clock, seventeen witnesses had testified, and the evidence presented spanned nearly four decades of public records. The chairperson, visibly tired, called for a recess. Outside, reporters waited in the rain, microphones ready, cameras pointed at the courthouse steps. Nobody expected a verdict before the end of the week. The defense attorney, however, seemed unusually confident, and that confidence unsettled even the most seasoned observers in the gallery."
+},
+{
+"text": "First, measure two cups of flour and sift it into a large bowl. Second, add a teaspoon of baking soda, half a teaspoon of salt, and a pinch of nutmeg. Third, cream the butter and sugar in a separate bowl until the mixture turns pale and fluffy, which usually takes about four minutes. Fourth, beat in the eggs one at a time. Fifth, fold the dry ingredients into the wet mixture, alternating with splashes of buttermilk. Finally, bake at three hundred fifty degrees for twenty-five minutes, and let the cake cool completely before frosting it.",
+"norm": "First, measure two cups of flour and sift it into a large bowl. Second, add a teaspoon of baking soda, half a teaspoon of salt, and a pinch of nutmeg. Third, cream the butter and sugar in a separate bowl until the mixture turns pale and fluffy, which usually takes about four minutes. Fourth, beat in the eggs one at a time. Fifth, fold the dry ingredients into the wet mixture, alternating with splashes of buttermilk. Finally, bake at three hundred fifty degrees for twenty-five minutes, and let the cake cool completely before frosting it."
+},
+{
+"text": "Wait... you're serious? No, no, no! That's exactly what he said: \"perhaps.\" Well, perhaps is not a yes.",
+"norm": "Wait... you're serious? No, no, no! That's exactly what he said, \"perhaps.\" Well, perhaps is not a yes."
+},
+{
+"text": "The restaurant is called Maison de la Rue, and their rendang curry is excellent.",
+"norm": "The restaurant is called Maison de la Rue, and their rendang curry is excellent."
+},
+{
+"text": "It cost $5.99 at the store.",
+"norm": "It cost five dollars and ninety-nine cents at the store."
+},
+{
+"text": "Dr. Smith lives on St. Paul St.",
+"norm": "Doctor Smith lives on Saint Paul Street."
+},
+{
+"text": "The meeting is at 3:45pm on 2026-10-13.",
+"norm": "The meeting is at three forty-five PM on October thirteenth, twenty twenty-six."
+},
+{
+"text": "NASA's budget rose 12% to $24.5B.",
+"norm": "NASA's budget rose twelve percent to twenty-four point five billion dollars."
+},
+{
+"text": "Chapter IV, section 3b.",
+"norm": "Chapter four, section 3b."
+},
+{
+"text": "Call 555-0123 ext. 42.",
+"norm": "Call five five five, zero one two, three extension forty-two."
+},
+{
+"text": "He ran 5km in 22min.",
+"norm": "He ran five kilometres in twenty-two minutes."
+},
+{
+"text": "The temperature is -3°C today.",
+"norm": "The temperature is minus three degrees Celsius today."
+},
+{
+"text": "e.g. apples, i.e. fruit, etc.",
+"norm": "for example, apples, that is, fruit, etcetera"
+},
+{
+"text": "She owns 1,234 books & 7 cats.",
+"norm": "She owns one thousand, two hundred and thirty-four books and seven cats."
+},
+{
+"text": "Flight AA1234 departs from JFK at 07:05.",
+"norm": "Flight AA1234 departs from JFK at seven oh five."
+},
+{
+"text": "Version 2.0.1 fixes 3/4 of the bugs.",
+"norm": "Version two point zero point one fixes three quarters of the bugs."
+},
+{
+"text": "Revenue grew 150% to $1.2B in Q3 2025.",
+"norm": "Revenue grew one hundred and fifty percent to one point two billion dollars in Q3 twenty twenty-five."
+},
+{
+"text": "Mix 250ml water with 1.5kg flour at 180°C.",
+"norm": "Mix two hundred and fifty millilitres water with one point five kilograms flour at one hundred and eighty degrees Celsius."
+},
+{
+"text": "Visit https://example.com or email a@b.com.",
+"norm": "Visit link or email email address."
+},
+{
+"text": "The 3rd of May, 1999 — see pages 10-15.",
+"norm": "The third of May, nineteen ninety-nine - see pages ten to fifteen."
+},
+{
+"text": "Hello, in the morning, 9am sharp.",
+"norm": "Hello, in the morning, nine AM sharp."
+},
+{
+"text": "It was 3:00 PM. Then 14:30 yesterday.",
+"norm": "It was three PM. Then fourteen thirty yesterday."
+},
+{
+"text": "Pay $3M by 12/31/99, or 1/2 of $1,000.50.",
+"norm": "Pay three million dollars by December thirty-first, nineteen ninety-nine, or a half of one thousand dollars and fifty cents."
+}
+]
