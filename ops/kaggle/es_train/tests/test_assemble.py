@@ -14,6 +14,7 @@ import ast
 import importlib.util
 import json
 import sys
+import types
 from pathlib import Path
 
 import pytest
@@ -130,6 +131,38 @@ def test_earcheck_sentences_come_from_hardtext_suite(lang):
     for sentence in expected:
         assert json.dumps(sentence, ensure_ascii=False) in kernel
     assert "EARCHECK_SENTENCES" in kernel
+
+
+@pytest.mark.parametrize("relaxed", [True, False, None])
+@pytest.mark.parametrize("lang", LANGS)
+def test_shard_ready_marker_reports_balance_cap_relaxed(lang, relaxed, tmp_path,
+                                                        monkeypatch):
+    """Run the rendered build_shard with a stub builder and read its marker."""
+    def build(spec, workdir, **kwargs):
+        manifest = workdir / "shard_manifest.jsonl"
+        manifest.write_text('{"duration": 2.0}\n')
+        extra = {} if relaxed is None else {"balance_cap_relaxed": relaxed}
+        (workdir / "shard_manifest.provenance.json").write_text(json.dumps(extra))
+        return {"manifest": str(manifest), "clips": 1, "spec": "stub"}
+
+    stub = types.ModuleType("training.shardprep")
+    stub.build_shard_reservoir = stub.build_shard_streaming = build
+    stub.should_use_reservoir = lambda spec: False
+    stub.get_spec = lambda *a: types.SimpleNamespace(
+        corpus_name=lambda: "stub", license="x", url="x")
+    monkeypatch.setitem(sys.modules, "training.shardprep", stub)
+    monkeypatch.setattr(sys, "path", list(sys.path))
+
+    tree = ast.parse(assemble.kernel_source(lang))
+    function = next(n for n in tree.body
+                    if isinstance(n, ast.FunctionDef) and n.name == "build_shard")
+    marks = {}
+    namespace = {"sys": sys, "json": json, "Path": Path, "SHARD_DIR": tmp_path,
+                 "FORK_DIR": tmp_path, "SHARD_BUILDER": None,
+                 "mark": lambda step, **fields: marks.setdefault(step, fields)}
+    exec(compile(ast.Module([function], []), "kernel", "exec"), namespace)
+    namespace["build_shard"]()
+    assert marks["shard_ready"]["balance_cap_relaxed"] is relaxed
 
 
 def test_ko_transcode_is_noop_for_flac():
