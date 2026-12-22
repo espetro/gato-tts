@@ -50,6 +50,11 @@ def main(argv: list[str] | None = None) -> int:
     p_rescore.add_argument("run_dir", help="run directory containing run.json and manifest.jsonl")
     p_rescore.add_argument("--normalization-version", required=True)
 
+    p_transcribe = sub.add_parser("transcribe", help="transcribe a run's stored audio for ingest-asr")
+    p_transcribe.add_argument("run_dir", help="run directory containing manifest.jsonl and audio/")
+    p_transcribe.add_argument("--asr", required=True, help="ASR backend, e.g. qwen3:0.6b")
+    p_transcribe.add_argument("--out", help="default RUN_DIR/transcripts-BACKEND.jsonl")
+
     p_ingest = sub.add_parser("ingest-asr", help="score externally produced transcripts (e.g. remote ASR lane) into the db")
     p_ingest.add_argument("run_dir", help="run directory containing run.json and manifest.jsonl")
     p_ingest.add_argument("transcripts", help="transcripts.jsonl mapping utterance_id to hypothesis")
@@ -134,6 +139,15 @@ def main(argv: list[str] | None = None) -> int:
         for lang, metrics in summary["languages"].items():
             for metric, agg in metrics.items():
                 print(f"{lang} {metric}: {agg['mean']:.4f} (n={agg['n']}, max={agg['max']:.4f})")
+        return 0
+
+    if args.command == "transcribe":
+        from pathlib import Path
+
+        from ttseval.transcribe import transcribe_run
+
+        out, count = transcribe_run(Path(args.run_dir), args.asr, Path(args.out) if args.out else None)
+        print(f"transcripts: {out} ({count} utterances)")
         return 0
 
     if args.command == "ingest-asr":
