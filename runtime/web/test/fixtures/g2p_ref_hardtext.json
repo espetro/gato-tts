@@ -1,0 +1,278 @@
+[
+ {
+  "id": "en-numbers-001",
+  "text": "The order total is 1,247 items at 38.5 units each.",
+  "norm": "The order total is one thousand, two hundred and forty-seven items at thirty-eight point five units each.",
+  "chunks": [
+   "ði ˈɔɹdəɹ tˈOTᵊl ɪz wˈʌn θˈWzᵊnd, tˈu hˈʌndɹəd ænd fˌɔɹTisˈɛvən ˈITəmz æt θˈɜɹTiAt pˈYnt fˈIv jˈunəts ˈiʧ."
+  ],
+  "fallback": [],
+  "skipped": [],
+  "dropped": []
+ },
+ {
+  "id": "en-numbers-002",
+  "text": "Pi is approximately 3.14159, not 3.15149.",
+  "norm": "Pi is approximately three point one four one five nine, not three point one five one four nine.",
+  "chunks": [
+   "pˈI ɪz əpɹˈɑksəmətli θɹˈi pˈYnt wˈʌn fˈɔɹ wˈʌn fˈIv nˈIn, nˌɑt θɹˈi pˈYnt wˈʌn fˈIv wˈʌn fˈɔɹ nˈIn."
+  ],
+  "fallback": [],
+  "skipped": [],
+  "dropped": []
+ },
+ {
+  "id": "en-numbers-003",
+  "text": "The population grew from 2,403,118 to 2,511,006 in one decade.",
+  "norm": "The population grew from two million, four hundred and three thousand, one hundred and eighteen to two million, five hundred and eleven thousand and six inches one decade.",
+  "chunks": [
+   "ðə pˌɑpjəlˈAʃən ɡɹˈu fɹʌm tˈu mˈɪljᵊn, fˈɔɹ hˈʌndɹəd ænd θɹˈi θˈWzᵊnd, wˈʌn hˈʌndɹəd ænd ˌAtˈin tə tˈu mˈɪljᵊn, fˈIv hˈʌndɹəd ænd əlˈɛvᵊn θˈWzᵊnd ænd sˈɪks ˈɪnʧᵻz wˈʌn dˈɛkˌAd."
+  ],
+  "fallback": [],
+  "skipped": [],
+  "dropped": []
+ },
+ {
+  "id": "en-dates-001",
+  "text": "The meeting is on March 3rd, 2027 at 9:45 AM.",
+  "norm": "The meeting is on March third, twenty twenty-seven at nine forty-five AM.",
+  "chunks": [
+   "ðə mˈiTɪŋ ɪz ˌɔn mˈɑɹʧ θˈɜɹd, twˈɛnti twˈɛntisˌɛvən æt nˈIn fˌɔɹTifˈIv ˌAˈɛm."
+  ],
+  "fallback": [],
+  "skipped": [],
+  "dropped": []
+ },
+ {
+  "id": "en-dates-002",
+  "text": "She was born on 12/25/1999 and moved here on January 1st, 2020.",
+  "norm": "She was born on December twenty-fifth, nineteen ninety-nine and moved here on January first, twenty twenty.",
+  "chunks": [
+   "ʃˌi wʌz bˈɔɹn ˌɔn disˈɛmbəɹ twˈɛntifˌɪfθ, nˌIntˈin nˈIndinˌIn ænd mˈuvd hˈɪɹ ˌɔn ʤˈænjəwˌɛɹi fˈɜɹst, twˈɛnti twˈɛnti."
+  ],
+  "fallback": [],
+  "skipped": [],
+  "dropped": []
+ },
+ {
+  "id": "en-currency-001",
+  "text": "The invoice is $1,099.99, payable in euros at 1,023.40 or in yen.",
+  "norm": "The invoice is one thousand and ninety-nine dollars and ninety-nine cents, payable in euros at one thousand and twenty-three point four zero or in yen.",
+  "chunks": [
+   "ði ˈɪnvˌYs ɪz wˈʌn θˈWzᵊnd ænd nˈIndinˌIn dˈɑləɹz ænd nˈIndinˌIn sˈɛnts, pˈAəbᵊl ɪn jˈʊɹOz æt wˈʌn θˈWzᵊnd ænd twˈɛntiθɹˌi pˈYnt fˈɔɹ zˈɪɹO ɔɹ ɪn jˈɛn."
+  ],
+  "fallback": [],
+  "skipped": [],
+  "dropped": []
+ },
+ {
+  "id": "en-ordinals-001",
+  "text": "He finished 1st, she came 2nd, and they tied for 3rd and 4th place.",
+  "norm": "He finished first, she came second, and they tied for third and fourth place.",
+  "chunks": [
+   "hˌi fˈɪnəʃt fˈɜɹst, ʃi kˈAm sˈɛkənd, ænd ðA tˈId fɔɹ θˈɜɹd ænd fˈɔɹθ plˈAs."
+  ],
+  "fallback": [],
+  "skipped": [],
+  "dropped": []
+ },
+ {
+  "id": "en-urls-001",
+  "text": "Download it from https://example.com/files/report-2026.pdf before Friday.",
+  "norm": "Download it from link before Friday.",
+  "chunks": [
+   "dˈWnlˌOd ɪt fɹʌm lˈɪŋk bəfˈɔɹ fɹˈIdˌA."
+  ],
+  "fallback": [],
+  "skipped": [],
+  "dropped": []
+ },
+ {
+  "id": "en-emails-001",
+  "text": "Write to dr.martinez-lopez@research-institute.org for the dataset.",
+  "norm": "Write to email address for the dataset.",
+  "chunks": [
+   "ɹˈIt tʊ ˈimˌAl ədɹˈɛs fɔɹ ðə dˈATəsˌɛt."
+  ],
+  "fallback": [],
+  "skipped": [],
+  "dropped": []
+ },
+ {
+  "id": "en-phones-001",
+  "text": "Call +1 (415) 555-0132 or extension 4407 during office hours.",
+  "norm": "Call plus one, four one five, five five five, zero one three two or extension four thousand, four hundred and seven during office hours.",
+  "chunks": [
+   "kˈɔl plˈʌs wˈʌn, fˈɔɹ wˈʌn fˈIv, fˈIv fˈIv fˈIv, zˈɪɹO wˈʌn θɹˈi tˈu ɔɹ ɪkstˈɛnʃᵊn fˈɔɹ θˈWzᵊnd, fˈɔɹ hˈʌndɹəd ænd sˈɛvən dˈʊɹɪŋ ˈɔfəs ˈWəɹz."
+  ],
+  "fallback": [],
+  "skipped": [],
+  "dropped": []
+ },
+ {
+  "id": "en-abbrev-001",
+  "text": "Dr. Smith met Prof. Lee on St. Louis Ave. at approximately 5 p.m.",
+  "norm": "Doctor Smith met Professor Lee on Saint Louis Avenue at approximately five PM.",
+  "chunks": [
+   "dˈɑktəɹ smˈɪθ mˈɛt pɹəfˈɛsəɹ lˈi ˌɔn sˈAnt lˈui ˈævənˌu æt əpɹˈɑksəmətli fˈIv pˌiˈɛm."
+  ],
+  "fallback": [],
+  "skipped": [],
+  "dropped": []
+ },
+ {
+  "id": "en-abbrev-002",
+  "text": "The FBI, CIA and NASA each issued statements, but the NSA did not.",
+  "norm": "The FBI, CIA and NASA each issued statements, but the NSA did not.",
+  "chunks": [
+   "ði ˌɛfbˌiˈI, sˌiˌIˈA ænd nˈæsə ˈiʧ ˈɪʃjud stˈAtmənts, bˌʌt ði ˌɛnˌɛsˈA dˈɪd nˌɑt."
+  ],
+  "fallback": [],
+  "skipped": [],
+  "dropped": []
+ },
+ {
+  "id": "en-homographs-001",
+  "text": "She read the book he had read aloud. I live where they used to live.",
+  "norm": "She read the book he had read aloud. I live where they used to live.",
+  "chunks": [
+   "ʃˌi ɹˈɛd ðə bˈʊk hi hæd ɹˈɛd əlˈWd. ˌI lˈɪv wˌɛɹ ðA jˈust tə lˈɪv."
+  ],
+  "fallback": [],
+  "skipped": [],
+  "dropped": []
+ },
+ {
+  "id": "en-homographs-002",
+  "text": "The wind will wind the clock. Tears fell as she mended the tears in the fabric.",
+  "norm": "The wind will wind the clock. Tears fell as she mended the tears in the fabric.",
+  "chunks": [
+   "ðə wˈɪnd wɪl wˈInd ðə klˈɑk. tˈɪɹz fˈɛl æz ʃi mˈɛndid ðə tˈɪɹz ɪn ðə fˈæbɹɪk."
+  ],
+  "fallback": [],
+  "skipped": [],
+  "dropped": []
+ },
+ {
+  "id": "en-names-001",
+  "text": "Saoirse Ronan and Chiwetel Ejiofor visited Nguyen's bakery in Albuquerque.",
+  "norm": "Saoirse Ronan and Chiwetel Ejiofor visited Nguyen's bakery in Albuquerque.",
+  "chunks": [
+   "sˈWˌɜɹs ɹˈOnən ænd ʧˈiwɛTᵊl ˌɛʤiOfˈɔɹ vˈɪzɪTᵻd nujˈɛnz bˈAkəɹi ɪn ˈælbəkˌɜɹki."
+  ],
+  "fallback": [
+   [
+    "Nguyen's",
+    "nujˈɛnz",
+    "CMUdict"
+   ],
+   [
+    "Ejiofor",
+    "ˌɛʤiOfˈɔɹ",
+    "BART"
+   ],
+   [
+    "Chiwetel",
+    "ʧˈiwɛTᵊl",
+    "BART"
+   ],
+   [
+    "Ronan",
+    "ɹˈOnən",
+    "CMUdict"
+   ],
+   [
+    "Saoirse",
+    "sˈWˌɜɹs",
+    "BART"
+   ]
+  ],
+  "skipped": [],
+  "dropped": []
+ },
+ {
+  "id": "en-names-002",
+  "text": "President Zelensky met Prime Minister Katarzyna in Reykjavik yesterday.",
+  "norm": "President Zelensky met Prime Minister Katarzyna in Reykjavik yesterday.",
+  "chunks": [
+   "pɹˈɛzədˌɛnt zˈɛlənski mˈɛt pɹˈIm mˈɪnəstəɹ kˌɑTəɹzˈinə ɪn ɹˈAkjəvˌɪk jˈɛstəɹdˌA."
+  ],
+  "fallback": [
+   [
+    "Katarzyna",
+    "kˌɑTəɹzˈinə",
+    "BART"
+   ],
+   [
+    "Zelensky",
+    "zˈɛlənski",
+    "BART"
+   ]
+  ],
+  "skipped": [],
+  "dropped": []
+ },
+ {
+  "id": "en-longform-001",
+  "text": "The committee convened at dawn. By nine o'clock, seventeen witnesses had testified, and the evidence presented spanned nearly four decades of public records. The chairperson, visibly tired, called for a recess. Outside, reporters waited in the rain, microphones ready, cameras pointed at the courthouse steps. Nobody expected a verdict before the end of the week. The defense attorney, however, seemed unusually confident, and that confidence unsettled even the most seasoned observers in the gallery.",
+  "norm": "The committee convened at dawn. By nine o'clock, seventeen witnesses had testified, and the evidence presented spanned nearly four decades of public records. The chairperson, visibly tired, called for a recess. Outside, reporters waited in the rain, microphones ready, cameras pointed at the courthouse steps. Nobody expected a verdict before the end of the week. The defense attorney, however, seemed unusually confident, and that confidence unsettled even the most seasoned observers in the gallery.",
+  "chunks": [
+   "ðə kəmˈɪTi kənvˈind æt dˈɔn. bˌI nˈIn əklˈɑk, sˌɛvəntˈin wˈɪtnəsᵻz hæd tˈɛstəfˌId, ænd ði ˈɛvədᵊns pɹizˈɛntᵻd spˈænd nˈɪɹli fˈɔɹ dˈɛkˌAdz ʌv pˈʌblɪk ɹˈɛkəɹdz. ðə ʧˈɛɹpˌɜɹsᵊn, vˈɪzəbli tˈIəɹd, kˈɔld fɔɹ ɐ ɹˈisˌɛs. ˌWtsˈId, ɹəpˈɔɹTəɹz wˈATᵻd ɪn ðə ɹˈAn, mˈIkɹəfˌOnz ɹˈɛdi, kˈæməɹəz pˈYntᵻd æt ðə kˈɔɹthˌWs stˈɛps.",
+   "nˈObˌɑdi ɪkspˈɛktᵻd ɐ vˈɜɹdɪkt bəfˈɔɹ ði ˈɛnd ʌv ðə wˈik. ðə dəfˈɛns ətˈɜɹni, hWˈɛvəɹ, sˈimd ˌʌnjˈuʒəwəli kˈɑnfədᵊnt, ænd ðæt kˈɑnfədᵊns ˌʌnsˈɛTᵊld ˈivən ðə mˈOst sˈizᵊnd əbzˈɜɹvəɹz ɪn ðə ɡˈæləɹi."
+  ],
+  "fallback": [
+   [
+    "testified",
+    "tˈɛstəfˌId",
+    "CMUdict"
+   ]
+  ],
+  "skipped": [],
+  "dropped": []
+ },
+ {
+  "id": "en-longform-002",
+  "text": "First, measure two cups of flour and sift it into a large bowl. Second, add a teaspoon of baking soda, half a teaspoon of salt, and a pinch of nutmeg. Third, cream the butter and sugar in a separate bowl until the mixture turns pale and fluffy, which usually takes about four minutes. Fourth, beat in the eggs one at a time. Fifth, fold the dry ingredients into the wet mixture, alternating with splashes of buttermilk. Finally, bake at three hundred fifty degrees for twenty-five minutes, and let the cake cool completely before frosting it.",
+  "norm": "First, measure two cups of flour and sift it into a large bowl. Second, add a teaspoon of baking soda, half a teaspoon of salt, and a pinch of nutmeg. Third, cream the butter and sugar in a separate bowl until the mixture turns pale and fluffy, which usually takes about four minutes. Fourth, beat in the eggs one at a time. Fifth, fold the dry ingredients into the wet mixture, alternating with splashes of buttermilk. Finally, bake at three hundred fifty degrees for twenty-five minutes, and let the cake cool completely before frosting it.",
+  "chunks": [
+   "fˈɜɹst, mˈɛʒəɹ tˈu kˈʌps ʌv flˈWəɹ ænd sˈɪft ɪt ˈɪntu ɐ lˈɑɹʤ bˈOl. sˈɛkənd, ˈæd ɐ tˈispˌun ʌv bˈAkɪŋ sˈOdə, hˈæf ɐ tˈispˌun ʌv sˈɔlt, ænd ɐ pˈɪnʧ ʌv nˈʌtmˌɛɡ. θˈɜɹd, kɹˈim ðə bˈʌTəɹ ænd ʃˈʊɡəɹ ɪn ɐ sˈɛpəɹət bˈOl ˌʌntˈɪl ðə mˈɪksʧəɹ tˈɜɹnz pˈAl ænd flˈʌfi, wˌɪʧ jˈuʒəwəli tˈAks əbˈWt fˈɔɹ mˈɪnəts. fˈɔɹθ, bˈit ɪn ði ˈɛɡz wˈʌn æt ɐ tˈIm.",
+   "fˈɪfθ, fˈOld ðə dɹˈI ɪnɡɹˈidiənts ˈɪntu ðə wˈɛt mˈɪksʧəɹ, ˈɔltəɹnˌATɪŋ wɪð splˈæʃᵻz ʌv bˈʌTəɹmˌɪlk. fˈInᵊli, bˈAk æt θɹˈi hˈʌndɹəd fˈɪfti dəɡɹˈiz fɔɹ twˈɛntifˌIv mˈɪnəts, ænd lˈɛt ðə kˈAk kˈul kəmplˈitli bəfˈɔɹ fɹˈɔstɪŋ ɪt."
+  ],
+  "fallback": [],
+  "skipped": [],
+  "dropped": []
+ },
+ {
+  "id": "en-punctuation-001",
+  "text": "Wait... you're serious? No, no, no! That's exactly what he said: \"perhaps.\" Well, perhaps is not a yes.",
+  "norm": "Wait... you're serious? No, no, no! That's exactly what he said, \"perhaps.\" Well, perhaps is not a yes.",
+  "chunks": [
+   "wˈAt... jʊɹ sˈɪɹiəs? nˈO, nˈO, nˈO! ðˈæts ɪɡzˈæktli wˌʌt hi sˈɛd, “pəɹhˈæps.” wˈɛl, pəɹhˈæps ɪz nˌɑt ɐ jˈɛs."
+  ],
+  "fallback": [],
+  "skipped": [],
+  "dropped": []
+ },
+ {
+  "id": "en-codemix-001",
+  "text": "The restaurant is called Maison de la Rue, and their rendang curry is excellent.",
+  "norm": "The restaurant is called Maison de la Rue, and their rendang curry is excellent.",
+  "chunks": [
+   "ðə ɹˈɛstəɹənt ɪz kˈɔld mˈAzᵊn dˈi lˌɑ ɹˈu, ænd ðɛɹ ɹɛndˈæŋ kˈɜɹi ɪz ˈɛksᵊlənt."
+  ],
+  "fallback": [
+   [
+    "de",
+    "dˈi",
+    "CMUdict"
+   ],
+   [
+    "Maison",
+    "mˈAzᵊn",
+    "CMUdict"
+   ]
+  ],
+  "skipped": [],
+  "dropped": []
+ }
+]

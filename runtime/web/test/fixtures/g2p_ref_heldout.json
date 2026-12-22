@@ -1,0 +1,533 @@
+[
+ {
+  "id": "heldout-000",
+  "text": "I can't believe it's already December, but we don't have to hurry.",
+  "norm": "I can't believe it's already December, but we don't have to hurry.",
+  "chunks": [
+   "ˌI kˈænt bəlˈiv ɪts ˌɔlɹˈɛdi disˈɛmbəɹ, bˌʌt wi dˈOnt hæv tə hˈɜɹi."
+  ],
+  "fallback": [],
+  "skipped": []
+ },
+ {
+  "id": "heldout-001",
+  "text": "The doctor said she should rest, so we're staying home tonight.",
+  "norm": "The doctor said she should rest, so we're staying home tonight.",
+  "chunks": [
+   "ðə dˈɑktəɹ sˈɛd ʃi ʃˌʊd ɹˈɛst, sˌO wɪɹ stˈAɪŋ hˈOm tənˈIt."
+  ],
+  "fallback": [],
+  "skipped": []
+ },
+ {
+  "id": "heldout-002",
+  "text": "Please record the meeting and send me the record by Friday.",
+  "norm": "Please record the meeting and send me the record by Friday.",
+  "chunks": [
+   "plˈiz ɹəkˈɔɹd ðə mˈiTɪŋ ænd sˈɛnd mˌi ðə ɹˈɛkəɹd bI fɹˈIdˌA."
+  ],
+  "fallback": [],
+  "skipped": []
+ },
+ {
+  "id": "heldout-003",
+  "text": "He will lead the team; the pipe was made of lead.",
+  "norm": "He will lead the team; the pipe was made of lead.",
+  "chunks": [
+   "hˌi wɪl lˈid ðə tˈim; ðə pˈIp wʌz mˌAd ʌv lˈid."
+  ],
+  "fallback": [],
+  "skipped": []
+ },
+ {
+  "id": "heldout-004",
+  "text": "They live near the lake, and the live broadcast starts at noon.",
+  "norm": "They live near the lake, and the live broadcast starts at noon.",
+  "chunks": [
+   "ðˌA lˈɪv nˌɪɹ ðə lˈAk, ænd ðə lˈIv bɹˈɔdkˌæst stˈɑɹts æt nˈun."
+  ],
+  "fallback": [],
+  "skipped": []
+ },
+ {
+  "id": "heldout-005",
+  "text": "The bass guitar is louder than the bass in the pond.",
+  "norm": "The bass guitar is louder than the bass in the pond.",
+  "chunks": [
+   "ðə bˈæs ɡətˈɑɹ ɪz lˈWdəɹ ðən ðə bˈæs ɪn ðə pˈɑnd."
+  ],
+  "fallback": [],
+  "skipped": []
+ },
+ {
+  "id": "heldout-006",
+  "text": "Don't close the door; we're close to finishing.",
+  "norm": "Don't close the door; we're close to finishing.",
+  "chunks": [
+   "dˈOnt klˈOz ðə dˈɔɹ; wɪɹ klˈOs tə fˈɪnɪʃɪŋ."
+  ],
+  "fallback": [],
+  "skipped": []
+ },
+ {
+  "id": "heldout-007",
+  "text": "A minute ago I saw a minute insect on the window.",
+  "norm": "A minute ago I saw a minute insect on the window.",
+  "chunks": [
+   "ɐ mˈɪnət əɡˈO ˌI sˈɔ ɐ mˈɪnət ˈɪnsˌɛkt ˌɔn ðə wˈɪndO."
+  ],
+  "fallback": [],
+  "skipped": []
+ },
+ {
+  "id": "heldout-008",
+  "text": "She wound the bandage around the wound carefully.",
+  "norm": "She wound the bandage around the wound carefully.",
+  "chunks": [
+   "ʃˌi wˈWnd ðə bˈændɪʤ əɹˈWnd ðə wˈund kˈɛɹfᵊli."
+  ],
+  "fallback": [],
+  "skipped": []
+ },
+ {
+  "id": "heldout-009",
+  "text": "The company will present a gift to every present guest.",
+  "norm": "The company will present a gift to every present guest.",
+  "chunks": [
+   "ðə kˈʌmpᵊni wɪl pɹizˈɛnt ɐ ɡˈɪft tʊ ˈɛvəɹi pɹˈɛzᵊnt ɡˈɛst."
+  ],
+  "fallback": [],
+  "skipped": []
+ },
+ {
+  "id": "heldout-010",
+  "text": "Could you please read this aloud? I read it yesterday.",
+  "norm": "Could you please read this aloud? I read it yesterday.",
+  "chunks": [
+   "kˌʊd ju plˈiz ɹˈid ðɪs əlˈWd? ˌI ɹˈɛd ɪt jˈɛstəɹdˌA."
+  ],
+  "fallback": [],
+  "skipped": []
+ },
+ {
+  "id": "heldout-011",
+  "text": "\"Where are you going?\" she asked, looking up from her book.",
+  "norm": "\"Where are you going?\" she asked, looking up from her book.",
+  "chunks": [
+   "“wˌɛɹ ɑɹ ju ɡˈOɪŋ?” ʃi ˈæskt, lˈʊkɪŋ ˌʌp fɹʌm hɜɹ bˈʊk."
+  ],
+  "fallback": [],
+  "skipped": []
+ },
+ {
+  "id": "heldout-012",
+  "text": "Wow! That's incredible - I never expected it.",
+  "norm": "Wow! That's incredible - I never expected it.",
+  "chunks": [
+   "wˈW! ðˈæts ɪnkɹˈɛdəbᵊl — ˌI nˈɛvəɹ ɪkspˈɛktᵻd ɪt."
+  ],
+  "fallback": [],
+  "skipped": []
+ },
+ {
+  "id": "heldout-013",
+  "text": "The temperature dropped to 12 degrees overnight.",
+  "norm": "The temperature dropped to twelve degrees overnight.",
+  "chunks": [
+   "ðə tˈɛmpɹəʧəɹ dɹˈɑpt tə twˈɛlv dəɡɹˈiz ˌOvəɹnˈIt."
+  ],
+  "fallback": [],
+  "skipped": []
+ },
+ {
+  "id": "heldout-014",
+  "text": "We sold 3,500 tickets in 2019 and 4,200 in 2023.",
+  "norm": "We sold three thousand, five hundred tickets in twenty nineteen and four thousand, two hundred inches twenty twenty-three.",
+  "chunks": [
+   "wˌi sˈOld θɹˈi θˈWzᵊnd, fˈIv hˈʌndɹəd tˈɪkəts ɪn twˈɛnti nˌIntˈin ænd fˈɔɹ θˈWzᵊnd, tˈu hˈʌndɹəd ˈɪnʧᵻz twˈɛnti twˈɛntiθɹˌi."
+  ],
+  "fallback": [],
+  "skipped": []
+ },
+ {
+  "id": "heldout-015",
+  "text": "Her flight leaves at 6:15 AM on June 9th.",
+  "norm": "Her flight leaves at six fifteen AM on June ninth.",
+  "chunks": [
+   "hˌɜɹ flˈIt lˈivz æt sˈɪks fˌɪftˈin ˌAˈɛm ˌɔn ʤˈun nˈInθ."
+  ],
+  "fallback": [],
+  "skipped": []
+ },
+ {
+  "id": "heldout-016",
+  "text": "The recipe calls for 2 cups of sugar and 1/2 cup of butter.",
+  "norm": "The recipe calls for two cups of sugar and a half cup of butter.",
+  "chunks": [
+   "ðə ɹˈɛsəpˌi kˈɔlz fɔɹ tˈu kˈʌps ʌv ʃˈʊɡəɹ ænd ɐ hˈæf kˈʌp ʌv bˈʌTəɹ."
+  ],
+  "fallback": [],
+  "skipped": []
+ },
+ {
+  "id": "heldout-017",
+  "text": "Visit the museum on Main St. before 5 PM.",
+  "norm": "Visit the museum on Main Street before five PM.",
+  "chunks": [
+   "vˈɪzət ðə mjuzˈiəm ˌɔn mˈAn stɹˈit bəfˈɔɹ fˈIv pˌiˈɛm."
+  ],
+  "fallback": [],
+  "skipped": []
+ },
+ {
+  "id": "heldout-018",
+  "text": "Dr. Patel and Mr. Johnson arrived at the airport together.",
+  "norm": "Doctor Patel and Mister Johnson arrived at the airport together.",
+  "chunks": [
+   "dˈɑktəɹ pətˈɛl ænd mˈɪstəɹ ʤˈɑnsᵊn əɹˈIvd æt ði ˈɛɹpˌɔɹt təɡˈɛðəɹ."
+  ],
+  "fallback": [
+   [
+    "Patel",
+    "pətˈɛl",
+    "CMUdict"
+   ]
+  ],
+  "skipped": []
+ },
+ {
+  "id": "heldout-019",
+  "text": "Marie Curie won two Nobel Prizes, in 1903 and 1911.",
+  "norm": "Marie Curie won two Nobel Prizes, in nineteen oh-three and nineteen eleven.",
+  "chunks": [
+   "məɹˈi kjˈʊɹi wˈʌn tˈu nObˈɛl pɹˈIzᵻz, ɪn nˌIntˈin ˌOθɹˈi ænd nˌIntˈin əlˈɛvᵊn."
+  ],
+  "fallback": [
+   [
+    "Marie",
+    "məɹˈi",
+    "CMUdict"
+   ]
+  ],
+  "skipped": []
+ },
+ {
+  "id": "heldout-020",
+  "text": "The Himalayas stretch across Nepal, Bhutan, and northern India.",
+  "norm": "The Himalayas stretch across Nepal, Bhutan, and northern India.",
+  "chunks": [
+   "ðə hˌɪməlˈAəz stɹˈɛʧ əkɹˈɔs nˌApˈɑl, bˌutˈɑn, ænd nˈɔɹðəɹn ˈɪndiə."
+  ],
+  "fallback": [],
+  "skipped": []
+ },
+ {
+  "id": "heldout-021",
+  "text": "Sherlock Holmes lived at 221B Baker Street in London.",
+  "norm": "Sherlock Holmes lived at two hundred and twenty-one billion Baker Street in London.",
+  "chunks": [
+   "ʃˈɜɹlˌɑk hˈOmz lˈɪvd æt tˈu hˈʌndɹəd ænd twˌɛntiwˈʌn bˈɪljən bˈAkəɹ stɹˈit ɪn lˈʌndən."
+  ],
+  "fallback": [],
+  "skipped": []
+ },
+ {
+  "id": "heldout-022",
+  "text": "Tchaikovsky composed the Nutcracker in the 1890s.",
+  "norm": "Tchaikovsky composed the Nutcracker in the 1890s.",
+  "chunks": [
+   "ʧˌAkˈɑvski kəmpˈOzd ðə nˈʌtkɹˌækəɹ ɪn ði ˌAtˈin nˈIndiz."
+  ],
+  "fallback": [
+   [
+    "Tchaikovsky",
+    "ʧˌAkˈɑvski",
+    "CMUdict"
+   ]
+  ],
+  "skipped": []
+ },
+ {
+  "id": "heldout-023",
+  "text": "Beyoncé and Shakira performed in Barcelona last summer.",
+  "norm": "Beyoncé and Shakira performed in Barcelona last summer.",
+  "chunks": [
+   "bɪjˌɔnsˈA ænd ʃˌækˈɪɹə pəɹfˈɔɹmd ɪn bˌɑɹsəlˈOnə lˈæst sˈʌməɹ."
+  ],
+  "fallback": [
+   [
+    "Shakira",
+    "ʃˌækˈɪɹə",
+    "CMUdict"
+   ],
+   [
+    "Beyoncé",
+    "bɪjˌɔnsˈA",
+    "CMUdict"
+   ]
+  ],
+  "skipped": []
+ },
+ {
+  "id": "heldout-024",
+  "text": "The software update fixes several bugs and improves battery life.",
+  "norm": "The software update fixes several bugs and improves battery life.",
+  "chunks": [
+   "ðə sˈɔftwˌɛɹ ˈʌpdˌAt fˈɪksᵻz sˈɛvəɹəl bˈʌɡz ænd ɪmpɹˈuvz bˈæTəɹi lˈIf."
+  ],
+  "fallback": [],
+  "skipped": []
+ },
+ {
+  "id": "heldout-025",
+  "text": "Our quarterly revenue rose by 15% to $2.4 million.",
+  "norm": "Our quarterly revenue rose by fifteen percent to two dollars and forty cents million.",
+  "chunks": [
+   "ˌWəɹ kwˈɔɹTəɹli ɹˈɛvənˌu ɹˈOz bI fˌɪftˈin pəɹsˈɛnt tə tˈu dˈɑləɹz ænd fˈɔɹTi sˈɛnts mˈɪljᵊn."
+  ],
+  "fallback": [],
+  "skipped": []
+ },
+ {
+  "id": "heldout-026",
+  "text": "It's a beautiful day; let's go for a walk along the river.",
+  "norm": "It's a beautiful day; let's go for a walk along the river.",
+  "chunks": [
+   "ˌɪts ɐ bjˈuTəfəl dˈA; lˈɛts ɡˌO fɔɹ ɐ wˈɔk əlˈɔŋ ðə ɹˈɪvəɹ."
+  ],
+  "fallback": [],
+  "skipped": []
+ },
+ {
+  "id": "heldout-027",
+  "text": "The quick brown fox jumps over the lazy dog.",
+  "norm": "The quick brown fox jumps over the lazy dog.",
+  "chunks": [
+   "ðə kwˈɪk bɹˈWn fˈɑks ʤˈʌmps ˈOvəɹ ðə lˈAzi dˈɔɡ."
+  ],
+  "fallback": [],
+  "skipped": []
+ },
+ {
+  "id": "heldout-028",
+  "text": "Neither the manager nor the employees were aware of the policy change.",
+  "norm": "Neither the manager nor the employees were aware of the policy change.",
+  "chunks": [
+   "nˈiðəɹ ðə mˈænɪʤəɹ nˈɔɹ ði ˌɛmplˌYˈiz wɜɹ əwˈɛɹ ʌv ðə pˈɑləsi ʧˈAnʤ."
+  ],
+  "fallback": [],
+  "skipped": []
+ },
+ {
+  "id": "heldout-029",
+  "text": "She has been working on the project since early morning.",
+  "norm": "She has been working on the project since early morning.",
+  "chunks": [
+   "ʃˌi hæz bɪn wˈɜɹkɪŋ ˌɔn ðə pɹˈɑʤˌɛkt sˈɪns ˈɜɹli mˈɔɹnɪŋ."
+  ],
+  "fallback": [],
+  "skipped": []
+ },
+ {
+  "id": "heldout-030",
+  "text": "He used to play the violin, but now he uses a keyboard.",
+  "norm": "He used to play the violin, but now he uses a keyboard.",
+  "chunks": [
+   "hˌi jˈust tə plˈA ðə vˌIəlˈɪn, bˌʌt nˈW hi jˈuzᵻz ɐ kˈibˌɔɹd."
+  ],
+  "fallback": [],
+  "skipped": []
+ },
+ {
+  "id": "heldout-031",
+  "text": "Is this the right way to the station, or should we ask someone?",
+  "norm": "Is this the right way to the station, or should we ask someone?",
+  "chunks": [
+   "ˌɪz ðɪs ðə ɹˈIt wˈA tə ðə stˈAʃən, ɔɹ ʃˌʊd wi ˈæsk sˈʌmwˌʌn?"
+  ],
+  "fallback": [],
+  "skipped": []
+ },
+ {
+  "id": "heldout-032",
+  "text": "The wind blew harder as we climbed, and the tears froze on her cheeks.",
+  "norm": "The wind blew harder as we climbed, and the tears froze on her cheeks.",
+  "chunks": [
+   "ðə wˈɪnd blˈu hˈɑɹdəɹ æz wi klˈImd, ænd ðə tˈɪɹz fɹˈOz ˌɔn hɜɹ ʧˈiks."
+  ],
+  "fallback": [],
+  "skipped": []
+ },
+ {
+  "id": "heldout-033",
+  "text": "You should've told them what happened before it got worse.",
+  "norm": "You should've told them what happened before it got worse.",
+  "chunks": [
+   "jˌu ʃˈʊdəv tˈOld ðˌɛm wˌʌt hˈæpənd bəfˈɔɹ ɪt ɡɑt wˈɜɹs."
+  ],
+  "fallback": [
+   [
+    "should've",
+    "ʃˈʊdəv",
+    "CMUdict"
+   ]
+  ],
+  "skipped": []
+ },
+ {
+  "id": "heldout-034",
+  "text": "Tomorrow's weather: sunny, with a high of 75 and a light breeze.",
+  "norm": "Tomorrow's weather, sunny, with a high of seventy-five and a light breeze.",
+  "chunks": [
+   "təmˈɑɹOz wˈɛðəɹ, sˈʌni, wɪð ɐ hˈI ʌv sˈɛvəntifˌIv ænd ɐ lˈIt bɹˈiz."
+  ],
+  "fallback": [],
+  "skipped": []
+ },
+ {
+  "id": "heldout-035",
+  "text": "The committee's decision was announced after a long, heated debate.",
+  "norm": "The committee's decision was announced after a long, heated debate.",
+  "chunks": [
+   "ðə kəmˈɪTiz dəsˈɪʒᵊn wʌz ənˈWnst ˈæftəɹ ɐ lˈɔŋ, hˈiTᵻd dəbˈAt."
+  ],
+  "fallback": [],
+  "skipped": []
+ },
+ {
+  "id": "heldout-036",
+  "text": "My brother-in-law bought a second-hand car for $4,500.",
+  "norm": "My brother-in-law bought a second-hand car for four thousand, five hundred dollars.",
+  "chunks": [
+   "mˌI bɹˈʌðəɹənlˌɔ bˈɔt ɐ sˈɛkəndhˌænd kˈɑɹ fɔɹ fˈɔɹ θˈWzᵊnd, fˈIv hˈʌndɹəd dˈɑləɹz."
+  ],
+  "fallback": [],
+  "skipped": []
+ },
+ {
+  "id": "heldout-037",
+  "text": "Photosynthesis converts sunlight, water, and carbon dioxide into glucose.",
+  "norm": "Photosynthesis converts sunlight, water, and carbon dioxide into glucose.",
+  "chunks": [
+   "fˌOTəsˈɪnθəsɪs kˈɑnvˌɜɹts sˈʌnlˌIt, wˈɔTəɹ, ænd kˈɑɹbən dIˈɑksˌId ˈɪntu ɡlˈukˌOs."
+  ],
+  "fallback": [],
+  "skipped": []
+ },
+ {
+  "id": "heldout-038",
+  "text": "Please wait - the server is restarting, and it'll be back in a few minutes.",
+  "norm": "Please wait - the server is restarting, and it'll be back in a few minutes.",
+  "chunks": [
+   "plˈiz wˈAt — ðə sˈɜɹvəɹ ɪz ɹistˈɑɹTɪŋ, ænd ˈɪTᵊl bi bˈæk ɪn ɐ fjˈu mˈɪnəts."
+  ],
+  "fallback": [],
+  "skipped": []
+ },
+ {
+  "id": "heldout-039",
+  "text": "Anna's grandmother knits sweaters, scarves, and warm woolen socks.",
+  "norm": "Anna's grandmother knits sweaters, scarves, and warm woolen socks.",
+  "chunks": [
+   "ˈɑnəz ɡɹˈændmˌʌðəɹ nˈɪts swˈɛTəɹz, skˈɑɹvz, ænd wˈɔɹm wˈʊlən sˈɑks."
+  ],
+  "fallback": [],
+  "skipped": []
+ },
+ {
+  "id": "heldout-040",
+  "text": "The Mississippi River flows through Minneapolis, St. Louis, and Memphis.",
+  "norm": "The Mississippi River flows through Minneapolis, Saint Louis, and Memphis.",
+  "chunks": [
+   "ðə mˌɪsəsˈɪpi ɹˈɪvəɹ flˈOz θɹu mˌɪniˈæpələs, sˈAnt lˈui, ænd mˈɛmpfəs."
+  ],
+  "fallback": [],
+  "skipped": []
+ },
+ {
+  "id": "heldout-041",
+  "text": "There were 17 students in the class, but only 9 passed the exam.",
+  "norm": "There were seventeen students in the class, but only nine passed the exam.",
+  "chunks": [
+   "ðˌɛɹ wɜɹ sˌɛvəntˈin stˈudᵊnts ɪn ðə klˈæs, bˌʌt ˈOnli nˈIn pˈæst ði ɪɡzˈæm."
+  ],
+  "fallback": [],
+  "skipped": []
+ },
+ {
+  "id": "heldout-042",
+  "text": "Is it OK if I borrow your pen for a second?",
+  "norm": "Is it OK if I borrow your pen for a second?",
+  "chunks": [
+   "ˌɪz ɪt ˌOkˈA ɪf ˌI bˈɑɹO jʊɹ pˈɛn fɔɹ ɐ sˈɛkənd?"
+  ],
+  "fallback": [],
+  "skipped": []
+ },
+ {
+  "id": "heldout-043",
+  "text": "The lawyer objected, and the judge sustained the objection.",
+  "norm": "The lawyer objected, and the judge sustained the objection.",
+  "chunks": [
+   "ðə lˈYəɹ əbʤˈɛktᵻd, ænd ðə ʤˈʌʤ səstˈAnd ði əbʤˈɛkʃən."
+  ],
+  "fallback": [],
+  "skipped": []
+ },
+ {
+  "id": "heldout-044",
+  "text": "Every evening, the old fisherman repaired his nets by lantern light.",
+  "norm": "Every evening, the old fisherman repaired his nets by lantern light.",
+  "chunks": [
+   "ˈɛvəɹi ˈivnɪŋ, ði ˈOld fˈɪʃəɹmən ɹəpˈɛɹd hɪz nˈɛts bI lˈæntəɹn lˈIt."
+  ],
+  "fallback": [],
+  "skipped": []
+ },
+ {
+  "id": "heldout-045",
+  "text": "She whispered, \"Don't tell anyone,\" and walked away.",
+  "norm": "She whispered, \"Don't tell anyone,\" and walked away.",
+  "chunks": [
+   "ʃˌi wˈɪspəɹd, “dˈOnt tˈɛl ˈɛniwˌʌn,” ænd wˈɔkt əwˈA."
+  ],
+  "fallback": [],
+  "skipped": []
+ },
+ {
+  "id": "heldout-046",
+  "text": "Quantum computers could someday break today's encryption.",
+  "norm": "Quantum computers could someday break today's encryption.",
+  "chunks": [
+   "kwˈɑntəm kəmpjˈuTəɹz kʊd sˈʌmdˌA bɹˈAk tədˈAz ɪnkɹˈɪpʃən."
+  ],
+  "fallback": [],
+  "skipped": []
+ },
+ {
+  "id": "heldout-047",
+  "text": "Krzysztof and Siobhan were discussing Wojciech's new novel.",
+  "norm": "Krzysztof and Siobhan were discussing Wojciech's new novel.",
+  "chunks": [
+   "kɹˈistəf ænd ʃˈWbˌɑn wɜɹ dɪskˈʌsɪŋ wˈYʧɛks nˈu nˈɑvᵊl."
+  ],
+  "fallback": [
+   [
+    "Wojciech's",
+    "wˈYʧɛks",
+    "CMUdict"
+   ],
+   [
+    "Siobhan",
+    "ʃˈWbˌɑn",
+    "CMUdict"
+   ],
+   [
+    "Krzysztof",
+    "kɹˈistəf",
+    "CMUdict"
+   ]
+  ],
+  "skipped": []
+ }
+]
