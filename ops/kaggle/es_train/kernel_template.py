@@ -50,7 +50,7 @@ EARCHECK_SENTENCES = %%EARCHECK_SENTENCES%%
 
 # The shard builder this run resolved to ("streaming" or "reservoir"); set
 # by build_shard(), recorded in the run record.
-SHARD_BUILDER = None
+SHARD_BUILDER = None%%SHARD_ATTACH_SUPPORT%%
 
 # Run record: mirrors the TrainArgs the glue's %%TRAIN_PRESET%% preset
 # builds. Kept as a kernel artifact so a pushed kernel is self-describing.
@@ -359,7 +359,7 @@ def main() -> int:
          *FORK_DEPS, "mutagen"])
     mark("deps_installed")
     bootstrap_fork()
-    build_shard()
+    %%SHARD_ACQUIRE%%
     transcode_clips_to_flac()
     align_shard()
     write_finetune_overlay()

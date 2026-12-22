@@ -10,6 +10,8 @@
   "enable_internet": true,
   "enable_tpu": false,
   "dataset_sources": [],
-  "kernel_sources": [],
+  "kernel_sources": [
+    "joqsocjoq/tiny-tts-shard-build-ko"
+  ],
   "model_sources": []
 }

@@ -129,6 +129,13 @@ class LangSpec:
     # Extra lines spliced into the run-record dict after
     # "start_from_pretrained" (must be valid inside the dict literal).
     config_extra: str = ""
+    # Kaggle kernel id whose /kaggle/working output attaches as a kernel
+    # source (kernel_sources in kernel-metadata.json). When set, the kernel
+    # prefers that output's shard/ over the in-kernel build and falls back
+    # to the build on any validation failure. ko only: its 10 GB corpus
+    # download+build is the expensive part of the session and the shard is
+    # already harvested (ops/kaggle/shard_kernel/out-ko).
+    shard_kernel_id: str | None = None
 
     @property
     def lang_upper(self) -> str:
@@ -211,6 +218,7 @@ LANG_SPECS: dict[str, LangSpec] = {
             '    "model_overrides": {"flow_lm.lookup_table.tokenizer_path": '
             '"training/assets/ko/ko_tokenizer.json"},'
         ),
+        shard_kernel_id="joqsocjoq/tiny-tts-shard-build-ko",
     ),
 }
 
@@ -315,9 +323,84 @@ def metadata_dict(lang: str, variant: str = "proof") -> dict:
         "enable_internet": True,
         "enable_tpu": False,
         "dataset_sources": [],
-        "kernel_sources": [],
+        "kernel_sources": (
+            [spec.shard_kernel_id] if spec.shard_kernel_id else []
+        ),
         "model_sources": [],
     }
+
+
+# Kernel-side code spliced after `SHARD_BUILDER = None` for languages whose
+# shard arrives as an attached kernel output (ko only). It contains the
+# %%CLIP_LIMIT%% token, substituted by the ordinary replacements pass.
+# Empty string for every other language keeps their rendered kernels
+# byte-identical to the pre-attachment template.
+SHARD_ATTACH_SUPPORT = '''
+
+# --- attached shard input (ko only) -------------------------------------
+# kernel-metadata.json attaches the shard-build-ko kernel's /kaggle/working
+# output as a kernel source; Kaggle mounts it at /kaggle/input/<slug>/ and
+# the shard kernel writes its shard under <working>/shard/. That output is
+# the same selection build_shard() would produce (same spec, seed 0, limit
+# %%CLIP_LIMIT%%), so a valid attachment skips the ~10 GB corpus download
+# and shard build; anything missing or short falls back to the in-kernel
+# build, which stays the self-contained path.
+SHARD_KERNEL_SLUG = "tiny-tts-shard-build-ko"
+ATTACHED_SHARD_CANDIDATES = (
+    Path("/kaggle/input") / SHARD_KERNEL_SLUG / "shard",
+    Path("/kaggle/input") / SHARD_KERNEL_SLUG,
+)
+
+
+def _attached_shard_valid(shard_dir: Path) -> "tuple[bool, str]":
+    """The completeness gate the in-kernel build would face downstream:
+    exactly %%CLIP_LIMIT%% schema-valid rows and every clip on disk. A
+    truncated attachment falls back to the rebuild, never a short shard."""
+    manifest = shard_dir / "shard_manifest.jsonl"
+    try:
+        rows = [json.loads(line) for line in
+                manifest.read_text().splitlines() if line.strip()]
+    except Exception as exc:  # noqa: BLE001
+        return False, f"manifest unreadable: {exc}"
+    if len(rows) != %%CLIP_LIMIT%%:
+        return False, f"{len(rows)} rows, want %%CLIP_LIMIT%%"
+    for i, row in enumerate(rows):
+        if not isinstance(row.get("transcript"), str) \\
+                or not row["transcript"].strip():
+            return False, f"row {i} empty transcript"
+        if not isinstance(row.get("path"), str):
+            return False, f"row {i} bad path"
+        if not (row.get("duration") or 0) > 0:
+            return False, f"row {i} bad duration"
+        if not (shard_dir / row["path"]).is_file():
+            return False, f"row {i} clip missing: {row['path']}"
+    return True, f"{len(rows)} rows validated"
+
+
+def acquire_shard() -> None:
+    """Shard source: the attached shard-build-ko output when it validates,
+    else the in-kernel build (same spec and seed, just the slow path)."""
+    global SHARD_BUILDER
+    for candidate in ATTACHED_SHARD_CANDIDATES:
+        if not (candidate / "shard_manifest.jsonl").exists():
+            continue
+        ok, detail = _attached_shard_valid(candidate)
+        if not ok:
+            mark("shard_attach_rejected", dir=str(candidate), reason=detail)
+            break
+        SHARD_DIR.mkdir(parents=True, exist_ok=True)
+        for item in candidate.iterdir():
+            if item.name == "clips":
+                shutil.copytree(item, SHARD_DIR / "clips", dirs_exist_ok=True)
+            else:
+                shutil.copy2(item, SHARD_DIR / item.name)
+        SHARD_BUILDER = "attached-kernel-output"
+        mark("shard_source", source="attached-kernel-output",
+             dir=str(candidate), rows=detail)
+        return
+    build_shard()
+    mark("shard_source", source="in-kernel-build")
+'''
 
 
 def kernel_source(lang: str, variant: str = "proof") -> str:
@@ -331,6 +414,12 @@ def kernel_source(lang: str, variant: str = "proof") -> str:
     if marker not in template:
         raise RuntimeError(f"template is missing {marker}")
     kernel = template.replace(marker, repr(sources))
+    # ko-only shard-attach support, spliced after `SHARD_BUILDER = None`;
+    # empty for the other languages so their kernels stay byte-identical.
+    kernel = kernel.replace(
+        "%%SHARD_ATTACH_SUPPORT%%",
+        SHARD_ATTACH_SUPPORT if spec.shard_kernel_id else "",
+    )
     finetune_desc = spec.finetune_desc
     if finetune_desc is None:
         finetune_desc = (
@@ -363,6 +452,11 @@ def kernel_source(lang: str, variant: str = "proof") -> str:
             if spec.config_note else ""
         ),
         "%%CONFIG_EXTRA%%": spec.config_extra,
+        # es/fr/de keep the direct build_shard() call; ko routes through
+        # acquire_shard() (attached kernel output with in-kernel fallback).
+        "%%SHARD_ACQUIRE%%": (
+            "acquire_shard()" if spec.shard_kernel_id else "build_shard()"
+        ),
     }
     for token, value in replacements.items():
         kernel = kernel.replace(token, value)

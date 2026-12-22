@@ -191,7 +191,7 @@ def test_kernel_stage_order_and_shared_values():
     positions = [template.index(name) for name in order]
     assert positions == sorted(positions), order
     main_body = template[template.index("def main"):]
-    stage_calls = ("check_gpu()", "bootstrap_fork()", "build_shard()",
+    stage_calls = ("check_gpu()", "bootstrap_fork()", "%%SHARD_ACQUIRE%%",
                    "transcode_clips_to_flac()", "align_shard()",
                    "write_finetune_overlay()", "run_training()",
                    "publish_artifacts(")
@@ -265,6 +265,81 @@ def test_ko_kernel_embeds_the_tokenizer_asset():
         assert assemble.LANG_SPECS[lang].embedded_assets == ()
         assert "assets/ko/ko_tokenizer.json" not in _embedded_file_keys(
             assemble.kernel_source(lang))
+
+
+def test_ko_kernel_attaches_the_harvested_shard():
+    """The ko train kernel prefers the shard-build-ko kernel's attached
+    output (kernel_sources) and falls back to the in-kernel build; es/fr/de
+    keep the direct build_shard() call and carry no kernel sources."""
+    ko_kernel = assemble.kernel_source("ko")
+    assert "def acquire_shard" in ko_kernel
+    assert "def _attached_shard_valid" in ko_kernel
+    assert 'SHARD_KERNEL_SLUG = "tiny-tts-shard-build-ko"' in ko_kernel
+    assert "    acquire_shard()" in ko_kernel
+    assert 'mark("shard_source", source="attached-kernel-output"' in ko_kernel
+    assert 'mark("shard_source", source="in-kernel-build"' in ko_kernel
+    meta = assemble.metadata_dict("ko")
+    assert meta["kernel_sources"] == ["joqsocjoq/tiny-tts-shard-build-ko"]
+    for lang in ("es", "fr", "de"):
+        kernel = assemble.kernel_source(lang)
+        assert "acquire_shard" not in kernel
+        assert "_attached_shard_valid" not in kernel
+        assert "    build_shard()" in kernel
+        assert assemble.metadata_dict(lang)["kernel_sources"] == []
+
+
+def _attached_shard_valid_fn(kernel: str):
+    """Exec the rendered _attached_shard_valid out of a ko kernel."""
+    tree = ast.parse(kernel)
+    function = next(n for n in tree.body
+                    if isinstance(n, ast.FunctionDef)
+                    and n.name == "_attached_shard_valid")
+    namespace = {"json": json, "Path": Path}
+    exec(compile(ast.Module([function], []), "kernel", "exec"), namespace)
+    return namespace["_attached_shard_valid"]
+
+
+def _fake_shard(tmp_path: Path, rows: int, clips: int | None = None) -> Path:
+    """A shard dir shaped like the kernel input: clips/ + manifest rows."""
+    shard = tmp_path / "shard"
+    (shard / "clips").mkdir(parents=True)
+    clips = rows if clips is None else clips
+    lines = []
+    for i in range(rows):
+        name = f"clips/{i:05d}.flac"
+        if i < clips:
+            (shard / name).write_bytes(b"fLaC")
+        lines.append(json.dumps({"path": name, "duration": 5.0,
+                                 "transcript": "안녕"}))
+    (shard / "shard_manifest.jsonl").write_text("\n".join(lines) + "\n")
+    return shard
+
+
+def test_attached_shard_validation_gate(tmp_path):
+    """The attach path accepts only a complete shard: exactly the kernel's
+    clip limit, schema-valid rows, every clip on disk. Anything else falls
+    back to the in-kernel build (never a short shard)."""
+    valid = _attached_shard_valid_fn(assemble.kernel_source("ko"))
+    ok, detail = valid(_fake_shard(tmp_path / "ok", 320))
+    assert ok, detail
+    # One row short of the clip limit: rejected.
+    ok, detail = valid(_fake_shard(tmp_path / "short", 319))
+    assert not ok and "319 rows" in detail
+    # A manifest row whose clip never uploaded: rejected.
+    ok, detail = valid(_fake_shard(tmp_path / "missing", 320, clips=319))
+    assert not ok and "clip missing" in detail
+    # Schema violations: empty transcript, bad duration, unreadable manifest.
+    shard = _fake_shard(tmp_path / "schema", 320)
+    rows = [json.loads(l) for l in
+            (shard / "shard_manifest.jsonl").read_text().splitlines()]
+    rows[0]["transcript"] = "  "
+    (shard / "shard_manifest.jsonl").write_text(
+        "\n".join(json.dumps(r, ensure_ascii=False) for r in rows) + "\n")
+    ok, detail = valid(shard)
+    assert not ok and "empty transcript" in detail
+    (shard / "shard_manifest.jsonl").write_text("not json\n")
+    ok, detail = valid(shard)
+    assert not ok and "unreadable" in detail
 
 
 def test_wall_backstop_present():
