@@ -29,6 +29,8 @@ runtime/parity/out/
 !ops/kaggle/de_train/build/**
 !ops/kaggle/ko_train/build/
 !ops/kaggle/ko_train/build/**
+!ops/kaggle/ko_datagen/build/
+!ops/kaggle/ko_datagen/build/**
 !ops/kaggle/shard_kernel/build/
 !ops/kaggle/shard_kernel/build-*/
 !ops/kaggle/shard_kernel/build-*/**
