@@ -1,0 +1,24 @@
+tiny-tts attribution notice
+===========================
+
+This file tracks attribution obligations for data and artifacts in the
+shipping chain, per the provenance register (docs/provenance-register.md).
+Rows marked accepted-with-attribution require credit in distributed artifacts.
+This file is a required M6 packaging item; keep it current as chains are added.
+
+Corpora (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/):
+
+- Multilingual LibriSpeech (MLS), es/fr/de shards — OpenSLR-94.
+  Source: http://www.openslr.org/94/ — audiobook read speech.
+- zeroth-korean, ko shard — OpenSLR-40.
+  Source: http://www.openslr.org/40/
+- LibriSpeech dev-clean, en pilot shard — OpenSLR-12.
+  Source: http://www.openslr.org/12/ — Panayotov et al., ICASSP 2015.
+
+Codec (pending architecture decision):
+
+- If the pocket/Mimi path ships: Mimi codec and pocket-tts artifacts are
+  CC BY 4.0 (Kyutai) — attribution text required per the license audit
+  (docs/research/2026-12-22-codec-license-audit.md).
+- If the Qwen3-TTS tokenizer path ships: Apache-2.0, attribution via
+  license inclusion only.
