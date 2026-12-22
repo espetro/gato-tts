@@ -17,3 +17,6 @@ runtime/artifacts/
 runtime/web/node_modules/
 runtime/native/build/
 runtime/parity/out/
+# exception: the pilot kernel build IS the pushed artifact and must be committed
+!ops/kaggle/pilot/build/
+!ops/kaggle/pilot/build/**

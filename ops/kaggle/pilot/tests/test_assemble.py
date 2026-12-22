@@ -109,3 +109,24 @@ def test_pilot_argv_includes_fork_path():
     assert '"--fork-path", str(FORK_DIR)' in kernel or "'--fork-path', str(FORK_DIR)" in kernel
     # And FORK_DIR must be defined as the working directory path
     assert 'FORK_DIR = WORKING / "pocket-tts-fork"' in kernel
+
+
+def test_build_directory_is_fresh(tmp_path):
+    """The committed build/ must byte-match a fresh assembly.
+
+    Regression net for the 2026-12-22 incident: kernel_template.py was fixed
+    (f2306d1) but build/kernel.py was never regenerated, so two pushed kernel
+    versions executed the stale pre-fix bytes and failed identically. The
+    pushed artifact is build/, not the template, so freshness of build/ is
+    the invariant that matters.
+    """
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from assemble import assemble
+
+    assemble(tmp_path)
+    current = (Path(__file__).resolve().parents[1] / "build" / "kernel.py").read_text()
+    regenerated = (tmp_path / "kernel.py").read_text()
+    assert current == regenerated, (
+        "ops/kaggle/pilot/build/kernel.py is stale: regenerate with "
+        "python ops/kaggle/pilot/assemble.py and commit the result"
+    )
