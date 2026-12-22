@@ -25,6 +25,11 @@ Corpus registry (verified 2026-12-22, see docs/research/2026-12-22-multilingual-
 The heavy parts (tarball streaming, duration probing, clip extraction) run in
 the kernel, not on this Mac. Locally only the pure selection/manifest logic is
 unit-tested, on synthetic audio and synthetic archives.
+
+Corpora too large for the kernel disk get a second kernel-side path:
+`build_shard_reservoir` streams the corpus straight from the HTTP response
+and samples the shard while it passes (reservoir sampling), so the archive
+never lands on disk (docs/research/2026-12-22-shard-reservoir-de.md).
 """
 
 from __future__ import annotations
@@ -273,8 +278,13 @@ def write_manifest(clips: list[Clip], manifest_path: Path) -> Path:
     return manifest_path
 
 
-def write_provenance(spec: CorpusSpec, clips: int, seed: int, path: Path) -> Path:
-    """Sidecar record so a shard's provenance travels with the manifest."""
+def write_provenance(spec: CorpusSpec, clips: int, seed: int, path: Path,
+                     extra: dict | None = None) -> Path:
+    """Sidecar record so a shard's provenance travels with the manifest.
+
+    `extra` carries builder-specific statistics (the reservoir builder records
+    its candidate/selection counts here); the base schema is unchanged.
+    """
     record = {
         "corpus": spec.provenance.get("corpus", spec.corpus_name()),
         "license": spec.license,
@@ -282,6 +292,8 @@ def write_provenance(spec: CorpusSpec, clips: int, seed: int, path: Path) -> Pat
         "clips": clips,
         **{k: v for k, v in spec.provenance.items() if k not in ("corpus", "license")},
     }
+    if extra:
+        record.update(extra)
     Path(path).write_text(json.dumps(record, indent=2) + "\n")
     return Path(path)
 
@@ -567,6 +579,315 @@ def _download_with_resume(url: str, target: Path, on_progress=None, chunk: int =
 
 
 # --------------------------------------------------------------------------
+# Reservoir build (single pass, zero corpus disk)
+# --------------------------------------------------------------------------
+#
+# Why this exists: the Kaggle CPU kernel disk is 21.0 GB total
+# (docs/research/2026-12-22-kaggle-plumbing.md, measured) and the MLS German
+# opus tarball is ~29 GB (docs/research/2026-12-22-multilingual-data-plan.md).
+# `build_shard_streaming` materialises the archive on disk before it can
+# process it, so the German shard build cannot run on that venue: it fails on
+# the download step every time (observed twice). MLS es (14 GB) and fr (16 GB)
+# fit, which is why they succeeded.
+#
+# The fix is to never materialise the corpus. `build_shard_reservoir` streams
+# the tarball straight from the HTTP response, probes every audio member it
+# meets, and keeps a uniform random sample of `limit` clips (standard
+# reservoir sampling, algorithm R) in memory. Peak memory is
+# ~limit * clip size plus the transcript index; disk use is the shard itself.
+#
+# Two deliberate properties, both documented in the research doc:
+#
+# 1. No early termination. The builder always reads the corpus to the end.
+#    Stopping as soon as `limit` clips are in hand would sample the *start* of
+#    the tar order (MLS orders members by split and book), which is a biased
+#    subset of the corpus, not a random one. A full pass costs one extra
+#    download of the corpus (network, not disk) and buys an unbiased sample.
+# 2. The output is deterministic for the same corpus bytes and the same seed,
+#    because the tar member order is fixed for a given tarball and the
+#    reservoir RNG is consumed in that order. It is NOT comparable with
+#    `build_shard_streaming` output: that builder samples a seeded prefix of
+#    the candidate pool, this one samples the whole corpus uniformly. German
+#    has no pre-existing shard, so nothing is invalidated by the change; the
+#    es/fr shards keep using the download builder.
+
+# Approximate corpus tarball sizes in GB (measured/observed 2026-12-22):
+# MLS es 14 GB, fr 16 GB, de 29 GB (opus; the flac variants are 50/61/115 GB).
+MLS_CORPUS_APPROX_GB = {"es": 14.0, "fr": 16.0, "de": 29.0}
+
+# Above this size the corpus tarball cannot fit the kernel disk, so the
+# download-then-process builder cannot run there.
+RESERVOIR_THRESHOLD_GB = 18.0
+
+
+def estimated_corpus_gb(spec: CorpusSpec) -> float | None:
+    """Rough tarball size of a corpus in GB, or None when unknown."""
+    if spec.key == "mls":
+        return MLS_CORPUS_APPROX_GB.get(spec.lang)
+    return None
+
+
+def should_use_reservoir(spec: CorpusSpec,
+                         threshold_gb: float = RESERVOIR_THRESHOLD_GB) -> bool:
+    """Policy: stream-reservoir when the corpus does not fit the kernel disk.
+
+    Only corpora with a known size are eligible; the German MLS corpus
+    (29 GB) is, the Spanish (14 GB) and French (16 GB) ones are not.
+    """
+    size = estimated_corpus_gb(spec)
+    return size is not None and size > threshold_gb
+
+
+@dataclass
+class _ReservoirEntry:
+    """One audio member held in memory by the reservoir."""
+
+    clip_id: str
+    member_name: str
+    audio: bytes
+    duration: float
+
+
+class Reservoir:
+    """Standard reservoir sampling (algorithm R) over a stream of items.
+
+    The first `limit` items are kept. The i-th item after that replaces a
+    uniformly random resident with probability `limit / i`, so every item of
+    a finite stream ends up in the sample with the same probability
+    `limit / n`. The RNG is seeded, so the sample is reproducible for the
+    same stream order and seed.
+    """
+
+    def __init__(self, limit: int, seed: int = 0) -> None:
+        if limit <= 0:
+            raise ValueError("reservoir limit must be positive")
+        self.limit = limit
+        self._rng = random.Random(seed)
+        self._items: list = []
+        self.seen = 0
+
+    def offer(self, item) -> None:
+        """Offer one item to the reservoir."""
+        self.seen += 1
+        if len(self._items) < self.limit:
+            self._items.append(item)
+            return
+        slot = self._rng.randrange(self.seen)
+        if slot < self.limit:
+            self._items[slot] = item
+
+    @property
+    def items(self) -> list:
+        """The resident sample (insertion order, not sorted)."""
+        return list(self._items)
+
+    def __len__(self) -> int:
+        return len(self._items)
+
+
+def _open_corpus_stream(source: str):
+    """Open a corpus as a sequential gzip-tar stream; never write it to disk.
+
+    `source` is an http(s) URL (the registry case) or a local path (tests,
+    mounted archives). HTTP responses are consumed sequentially, so the archive
+    is read exactly once, top to bottom.
+    """
+    if "://" in source:
+        request = urllib.request.Request(
+            source, headers={"User-Agent": "tiny-tts-shardprep/1"})
+        return urllib.request.urlopen(request, timeout=300)
+    return open(source, "rb")
+
+
+def _transcript_rows(payload: str, spec: CorpusSpec) -> list[tuple[str, str, str]]:
+    """Transcript rows of one transcript member as (key, text, speaker).
+
+    The key is what an audio member is matched on: the utterance id for the
+    MLS and transtxt corpora, the file stem (and the relative path) for Common
+    Voice.
+    """
+    rows: list[tuple[str, str, str]] = []
+    if spec.indexer == "mls":
+        for utt_id, text in parse_mls_transcripts(payload).items():
+            rows.append((utt_id, text, utt_id.split("_")[0]))
+    elif spec.indexer == "common_voice":
+        for rel_path, text, speaker in parse_common_voice_tsv(payload):
+            rows.append((Path(rel_path).stem, text, speaker))
+            rows.append((rel_path, text, speaker))
+    else:  # transtxt
+        for utt_id, text in parse_librispeech_transcript(payload).items():
+            rows.append((utt_id, text, utt_id.replace("-", "_").split("_")[0]))
+    return rows
+
+
+def _split_of(name: str) -> str | None:
+    """The corpus split a member belongs to ("train", "test", ...), if any.
+
+    MLS lays out `<root>/<split>/audio/<spk>/<book>/<utt>.opus`, so the split
+    is the segment in front of `audio/`.
+    """
+    parts = name.split("/")
+    if "audio" in parts:
+        index = parts.index("audio")
+        if index > 0:
+            return parts[index - 1]
+    return None
+
+
+def build_shard_reservoir(spec: CorpusSpec, workdir: Path,
+                          limit: int = DEFAULT_CLIP_COUNT, seed: int = 0,
+                          url: str | None = None, on_progress=None,
+                          splits: list[str] | None = None) -> dict:
+    """Kernel-side single-pass reservoir build for corpora too big to stage.
+
+    The corpus is streamed straight from the URL (or a local path) as a
+    gzip-tar sequence; it is never written to disk. Every audio member is
+    read, its duration probed, and members outside
+    [MIN_DURATION_SEC, MAX_DURATION_SEC] dropped. The survivors feed a
+    standard reservoir sample (algorithm R): the first `limit` valid clips are
+    kept, and the i-th valid clip beyond that replaces a uniformly random
+    resident with probability `limit / i`. The RNG is seeded, so the same
+    corpus bytes and seed give the same shard.
+
+    Transcript pairing is order-agnostic: transcript members are collected
+    into an in-memory index (text only, a few hundred MB for German) as they
+    pass by, and the resident clips are paired with their transcript when the
+    pass ends. MLS ships the transcripts next to the audio of each split, in
+    whatever order the tarball was written, and a stream cannot be revisited.
+
+    The pass always runs to the end of the corpus: stopping early would
+    sample the head of the tar order instead of the corpus. If the stream
+    breaks mid-pass the build fails loudly and writes nothing, because a
+    partial shard is worse than no shard.
+
+    `splits` optionally restricts the sample to named corpus splits
+    ("train"); the default keeps every split, matching the download builder.
+    """
+    workdir = Path(workdir)
+    workdir.mkdir(parents=True, exist_ok=True)
+    source = url or spec.url
+    if not source:
+        raise ValueError(
+            f"{spec.corpus_name()} has no url; pass url= with a local archive"
+        )
+
+    reservoir = Reservoir(limit, seed)
+    transcripts: dict[str, str] = {}
+    speakers: dict[str, str] = {}
+    valid_count = 0
+    audio_count = 0
+    transcript_members = 0
+
+    stream = _open_corpus_stream(source)
+    try:
+        with stream:
+            with tarfile.open(fileobj=stream, mode="r|gz") as tar:
+                for member in tar:
+                    if not member.isfile():
+                        continue
+                    name = member.name
+                    if _looks_like_audio_member(name):
+                        if splits is not None:
+                            split = _split_of(name)
+                            if split is not None and split not in splits:
+                                continue
+                        audio_count += 1
+                        audio = tar.extractfile(member).read()
+                        duration = probe_duration(audio, name)
+                        if duration is None:
+                            continue
+                        if not (MIN_DURATION_SEC <= duration <= MAX_DURATION_SEC):
+                            continue
+                        clip_id = name.rsplit("/", 1)[-1].rsplit(".", 1)[0]
+                        reservoir.offer(_ReservoirEntry(clip_id=clip_id, member_name=name,
+                                                        audio=audio, duration=duration))
+                        valid_count += 1
+                        if on_progress and valid_count % 5000 == 0:
+                            on_progress(
+                                f"{valid_count} valid clips seen "
+                                f"({audio_count} audio members)"
+                            )
+                        continue
+                    if not _looks_like_transcript_member(name, spec.indexer):
+                        continue
+                    payload = tar.extractfile(member).read().decode("utf-8", "replace")
+                    transcript_members += 1
+                    for key, text, speaker in _transcript_rows(payload, spec):
+                        transcripts.setdefault(key, text)
+                        speakers.setdefault(key, speaker)
+    except Exception as exc:  # noqa: BLE001 - a broken stream must fail loudly
+        raise RuntimeError(
+            f"corpus stream for {spec.corpus_name()} broke mid-pass ({exc!r}); "
+            "no shard was written - rerun rather than ship a partial shard"
+        ) from exc
+
+    if on_progress:
+        on_progress(
+            f"pass complete: {audio_count} audio members, {valid_count} valid, "
+            f"{len(transcripts)} transcripts, {transcript_members} transcript members"
+        )
+    if not transcripts:
+        raise RuntimeError(
+            f"no transcript member found in the {spec.corpus_name()} stream; "
+            "the corpus layout does not match the indexer"
+        )
+
+    # Pair the residents with their transcripts. Residents whose transcript
+    # never showed up are dropped; if that leaves too few clips the build
+    # fails rather than shipping a short shard.
+    paired: list[tuple[_ReservoirEntry, str, str]] = []
+    for entry in reservoir.items:
+        text = transcripts.get(entry.clip_id)
+        if text is None:
+            continue
+        speaker = speakers.get(entry.clip_id) or entry.clip_id.split("_")[0]
+        paired.append((entry, text, speaker))
+    if len(paired) < limit:
+        raise RuntimeError(
+            f"only {len(paired)} of {limit} reservoir clips found a transcript "
+            f"(residents={len(reservoir)}, valid={valid_count}); the corpus and "
+            "its transcripts do not cover the same utterances"
+        )
+
+    paired.sort(key=lambda item: item[0].clip_id)
+    clips_dir = workdir / "clips"
+    clips_dir.mkdir(exist_ok=True)
+    selected: list[Clip] = []
+    for index, (entry, text, speaker) in enumerate(paired):
+        target = clips_dir / f"{index:05d}_{Path(entry.member_name).name}"
+        target.write_bytes(entry.audio)
+        selected.append(Clip(
+            clip_id=entry.clip_id,
+            path=f"clips/{target.name}",
+            duration=entry.duration,
+            transcript=text,
+            speaker=speaker,
+        ))
+
+    manifest = write_manifest(selected, workdir / "shard_manifest.jsonl")
+    write_provenance(
+        spec, len(selected), seed, workdir / "shard_manifest.provenance.json",
+        extra={
+            "builder": "reservoir",
+            "selection_count": len(selected),
+            "valid_count": valid_count,
+            "requested_count": limit,
+            "audio_members": audio_count,
+            "transcript_members": transcript_members,
+            "stream_url": source,
+        },
+    )
+    return {
+        "manifest": str(manifest),
+        "clips": len(selected),
+        "spec": spec.corpus_name(),
+        "builder": "reservoir",
+        "valid_count": valid_count,
+        "selection_count": len(selected),
+    }
+
+
+# --------------------------------------------------------------------------
 # Extract-based build (small corpora / local tests) and CLI
 # --------------------------------------------------------------------------
 
@@ -658,6 +979,9 @@ def main() -> None:
     parser.add_argument("--url", default=None, help="override the registry url")
     parser.add_argument("--source-dir", type=Path, default=None,
                         help="mounted/extracted corpus dir (skips download; implies extract-based build)")
+    parser.add_argument("--builder", default="auto",
+                        choices=("auto", "streaming", "reservoir"),
+                        help="auto: reservoir when the corpus does not fit the kernel disk")
     args = parser.parse_args()
 
     spec = get_spec(args.corpus, args.lang)
@@ -669,7 +993,14 @@ def main() -> None:
             "mounted mirror or an uploaded extract (see docs/research/2026-12-22-multilingual-data-plan.md)"
         )
     else:
-        result = build_shard_streaming(spec, args.workdir, args.limit, args.seed, args.url)
+        builder = args.builder
+        if builder == "auto":
+            builder = "reservoir" if should_use_reservoir(spec) else "streaming"
+        if builder == "reservoir":
+            result = build_shard_reservoir(spec, args.workdir, args.limit, args.seed,
+                                            args.url)
+        else:
+            result = build_shard_streaming(spec, args.workdir, args.limit, args.seed, args.url)
     print(json.dumps(result, indent=2))
 
 
