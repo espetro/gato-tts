@@ -36,6 +36,7 @@ from __future__ import annotations
 
 import argparse
 import io
+import math
 import urllib.request
 import json
 import random
@@ -217,12 +218,17 @@ def ordered_candidates(clips: list[Clip], seed: int = 0) -> list[Clip]:
     return eligible + pool
 
 
-def select_clips(clips: list[Clip], limit: int, seed: int = 0) -> list[Clip]:
+def select_clips(clips: list[Clip], limit: int, seed: int = 0, *,
+                 balance_fraction: float | None = None, indexer: str = "") -> list[Clip]:
     """Deterministic shard selection: duration-bounded, seeded shuffle, stable order.
 
     The same inputs always yield the same shard, so a kernel rerun reproduces
     the data stream exactly. Clips with unknown durations are probed by the
     caller; this pure function only sees durations it can trust.
+
+    With `balance_fraction` set, no balance group may take more than that
+    share of the shard (see `select_balanced`); the cap only reorders within
+    the duration-eligible set, it never lets an ineligible clip in.
     """
     eligible = [
         clip for clip in clips
@@ -230,8 +236,141 @@ def select_clips(clips: list[Clip], limit: int, seed: int = 0) -> list[Clip]:
     ]
     rng = random.Random(seed)
     rng.shuffle(eligible)
-    selected = sorted(eligible[:limit], key=lambda clip: clip.clip_id)
-    return selected
+    if balance_fraction is None or balance_fraction <= 0:
+        return sorted(eligible[:limit], key=lambda clip: clip.clip_id)
+    cap = balance_cap(limit, balance_fraction)
+    groups_fn = lambda clip: balance_groups(clip.clip_id, clip.speaker, indexer)
+    selected, _, _ = select_balanced(eligible, limit, groups_fn, cap)
+    return sorted(selected, key=lambda clip: clip.clip_id)
+
+
+# --------------------------------------------------------------------------
+# Speaker balancing
+# --------------------------------------------------------------------------
+#
+# A shard dominated by one voice teaches one voice. MLS is a many-speaker
+# corpus, but its speakers are not equally represented: the shipped Spanish
+# shard put 115 of 320 clips (36%) on speaker 10246 and the shipped German
+# reservoir shard put 98 of 320 (31%) on speaker 2422 (measured on the
+# manifests in ops/kaggle/shard_kernel/out-es-v2 and out-de, 2026-12-22).
+#
+# The fix is a cap: no balance group may take more than a configurable
+# fraction of the shard, 10% by default (32 clips of a 320-clip shard). The
+# cap is applied on top of the duration filter, never instead of it, so the
+# duration sweet spot of the existing selection (the [1 s, 12 s] eligibility
+# band) is preserved: balancing only reorders within the eligible set.
+#
+# MLS semantics (verified 2026-12-22 against the real corpus bytes and the
+# real `metainfo.txt`, whose columns are SPEAKER | GENDER | PARTITION |
+# MINUTES | BOOK ID | TITLE | CHAPTER): an MLS utterance id is
+# `<speaker>_<book>_<segment>` and the audio path is
+# `audio/<speaker>/<book>/<utterance>.<ext>`. Speaker and book are *not* the
+# same thing - the German corpus has 236 speakers and 310 books, and 85 of
+# those books are read by more than one speaker - so the shard is capped on
+# both axes: the speaker (voice identity, what the manifest records) and the
+# book (the shared text source, the axis the original brief called
+# "speaker"). Other corpora are capped on the speaker axis only.
+
+# Share of a shard one balance group may take, unless a corpus or a caller
+# says otherwise. 10% of a 320-clip shard is 32 clips.
+DEFAULT_SPEAKER_CAP_FRACTION = 0.10
+
+
+def balance_cap(limit: int, fraction: float) -> int:
+    """How many clips one balance group may contribute to a `limit`-clip shard.
+
+    `fraction` is the share of the shard the group may take. The result is
+    floored (never rounded up) and at least one clip, so a shard of 10 clips
+    with a 10% cap still admits one clip per group.
+    """
+    if limit <= 0:
+        return 0
+    if fraction is None or fraction <= 0:
+        return limit
+    return max(1, math.floor(limit * fraction + 1e-9))
+
+
+def balance_groups(clip_id: str, speaker: str, indexer: str = "") -> tuple[str, ...]:
+    """The balance groups a clip counts against.
+
+    Every clip counts against its speaker. MLS clips also count against their
+    book, because a book is a text source shared by one or more readers: a
+    shard that takes 40 clips out of one book is stylistically narrower than
+    its clip count suggests.
+    """
+    groups = [f"spk:{speaker}"]
+    if indexer == "mls":
+        parts = clip_id.split("_")
+        if len(parts) >= 2 and parts[1]:
+            groups.append(f"book:{parts[1]}")
+    return tuple(groups)
+
+
+def select_balanced(candidates: list, limit: int, groups_fn, cap: int) -> tuple[list, dict[str, int], bool]:
+    """Greedy balanced selection over `candidates`, in their given order.
+
+    A candidate is taken while every one of its groups is still under `cap`.
+    When the groups run out - too few speakers, or too few books, to fill the
+    shard without breaking the cap - the remaining candidates are taken
+    anyway, in order, and the shard is filled. That fallback is deliberate
+    and reported through the returned flag: a short shard is worse than a
+    shard that breaks its own cap.
+
+    Returns the selected candidates, the per-group counts and whether the cap
+    had to be relaxed to fill the shard.
+    """
+    selected: list = []
+    counts: dict[str, int] = {}
+    deferred: list = []
+
+    def take(clip) -> None:
+        selected.append(clip)
+        for group in groups_fn(clip):
+            counts[group] = counts.get(group, 0) + 1
+
+    for clip in candidates:
+        if len(selected) >= limit:
+            break
+        groups = groups_fn(clip)
+        if all(counts.get(group, 0) < cap for group in groups):
+            take(clip)
+        else:
+            deferred.append(clip)
+
+    # Fallback: the corpus does not have enough groups to fill the shard
+    # under the cap. Take what was held back rather than ship a short shard.
+    relaxed = False
+    for clip in deferred:
+        if len(selected) >= limit:
+            break
+        relaxed = True
+        take(clip)
+    return selected, counts, relaxed
+
+
+def default_balance_fraction(spec: CorpusSpec) -> float | None:
+    """The cap fraction a corpus uses when the caller does not pick one.
+
+    MLS shards are balanced by default. Other corpora keep the historical
+    selection: the LibriSpeech pilot shard must stay reproducible from the
+    same bytes and seed (docs/research/2026-12-22-shard-reservoir-de.md).
+    """
+    if spec.indexer == "mls":
+        return DEFAULT_SPEAKER_CAP_FRACTION
+    return None
+
+
+def resolve_balance_fraction(spec: CorpusSpec, fraction: float | None) -> float | None:
+    """Resolve the effective cap fraction.
+
+    `None` means "use the corpus default"; a fraction of zero or less
+    disables balancing altogether.
+    """
+    if fraction is None:
+        return default_balance_fraction(spec)
+    if fraction <= 0:
+        return None
+    return fraction
 
 
 def probe_duration(audio: bytes, hint: str = "") -> float | None:
@@ -260,10 +399,11 @@ def write_manifest(clips: list[Clip], manifest_path: Path) -> Path:
     shard relocatable (the kernel copies clips next to the manifest).
 
     `speaker` is the speaker proxy the corpus indexer derived from the path
-    structure: the MLS utterance id's first token, i.e. the book id (MLS is
-    speaker-per-book for most books), or the first '-'/'_'-separated token
-    of the utterance id for transtxt corpora (LibriSpeech speaker, Zeroth
-    reader id). It is an approximation, not a ground-truth speaker label.
+    structure: the first '-'/'_'-separated token of the utterance id (the
+    MLS speaker, the LibriSpeech speaker, the Zeroth reader id). MLS also
+    puts the book id in the utterance id, but it stays out of the manifest;
+    the book is a balance-group axis, not a speaker. See the speaker
+    balancing section below for the semantics.
     """
     manifest_path = Path(manifest_path)
     manifest_path.parent.mkdir(parents=True, exist_ok=True)
@@ -500,12 +640,20 @@ def index_tar_stream(tar: tarfile.TarFile, spec: CorpusSpec) -> list[Clip]:
 
 def build_shard_streaming(spec: CorpusSpec, workdir: Path, limit: int = DEFAULT_CLIP_COUNT,
                           seed: int = 0, url: str | None = None,
-                          on_progress=None) -> dict:
-    """Kernel-side two-pass streaming build for tar.gz corpora.
+                          on_progress=None, balance_fraction: float | None = None) -> dict:
+    """Kernel-side streaming build for tar.gz corpora.
 
-    Downloads (with resume) once, then: pass 1 indexes transcripts, pass 2
-    walks candidates in seeded order, probes durations from member bytes, and
-    extracts only selected clips. Disk use stays ~ archive size + shard size.
+    Downloads (with resume) once, then indexes the transcripts and walks the
+    archive to probe durations and extract the selected clips. Disk use stays
+    ~ archive size + shard size.
+
+    With balancing on (the default for MLS) the build takes one more archive
+    walk: the candidate pool is probed first (durations only, no audio kept),
+    the balanced selection is made in the seeded candidate order, and only
+    then are the selected members extracted. The reason is the archive order:
+    MLS writes its members book by book, so accepting members as they come
+    would fill the shard with the first books of the archive. Selecting in
+    the seeded order keeps the shard spread over the corpus.
     """
     workdir = Path(workdir)
     workdir.mkdir(parents=True, exist_ok=True)
@@ -527,11 +675,43 @@ def build_shard_streaming(spec: CorpusSpec, workdir: Path, limit: int = DEFAULT_
         on_progress(f"indexed {len(candidates)} transcript-audio pairs")
 
     order = ordered_candidates(candidates, seed)
+    pool = order[: limit * POOL_MULTIPLIER]
+    fraction = resolve_balance_fraction(spec, balance_fraction)
+
+    if fraction is None:
+        selected, extra = _streaming_extract_unbalanced(
+            archive, pool, clips_dir, limit, on_progress)
+    else:
+        selected, extra = _streaming_extract_balanced(
+            archive, pool, clips_dir, limit, spec, fraction, on_progress)
+
+    if len(selected) < limit:
+        raise RuntimeError(
+            f"only {len(selected)} clips passed selection; pool too small "
+            f"(candidates={len(candidates)}, limit={limit})"
+        )
+
+    selected = sorted(selected, key=lambda clip: clip.clip_id)
+    manifest = write_manifest(selected, workdir / "shard_manifest.jsonl")
+    write_provenance(spec, len(selected), seed, workdir / "shard_manifest.provenance.json",
+                     extra=extra)
+    return {"manifest": str(manifest), "clips": len(selected), "spec": spec.corpus_name()}
+
+
+def _streaming_extract_unbalanced(archive: Path, pool: list[Clip], clips_dir: Path,
+                                  limit: int, on_progress=None) -> tuple[list[Clip], dict]:
+    """Historical streaming selection: take members as the archive offers them.
+
+    Kept for corpora without balancing (the LibriSpeech pilot shape): the
+    first `limit` members of the candidate pool that pass the duration bounds
+    win, in archive order.
+    """
+    by_path = {clip.path: clip for clip in pool}
     selected: list[Clip] = []
-    wanted = {c.path for c in order[: limit * POOL_MULTIPLIER]}
     with tarfile.open(archive, "r:gz") as tar:
         for member in tar:
-            if member.name not in wanted:
+            clip = by_path.get(member.name)
+            if clip is None:
                 continue
             audio = tar.extractfile(member).read()
             duration = probe_duration(audio, member.name)
@@ -543,23 +723,77 @@ def build_shard_streaming(spec: CorpusSpec, workdir: Path, limit: int = DEFAULT_
                 clip_id=member.name.rsplit("/", 1)[-1].rsplit(".", 1)[0],
                 path=f"clips/{target.name}",
                 duration=duration,
-                transcript=next(c.transcript for c in order if c.path == member.name),
-                speaker=next(c.speaker for c in order if c.path == member.name),
+                transcript=clip.transcript,
+                speaker=clip.speaker,
             ))
             if on_progress and len(selected) % 50 == 0:
                 on_progress(f"selected {len(selected)}/{limit}")
             if len(selected) >= limit:
                 break
-    if len(selected) < limit:
-        raise RuntimeError(
-            f"only {len(selected)} clips passed selection; pool too small "
-            f"(candidates={len(candidates)}, limit={limit})"
-        )
+    return selected, {"builder": "streaming", "balanced": False}
 
-    selected = sorted(selected, key=lambda clip: clip.clip_id)
-    manifest = write_manifest(selected, workdir / "shard_manifest.jsonl")
-    write_provenance(spec, len(selected), seed, workdir / "shard_manifest.provenance.json")
-    return {"manifest": str(manifest), "clips": len(selected), "spec": spec.corpus_name()}
+
+def _streaming_extract_balanced(archive: Path, pool: list[Clip], clips_dir: Path,
+                                 limit: int, spec: CorpusSpec, fraction: float,
+                                 on_progress=None) -> tuple[list[Clip], dict]:
+    """Balanced streaming selection: probe the pool, balance, then extract.
+
+    The pool is probed for durations only (no audio is kept), the balanced
+    selection runs over the seeded candidate order, and a final archive walk
+    extracts exactly the selected members.
+    """
+    by_path = {clip.path: clip for clip in pool}
+    durations: dict[str, float] = {}
+    with tarfile.open(archive, "r:gz") as tar:
+        for member in tar:
+            if member.name not in by_path:
+                continue
+            audio = tar.extractfile(member).read()
+            duration = probe_duration(audio, member.name)
+            if duration is None or not (MIN_DURATION_SEC <= duration <= MAX_DURATION_SEC):
+                continue
+            durations[member.name] = duration
+    if on_progress:
+        on_progress(f"probed {len(durations)} of {len(pool)} pool candidates")
+
+    eligible = [clip for clip in pool if clip.path in durations]
+    cap = balance_cap(limit, fraction)
+    groups_fn = lambda clip: balance_groups(clip.clip_id, clip.speaker, spec.indexer)
+    chosen, counts, relaxed = select_balanced(eligible, limit, groups_fn, cap)
+
+    selected: list[Clip] = []
+    wanted = {clip.path for clip in chosen}
+    with tarfile.open(archive, "r:gz") as tar:
+        for member in tar:
+            if member.name not in wanted:
+                continue
+            clip = by_path[member.name]
+            audio = tar.extractfile(member).read()
+            target = clips_dir / f"{len(selected):05d}_{Path(member.name).name}"
+            target.write_bytes(audio)
+            selected.append(Clip(
+                clip_id=member.name.rsplit("/", 1)[-1].rsplit(".", 1)[0],
+                path=f"clips/{target.name}",
+                duration=durations[member.name],
+                transcript=clip.transcript,
+                speaker=clip.speaker,
+            ))
+            if on_progress and len(selected) % 50 == 0:
+                on_progress(f"selected {len(selected)}/{limit}")
+    speaker_counts = {g: n for g, n in counts.items() if g.startswith("spk:")}
+    book_counts = {g: n for g, n in counts.items() if g.startswith("book:")}
+    return selected, {
+        "builder": "streaming",
+        "balanced": True,
+        "balance_fraction": fraction,
+        "balance_cap": cap,
+        "balance_groups": len(counts),
+        "max_speaker_clips": max(speaker_counts.values(), default=0),
+        "max_book_clips": max(book_counts.values(), default=0),
+        "balance_cap_relaxed": relaxed,
+        "pool_candidates": len(pool),
+        "probed_candidates": len(durations),
+    }
 
 
 def _download_with_resume(url: str, target: Path, on_progress=None, chunk: int = 1 << 20) -> None:
@@ -618,6 +852,13 @@ MLS_CORPUS_APPROX_GB = {"es": 14.0, "fr": 16.0, "de": 29.0}
 # Above this size the corpus tarball cannot fit the kernel disk, so the
 # download-then-process builder cannot run there.
 RESERVOIR_THRESHOLD_GB = 18.0
+
+# How much the reservoir over-samples when the shard is speaker-balanced.
+# A cap only removes clips, so the reservoir needs more than `limit` clips to
+# fill the shard after the cap has been applied. Four times the shard is
+# enough for the caps seen in practice (a 10% cap on a 320-clip shard needs
+# ten distinct groups) and costs a few times the shard size in memory.
+RESERVOIR_OVERSAMPLE = 4
 
 
 def estimated_corpus_gb(spec: CorpusSpec) -> float | None:
@@ -737,7 +978,8 @@ def _split_of(name: str) -> str | None:
 def build_shard_reservoir(spec: CorpusSpec, workdir: Path,
                           limit: int = DEFAULT_CLIP_COUNT, seed: int = 0,
                           url: str | None = None, on_progress=None,
-                          splits: list[str] | None = None) -> dict:
+                          splits: list[str] | None = None,
+                          balance_fraction: float | None = None) -> dict:
     """Kernel-side single-pass reservoir build for corpora too big to stage.
 
     The corpus is streamed straight from the URL (or a local path) as a
@@ -762,6 +1004,14 @@ def build_shard_reservoir(spec: CorpusSpec, workdir: Path,
 
     `splits` optionally restricts the sample to named corpus splits
     ("train"); the default keeps every split, matching the download builder.
+
+    With balancing on (the default for MLS) the reservoir keeps
+    `limit * RESERVOIR_OVERSAMPLE` clips instead of `limit`. A cap can only
+    drop clips, so a reservoir that holds exactly `limit` clips could not
+    fill the shard after the cap: the oversample is the material the cap
+    spends. The cost is memory (a few times the shard size) and a small loss
+    of uniformity: the shard is a balanced subset of a uniform sample of the
+    corpus, not a uniform sample of the corpus.
     """
     workdir = Path(workdir)
     workdir.mkdir(parents=True, exist_ok=True)
@@ -771,7 +1021,9 @@ def build_shard_reservoir(spec: CorpusSpec, workdir: Path,
             f"{spec.corpus_name()} has no url; pass url= with a local archive"
         )
 
-    reservoir = Reservoir(limit, seed)
+    fraction = resolve_balance_fraction(spec, balance_fraction)
+    capacity = limit if fraction is None else limit * RESERVOIR_OVERSAMPLE
+    reservoir = Reservoir(capacity, seed)
     transcripts: dict[str, str] = {}
     speakers: dict[str, str] = {}
     valid_count = 0
@@ -850,10 +1102,38 @@ def build_shard_reservoir(spec: CorpusSpec, workdir: Path,
         )
 
     paired.sort(key=lambda item: item[0].clip_id)
+    balance_info: dict = {}
+    if fraction is None:
+        chosen = paired
+    else:
+        # The reservoir sample is uniform over the corpus, so its groups are
+        # distributed like the corpus's. The cap spends that sample: take the
+        # groups in a seeded random order (clip-id order would walk the
+        # speakers in id order, which is not a random draw) and keep at most
+        # `cap` clips per group.
+        rng = random.Random(f"{seed}:balance")
+        rng.shuffle(paired)
+        cap = balance_cap(limit, fraction)
+        groups_fn = lambda item: balance_groups(item[0].clip_id, item[2], spec.indexer)
+        chosen, counts, relaxed = select_balanced(paired, limit, groups_fn, cap)
+        speaker_counts = {g: n for g, n in counts.items() if g.startswith("spk:")}
+        book_counts = {g: n for g, n in counts.items() if g.startswith("book:")}
+        balance_info = {
+            "balanced": True,
+            "balance_fraction": fraction,
+            "balance_cap": cap,
+            "balance_groups": len(counts),
+            "max_speaker_clips": max(speaker_counts.values(), default=0),
+            "max_book_clips": max(book_counts.values(), default=0),
+            "balance_cap_relaxed": relaxed,
+            "reservoir_capacity": capacity,
+        }
+
     clips_dir = workdir / "clips"
     clips_dir.mkdir(exist_ok=True)
     selected: list[Clip] = []
-    for index, (entry, text, speaker) in enumerate(paired):
+    chosen = sorted(chosen, key=lambda item: item[0].clip_id)
+    for index, (entry, text, speaker) in enumerate(chosen):
         target = clips_dir / f"{index:05d}_{Path(entry.member_name).name}"
         target.write_bytes(entry.audio)
         selected.append(Clip(
@@ -875,6 +1155,7 @@ def build_shard_reservoir(spec: CorpusSpec, workdir: Path,
             "audio_members": audio_count,
             "transcript_members": transcript_members,
             "stream_url": source,
+            **balance_info,
         },
     )
     return {
@@ -906,10 +1187,13 @@ def download_and_extract(url: str, workdir: Path) -> Path:
 
 
 def build_shard_from_extract(spec: CorpusSpec, extract_root: Path, workdir: Path,
-                             limit: int = DEFAULT_CLIP_COUNT, seed: int = 0) -> dict:
+                             limit: int = DEFAULT_CLIP_COUNT, seed: int = 0,
+                             balance_fraction: float | None = None) -> dict:
     """Select + copy + manifest from an already-extracted or mounted tree."""
     clips = index_extract(spec, extract_root)
-    selected = select_clips(clips, limit, seed)
+    fraction = resolve_balance_fraction(spec, balance_fraction)
+    selected = select_clips(clips, limit, seed,
+                             balance_fraction=fraction, indexer=spec.indexer)
     clips_dir = Path(workdir) / "clips"
     clips_dir.mkdir(parents=True, exist_ok=True)
     relocated: list[Clip] = []
@@ -926,7 +1210,12 @@ def build_shard_from_extract(spec: CorpusSpec, extract_root: Path, workdir: Path
             speaker=clip.speaker,
         ))
     manifest = write_manifest(relocated, Path(workdir) / "shard_manifest.jsonl")
-    write_provenance(spec, len(relocated), seed, Path(workdir) / "shard_manifest.provenance.json")
+    extra = {"builder": "extract", "balanced": fraction is not None}
+    if fraction is not None:
+        extra["balance_fraction"] = fraction
+        extra["balance_cap"] = balance_cap(limit, fraction)
+    write_provenance(spec, len(relocated), seed, Path(workdir) / "shard_manifest.provenance.json",
+                     extra=extra)
     return {
         "manifest": str(manifest),
         "clips": len(relocated),
@@ -982,11 +1271,16 @@ def main() -> None:
     parser.add_argument("--builder", default="auto",
                         choices=("auto", "streaming", "reservoir"),
                         help="auto: reservoir when the corpus does not fit the kernel disk")
+    parser.add_argument("--speaker-cap-fraction", type=float, default=None,
+                        help="max share of the shard one speaker/book may take "
+                             "(default: 0.10 for MLS, off for other corpora; "
+                             "0 disables balancing)")
     args = parser.parse_args()
 
     spec = get_spec(args.corpus, args.lang)
     if args.source_dir is not None:
-        result = build_shard_from_extract(spec, args.source_dir, args.workdir, args.limit, args.seed)
+        result = build_shard_from_extract(spec, args.source_dir, args.workdir, args.limit,
+                                          args.seed, args.speaker_cap_fraction)
     elif spec.indexer == "common_voice" and not (args.url or spec.url):
         raise SystemExit(
             f"{spec.corpus_name()} has no anonymous url; pass --source-dir with a "
@@ -998,9 +1292,11 @@ def main() -> None:
             builder = "reservoir" if should_use_reservoir(spec) else "streaming"
         if builder == "reservoir":
             result = build_shard_reservoir(spec, args.workdir, args.limit, args.seed,
-                                            args.url)
+                                            args.url,
+                                            balance_fraction=args.speaker_cap_fraction)
         else:
-            result = build_shard_streaming(spec, args.workdir, args.limit, args.seed, args.url)
+            result = build_shard_streaming(spec, args.workdir, args.limit, args.seed, args.url,
+                                           balance_fraction=args.speaker_cap_fraction)
     print(json.dumps(result, indent=2))
 
 
