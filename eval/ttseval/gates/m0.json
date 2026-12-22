@@ -1,0 +1,71 @@
+{
+  "gate_id": "m0",
+  "schema_version": 1,
+  "description": "Milestone 0 baseline-matrix gate thresholds and policy. Authoritative source: ~/Documents/tiny-tts-iteration-plan.md (Milestone 0), docs/decisions.md (2026-12-21 ASR provenance), and eval audit finding 4.",
+  "models": {
+    "min_distinct_models": 4,
+    "required_models": [
+      "kitten-pico",
+      "kitten-nano",
+      "phonon-31m",
+      "pocket-tts",
+      "piper"
+    ],
+    "optional_models": [
+      "supertonic-3"
+    ]
+  },
+  "asr": {
+    "min_independent_families": 2,
+    "primary_family": "whisper",
+    "allowed_independent_families": [
+      "qwen",
+      "parakeet",
+      "canary"
+    ],
+    "family_prefixes": {
+      "faster-whisper-": "whisper",
+      "whisper-": "whisper",
+      "qwen3-asr-": "qwen",
+      "parakeet-": "parakeet",
+      "canary-": "canary"
+    },
+    "gate_on": "worse"
+  },
+  "normalization": {
+    "pinned_version": "v3",
+    "require_matches_current": true
+  },
+  "suites": {
+    "required_languages": [
+      "en"
+    ],
+    "expected_languages": [
+      "en",
+      "es",
+      "ko",
+      "fr",
+      "de"
+    ],
+    "require_full_suite_coverage": true,
+    "require_all_suite_categories": true,
+    "min_utterances_per_category": 1,
+    "recommended_min_utterances_per_category": 3
+  },
+  "metrics": {
+    "max_mean_error": null,
+    "max_category_error": null,
+    "max_worst_error": null,
+    "require_non_null_values": true,
+    "require_finite_values": true
+  },
+  "published_wer_sanity": {
+    "enabled": false,
+    "note": "Iteration plan requires checking incumbent WER against published claims ('if WER numbers look wildly different, the harness is wrong'). Reference ranges are not yet recorded in the repo.",
+    "ranges": {}
+  },
+  "artifacts": {
+    "require_artifact_bytes": true,
+    "require_rtf": true
+  }
+}

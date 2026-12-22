@@ -1,6 +1,6 @@
 {
   "id": "joqsocjoq/tiny-tts-training-pilot",
-  "title": "tiny-tts training pilot (measured, do not edit by hand)",
+  "title": "tiny-tts training pilot",
   "code_file": "kernel.py",
   "language": "python",
   "kernel_type": "script",
