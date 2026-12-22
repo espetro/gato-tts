@@ -1,0 +1,16 @@
+[
+  {
+    "voice_id": "proof-en-piper",
+    "kind": "clone",
+    "ref_audio": "/Users/josocjoq/Documents/prjcts/_own/tiny-tts/ops/kaggle/qwen3-ref/dataset/ref.wav",
+    "ref_text": "She read the book he had read aloud. I live where they used to live.",
+    "source": "piper en-homographs-001 (eval run, CC-BY corpus)"
+  },
+  {
+    "voice_id": "proof-ko-melo",
+    "kind": "clone",
+    "ref_audio": "/Users/josocjoq/Documents/prjcts/_own/tiny-tts/eval/runs/20261222T183603Z-melotts-1127a656/audio/melotts-ko-numbers-002.wav",
+    "ref_text": "인구는 10년 동안 2,403,118명에서 2,511,006명으로 늘었습니다.",
+    "source": "melotts-ko eval wav (synthetic ref, proof only)"
+  }
+]
