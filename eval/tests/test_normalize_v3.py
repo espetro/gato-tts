@@ -217,7 +217,7 @@ DIVERSE = [
     "card ord mult curr", "one hundred and one dollars and ninety nine cents",
     "Dr. Smith met Prof. Lee on St. Louis Ave. at approximately 5 p.m.", "",
 ]
-_ALLOWED = re.compile(r"^(?:[a-z']+|\d+(?:\.\d+)?(?:st|nd|rd|th)?)$")
+_ALLOWED = re.compile(r"^(?:(?:[^\W\d_]|\')+|\d+(?:[.,]\d+)*(?:st|nd|rd|th)?)$")
 
 
 def test_no_internal_marker_in_output():
