@@ -97,8 +97,50 @@ def run_matrix(
             "rtf": [],
             "artifact_bytes": [],
         }
+        synthesis_failures: dict[str, str] = {}
         for utt in suite:
-            result = synth.synth(utt.text, lang)
+            try:
+                result = synth.synth(utt.text, lang)
+            except Exception as exc:
+                # Synthesis failure is measurement data, not a lane-fatal
+                # crash: the incumbent cannot read this text as shipped.
+                # The utterance is unscorable and excluded from means, but
+                # the failure is recorded in the manifest and the language
+                # summary so reports cannot silently drop it.
+                synthesis_failures[utt.id] = f"{type(exc).__name__}: {exc}"
+                if manifest_path:
+                    with manifest_path.open("a", encoding="utf-8") as f:
+                        f.write(json.dumps({
+                            "run_id": run_id,
+                            "utterance_id": utt.id,
+                            "lang": lang,
+                            "category": utt.category,
+                            "reference": utt.text,
+                            "audio_path": None,
+                            "synthesis_error": f"{type(exc).__name__}: {exc}",
+                            "transcriptions": [],
+                        }, ensure_ascii=False) + "\n")
+                append_row(
+                    ResultRow(
+                        kind="utterance",
+                        run_id=run_id,
+                        model=synth.name,
+                        lang=lang,
+                        utterance_id=utt.id,
+                        category=utt.category,
+                        metric="synthesis/error",
+                        value=1.0,
+                        runtime=runtime,
+                        hardware=hardware,
+                        checkpoint=checkpoint,
+                        quantization=quantization,
+                        seed=seed,
+                        extra={"reference": utt.text, "error": f"{type(exc).__name__}: {exc}",
+                               "normalization_version": norm_version},
+                    ),
+                    db=db or _default_db(),
+                )
+                continue
             audio_seconds = len(result.pcm) / result.sample_rate if result.sample_rate else 0.0
             rtf = result.seconds_total / audio_seconds if audio_seconds > 0 else None
             for key, value in {
@@ -192,7 +234,12 @@ def run_matrix(
             for key, metric_values in performance_values.items()
             if metric_values
         }
-        languages[lang] = {"metrics": metrics, "categories": categories, "performance": performance}
+        languages[lang] = {
+            "metrics": metrics,
+            "categories": categories,
+            "performance": performance,
+            "synthesis_failures": synthesis_failures,
+        }
         for key, agg in performance.items():
             append_row(
                 ResultRow(
