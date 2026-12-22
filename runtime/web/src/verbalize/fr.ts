@@ -1,5 +1,18 @@
 // French, France convention, traditional hyphenation ("mille deux cent quarante-sept"), as in the MLS books.
 import { verbalizeWith, sub, type Lang } from './core.ts';
+import type { Net } from './net.ts';
+
+// Spelling-aloud letter names; "w" is "double vé", "y" is "i grec".
+const NET: Net = {
+  at: 'arobase', dot: 'point', slash: 'slash', dash: 'tiret', under: 'tiret du bas',
+  letters: { a: 'a', b: 'bé', c: 'cé', d: 'dé', e: 'e', f: 'èf', g: 'gé', h: 'hache', i: 'i', j: 'ji', k: 'ka',
+    l: 'el', m: 'èm', n: 'èn', o: 'o', p: 'pé', q: 'cu', r: 'èr', s: 'ès', t: 'té', u: 'u', v: 'vé',
+    w: 'double vé', x: 'iks', y: 'i grec', z: 'zède' },
+  tlds: { com: 'com', org: 'org', net: 'net', edu: 'edu', gov: 'gov', info: 'info' },
+};
+
+// Suite abbreviations stay verbatim ("Dr", "Pr", "av."); masked while numbers are spoken.
+const ABBR = /\b(?:Dr|Pr|M|Mme|Mlle|MM)\b|\b(?:av|etc)\./gi;
 
 const U = ['zéro', 'un', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf', 'dix', 'onze', 'douze', 'treize',
   'quatorze', 'quinze', 'seize', 'dix-sept', 'dix-huit', 'dix-neuf'];
@@ -64,6 +77,8 @@ const day = (d: number) => (d === 1 ? 'premier' : cardinal(BigInt(d)));
 const L: Lang = {
   group: ' .\\u00a0\\u202f',
   plus: 'plus', minus: 'moins', percent: 'pour cent', dot: 'point',
+  net: NET,
+  abbr: ABBR,
   codeWords: /(poste|extension|code postal|pin)\s*$/i,
   cardinal: (n, ctx) => cardinal(n, !!ctx && FEM.test(ctx.next)),
   digit: (d) => U[+d],

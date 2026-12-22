@@ -1,5 +1,18 @@
 // German. Numbers below a million are one word ("zweitausendsiebenundvierzig"), the usual written form in print.
 import { verbalizeWith, sub, type Lang, type Ctx } from './core.ts';
+import type { Net } from './net.ts';
+
+// Spelling-aloud letter names ("zett", "ypsilon", "fau"); "@" keeps the borrowed "at".
+const NET: Net = {
+  at: 'at', dot: 'Punkt', slash: 'Schrägstrich', dash: 'Bindestrich', under: 'Unterstrich',
+  letters: { a: 'a', b: 'be', c: 'ce', d: 'de', e: 'e', f: 'ef', g: 'ge', h: 'ha', i: 'i', j: 'jot', k: 'ka',
+    l: 'el', m: 'em', n: 'en', o: 'o', p: 'pe', q: 'ku', r: 'er', s: 'es', t: 'te', u: 'u', v: 'fau',
+    w: 'we', x: 'iks', y: 'ypsilon', z: 'zett' },
+  tlds: { com: 'com', org: 'org', net: 'net', edu: 'edu', gov: 'gov', info: 'info' },
+};
+
+// Suite abbreviations stay verbatim ("Dr.", "Prof.", "Hauptstr.", "ca."); masked while numbers are spoken.
+const ABBR = /\b(?:Dr|Prof|ca|bzw|usw|etc|ggf|ca)\.|\bz\.B\.|\bd\.h\.|\b(?:Hauptstr|Str|Allee|Platz)\./g;
 
 const U = ['null', 'eins', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwölf', 'dreizehn',
   'vierzehn', 'fünfzehn', 'sechzehn', 'siebzehn', 'achtzehn', 'neunzehn'];
@@ -71,6 +84,8 @@ function time(h: number, min: number): string {
 const L: Lang = {
   group: '.\\u00a0\\u202f',
   plus: 'plus', minus: 'minus', percent: 'Prozent', dot: 'Punkt',
+  net: NET,
+  abbr: ABBR,
   codeWords: /(Durchwahl|Apparat|Postleitzahl|PIN)\s*$/i,
   cardinal: (n, ctx) => (ctx ? counted(n, ctx) : cardinal(n)),
   digit: (d) => U[+d],

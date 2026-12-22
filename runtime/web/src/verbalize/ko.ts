@@ -1,6 +1,19 @@
 // Korean. v1 policy: Sino-Korean by default (money, dates, minutes, ranks, large numbers); native numerals for
 // hours and for small counts (under 100) before a native counter. Words are spaced by 만 units (맞춤법 §44).
 import { verbalizeWith, sub, spell, type Lang } from './core.ts';
+import type { Net } from './net.ts';
+
+// Latin letters keep their English names as Koreanized in IT speech ("에이", "씨", …); TLDs read as syllables.
+const NET: Net = {
+  at: '골뱅이', dot: '점', slash: '슬래시', dash: '대시', under: '언더스코어',
+  letters: { a: '에이', b: '비', c: '씨', d: '디', e: '이', f: '에프', g: '지', h: '에이치', i: '아이', j: '제이',
+    k: '케이', l: '엘', m: '엠', n: '엔', o: '오', p: '피', q: '큐', r: '알', s: '에스', t: '티', u: '유',
+    v: '브이', w: '더블유', x: '엑스', y: '와이', z: '제트' },
+  tlds: { com: '컴', org: '오알지', net: '넷', edu: '이디유', gov: '지오브이', kr: '케이알', or: '오알', info: '인포' },
+};
+
+// Suite abbreviations stay verbatim (KTX); masked while numbers are spoken.
+const ABBR = /(?:KTX|KBS|SBS|MBC|TV|CEO|CTO|USA|NBA|DNA|MRI)/g;
 
 const S = ['영', '일', '이', '삼', '사', '오', '육', '칠', '팔', '구'];
 const PLACE = ['', '십', '백', '천'];
@@ -45,6 +58,8 @@ const date = (y: number | null, m: number, d: number) => `${y === null ? '' : si
 const L: Lang = {
   group: ',',
   plus: '플러스', minus: '마이너스', percent: '퍼센트', dot: '점', digitJoin: '',
+  net: NET,
+  abbr: ABBR,
   codeWords: /(내선|우편번호|비밀번호)\s*$/,
   codeGroupSep: ', ',
   cardinal: (n) => sino(n),

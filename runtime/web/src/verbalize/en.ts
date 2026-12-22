@@ -2,6 +2,17 @@
 // ../g2p/normalize.mjs, which mirrors the reference frontend; this module is not wired into it.
 import { cardinal, ordinal, year } from '../g2p/numwords.mjs';
 import { verbalizeWith, sub, type Lang } from './core.ts';
+import type { Net } from './net.ts';
+
+const NET: Net = {
+  at: 'at', dot: 'dot', slash: 'slash', dash: 'dash', under: 'underscore',
+  letters: { a: 'a', b: 'b', c: 'c', d: 'd', e: 'e', f: 'f', g: 'g', h: 'h', i: 'i', j: 'j', k: 'k', l: 'l',
+    m: 'm', n: 'n', o: 'o', p: 'p', q: 'q', r: 'r', s: 's', t: 't', u: 'u', v: 'v', w: 'w', x: 'x', y: 'y', z: 'z' },
+  tlds: { com: 'com', org: 'org', net: 'net', edu: 'edu', gov: 'gov', info: 'info' },
+};
+
+// Suite abbreviations stay verbatim ("Dr.", "St.", "Ave.", "p.m."); masked while numbers are spoken.
+const ABBR = /\b(?:Dr|Prof|Mr|Mrs|Ms|St|Ave|Rd|Jr|Sr|vs|etc)\.|\bp\.\s?m\.|\ba\.\s?m\.|\be\.g\.|\bi\.e\./gi;
 
 const D = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -11,6 +22,8 @@ const L: Lang = {
   group: ',',
   plus: 'plus', minus: 'minus', percent: 'percent', dot: 'point',
   codeWords: /(extension|ext\.|PIN|zip code)\s*$/i,
+  net: NET,
+  abbr: ABBR,
   codeGroupSep: ', ',
   monthFirst: true,
   cardinal: (n) => cardinal(n),

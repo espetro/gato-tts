@@ -2,6 +2,8 @@
 // tokens, parses them by locale and replaces only them. Passes run in priority order and each one removes the
 // digits it handled, so later passes never see them again.
 
+import { speakUrl, speakEmail, type Net } from './net.ts';
+
 export interface Ctx {
   /** text before the match (already verbalized up to this point) */
   before: string;
@@ -45,6 +47,10 @@ export interface Lang {
   /** words after which a digit run is read one by one ("extension 4407") */
   codeWords: RegExp;
   codeGroupSep?: string;
+  /** URL/e-mail spoken-form vocabulary (letter names, at/dot/slash/dash/underscore, common TLDs) */
+  net?: Net;
+  /** abbreviations that keep their written form (Dr., Av., ca., …); they are masked while numbers are spoken */
+  abbr?: RegExp;
 }
 
 const LETTER = /[\p{L}\p{M}]/u;
@@ -100,12 +106,23 @@ const SYMBOLS = '€$£¥₩';
 export function verbalizeWith(L: Lang, text: string): string {
   // full-width digits are the only characters folded; everything else is left exactly as written
   let s = text.replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0));
-  if (!/\d/.test(s)) return text;
+  // 1. URLs and e-mail addresses -> spoken form: letters spelled, digits as numbers, punctuation as words.
+  // This runs even on digit-free input, because a URL or address with no digit still has to be spoken.
+  const URLRE = /(?:https?:\/\/|www\.)[^\s]*[^\s.,;:!?)"'»]|[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g;
+  if (L.net) {
+    s = s.replace(URLRE, (tok) => (tok.includes('@') ? speakEmail(L, L.net!, tok) : speakUrl(L, L.net!, tok)));
+  } else if (/\d/.test(s)) {
+    // without a spelling table the shape is kept and only the digits are spoken
+    s = s.replace(URLRE, (tok) =>
+      tok.replace(/\d+/g, (d: string, i: number) =>
+        (LETTER.test(tok[i - 1] ?? '') ? ' ' : '') + whole(L, d) + (LETTER.test(tok[i + d.length] ?? '') ? ' ' : '')));
+  }
+  if (!/\d/.test(s)) return s;
 
-  // 1. URLs and e-mail addresses keep their shape, only their digits are spoken
-  s = s.replace(/(?:https?:\/\/|www\.)[^\s]*[^\s.,;:!?)"'»]|[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g, (tok) =>
-    tok.replace(/\d+/g, (d: string, i: number) =>
-      (LETTER.test(tok[i - 1] ?? '') ? ' ' : '') + whole(L, d) + (LETTER.test(tok[i + d.length] ?? '') ? ' ' : '')));
+  // 1b. abbreviations keep their written form; mask them with private-use letters (never digits) while
+  // numbers are spoken, so their full stops never reach the number passes
+  const masked: string[] = [];
+  if (L.abbr) s = s.replace(L.abbr, (m: string) => `\u0001${String.fromCharCode(0xe000 + (masked.push(m) - 1))}\u0002`);
 
   // 2. dates
   s = sub(s, /(?<![\d.,/-])(\d{4})([-./])(\d{1,2})\2(\d{1,2})(?![\d/-]|[.,]\d)/g, (m, ctx) =>
@@ -172,6 +189,7 @@ export function verbalizeWith(L: Lang, text: string): string {
   }
 
   // 7. nothing numeric may reach the model: odd leftovers ("1,2,3") are read one run at a time
+  if (masked.length) s = s.replace(/\u0001(\D)\u0002/g, (_, c) => masked[(c.codePointAt(0) ?? 0xe000) - 0xe000]);
   return s.replace(/\d+/g, (d) => whole(L, d));
 }
 

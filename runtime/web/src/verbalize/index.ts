@@ -17,7 +17,7 @@ const GLUED = /(?<![\p{L}\d])\d+(?:\.?(?:ers?|res?|ères?|ndes?|nds?|des?|èmes?
 export function verbalize(text: string, lang: VerbalizeLang): string {
   const fn = LANGS[lang];
   if (!fn) throw new RangeError(`verbalize: unsupported language "${lang}"`);
-  if (!/[\d０-９]/.test(text)) return text;
+  if (!/[\d０-９]/.test(text) && !/[@]|:\/\//.test(text)) return text;
   // "A4" -> "A 4"; trailing letters are split off only when they are not an ordinal or hour marker.
   // Korean attaches particles to numbers, so it is left alone.
   let s = text;

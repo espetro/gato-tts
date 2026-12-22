@@ -22,7 +22,8 @@ const PINNED = {
     'es-currency-001': 'La factura es de mil noventa y nueve euros con noventa y nueve céntimos, pagadera en dólares o en yenes.',
     'es-ordinals-001': 'Llegó en primer lugar, ella en segundo, y empataron en el tercer puesto.',
     'es-phones-001': 'Llama al más tres cuatro, nueve uno cinco, cinco cinco, cero uno, tres dos o a la extensión cuatro cuatro cero siete en horario de oficina.',
-    'es-urls-001': 'Descárgalo de https://ejemplo.com/archivos/informe-dos mil veintiséis.pdf antes del viernes.',
+    'es-urls-001': 'Descárgalo de e jota e eme pe ele o punto com barra a ere ce hache i ve o ese barra i ene efe o ere eme e guion dos mil veintiséis punto pe de efe antes del viernes.',
+    'es-emails-001': 'Escribe a de ere a punto eme a ere te i ene e zeta guion ele o pe e zeta arroba i ene ese te i te u te o guion i ene ve e ese te i ge a ce i o ene punto e ese para el dataset.',
     'es-abbrev-001': 'El Dr. García llegó a la Av. de la Constitución aproximadamente a las cinco p. m.',
     'Faltan 31 mil.': 'Faltan treinta y un mil.',
     'Son 21.000 personas y 21 euros.': 'Son veintiuna mil personas y veintiún euros.',
@@ -36,6 +37,8 @@ const PINNED = {
     'fr-ordinals-001': 'Il a fini premier, elle est arrivée deuxième, et ils ont partagé la troisième place.',
     'fr-phones-001': 'Appelez le plus trois trois, un, cinq cinq, cinq cinq, zéro un, trois deux ou le poste quatre quatre zéro sept pendant les heures de bureau.',
     'fr-abbrev-001': "Le Dr Martin a rejoint le Pr Lee sur l'av. de la République vers dix-sept heures.",
+    'fr-urls-001': 'Téléchargez-le sur e iks e èm pé el e point com slash èf i cé hache i e èr ès slash èr a pé pé o èr té tiret deux mille vingt-six point pé dé èf avant vendredi.',
+    'fr-emails-001': 'Écrivez à dé èr point èm a èr té i èn e zède tiret el o pé e zède arobase i èn ès té i té u té tiret èr e cé hache e èr cé hache e point èf èr pour obtenir le jeu de données.',
     '71, 80, 91, 200 000 et 80 000 000.': 'soixante et onze, quatre-vingts, quatre-vingt-onze, deux cent mille et quatre-vingts millions.',
     'Le 1 mai, 21 pages, la 1re et la 80e.': 'Le premier mai, vingt et une pages, la première et la quatre-vingtième.',
   },
@@ -46,6 +49,8 @@ const PINNED = {
     'de-currency-001': 'Die Rechnung beträgt tausendneunundneunzig Euro neunundneunzig, zahlbar in Dollar oder Yen.',
     'de-phones-001': 'Rufen Sie plus vier neun, drei null, fünf fünf fünf, null eins drei zwei oder Durchwahl vier vier null sieben während der Bürozeiten an.',
     'de-abbrev-001': 'Dr. Schmidt traf Prof. Lee in der Hauptstr. gegen ca. siebzehn Uhr.',
+    'de-urls-001': 'Lade es bis Freitag von be e i es pe i e el Punkt de e Schrägstrich de a te e i e en Schrägstrich be e er i ce ha te Bindestrich zweitausendsechsundzwanzig Punkt pe de ef herunter.',
+    'de-emails-001': 'Schreiben Sie an de er Punkt em a er te i en e zett Bindestrich el o pe e zett at ef o er es ce ha u en ge es i en es te i te u te Punkt de e für den Datensatz.',
     'Im Jahr 1999 kostete 1 Kilo 1,50 €.': 'Im Jahr neunzehnhundertneunundneunzig kostete ein Kilo ein Euro fünfzig.',
     'Der 2. Versuch im 19. Jahrhundert war am 1. Mai.': 'Der zweite Versuch im neunzehnten Jahrhundert war am ersten Mai.',
     'Kapitel 17. Danach 100.000 Mal um 1 Uhr.': 'Kapitel siebzehn. Danach hunderttausend Mal um ein Uhr.',
@@ -59,6 +64,8 @@ const PINNED = {
     'ko-ordinals-001': '그는 일 등으로 들어왔고, 그녀는 이 등, 두 사람은 공동 삼 등이었습니다.',
     'ko-phones-001': '근무 시간에 공이, 오오오, 공일삼이 또는 내선 사사공칠 번으로 전화하세요.',
     'ko-abbrev-001': '김 박사는 오후 다섯 시쯤 KTX를 타고 서울역에 도착했습니다.',
+    'ko-urls-001': '금요일까지 이 엑스 에이 엠 피 엘 이 점 컴 슬래시 에프 아이 엘 이 에스 슬래시 알 이 피 오 알 티 대시 이천이십육 점 피 디 에프 에서 다운로드하세요.',
+    'ko-emails-001': '데이터셋은 디 알 점 케이 아이 엠 골뱅이 알 이 에스 이 에이 알 씨 에이치 대시 아이 엔 에스 티 아이 티 유 티 이 점 오 알 점 케이알 로 문의하세요.',
     '6월 10월에 20살, 3번째, 24시간, 13:00.': '유월 시월에 스무 살, 세 번째, 이십사 시간, 십삼 시.',
     '₩12,000과 100000000원, 3.14%': '만 이천 원과 일억 원, 삼 점 일사 퍼센트',
   },
@@ -68,6 +75,9 @@ const PINNED = {
     'en-dates-002': 'She was born on December twenty-fifth, nineteen ninety-nine and moved here on January first, twenty twenty.',
     'en-currency-001': 'The invoice is one thousand and ninety-nine dollars and ninety-nine cents, payable in euros at one thousand and twenty-three point four zero or in yen.',
     'en-phones-001': 'Call plus one, four one five, five five five, zero one three two or extension four four zero seven during office hours.',
+    'en-urls-001': 'Download it from e x a m p l e dot com slash f i l e s slash r e p o r t dash two thousand and twenty-six dot p d f before Friday.',
+    'en-emails-001': 'Write to d r dot m a r t i n e z dash l o p e z at r e s e a r c h dash i n s t i t u t e dot org for the dataset.',
+    'en-abbrev-001': 'Dr. Smith met Prof. Lee on St. Louis Ave. at approximately five p.m.',
   },
 };
 
@@ -78,14 +88,17 @@ for (const [lang, cases] of Object.entries(PINNED)) {
 }
 
 test('every suite utterance: no digits left, digit-free text untouched', () => {
+  const URLRE = /(?:https?:\/\/|www\.)[^\s]*[^\s.,;:!?)"'»]|[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g;
   for (const lang of languages) {
     for (const u of suite(lang)) {
       const out = verbalize(u.text, lang);
-      if (!/\d/.test(u.text)) assert.equal(out, u.text, u.id);
+      const plain = u.text.replace(URLRE, '');
+      // text without url/e-mail tokens and without digits stays byte for byte
+      if (!/\d/.test(plain) && !URLRE.test(u.text)) assert.equal(out, u.text, u.id);
       assert.doesNotMatch(out, /\d/, u.id);
-      // words that carry no digit survive, in order
+      // words that carry no digit survive, in order (url/e-mail tokens excepted: they are respelled)
       let at = 0;
-      for (const w of u.text.match(/(?<![\d\p{L}])\p{L}{4,}(?![\d\p{L}])/gu) ?? []) {
+      for (const w of plain.match(/(?<![\d\p{L}])\p{L}{4,}(?![\d\p{L}])/gu) ?? []) {
         at = out.indexOf(w, at);
         assert.ok(at >= 0, `${u.id}: lost ${w}`);
       }

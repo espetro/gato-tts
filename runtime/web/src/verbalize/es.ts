@@ -1,5 +1,18 @@
 // Spanish. Written convention of the MLS audiobooks: "veintiún", "doscientas", "y" only between tens and units.
 import { verbalizeWith, sub, whole, type Lang } from './core.ts';
+import type { Net } from './net.ts';
+
+// Spelling-aloud letter names (RAE convention: "www" -> "uve doble uve doble uve doble").
+const NET: Net = {
+  at: 'arroba', dot: 'punto', slash: 'barra', dash: 'guion', under: 'guión bajo',
+  letters: { a: 'a', b: 'be', c: 'ce', d: 'de', e: 'e', f: 'efe', g: 'ge', h: 'hache', i: 'i', j: 'jota', k: 'ka',
+    l: 'ele', m: 'eme', n: 'ene', o: 'o', p: 'pe', q: 'cu', r: 'ere', s: 'ese', t: 'te', u: 'u', v: 've',
+    w: 'uve doble', x: 'equis', y: 'i griega', z: 'zeta' },
+  tlds: { com: 'com', org: 'org', net: 'net', edu: 'edu', gov: 'gov', info: 'info' },
+};
+
+// Suite abbreviations stay verbatim ("Dr.", "Av.", "p. m."); they are masked while numbers are spoken.
+const ABBR = /\b(?:Dr|Dra|Sr|Sra|Sres|Sras|Dn|Dña|Av|Avda|Sta)\.|\bp\.\s?m\.|\ba\.\s?m\./gi;
 
 const U = ['cero', 'uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez', 'once', 'doce', 'trece',
   'catorce', 'quince', 'dieciséis', 'diecisiete', 'dieciocho', 'diecinueve', 'veinte', 'veintiuno', 'veintidós', 'veintitrés',
@@ -76,6 +89,8 @@ export function ordinal(n: number, suffix: string): string {
 const L: Lang = {
   group: '.\\u00a0\\u202f',
   plus: 'más', minus: 'menos', percent: 'por ciento', dot: 'punto',
+  net: NET,
+  abbr: ABBR,
   codeWords: /(extensión|ext\.|código postal|pin)\s*$/i,
   cardinal: (n, ctx) => cardinal(n, ctx ? gender(n, ctx.next) : 'm'),
   digit: (d) => U[+d],
