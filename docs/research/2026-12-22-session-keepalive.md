@@ -105,7 +105,44 @@ for 120 ticks (60 min), started 2026-12-22T07:49:55Z in Lilo tab 23.
   on reopen.
 - Readout: gaps or truncation in the tick sequence vs wall clock.
 
-Results fill in here after the run — see `docs/decisions.md` 2026-12-22 entry.
+## Results (measured 2026-12-22, same day)
+
+Verified from the output DOM after completion, not from screenshots:
+
+- **120/120 ticks, sequence errors: none, min gap 30.001 s, max gap 30.014 s** across
+  the full hour (first 07:49:55.008Z, last 08:49:25.186Z). No gap, duplication or
+  truncation anywhere, including the ~35 cumulative minutes with no browser open
+  anywhere (tab closed 08:14:49Z-08:23Z and 08:23:40Z to end).
+- **Tab open, untouched, 25 min (phase A):** live streaming, no disconnect, no
+  presence dialog, no reCAPTCHA, drift-free.
+- **Tab closed (phase B):** execution continued at exact cadence. On reopen, the
+  frontend reattached by itself ("Connecting" / "Resuming execution") with the full
+  output already in the document. No reconnect click needed.
+- **End of run:** execution terminated 08:49:55Z; the runtime was still allocated and
+  the frontend still connected several minutes later (RAM/Disk gauges live), consistent
+  with the idle clock starting only at termination. Still no presence dialog.
+- **Never once observed:** the "Are you still there?" dialog or any reCAPTCHA, during
+  60 min of execution plus post-termination idle. One hour is too short to conclude
+  they do not exist for this account; the supervisor design keeps the dialog branch.
+- Editor mechanics note for future notebook automation: `insert_text` into a Colab cell
+  is subject to editor auto-indent doubling indented lines; write loop bodies as
+  colon-line simple suites (`for ...: stmt; stmt`) or verify before running. cmd+a then
+  insert replaces cell content correctly when the editor has focus.
+
+Consequence for the pilot and later training runs:
+
+1. **Colab supervised usage needs no browser babysitting during a run.** The FAQ line
+   "idle timeouts only apply if code execution terminates" held exactly. The supervisor
+   loop reduces to: trigger the run, close everything, reopen at checkpoints to verify
+   progress and pull artifacts — operationally the same shape as Kaggle batch.
+2. **The hard wall that remains is not idle detection but preemption and the 12 h cap:**
+   neither is observable in a 1 h CPU test, and both are handled by the self-driving
+   notebook design (atomic checkpoints, artifacts off the runtime before the last cell
+   ends), not by any browser automation.
+3. **The reCAPTCHA presence check is the one unmeasured risk.** If it ever fires
+   mid-run and goes unanswered, the session is human-gated; the correct response is
+   detecting it fast (supervisor screenshot diff) and alerting the user, never
+   automation. Kaggle batch remains the venue with no such surface at all.
 
 ## 5. What this means for the pilot
 
