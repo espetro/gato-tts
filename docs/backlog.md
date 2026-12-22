@@ -41,3 +41,5 @@ Ordered by critical path. Coordinator acts on this mechanically at every wake: d
 - Same infra failing twice in a row
 
 15. **piper-es baseline suspect** — dual-ASR matrix (2026-12-22) shows piper es poor on BOTH ASR lanes even without digits; before using it as a comparison baseline, verify the harness drives the voice correctly (sample rate, espeak-ng phonemization path). Also: spoken-number normalization for es/fr/de/ko is needed before worse-of-two-ASR can gate (claude's caveat) — eval-design work, normalization-versioned, needs migration note discipline per hard rule 4.
+
+16. **scale-up polish (non-blocking, from verification)** — surface balance_cap_relaxed in the coarse shard_ready kernel marker (today only in provenance sidecar); read the 54min alignment estimate as upper bound when first scale-up session reports. NOTE: kernel template edits must wait for devin's ko-preset work to land to avoid collision.
