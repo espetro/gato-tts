@@ -39,7 +39,7 @@
     "gate_on": "worse"
   },
   "normalization": {
-    "pinned_version": "v3",
+    "pinned_version": "v4",
     "require_matches_current": true
   },
   "suites": {

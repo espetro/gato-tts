@@ -9,7 +9,8 @@ Normalization versions are named artifacts. Every scored row records the
 version that produced it, and old versions are never mutated: v1 is frozen
 as the behavior that produced the first baseline rows, v2 adds English
 spoken-form alignment (see en_normalize.py), v3 fixes over-normalization
-and false-error bugs found by the independent audit. New runs default to
+and false-error bugs found by the independent audit, v4 adds format-only
+spelled-out number fixes (docs/normalization-v4-migration.md). New runs default to
 the latest version; old rows stay comparable only within their own version.
 """
 
@@ -21,8 +22,8 @@ import unicodedata
 import jiwer
 
 CER_PRIMARY_LANGS = {"ko", "ja", "zh"}
-NORMALIZATION_VERSION = "v3"
-KNOWN_NORMALIZATION_VERSIONS = ("v1", "v2", "v3")
+NORMALIZATION_VERSION = "v4"
+KNOWN_NORMALIZATION_VERSIONS = ("v1", "v2", "v3", "v4")
 
 _PUNCT_RE = re.compile(r"[^\w\s']", re.UNICODE)
 _SPACE_RE = re.compile(r"\s+")
@@ -51,7 +52,15 @@ def _normalize_v3(text: str, lang: str) -> str:
     return _normalize_v1(text, lang)
 
 
-_NORMALIZERS = {"v1": _normalize_v1, "v2": _normalize_v2, "v3": _normalize_v3}
+def _normalize_v4(text: str, lang: str) -> str:
+    if lang == "en":
+        from ttseval.en_normalize_v4 import normalize_english_v4
+
+        return normalize_english_v4(text)
+    return _normalize_v1(text, lang)
+
+
+_NORMALIZERS = {"v1": _normalize_v1, "v2": _normalize_v2, "v3": _normalize_v3, "v4": _normalize_v4}
 
 
 def normalize(text: str, lang: str, version: str | None = None) -> str:
