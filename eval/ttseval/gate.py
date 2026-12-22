@@ -558,7 +558,15 @@ def evaluate_m0_gate(
             )
         )
     else:
+        # Dual-ASR is a baseline-candidate requirement: it applies to the
+        # named required/optional matrix models, not to experimental or
+        # parity-probe variants that pass through the harness (e.g. WASM
+        # runtime parity rows), which are measurement artifacts, not
+        # baseline candidates.
+        baseline_models = set(required_models) | set(optional_models)
         for (model, lang), metric_map in sorted(cells.items()):
+            if model not in baseline_models:
+                continue
             fams: set[str] = set()
             for metric in sorted(metric_map):
                 fam = classify_asr_family(metric, asr_cfg)
