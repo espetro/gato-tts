@@ -27,3 +27,5 @@ Never use pip directly; use uv.
 ## Milestone position
 
 Current: M0 (harness and baselines). The baseline matrix (Kitten Pico/Nano, Phonon 31m, Pocket TTS, Piper) is not yet run; synthesizer adapters beyond piper are not yet written. Next planned work: piper baseline run end-to-end on one language, then Kitten and Phonon adapters, then the remote pilot in `ops/hf_jobs/pilot/`.
+
+M1 first slice landed 2026-12-22: `runtime/` holds the WASM worker runtime (pnpm, onnxruntime-web), C ABI scaffold and parity tooling; results and blockers in `docs/research/2026-12-22-m1-runtime-slice.md`. Runtime tests: `cd runtime/web && pnpm test` and `.venv/bin/pytest eval/tests/test_runtime_m1.py`.
