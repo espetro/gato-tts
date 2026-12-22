@@ -1,0 +1,43 @@
+{
+  "artifact": "ko_tokenizer",
+  "files": {
+    "ko_tokenizer.model": "sentencepiece unigram model, the upstream-native format (training/scripts/train_tokenizer.py output)",
+    "ko_tokenizer.json": "tokenizers.json converted by training/scripts/convert_tokenizer.py; verified id-identical to the .model on all 22,743 check texts"
+  },
+  "trained": "2026-12-22",
+  "trainer": "pocket-tts-fork training/scripts/train_tokenizer.py @ 796abfa0037a4172e9334566b3cfbf6df8eec240 (kyutai-labs/pocket-tts, MIT)",
+  "spec": {
+    "model_type": "unigram",
+    "vocab_size": 4000,
+    "character_coverage": 0.9995,
+    "max_sentencepiece_length": 6,
+    "split_digits": true,
+    "byte_fallback": true,
+    "normalization_rule_name": "identity",
+    "remove_extra_whitespaces": false,
+    "pad_id": 3,
+    "input_sentence_size": 10000000,
+    "shuffle_input_sentence": true
+  },
+  "corpus": {
+    "source": "Bingsu/zeroth-korean HF mirror of OpenSLR-40 zeroth_korean (source_datasets: extended|kresnik/zeroth_korean), CC-BY-4.0",
+    "fetch": "column-pruned parquet reads of data/train-0000{0..5}-of-00006-*.parquet + test-00000-of-00001-*.parquet, text column only, 2026-12-22",
+    "utterances": 22720,
+    "train": 22263,
+    "test": 457,
+    "note": "same corpus the ko shard kernels consume via the OpenSLR tarball; HF text field equals the .trans.txt sentence text"
+  },
+  "verification": {
+    "round_trip_decode_exact": {
+      "hardtext-ko suite (eval/ttseval/suites/hardtext-ko.jsonl)": "14/14",
+      "zeroth sample (seed 0, n=3000)": "3000/3000",
+      "zeroth full": "22720/22720"
+    },
+    "json_conversion_id_match": "22743/22743 texts (corpus + hardtext-ko)"
+  },
+  "sha256": {
+    "ko_tokenizer.model": "a52410439eb82600d063a4c76833510e8c795f4559f233ec37a6203fb51a9eb8",
+    "ko_tokenizer.json": "0a0293949297e4a1386f7bac3f858dbd70b543786ca1ec29f3997842478ccce6",
+    "ko_tokenizer.vocab": "a92429ad2781ef3cbf43a64ed9820f1090bf2071fe6e1a1bd9f49fb2714391a2"
+  }
+}

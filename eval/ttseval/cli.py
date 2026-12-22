@@ -47,7 +47,10 @@ def main(argv: list[str] | None = None) -> int:
     p_matrix.add_argument("--normalization-version", help="normalization artifact version; default latest")
 
     p_rescore = sub.add_parser("rescore", help="re-score a run's stored hypotheses under a normalization version")
-    p_rescore.add_argument("run_dir", help="run directory containing run.json and manifest.jsonl")
+    p_rescore.add_argument("run_dir", nargs="?", help="run directory containing run.json and manifest.jsonl")
+    p_rescore.add_argument("--from-db", action="store_true", help="re-score every stored row from the database itself")
+    p_rescore.add_argument("--db", help="database for --from-db; default eval/db/results.jsonl")
+    p_rescore.add_argument("--dry-run", action="store_true", help="with --from-db: print per-cell effects, write nothing")
     p_rescore.add_argument("--normalization-version", required=True)
 
     p_transcribe = sub.add_parser("transcribe", help="transcribe a run's stored audio for ingest-asr")
@@ -130,8 +133,27 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "rescore":
         from pathlib import Path
 
-        from ttseval.rescore import rescore_run
+        from ttseval.rescore import rescore_from_db, rescore_run
 
+        if bool(args.run_dir) == args.from_db:
+            parser.error("rescore needs exactly one of run_dir or --from-db")
+        if (args.db or args.dry_run) and not args.from_db:
+            parser.error("--db and --dry-run only apply to --from-db")
+        if args.from_db:
+            summary = rescore_from_db(
+                args.normalization_version, db=Path(args.db) if args.db else None, dry_run=args.dry_run
+            )
+            for c in summary["cells"]:
+                print(
+                    f"{c['run_id']} {c['model']} {c['lang']} {c['metric']}: "
+                    f"{c['old_mean']:.4f} -> {c['new_mean']:.4f} (n={c['n']}, changed={c['changed']})"
+                )
+            verb = "would be appended" if args.dry_run else "appended"
+            print(f"utterance rows {verb}: {summary['utterance_rows']} (+{summary['reasserted_rows']} re-asserted)")
+            print(f"already at {args.normalization_version}: {summary['already_present']}")
+            if summary["skipped_no_text"]:
+                print(f"skipped, no stored text: {summary['skipped_no_text']}")
+            return 0
         summary = rescore_run(Path(args.run_dir), normalization_version=args.normalization_version)
         print(f"run_id: {summary['run_id']}")
         print(f"normalization_version: {summary['normalization_version']} (from {summary['rescored_from_version']})")
