@@ -101,11 +101,14 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--lr", type=float, default=3e-4)
     parser.add_argument(
         "--train-preset",
-        choices=["pilot", "es-finetune", "fr-finetune", "de-finetune"],
+        choices=["pilot", "es-finetune", "fr-finetune", "de-finetune",
+                 "ko-finetune"],
         default="pilot",
         help="pilot: venue measurement args (training/pocket.py build_train_args). "
         "es-finetune: first-shard es fine-tune (build_es_finetune_args); --lr is "
-        "ignored, the preset fixes lr 2e-5 / muon 5e-4",
+        "ignored, the preset fixes lr 2e-5 / muon 5e-4. ko-finetune: "
+        "cross-language ko fine-tune off the english.yaml donor with the "
+        "embedded ko tokenizer (build_ko_finetune_args)",
     )
     parser.add_argument(
         "--sample-sentences-file",
@@ -300,7 +303,27 @@ def resolve_backend(
 
     fork = fork_glue.resolve_fork(args.fork_path)
     modules = fork_glue.load_fork_modules(fork)
-    if args.train_preset.endswith("-finetune"):
+    if args.train_preset == "ko-finetune":
+        # Cross-language recipe (build_ko_finetune_args): english.yaml donor,
+        # embedded ko tokenizer override, reset text embedding. Deliberately
+        # not routed through FINETUNE_LANG_CONFIGS, which maps only the
+        # same-language es/fr/de presets.
+        if not args.sample_sentences_file:
+            raise RuntimeError(
+                "ko-finetune preset requires --sample-sentences-file "
+                "(the in-run ear-check utterances)"
+            )
+        train_args = fork_glue.build_ko_finetune_args(
+            modules,
+            args.manifest,
+            sample_sentences=_sample_sentences(args.sample_sentences_file),
+            run_dir=Path(args.artifact_dir) / "run",
+            steps=args.steps,
+            batch_size=args.batch_size,
+            grad_accum_steps=args.grad_accum_steps,
+            seed=args.seed,
+        )
+    elif args.train_preset.endswith("-finetune"):
         finetune_lang = args.train_preset[: -len("-finetune")]
         if finetune_lang not in fork_glue.FINETUNE_LANG_CONFIGS:
             raise RuntimeError(
@@ -312,16 +335,11 @@ def resolve_backend(
                 f"{args.train_preset} preset requires --sample-sentences-file "
                 "(the in-run ear-check utterances)"
             )
-        sentences = [
-            line.strip()
-            for line in Path(args.sample_sentences_file).read_text().splitlines()
-            if line.strip()
-        ]
         train_args = fork_glue.build_lang_finetune_args(
             finetune_lang,
             modules,
             args.manifest,
-            sample_sentences=sentences,
+            sample_sentences=_sample_sentences(args.sample_sentences_file),
             run_dir=Path(args.artifact_dir) / "run",
             steps=args.steps,
             batch_size=args.batch_size,
@@ -362,6 +380,15 @@ def resolve_backend(
         if Path(latents_jsonl) != Path(backend.args.data.train_jsonl):
             backend.reset_loader(modules, latents_jsonl)
     return backend
+
+
+def _sample_sentences(path: str) -> list[str]:
+    """Ear-check utterances: one sentence per non-empty line."""
+    return [
+        line.strip()
+        for line in Path(path).read_text().splitlines()
+        if line.strip()
+    ]
 
 
 def _latents_manifest_path(manifest: str) -> str:

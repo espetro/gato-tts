@@ -271,6 +271,118 @@ def build_es_finetune_args(
     )
 
 
+# ko is a CROSS-LANGUAGE fine-tune, upstream's finetune_language.yaml recipe
+# (training/configs/finetune_language.yaml in the fork), not the same-language
+# shape the es/fr/de presets use: no released korean.yaml exists at the pin,
+# so the donor is english.yaml — upstream's own cross-language recipe donors
+# English (the Czech run it cites warm-started from english_2026-04_24l.yaml).
+# The text embedding resets because the ko tokenizer's ids mean different
+# pieces than the donor's English tokenizer (n_bins stays 4000 either way).
+# Design: docs/research/2026-12-22-ko-student-prerequisites.md.
+KO_MODEL_CONFIG = "pocket_tts/config/english.yaml"
+KO_TOKENIZER_REPO_PATH = "training/assets/ko/ko_tokenizer.json"
+
+
+def ko_tokenizer_path() -> Path:
+    """Absolute path of the committed ko tokenizer in this checkout.
+
+    This module is overlaid into <fork>/training/ on the Kaggle kernel, so
+    the same expression resolves to <fork>/training/assets/ko/ko_tokenizer.json
+    there — where the kernel's EMBEDDED_FILES writes it — and to
+    <repo>/training/assets/ko/ko_tokenizer.json in a normal checkout. The
+    path is absolute, so the shard-dir cwd of the training subprocess does
+    not matter (download_if_necessary passes local paths through).
+    """
+    return Path(__file__).resolve().parent / "assets" / "ko" / "ko_tokenizer.json"
+
+
+def build_ko_finetune_args(
+    modules: SimpleNamespace,
+    manifest: str,
+    sample_sentences: list[str],
+    run_dir: str | Path,
+    steps: int = 3000,
+    batch_size: int = 8,
+    grad_accum_steps: int = 8,
+    seed: int = 0,
+) -> object:
+    """TrainArgs for the ko proof run: cross-language fine-tune of the
+    English donor on the zeroth_korean-ko shard.
+
+    Every knob exists in the pinned fork's training/args.py; values follow
+    upstream's finetune_language.yaml except where noted. The two fields
+    that make this a language switch rather than a same-language tune:
+
+    - model_overrides points flow_lm.lookup_table.tokenizer_path at the
+      committed ko tokenizer (training/assets/ko/ko_tokenizer.json). The
+      donor config already says `tokenizer: tokenizers` and n_bins 4000 ==
+      the ko vocab size, so the override touches only the path
+      (builders.py:31-51 applies the dotted edit before validation;
+      text_conditioner.py:92-96 picks JsonTokenizer off the .json suffix).
+    - reset_text_embedding=True with start_from_pretrained=True is exactly
+      upstream's finetune_language.yaml pair: build_models drops the
+      donor's conditioner.embed.* rows before the strict load and asserts
+      the only missing keys are the dropped embedding
+      (builders.py:199-220). es/fr/de keep reset_text_embedding=False
+      because they reuse the released per-language tokenizer.
+
+    LR/stats follow the cross-language recipe, not the same-language
+    tenth: lr 2e-4 because the text embedding starts random and the
+    backbone has to move with it (finetune_language.yaml comment);
+    stats_ema_steps 1000 re-estimates the latent normalization upstream's
+    language recipe re-estimates. warmup_steps 100 keeps the es preset's
+    proof-envelope shortening (finetune_language.yaml's 1000 targets its
+    250k-step run, not a 3000-step proof).
+    """
+    fork_args = modules.args
+    tokenizer_path = ko_tokenizer_path()
+    if not tokenizer_path.exists():
+        raise ForkError(
+            f"ko tokenizer missing at {tokenizer_path}: it must be committed "
+            "at training/assets/ko/ and embedded into the kernel "
+            "(ops/kaggle/es_train/assemble.py LANG_SPECS['ko'].embedded_assets)"
+        )
+    return fork_args.TrainArgs(
+        data=fork_args.DataArgs(
+            train_jsonl=manifest,
+            valid_jsonl=manifest,  # same shard rows, as the es preset
+            max_duration_sec=12.0,  # args.py:19; zeroth clips are <= 12 s
+            max_voice_prompt_sec=5.0,  # args.py:25; upstream finetune value
+            precompute=True,  # args.py:42-45; upstream default
+        ),
+        flow=fork_args.FlowArgs(type="lsd", kwargs={}),  # finetune_language.yaml
+        optim=fork_args.OptimArgs(
+            lr=2e-4,  # finetune_language.yaml: cross-language rate
+            muon_lr=0.005,  # upstream default; finetune_language.yaml leaves it
+            schedule="constant",  # finetune_language.yaml
+            warmup_steps=100,  # proof-envelope shortening (see docstring)
+            type="muon",  # args.py:68-73, upstream default and quality recipe
+        ),
+        model_config=KO_MODEL_CONFIG,
+        model_overrides={
+            "flow_lm.lookup_table.tokenizer_path": str(tokenizer_path),
+        },
+        start_from_pretrained=True,  # args.py:155-158; builders.py:199-220
+        reset_text_embedding=True,  # args.py:162-165; new tokenizer ids
+        batch_size=batch_size,
+        grad_accum_steps=grad_accum_steps,
+        max_steps=steps,
+        seed=seed,
+        flow_batch_multiplier=4,  # finetune_language.yaml
+        eos_loss_weight=0.1,  # finetune_language.yaml
+        text_dropout=0.2,  # args.py:178
+        voice_dropout=0.2,  # args.py:179
+        stats_ema_steps=1000,  # finetune_language.yaml; upstream language recipe
+        ema_decay=0.999,  # args.py:207; finetune_language.yaml
+        compile=False,  # args.py:190; design doc: off on this first run
+        sample_sentences=list(sample_sentences),
+        sample_freq=500,  # fires at each 500-step checkpoint (proof envelope)
+        ckpt_freq=500,
+        num_ckpt_keep=3,
+        run_dir=Path(run_dir),
+    )
+
+
 @dataclass
 class PocketBackend:
     """One-step trainer over the real Pocket-TTS model, loss and dataloader.

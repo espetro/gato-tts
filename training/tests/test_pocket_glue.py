@@ -83,6 +83,11 @@ def _overlay_dir(tmp_path: Path) -> Path:
         (overlay / "training" / module).write_text(
             (Path(pocket.__file__).parent / module).read_text()
         )
+    # Non-module assets ride the same overlay path on the kernel
+    # (EMBEDDED_FILES -> <fork>/training/<path>).
+    assets = Path(pocket.__file__).parent / "assets"
+    if assets.exists():
+        shutil.copytree(assets, overlay / "training" / "assets")
     return overlay
 
 
@@ -202,6 +207,79 @@ def test_build_es_finetune_args_uses_upstream_dataclasses(tmp_path):
     )
     assert result.returncode == 0, result.stderr
     assert "es finetune args wiring ok" in result.stdout
+
+
+def test_build_ko_finetune_args_uses_upstream_dataclasses(tmp_path):
+    """The ko preset is the cross-language recipe (upstream
+    finetune_language.yaml shape), pinned against the real fork dataclasses
+    in the venue overlay — mirroring the es/fr/de wiring tests. The override
+    path must resolve inside the overlay exactly as it does in the kernel."""
+    overlay = _overlay_dir(tmp_path)
+    code = (
+        "import sys; sys.path.insert(0, %r);"
+        "import training.pocket as glue;"
+        "modules = glue.load_fork_modules(glue.resolve_fork(%r));"
+        "args = glue.build_ko_finetune_args(modules, '/tmp/shard_manifest.jsonl',"
+        " sample_sentences=['한국어 문장.'],"
+        " run_dir='/tmp/korun', steps=3000, batch_size=8, grad_accum_steps=8, seed=0);"
+        "assert args.model_config == 'pocket_tts/config/english.yaml';"
+        "assert args.start_from_pretrained is True;"
+        "assert args.reset_text_embedding is True;"
+        "ov = args.model_overrides['flow_lm.lookup_table.tokenizer_path'];"
+        "assert ov.endswith('training/assets/ko/ko_tokenizer.json'), ov;"
+        "import os; assert os.path.exists(ov), ov;"
+        "assert args.data.train_jsonl == '/tmp/shard_manifest.jsonl';"
+        "assert args.data.max_duration_sec == 12.0;"
+        "assert args.flow.type == 'lsd' and args.flow.kwargs == {};"
+        "assert args.optim.type == 'muon';"
+        "assert args.optim.lr == 2e-4;"
+        "assert args.optim.schedule == 'constant';"
+        "assert args.optim.warmup_steps == 100;"
+        "assert args.batch_size == 8 and args.grad_accum_steps == 8;"
+        "assert args.max_steps == 3000 and args.seed == 0;"
+        "assert args.flow_batch_multiplier == 4;"
+        "assert args.eos_loss_weight == 0.1;"
+        "assert args.text_dropout == 0.2 and args.voice_dropout == 0.2;"
+        "assert args.stats_ema_steps == 1000;"
+        "assert args.ema_decay == 0.999;"
+        "assert args.compile is False;"
+        "assert args.sample_freq == 500;"
+        "assert args.ckpt_freq == 500 and args.num_ckpt_keep == 3;"
+        # The dotted override must land on the donor config's lookup table:
+        # english.yaml already says tokenizer: tokenizers and n_bins 4000 ==
+        # the ko vocab, so only the path changes (builders.py:31-51).
+        "cfg = modules.builders.load_model_config("
+        " str(__import__('pathlib').Path(%r) / args.model_config),"
+        " args.model_overrides);"
+        "lt = cfg.flow_lm.lookup_table;"
+        "assert lt.tokenizer == 'tokenizers';"
+        "assert lt.n_bins == 4000;"
+        "assert lt.tokenizer_path == ov;"
+        # Pin the upstream reset mechanism at this pin: warm-start drops
+        # conditioner.embed.* and strict-loads the rest (builders.py:199-220).
+        "import inspect;"
+        "src = inspect.getsource(modules.builders.build_models);"
+        "assert 'reset_text_embedding' in src;"
+        "assert 'conditioner.embed.' in src;"
+        "print('ko finetune args wiring ok')"
+    ) % (str(overlay), str(overlay), str(overlay))
+    import subprocess
+
+    result = subprocess.run(
+        [sys.executable, "-c", code], capture_output=True, text=True, timeout=300,
+    )
+    assert result.returncode == 0, result.stderr
+    assert "ko finetune args wiring ok" in result.stdout
+
+
+def test_pilot_argv_accepts_ko_finetune():
+    from training import pilot
+
+    args = pilot.parse_args([
+        "--train-preset", "ko-finetune",
+        "--sample-sentences-file", "/tmp/ko_sentences.txt",
+    ])
+    assert args.train_preset == "ko-finetune"
 
 
 def test_pilot_preset_keeps_no_ema_and_takes_accum(tmp_path):
