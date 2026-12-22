@@ -46,7 +46,9 @@ def main() -> None:
         "  hf jobs run \\"
         f"\n    --flavor {args.tier}-gpu \\"
         f"\n    --timeout {args.timeout_minutes}m \\"
+        f"\n    --volume espetro/tiny-tts-artifacts:/run/artifacts \\"
         f"\n    {args.image} \\"
+        "\n    env PILOT_ARTIFACT_DIR=/run/artifacts/pilot \\"
         "\n    python -m training.pilot --steps 100 --kill-resume-drill"
     )
     print()

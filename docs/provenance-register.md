@@ -21,7 +21,7 @@ Policy, resolved 2026-12-22 by user directive: anything released must be Apache-
 | Artifact | License chain | Status | Notes |
 |---|---|---|---|
 | gradium/phonon-31m-en weights | Apache-2.0 claimed, but built on Pocket TTS + Mimi whose public weights are CC-BY/gated | **research-only until audit resolves** | runtime and quality baseline now; teacher use blocked on audit. Also inference-shaped: missing Mimi encoder and speaker encoder |
-| kyutai pocket-tts code | MIT | accepted | training base |
+| kyutai pocket-tts code | MIT | accepted | training base; pinned at commit `796abfa0037a4172e9334566b3cfbf6df8eec240` (2026-12-18 main), LICENSE file verified present at that commit; integrated as a pinned fork at remote-venue bootstrap, not vendored (docs/decisions.md 2026-12-22) |
 | xn-ptts code | MIT OR Apache-2.0 | accepted | runtime base |
 | Mimi codec weights (kyutai) | CC-BY 4.0 | research-only | shipped artifact cannot depend on it without audit; decoder distillation or scratch codec training is the mitigation |
 | Descript Audio Codec (DAC) | MIT code, weights license check open | candidate | reference for codec training, not a drop-in replacement: interface is not Mimi-shaped |
