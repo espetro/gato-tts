@@ -2,7 +2,7 @@
 
 Date: 2026-12-22. Spec: `docs/research/2026-12-22-spoken-number-normalization-design.md`.
 
-v5 is selectable with `--normalization-version v5`. The default is still v4, the M0 gate is still pinned to v4, and no stored row has been re-scored. v1 to v4 are unchanged.
+v5 is selectable with `--normalization-version v5`. The default is still v4 and the M0 gate is still pinned to v4. The stored rows were backfilled at v5 on 2026-12-22 (see below). v1 to v4 are unchanged.
 
 ## What changes
 
@@ -60,10 +60,10 @@ The gate keeps the newest row per (model, lang, metric, utterance_id) and ignore
 
 Order of landing:
 
-1. `ttseval rescore --from-db --normalization-version v5`
-2. In one commit, set `NORMALIZATION_VERSION = "v5"` in `eval/ttseval/score.py` and `pinned_version` in `eval/ttseval/gates/m0.json`, and update the tests that assert v4 is the default.
+1. `ttseval rescore --from-db --normalization-version v5`. Done: 1044 utterance rows appended, the earlier 3054 lines unchanged, and the v4 gate still passes. Run it again after new v4 runs land to give them v5 rows.
+2. After an independent review of the changed rows, in one commit, set `NORMALIZATION_VERSION = "v5"` in `eval/ttseval/score.py` and `pinned_version` in `eval/ttseval/gates/m0.json`, and update the tests that assert v4 is the default.
 
-I rehearsed step 1 on a copy of the database: 1044 utterance rows appended, 0 on the second run. The gate with a temporary v5 pin passed (11 pass, 0 fail, 2 advisory warnings), and all 31 model and language cells had two ASR families.
+Before the backfill I rehearsed it on a copy of the database. The gate with a temporary v5 pin passed (11 pass, 0 fail, 2 advisory warnings), and all 31 model and language cells had two ASR families.
 
 ## Verification
 
