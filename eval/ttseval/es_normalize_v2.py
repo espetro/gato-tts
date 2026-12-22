@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from .ml_normalize_common_v2 import LangConfig, normalize_with
+from .ml_spoken_numbers_v1 import fold_es
 
 _ABBR = (
     # unspaced forms only when followed by whitespace, so emails (dra.x@y) stay intact
@@ -27,6 +28,7 @@ CONFIG = LangConfig(
     currency_words={"€": "euros", "$": "dólares", "¥": "yenes", "£": "libras"},
     time_dot_re=r"(?<![\d.,])(?P<dh>\d{1,2})\.(?P<dm>\d{2})(?![\d.,])",
     time_sep="",
+    fold=fold_es,
 )
 
 

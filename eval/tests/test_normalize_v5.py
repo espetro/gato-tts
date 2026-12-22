@@ -2,10 +2,17 @@
 
 from __future__ import annotations
 
+import gzip
+import json
+from pathlib import Path
+
 import pytest
 
 from ttseval.report import DEFAULT_DB, load_rows
 from ttseval.score import NORMALIZATION_VERSION, error_rate, normalize
+
+
+FIXTURES = Path(__file__).parent / "fixtures"
 
 
 def n5(text: str, lang: str) -> str:
@@ -22,3 +29,60 @@ def test_english_is_v4_unchanged():
             for key in ("reference", "hypothesis"):
                 text = row["extra"][key]
                 assert n5(text, "en") == normalize(text, "en", version="v4")
+
+
+def _fixture(lang: str) -> list:
+    with gzip.open(FIXTURES / f"numbers-{lang}.json.gz", "rt", encoding="utf-8") as f:
+        return json.load(f)
+
+
+def _roundtrip_failures(lang: str) -> list:
+    # "uno"/"un"/"ein" alone never folds, so 1 is excluded here and pinned separately
+    return [
+        (n, words, got)
+        for n, words in _fixture(lang)
+        if n != 1 and (got := n5(words, lang)) != str(n)
+    ]
+
+
+def test_roundtrip_es():
+    assert _roundtrip_failures("es")[:10] == []
+
+
+# Exact pins. Left: text as written by a reference or an ASR lane; right: v5 output.
+ES_PINS = [
+    # 174554Z-kitten-nano es-numbers-002, qwen: digits mixed with scale words
+    ("de 2 millones 403 mil 118 a 2 millones 511 mil 6", "de 2403118 a 2511006"),
+    # 173200Z-piper es-numbers-002, qwen
+    (
+        "de dos millones cuatrocientos tres mil ciento dieciocho a dos millones quinientos once mil seis",
+        "de 2403118 a 2511006",
+    ),
+    ("de 2.403.118 a 2.511.006", "de 2403118 a 2511006"),
+    ("mil doscientas cuarenta y siete unidades a treinta y ocho coma cinco euros", "1247 unidades a 38.5 euros"),
+    ("mil noventa y nueve coma noventa y nueve euros", "1099.99 euros"),
+    # never repair: the dropped "millones" stays visible
+    ("dos mil cuatrocientos tres mil ciento dieciocho", "2403 mil 118"),
+    ("2 403 118", "2 403 118"),
+    # 192954Z-qwen3-tts-0.6b dates-001: wrong year stays wrong
+    ("dos mil veintiuna", "2021"),
+    # two numbers side by side
+    ("A las nueve, diecisiete testigos", "a las 9 17 testigos"),
+    ("nueve diecisiete", "9 17"),
+    ("veinte. Uno", "20 uno"),
+    # articles never fold alone
+    ("cada una en una década", "cada una en una década"),
+    ("un millón", "1000000"),
+    ("cero uno", "0 1"),
+    ("uno coma cinco", "1.5"),
+    # 173200Z-piper ordinals: suffix read aloud stays wrong
+    ("uno punto el lugar", "uno punto el lugar"),
+    ("por ciento", "por ciento"),
+    # English words are not folded
+    ("más Twenty cuatro", "más twenty 4"),
+]
+
+
+@pytest.mark.parametrize("text,expected", ES_PINS)
+def test_es_pins(text, expected):
+    assert n5(text, "es") == expected
