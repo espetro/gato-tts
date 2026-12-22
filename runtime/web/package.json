@@ -5,7 +5,8 @@
   "version": "0.0.0",
   "license": "Apache-2.0",
   "scripts": {
-    "test": "node --test test/"
+    "test": "node --test test/",
+    "build:verbalize": "node scripts/build-verbalize.mjs"
   },
   "dependencies": {
     "onnxruntime-web": "^1.31.1"
