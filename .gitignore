@@ -1,4 +1,5 @@
 .venv/
+.venv-qwen-asr
 __pycache__/
 *.egg-info/
 eval/db/results.jsonl

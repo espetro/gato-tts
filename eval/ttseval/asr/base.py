@@ -41,6 +41,14 @@ def load_backend(name: str) -> ASRBackend:
         if size not in MODELS:
             raise ValueError(f"unknown qwen size {size!r}; implemented: {', '.join(sorted(MODELS))}")
         return QwenASR(model_path=MODELS[size])
+    if kind == "qwen3":
+        from ttseval.asr.qwen_asr import MODELS
+        from ttseval.asr.qwen_subprocess_asr import QwenSubprocessASR
+
+        size = (arg or "0.6b").lower()
+        if size not in MODELS:
+            raise ValueError(f"unknown qwen3 size {size!r}; implemented: {', '.join(sorted(MODELS))}")
+        return QwenSubprocessASR(model_path=MODELS[size])
     raise ValueError(
-        f"unknown ASR backend {name!r}; implemented: whisper[:size], faster-whisper[:size], qwen[:0.6b|1.7b]"
+        f"unknown ASR backend {name!r}; implemented: whisper[:size], faster-whisper[:size], qwen[:0.6b|1.7b], qwen3[:0.6b|1.7b]"
     )

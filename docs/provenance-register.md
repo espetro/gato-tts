@@ -57,7 +57,8 @@ Policy, resolved 2026-12-22 by user directive: anything released must be Apache-
 | openai/whisper text normalizers (english.py, basic.py) | MIT | accepted | code adapted into eval/ttseval/en_normalize.py for normalization v2; no weights used |
 | Systran/faster-whisper-large-v3 | MIT model card, MIT implementation | candidate | practical local Whisper-family backend; pin exact revision before gating |
 | Systran/faster-whisper-small | MIT model card, MIT implementation | accepted for evaluation | local CPU lane used for the 2026-12-22 piper baseline; pinned revision 536b0662742c02347bc0e980a01041f333bce120 |
-| Qwen/Qwen3-ASR-1.7B and Qwen/Qwen3-ASR-0.6B | Apache-2.0 | accepted for evaluation | independent ASR family covering en/es/fr/de/ko; remote GPU eval dependency, not shipping artifact |
+| Qwen/Qwen3-ASR-1.7B and Qwen/Qwen3-ASR-0.6B | Apache-2.0 | accepted for evaluation | independent ASR family covering en/es/fr/de/ko; eval dependency (remote GPU, or local CPU via `qwen3:`), not shipping artifact. 0.6B used locally at revision 5eb144179a02acc5e5ba31e748d22b0cf3e303b0 (not pinned in code) |
+| qwen-asr PyPI package v0.0.6 (Alibaba Qwen Team) | Apache-2.0 (package metadata) | accepted for evaluation | loader for Qwen3-ASR; pins `transformers==4.57.6`, so it lives in an isolated venv (`ops/setup_qwen_asr_venv.sh`), never the project venv |
 | Qwen/Qwen3-ForcedAligner-0.6B | Apache-2.0 | accepted for evaluation | forced-alignment lane for long-form stability across en/es/fr/de/ko |
 | nvidia/canary-1b-v2 | CC-BY-NC? verify | candidate | independent ASR cross-check for en/es/fr/de; verify license before gating on it |
 | icefall KsponSpeech Zipformer | check | candidate | independent Korean recognizer, probably superseded by Qwen3-ASR if validation agrees |
