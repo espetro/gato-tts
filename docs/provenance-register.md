@@ -102,6 +102,9 @@ No shipped voices are registered. Every shipped voice needs a signed or otherwis
 | Voice | Source | License | Status | Notes |
 |---|---|---|---|---|
 | en_US-lessac-low (piper) | rhasspy/piper-voices @ 97f2183611472245675bc257b5849a85ad0e853e | license text not yet verified | research-only | eval baseline only, never training or shipping; flagged in decisions.md 2026-12-21 |
+| es_ES-davefx-medium (piper) | rhasspy/piper-voices v1.0.0 (63,201,294-byte onnx) | CC-BY-SA 4.0 per catalog metadata; license text not re-verified | research-only | eval baseline only; re-baselines piper es 2026-12-22 (docs/research/2026-12-22-piper-voice-survey.md); old voice files kept |
+| fr_FR-siwis-medium (piper) | rhasspy/piper-voices v1.0.0 (63,201,294-byte onnx) | CC BY-NC-SA 4.0 per catalog metadata; acceptable for research-only eval, not shipping | research-only | ear-checked 2026-12-22, not clearly better than siwis-low, not baselined; kept on disk |
+| de_DE-mls-medium (piper) | rhasspy/piper-voices v1.0.0 (76,961,079-byte onnx) | CC-BY 4.0 (MLS) per catalog metadata | research-only | ear-checked 2026-12-22, worse than thorsten-low on test utterances, not baselined; kept on disk |
 | alba (pocket-tts predefined voice) | kyutai/pocket-tts-without-voice-cloning @ 0fc18535ef60b43603130f82832a2b6dbbe6b04b (embedding derived from kyutai/tts-voices alba-mackenna/casual.wav) | CC-BY 4.0 per model card metadata, same row as the pocket weights above | research-only | eval baseline voice for the pocket matrix rows 2026-12-22; never training or shipping |
 
 ## Decision log
