@@ -9,7 +9,7 @@
   "machine_shape": "NvidiaTeslaT4",
   "enable_internet": true,
   "enable_tpu": false,
-  "dataset_sources": ["joqsocjoq/tiny-tts-asr-audio-en-piper"],
+  "dataset_sources": ["joqsocjoq/tiny-tts-asr-audio-en-models"],
   "competition_sources": [],
   "kernel_sources": [],
   "model_sources": []
