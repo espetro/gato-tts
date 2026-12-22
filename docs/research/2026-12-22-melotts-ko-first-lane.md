@@ -50,3 +50,7 @@ Korean if the Qwen3-TTS teacher lanes disappoint — with two hard limits:
 no symbol/ascii-bearing text (the '@' void) and foreign-name noise. The ko
 student's realistic quality ceiling via melo-distillation is "good narration,
 weak formatted text"; via Qwen3-TTS it is unknown until lanes land.
+
+## Update: second ASR lane
+
+qwen3-asr-0.6b now covers ko and scores this run at CER 0.2716. Number formatting and Latin-script references limit what the comparison shows; see `2026-12-22-multilingual-dual-asr.md`.
