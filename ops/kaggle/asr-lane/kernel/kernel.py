@@ -6,7 +6,6 @@ at push time), and writes transcripts.jsonl + timing.json to /kaggle/working.
 Everything lands in files; stdout is only a progress log.
 """
 
-import glob
 import json
 import os
 import subprocess
@@ -26,11 +25,19 @@ def log(msg):
     print(f"[{time.time() - T0:7.1f}s] {msg}", flush=True)
 
 
-def find_input_dir():
-    candidates = sorted(glob.glob("/kaggle/input/*/manifest.jsonl"))
+def find_input_dir(root="/kaggle/input"):
+    root = Path(root)
+    if not root.is_dir():
+        raise RuntimeError(f"{root} does not exist; no dataset was mounted")
+    candidates = sorted(root.glob("**/manifest.jsonl"))
     if not candidates:
-        raise RuntimeError("no manifest.jsonl found under /kaggle/input")
-    return Path(candidates[0]).parent
+        seen = []
+        for d in sorted(root.iterdir()):
+            seen.append(d.name + "/" if d.is_dir() else d.name)
+            if d.is_dir():
+                seen.extend("  " + c.name for c in sorted(d.iterdir())[:20])
+        raise RuntimeError(f"no manifest.jsonl under {root}; mounted contents: {seen}")
+    return candidates[0].parent
 
 
 def read_wav(path):
@@ -57,6 +64,10 @@ def resample_linear(pcm, src, dst):
 
 
 def main():
+    log("== locate dataset ==")
+    data_dir = find_input_dir()
+    log(f"dataset dir: {data_dir}")
+
     log("== platform asserts ==")
     log(subprocess.run(["nvidia-smi", "--query-gpu=name,memory.total", "--format=csv"],
                        capture_output=True, text=True, timeout=30).stdout.strip())
@@ -89,8 +100,6 @@ def main():
     )
     log(f"model loaded in {time.time() - t_load:.1f}s")
 
-    data_dir = find_input_dir()
-    log(f"dataset dir: {data_dir}")
     audio_dir = data_dir / "audio"
     if not audio_dir.is_dir():
         import zipfile
