@@ -45,3 +45,23 @@ Verified from HF API and model card 2026-12-22: **Qwen3-TTS-12Hz-1.7B is Apache-
 4. Also found: MeloTTS-Korean (myshell-ai), MIT license, 97k downloads — a tiny-class Korean baseline candidate. Community qwen3-tts Korean finetunes exist (amps93) but with unverified data provenance — rejected for chain use, noted for completeness.
 
 Immediate impact on backlog: the per-language shard plan gains a teacher option per language; the ko story changes from "no reference" to "teacher exists, tiny-class baseline absent". Execution decision (downloads are multi-GB — rule 6) deferred to the training-infrastructure phase; eval-side measurement of Qwen3-TTS quality per language belongs on Kaggle GPU, not this Mac.
+
+## Addendum: Qwen3-TTS deep-dive — the fully-permissive path is now concrete (2026-12-22 eve)
+
+Verified from the model cards themselves (not the API metadata, which returns nulls for these new repos):
+
+- **Every component is Apache-2.0**: Qwen3-TTS-12Hz-1.7B-Base/CustomVoice/VoiceDesign, the 0.6B Base/CustomVoice variants, and crucially **Qwen3-TTS-Tokenizer-12Hz** — the codec. License headers read directly from the raw READMEs.
+- Language support: Chinese, English, Japanese, Korean, German, French, Russian, Portuguese, Spanish, Italian — all five targets plus five more, in every variant.
+- The Base models are explicitly fine-tunable ("can be used for fine-tuning (FT) other models") and do 3-second voice cloning. Streaming latency as low as 97ms claimed, 12Hz token rate.
+- Inference is through the `qwen-tts` package or vLLM; weights auto-download by model name.
+
+### Architectural consequence
+
+The endgame shape this enables: per-language tiny student models distilled from Qwen3-TTS teacher outputs, emitting Qwen3-TTS-Tokenizer codes, decoded by the Apache-2.0 tokenizer. The chain is permissive end to end — no CC-BY entanglement, no espeak GPL, no research-only rows in the shipping path. Distillation data generation is mechanical: run the teacher over shard texts, train student on (text, teacher codes) pairs. The low 12Hz token rate is friendly to tiny students.
+
+This dominates the previously ratified pocket/Mimi CC-BY path on licensing cleanliness. The remaining unknowns, in order of importance: (1) tokenizer decoder size and WASM-viability for the browser runtime — the decoder ships in the shipping chain, its bytes count against the 10MB budget; (2) whether the tokenizer is causal/streaming in a way the runtime can use; (3) GPU cost of teacher inference at shard scale — the 1.7B is cheap per utterance but distillation corpora are large; (4) actual synthesis quality per language, especially Korean — model cards are not evidence, the harness is: a Qwen3-TTS baseline lane per language belongs in the matrix as the quality reference (it is the teacher, so its scores define the distillate ceiling).
+
+### Updated verdicts
+
+- MeloTTS-Korean (MIT, ungated) remains the tiny-class ko baseline candidate — eval-only until provenance review.
+- The piper/kitten espeak-GPL structural dependency is now fully avoidable in the shipping chain: teacher-based distillation needs no runtime G2P beyond what the student learns, though browser-side text normalization remains needed.
