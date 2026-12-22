@@ -23,6 +23,14 @@ MODELS = {
 }
 
 
+def language_name(lang: str) -> str:
+    """Suites are monolingual: pin the language, never let the model guess."""
+    try:
+        return LANGUAGE_NAMES[lang]
+    except KeyError:
+        raise ValueError(f"no pinned language for {lang!r}; known: {', '.join(LANGUAGE_NAMES)}") from None
+
+
 class QwenASR:
     def __init__(
         self,
@@ -54,8 +62,8 @@ class QwenASR:
         return self._model
 
     def transcribe(self, pcm: np.ndarray, sample_rate: int, lang: str) -> str:
+        language = language_name(lang)
         model = self._load()
-        language = LANGUAGE_NAMES.get(lang)
         results = model.transcribe(
             audio=(pcm.astype(np.float32), int(sample_rate)),
             language=language,
