@@ -3,6 +3,7 @@ seconds and gate nothing on GPU or model downloads."""
 
 import json
 
+import numpy as np
 import pytest
 
 from ttseval.report import DEFAULT_DB, ResultRow, append_row, load_rows
