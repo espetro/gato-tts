@@ -172,5 +172,7 @@ def test_matrix_writes_linked_evidence_and_gate(tmp_path, monkeypatch):
 
 
 def test_qwen_refuses_to_autodetect_language():
+    from ttseval.asr.base import load_backend
+
     with pytest.raises(ValueError, match="no pinned language"):
         load_backend("qwen:0.6b").transcribe(np.zeros(160, np.float32), 16000, "xx")
