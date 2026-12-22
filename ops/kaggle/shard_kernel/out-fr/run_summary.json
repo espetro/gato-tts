@@ -1,0 +1,17 @@
+{
+  "spec": "mls-fr",
+  "license": "CC-BY-4.0",
+  "clips": 320,
+  "seed": 0,
+  "min_duration": 10.02,
+  "max_duration": 12.0,
+  "sample_transcripts": [
+    "alors jésus dit au figuier que jamais nul ne mange de toi aucun fruit ce que ses",
+    "seigneur de toute créature exaacczmoi moi qui vous invoque dans ma misère et qui",
+    "j'ai péché que vous erai-je ô gardien des hommes pourquoi m'avez-vous mis en but",
+    "bates était la veuve de l'ancien vicaire de highbury fort âgée elle vivait avec ",
+    "et quoi de plus laid que le jacobin sans succès le regard de mathilde se moquait"
+  ],
+  "manifest": "/kaggle/working/shard/shard_manifest.jsonl",
+  "provenance": "/kaggle/working/shard/shard_manifest.provenance.json"
+}
