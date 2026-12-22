@@ -166,9 +166,13 @@ def test_kernel_stage_order_and_shared_values():
     # v6 weights-mirror rewrite, required (HF is tokenless on Kaggle).
     assert "weights_path_without_voice_cloning" in kernel
     assert 'weights_path: {mirror}' in kernel
-    # Shared shard build: limit 320, seed 0, streaming build, corpus deleted.
-    assert "limit=320, seed=0" in kernel
+    # Shared shard build: the proof limit 320, seed 0, the builder resolved by
+    # the embedded module's policy, the staged corpus deleted.
+    assert "limit=320," in kernel
+    assert "seed=0" in kernel
+    assert "should_use_reservoir" in kernel
     assert "build_shard_streaming" in kernel
+    assert "build_shard_reservoir" in kernel
     assert 'corpus.tar.gz").unlink(missing_ok=True)' in kernel
     # Shared training knobs.
     for knob in ('"--steps", "3000"', '"--batch-size", "8"',
@@ -243,3 +247,109 @@ def test_build_directory_is_fresh(lang, tmp_path):
         f"ops/kaggle/{lang}_train/build/kernel.py is stale: regenerate with "
         f"python ops/kaggle/es_train/assemble.py {lang} and commit the result"
     )
+
+
+# ---------------------------------------------------------------------------
+# Scale-up variant (es/fr/de)
+# ---------------------------------------------------------------------------
+
+SCALEUP_LANGS = ("es", "fr", "de")
+
+# Mean clip duration of the measured proof shards, in seconds, from the
+# committed manifests (ops/kaggle/shard_kernel/out-es-v2, out-fr, out-de).
+MEAN_DURATION_S = {"es": 11.00, "fr": 11.03, "de": 10.99}
+
+
+@pytest.mark.parametrize("lang", LANGS)
+def test_proof_variant_keeps_the_proof_shape(lang):
+    """The proof kernel stays the one the readout measured: 320 clips,
+    3000 steps, 9 h of training budget."""
+    kernel = assemble.kernel_source(lang, "proof")
+    variant = assemble.variant_for(lang, "proof")
+    assert variant.clip_count == 320
+    assert "limit=320," in kernel
+    assert '"--steps", "3000"' in kernel
+    assert 'TRAIN_MAX_SECONDS = "32400"' in kernel
+    assert '"max_steps": 3000,' in kernel
+
+
+@pytest.mark.parametrize("lang", SCALEUP_LANGS)
+def test_scaleup_variant_scales_the_shard_and_the_training(lang):
+    kernel = assemble.kernel_source(lang, "scaleup")
+    variant = assemble.variant_for(lang, "scaleup")
+    assert variant.clip_count == assemble.LANG_SPECS[lang].scaleup_clip_count
+    assert variant.clip_count > 320
+    assert f"limit={variant.clip_count}," in kernel
+    assert f'"--steps", "{variant.train_steps}"' in kernel
+    assert f'"max_steps": {variant.train_steps},' in kernel
+    assert f'TRAIN_MAX_SECONDS = "{variant.train_max_seconds}"' in kernel
+    # The completeness thresholds follow the shard (98% of it).
+    assert f"if converted < {variant.min_clips}:" in kernel
+    assert f"if rows < {variant.min_clips}:" in kernel
+    assert f"rows of {variant.clip_count}" in kernel
+
+
+@pytest.mark.parametrize("lang", SCALEUP_LANGS)
+def test_scaleup_shard_holds_twenty_to_forty_hours_of_audio(lang):
+    """The scale-up target, measured against the proof shards' mean clip
+    duration: a scale-up shard is 20-40 h of speech, not the proof's 1 h."""
+    variant = assemble.variant_for(lang, "scaleup")
+    hours = variant.clip_count * MEAN_DURATION_S[lang] / 3600
+    assert 20.0 <= hours <= 40.0, f"{lang}: {hours:.1f} h"
+
+
+def test_scaleup_has_its_own_kaggle_kernel():
+    """The scale-up must never overwrite the proof kernel on Kaggle."""
+    meta = assemble.metadata_dict("es", "scaleup")
+    proof = assemble.metadata_dict("es", "proof")
+    assert meta["id"] == "joqsocjoq/tiny-tts-es-train-scaleup"
+    assert proof["id"] == "joqsocjoq/tiny-tts-es-train"
+    assert meta["id"] != proof["id"]
+    for lang in SCALEUP_LANGS:
+        assert assemble.metadata_dict(lang, "scaleup")["id"] == (
+            f"joqsocjoq/tiny-tts-{lang}-train-scaleup")
+
+
+def test_the_shard_builder_follows_the_corpus_policy():
+    """The kernel asks the embedded shardprep which builder to use, so the
+    policy (corpus size vs the 21 GB kernel disk) is the single decision
+    point: German's 29 GB tarball is streamed, es/fr are staged."""
+    from training.shardprep import get_spec, should_use_reservoir
+
+    assert should_use_reservoir(get_spec("mls", "de")) is True
+    assert should_use_reservoir(get_spec("mls", "es")) is False
+    assert should_use_reservoir(get_spec("mls", "fr")) is False
+    for lang in ("es", "fr", "de"):
+        kernel = assemble.kernel_source(lang, "scaleup")
+        assert "should_use_reservoir(spec)" in kernel
+        assert "build_shard_reservoir" in kernel
+        assert "build_shard_streaming" in kernel
+
+
+def test_ko_has_no_scaleup_variant():
+    """Korean is out of scope for the scale-up."""
+    with pytest.raises(ValueError):
+        assemble.variant_for("ko", "scaleup")
+
+
+def test_scaleup_publishes_the_shard_provenance():
+    """The shard's provenance sidecar travels with the run, so the shard's
+    corpus, license, seed and balance numbers are collectable."""
+    kernel = assemble.kernel_source("de", "scaleup")
+    assert "shard_manifest.provenance.json" in kernel
+    assert '"shard_clip_count": 8000,' in kernel
+
+
+@pytest.mark.parametrize("lang", SCALEUP_LANGS)
+def test_scaleup_build_directory_is_fresh(lang, tmp_path):
+    """Same freshness invariant as the proof build: the pushed artifact is
+    build-scaleup/, so it must byte-match a fresh assembly."""
+    assemble.assemble(lang, tmp_path, "scaleup")
+    current = (assemble.build_dir_for(lang, "scaleup") / "kernel.py").read_text()
+    regenerated = (tmp_path / "kernel.py").read_text()
+    assert current == regenerated, (
+        f"ops/kaggle/{lang}_train/build-scaleup/kernel.py is stale: regenerate "
+        f"with python ops/kaggle/es_train/assemble.py {lang} --variant scaleup "
+        "and commit the result"
+    )
+

@@ -6,10 +6,18 @@
 # What runs (docs/research/2026-12-22-distillation-pipeline-design.md
 # section 7): an upstream-native same-language fine-tune of the released
 # French pocket-tts weights on the mls-fr shard
-# (320 clips, CC-BY-4.0), driven by the training glue's fr-finetune
-# preset (training/pocket.py; per-language presets are a follow-up, see
-# docs/research/2026-12-22-train-kernel-generalization.md). fp16 +
-# GradScaler per the project's dtype policy on T4.
+# (320 clips, CC-BY-4.0), driven by the training glue's
+# fr-finetune preset (training/pocket.py; per-language presets are a
+# follow-up, see docs/research/2026-12-22-train-kernel-generalization.md).
+# fp16 + GradScaler per the project's dtype policy on T4.
+#
+# The shard size, the training length and the wall backstop are the variant
+# knobs (first-shard: 320 clips, 3000 steps,
+# 32400 s of training budget). The shard BUILDER is not a
+# knob: the embedded training/shardprep.py resolves it at run time from the
+# corpus size and the kernel disk (should_use_reservoir), so a corpus
+# bigger than the 21 GB disk is streamed and sampled on the fly instead of
+# being staged (docs/research/2026-12-22-shard-reservoir-de.md).
 #
 # Venue facts honored here (docs/research/2026-12-22-kaggle-plumbing.md):
 # stdout reaches the outside world only as a .log JSONL stream, so every
@@ -45,6 +53,10 @@ EARCHECK_SENTENCES = [
     "Le Dr Martin a rejoint le Pr Lee sur l'av. de la République vers 17 h."
 ]
 
+# The shard builder this run resolved to ("streaming" or "reservoir"); set
+# by build_shard(), recorded in the run record.
+SHARD_BUILDER = None
+
 # Run record: mirrors the TrainArgs the glue's fr-finetune preset
 # builds. Kept as a kernel artifact so a pushed kernel is self-describing.
 FR_TRAIN_CONFIG = {
@@ -57,6 +69,8 @@ FR_TRAIN_CONFIG = {
     "ckpt_every_steps": 500,
     "ckpt_keep": 3,
     "seed": 0,
+    "shard_clip_count": 320,
+    "shard_builder": None,
     "earcheck_sentences": EARCHECK_SENTENCES,
     "design_doc": "docs/research/2026-12-22-distillation-pipeline-design.md section 7",
 }
@@ -72,8 +86,8 @@ FORK_DEPS = [
 
 # Wall backstop (seconds) for the TRAINING subprocess. Kaggle GPU sessions
 # cap at ~12 h wall including setup; shard download+build plus deps take
-# ~30-45 min, so 9 h of training leaves room for finalize/export. 3000 steps
-# at 8 micro-batches is 10-20 GPU-h per the design doc envelope: if the
+# ~30-45 min, so the backstop leaves room for finalize/export. 3000
+# steps at 8 micro-batches is 10-20 GPU-h per the design doc envelope: if the
 # budget trips first, the pilot exits 3 with a checkpoint and the
 # coordinator re-runs the kernel (attaching this run's /kaggle/working
 # output) to resume; the rebuilt shard is byte-identical (seed 0) and only
@@ -183,29 +197,46 @@ def bootstrap_fork() -> None:
 
 
 def build_shard() -> None:
-    """mls-fr shard, built in-kernel exactly like the
-    shard-build kernel (training/shardprep.py build_shard_streaming: seeded
-    order, limit 320, seed 0) for a deterministic reproduction of the
-    harvested out-fr-v2 shard. The ~16 GB corpus
-    tarball fits the 21 GB disk; the archive is a build input, not a
-    product, so it is deleted here (the shard kernel's unlink pattern) to
-    keep it out of the output bundle."""
+    """Build the mls-fr shard in-kernel with the embedded
+    training/shardprep.py (seeded order, limit 320, seed 0): the
+    same selection the shard-build kernel makes, so the shard is reproducible
+    from the corpus bytes and the seed.
+
+    Which builder runs is the embedded module's own decision
+    (should_use_reservoir), not a constant in this kernel: a corpus bigger
+    than the 21 GB kernel disk is streamed and sampled on the fly, the rest
+    is staged on disk. The staged archive is a build input, not a product,
+    so it is deleted here (the shard kernel's unlink pattern) to keep it out
+    of the output bundle; the reservoir path never writes one.
+    """
+    global SHARD_BUILDER
     sys.path.insert(0, str(FORK_DIR))  # training package resolves to the fork
-    from training.shardprep import build_shard_streaming, get_spec
+    from training.shardprep import (
+        build_shard_reservoir,
+        build_shard_streaming,
+        get_spec,
+        should_use_reservoir,
+    )
 
     spec = get_spec("mls", "fr")
+    SHARD_BUILDER = "reservoir" if should_use_reservoir(spec) else "streaming"
     mark("shard_spec", corpus=spec.corpus_name(), license=spec.license,
-         url=spec.url)
+         url=spec.url, builder=SHARD_BUILDER, limit=320)
 
     def progress(message: str) -> None:
         mark("shard_progress", message=message[:200])
 
-    result = build_shard_streaming(spec, SHARD_DIR, limit=320, seed=0,
-                                   on_progress=progress)
+    if SHARD_BUILDER == "reservoir":
+        result = build_shard_reservoir(spec, SHARD_DIR, limit=320,
+                                       seed=0, on_progress=progress)
+    else:
+        result = build_shard_streaming(spec, SHARD_DIR, limit=320,
+                                       seed=0, on_progress=progress)
     (SHARD_DIR / "corpus.tar.gz").unlink(missing_ok=True)
     manifest = Path(result["manifest"])
     rows = [json.loads(line) for line in manifest.read_text().splitlines()]
     mark("shard_ready", clips=result["clips"], spec=result["spec"],
+         builder=SHARD_BUILDER,
          min_duration=min(r["duration"] for r in rows),
          max_duration=max(r["duration"] for r in rows))
 
@@ -213,10 +244,12 @@ def build_shard() -> None:
 def write_finetune_overlay() -> None:
     """The kernel-side config overlay the glue's train preset needs: the
     ear-check sentences file, plus a self-describing run record."""
+    FR_TRAIN_CONFIG["shard_builder"] = SHARD_BUILDER
     SENTENCES_FILE.write_text("\n".join(EARCHECK_SENTENCES) + "\n")
     RUN_CONFIG_DST.write_text(json.dumps(FR_TRAIN_CONFIG, indent=2,
                                          ensure_ascii=False) + "\n")
-    mark("finetune_overlay_ready", sentences=len(EARCHECK_SENTENCES))
+    mark("finetune_overlay_ready", sentences=len(EARCHECK_SENTENCES),
+         shard_builder=SHARD_BUILDER)
 
 
 def transcode_clips_to_flac() -> None:
@@ -306,6 +339,9 @@ def publish_artifacts(exit_code: int) -> None:
     if (SHARD_DIR / "shard_manifest.jsonl").exists():
         shutil.copy2(SHARD_DIR / "shard_manifest.jsonl",
                      WORKING / "shard_manifest.jsonl")
+    if (SHARD_DIR / "shard_manifest.provenance.json").exists():
+        shutil.copy2(SHARD_DIR / "shard_manifest.provenance.json",
+                     WORKING / "shard_manifest.provenance.json")
     summary = {
         "exit_code": exit_code,
         "total_s": round(time.time() - marker_state["t0"], 1),

@@ -1,17 +1,27 @@
-"""Assemble the Kaggle first-shard fine-tune kernels for es/fr/de/ko.
+"""Assemble the Kaggle fine-tune kernels for es/fr/de/ko.
 
 Packaging only: this script builds a kernel directory (kernel.py +
 kernel-metadata.json) per language that the coordinator pushes with the
 `kaggle` CLI after user confirmation. Nothing here pushes or runs remotely.
 
-Usage: python3 assemble.py <lang> [--out DIR] [--dry-run]
+Usage: python3 assemble.py <lang> [--variant proof|scaleup] [--out DIR] [--dry-run]
 
-`python3 assemble.py es` regenerates ops/kaggle/es_train/build/ (the kernel
-currently running on Kaggle); fr/de/ko land in ops/kaggle/<lang>_train/build/.
-One kernel_template.py renders all four languages: the per-language knobs
-(corpus, aligner, model config, train preset, ear-check sentences, output
-naming) live in LANG_SPECS below and are substituted as %%TOKENS%%. See
+`python3 assemble.py es` regenerates ops/kaggle/es_train/build/ (the
+first-shard proof kernel currently running on Kaggle); fr/de/ko land in
+ops/kaggle/<lang>_train/build/. One kernel_template.py renders all four
+languages: the per-language knobs (corpus, aligner, model config, train
+preset, ear-check sentences, output naming) live in LANG_SPECS below and are
+substituted as %%TOKENS%%. See
 docs/research/2026-12-22-train-kernel-generalization.md.
+
+Two variants exist per language:
+
+- `proof` — the first-shard proof: 320 clips, 3000 steps, the kernel that
+  produced the es readout.
+- `scaleup` — the scale-up: a shard of LangSpec.scaleup_clip_count clips and
+  the 10000-step training length of backlog item 9, in its own kernel
+  (`tiny-tts-<lang>-train-scaleup`) so it never overwrites the proof kernel
+  on Kaggle. es/fr/de only; Korean is out of scope.
 
 The kernel is self-contained: tiny-tts training modules are embedded at
 assembly time and overlaid onto the pinned pocket-tts fork inside the kernel
@@ -47,11 +57,58 @@ EMBEDDED_MODULES = [
 # hard category (mirrors the es kernel's numbers/dates/abbrev pick).
 EARCHECK_CATEGORIES = ("numbers", "dates", "abbreviations")
 
+# Languages with a scale-up variant. Korean is out of scope: its corpus is
+# Zeroth-Korean, not MLS, and its per-language train preset does not exist
+# yet (design doc section 5).
+SCALEUP_LANGS = ("es", "fr", "de")
+
+
+@dataclass(frozen=True)
+class Variant:
+    """One kernel shape: the shard size, the training length, where it lands.
+
+    `min_clips` is the completeness threshold the kernel's transcode and
+    alignment checks hold the shard to (98% of the shard, rounded down).
+    `train_max_seconds` is the wall backstop for the training subprocess.
+    """
+
+    name: str            # "proof" | "scaleup"
+    label: str           # human label in the kernel header
+    clip_count: int      # clips in the shard the kernel builds
+    min_clips: int       # completeness threshold for transcode/align
+    train_steps: int     # optimizer steps
+    train_max_seconds: str  # wall backstop for the training subprocess
+    dir_suffix: str      # build-dir and kernel-slug suffix
+
+
+# The proof variant: the first-shard kernel that produced the es readout.
+# Its numbers are the ones the readout measured (1.09 s/step at batch
+# 8x8 fp16 on a T4), so they stay frozen.
+PROOF = Variant(
+    name="proof",
+    label="first-shard",
+    clip_count=320,
+    min_clips=300,
+    train_steps=3000,
+    train_max_seconds="32400",
+    dir_suffix="",
+)
+
+# The scale-up variant: backlog item 9's 10000 steps (3.0 GPU-h per
+# language at the measured 1.09 s/step) on a much larger shard. The wall
+# backstop is 6 h, not the proof's 9 h: the scale-up setup (corpus download
+# or reservoir pass, 8000-clip alignment, latent precompute) is an order of
+# magnitude longer, and a Kaggle GPU session caps at ~12 h wall including
+# setup (docs/research/2026-12-22-kaggle-plumbing.md).
+SCALEUP_STEPS = 10000
+SCALEUP_MAX_SECONDS = "21600"
+
 
 @dataclass(frozen=True)
 class LangSpec:
     """Per-language training-kernel knobs (all license-verified; aligners in
     docs/provenance-register.md, corpora in training/shardprep.py)."""
+
     lang: str                 # two-letter code, also the Kaggle slug segment
     lang_name: str            # English name for comments
     corpus_key: str           # training/shardprep.py registry key
@@ -60,6 +117,7 @@ class LangSpec:
     model_config_yaml: str    # fork config the train preset anchors
     train_preset: str         # training/pocket.py preset name
     config_note: str | None   # extra run-record line when the config is provisional
+    scaleup_clip_count: int = 8000  # clips in the scale-up shard
 
     @property
     def lang_upper(self) -> str:
@@ -124,6 +182,57 @@ LANG_SPECS: dict[str, LangSpec] = {
 }
 
 
+def scaleup_variant(lang: str) -> Variant:
+    """The scale-up variant of a language (its own shard size, shared steps).
+
+    The clip count is per language so a language whose corpus is thinner
+    (German: 90144 duration-valid clips out of a 29 GB tarball) can carry a
+    different shard size; the completeness threshold follows the shard at
+    98%, so a truncated transcode or alignment still fails loudly.
+    """
+    count = LANG_SPECS[lang].scaleup_clip_count
+    return Variant(
+        name="scaleup",
+        label="scale-up",
+        clip_count=count,
+        min_clips=int(count * 0.98),
+        train_steps=SCALEUP_STEPS,
+        train_max_seconds=SCALEUP_MAX_SECONDS,
+        dir_suffix="-scaleup",
+    )
+
+
+def variant_for(lang: str, variant: str = "proof") -> Variant:
+    """The variant of a language, by name.
+
+    Korean has no scale-up variant (out of scope), so asking for one is an
+    error rather than a silent proof-sized kernel.
+    """
+    if variant == "proof":
+        return PROOF
+    if variant == "scaleup":
+        if lang not in SCALEUP_LANGS:
+            raise ValueError(
+                f"no scale-up variant for {lang}: scale-up covers "
+                f"{', '.join(SCALEUP_LANGS)} (Korean is out of scope)"
+            )
+        return scaleup_variant(lang)
+    raise ValueError(f"unknown variant {variant!r}; known: proof, scaleup")
+
+
+def build_dir_for(lang: str, variant: str = "proof") -> Path:
+    """Where a variant's committed kernel directory lives."""
+    spec = LANG_SPECS[lang]
+    resolved = variant_for(lang, variant)
+    return OPS_KAGGLE_DIR / f"{lang}_train" / f"build{resolved.dir_suffix}"
+
+
+def kernel_slug_for(lang: str, variant: str = "proof") -> str:
+    """The Kaggle slug of a variant. The scale-up has its own kernel."""
+    resolved = variant_for(lang, variant)
+    return f"tiny-tts-{lang}-train{resolved.dir_suffix}"
+
+
 def read_module_sources() -> dict[str, str]:
     """Embedded module sources, read from git HEAD — not the working tree.
 
@@ -154,12 +263,14 @@ def earcheck_sentences(lang: str) -> list[str]:
     return sentences
 
 
-def metadata_dict(lang: str) -> dict:
+def metadata_dict(lang: str, variant: str = "proof") -> dict:
     spec = LANG_SPECS[lang]
+    resolved = variant_for(lang, variant)
     return {
-        "id": spec.kernel_id,
+        "id": f"joqsocjoq/{kernel_slug_for(lang, variant)}",
         # slug must exactly resolve to the metadata id or first-creation 400s
-        "title": f"tiny-tts {lang} train",
+        "title": f"tiny-tts {lang} train"
+                 + (f" {resolved.label}" if resolved.dir_suffix else ""),
         "code_file": "kernel.py",
         "language": "python",
         "kernel_type": "script",
@@ -174,8 +285,9 @@ def metadata_dict(lang: str) -> dict:
     }
 
 
-def kernel_source(lang: str) -> str:
+def kernel_source(lang: str, variant: str = "proof") -> str:
     spec = LANG_SPECS[lang]
+    resolved = variant_for(lang, variant)
     template = (MODULE_DIR / "kernel_template.py").read_text()
     sources = read_module_sources()
     marker = "__EMBEDDED_TRAINING_MODULES__"
@@ -186,6 +298,7 @@ def kernel_source(lang: str) -> str:
         "%%LANG%%": spec.lang,
         "%%LANG_UPPER%%": spec.lang_upper,
         "%%LANG_NAME%%": spec.lang_name,
+        "%%VARIANT_LABEL%%": resolved.label,
         "%%CORPUS_KEY%%": spec.corpus_key,
         "%%CORPUS_SIZE_GB%%": spec.corpus_size_gb,
         "%%ALIGNER_MODEL%%": spec.aligner_model,
@@ -193,6 +306,11 @@ def kernel_source(lang: str) -> str:
         "%%TRAIN_PRESET%%": spec.train_preset,
         "%%OUT_DIR%%": spec.out_dir_name,
         "%%RUN_CONFIG_NAME%%": spec.run_config_name,
+        "%%CLIP_LIMIT%%": str(resolved.clip_count),
+        "%%CLIP_COUNT_NOTE%%": str(resolved.clip_count),
+        "%%MIN_CLIPS%%": str(resolved.min_clips),
+        "%%TRAIN_STEPS%%": str(resolved.train_steps),
+        "%%TRAIN_MAX_SECONDS%%": resolved.train_max_seconds,
         "%%EARCHECK_SENTENCES%%": json.dumps(earcheck_sentences(lang),
                                              ensure_ascii=False, indent=4),
         "%%CONFIG_NOTE_LINE%%": (
@@ -208,16 +326,19 @@ def kernel_source(lang: str) -> str:
     return kernel
 
 
-def assemble(lang: str, destination: Path) -> dict:
+def assemble(lang: str, destination: Path, variant: str = "proof") -> dict:
     destination = Path(destination)
     destination.mkdir(parents=True, exist_ok=True)
-    kernel = kernel_source(lang)
+    kernel = kernel_source(lang, variant)
     ast.parse(kernel)  # assembly-time syntax check of the rendered kernel
     (destination / "kernel.py").write_text(kernel)
     (destination / "kernel-metadata.json").write_text(
-        json.dumps(metadata_dict(lang), indent=2) + "\n"
+        json.dumps(metadata_dict(lang, variant), indent=2) + "\n"
     )
     return {"kernel_dir": str(destination), "kernel_bytes": len(kernel),
+            "variant": variant_for(lang, variant).name,
+            "clip_count": variant_for(lang, variant).clip_count,
+            "train_steps": variant_for(lang, variant).train_steps,
             "embedded": list(read_module_sources())}
 
 
@@ -232,6 +353,9 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("lang", choices=sorted(LANG_SPECS),
                         help="language kernel to assemble")
+    parser.add_argument("--variant", default="proof", choices=("proof", "scaleup"),
+                        help="kernel shape: the first-shard proof (default) "
+                             "or the scale-up (es/fr/de)")
     parser.add_argument("--out", default=None,
                         help="kernel directory to assemble into "
                              "(default: ops/kaggle/<lang>_train/build)")
@@ -240,20 +364,24 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     spec = LANG_SPECS[args.lang]
-    out = Path(args.out) if args.out else spec.default_build_dir
+    resolved = variant_for(args.lang, args.variant)
+    out = Path(args.out) if args.out else build_dir_for(args.lang, args.variant)
 
     if args.dry_run:
         print("=== kernel.py (exact contents) ===")
-        print(kernel_source(args.lang))
+        print(kernel_source(args.lang, args.variant))
         print("=== kernel-metadata.json ===")
-        print(json.dumps(metadata_dict(args.lang), indent=2))
+        print(json.dumps(metadata_dict(args.lang, args.variant), indent=2))
         print("=== push command (run manually after user confirmation) ===")
         print(push_command(out))
         return 0
 
-    result = assemble(args.lang, out)
+    result = assemble(args.lang, out, args.variant)
     print(json.dumps(result, indent=2))
-    print("\npush when cleared:")
+    print(f"\nvariant {resolved.name}: {resolved.clip_count} clips, "
+          f"{resolved.train_steps} steps, "
+          f"{resolved.train_max_seconds}s training backstop")
+    print("push when cleared:")
     print(f"  {push_command(out)}")
     return 0
 

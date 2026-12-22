@@ -114,6 +114,30 @@ def test_balance_cap_is_ten_percent_of_the_shard():
     assert balance_cap(320, 0.0) == 320
 
 
+def test_balance_cap_scales_with_the_shard_size():
+    """The cap is a SHARE of the shard, so it scales with it: an 8000-clip
+    shard caps a group at 800 clips, the same 10% the 320-clip shard capped
+    at 32. The fractional invariant is what keeps the shard's voice mix the
+    same at every size (docs/research/2026-12-22-scaleup-shard-plan.md).
+    """
+    assert balance_cap(8000, 0.10) == 800
+    assert balance_cap(6545, 0.10) == 654
+    assert balance_cap(13090, 0.10) == 1309
+    for limit in (320, 8000, 13090):
+        assert balance_cap(limit, 0.10) == int(limit * 0.10)
+
+
+def test_the_cap_needs_the_same_number_of_groups_at_any_shard_size():
+    """A 10% cap is satisfiable with ten distinct groups whatever the shard
+    size: the number of voices a shard must draw from does not grow with the
+    shard, only the per-voice count does. A larger shard therefore spreads
+    over MORE voices only because the corpus offers more of them.
+    """
+    for limit in (320, 8000, 13090):
+        groups_needed = -(-limit // balance_cap(limit, 0.10))  # ceil
+        assert groups_needed == 10, limit
+
+
 def test_balance_groups_carry_the_speaker_and_the_mls_book():
     clip = _mls_clip("10246", "1234", 1)
     assert balance_groups(clip.clip_id, clip.speaker, "mls") == \
