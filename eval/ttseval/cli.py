@@ -50,6 +50,12 @@ def main(argv: list[str] | None = None) -> int:
     p_rescore.add_argument("run_dir", help="run directory containing run.json and manifest.jsonl")
     p_rescore.add_argument("--normalization-version", required=True)
 
+    p_ingest = sub.add_parser("ingest-asr", help="score externally produced transcripts (e.g. remote ASR lane) into the db")
+    p_ingest.add_argument("run_dir", help="run directory containing run.json and manifest.jsonl")
+    p_ingest.add_argument("transcripts", help="transcripts.jsonl mapping utterance_id to hypothesis")
+    p_ingest.add_argument("--backend", required=True, help="metric suffix, e.g. qwen3-asr-0.6b")
+    p_ingest.add_argument("--normalization-version")
+
     p_gate = sub.add_parser("gate", help="strictly gate a matrix summary")
     p_gate.add_argument("summary", help="run directory or summary.json path")
     p_gate.add_argument("--max-mean-error", type=float)
@@ -125,6 +131,29 @@ def main(argv: list[str] | None = None) -> int:
         print(f"run_id: {summary['run_id']}")
         print(f"normalization_version: {summary['normalization_version']} (from {summary['rescored_from_version']})")
         print(f"utterance rows appended: {summary['utterance_rows']}")
+        for lang, metrics in summary["languages"].items():
+            for metric, agg in metrics.items():
+                print(f"{lang} {metric}: {agg['mean']:.4f} (n={agg['n']}, max={agg['max']:.4f})")
+        return 0
+
+    if args.command == "ingest-asr":
+        from pathlib import Path
+
+        from ttseval.ingest import ingest_transcripts
+
+        summary = ingest_transcripts(
+            Path(args.run_dir),
+            Path(args.transcripts),
+            backend=args.backend,
+            normalization_version=args.normalization_version,
+        )
+        print(f"run_id: {summary['run_id']}")
+        print(f"backend: {summary['backend']}  normalization_version: {summary['normalization_version']}")
+        print(f"utterance rows appended: {summary['utterance_rows']} (matched {summary['matched']})")
+        if summary["missing_in_transcripts"]:
+            print(f"missing transcripts: {summary['missing_in_transcripts']}")
+        if summary["extra_in_transcripts"]:
+            print(f"extra transcripts ignored: {summary['extra_in_transcripts']}")
         for lang, metrics in summary["languages"].items():
             for metric, agg in metrics.items():
                 print(f"{lang} {metric}: {agg['mean']:.4f} (n={agg['n']}, max={agg['max']:.4f})")
