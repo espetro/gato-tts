@@ -20,3 +20,7 @@ Written 2026-12-22 23:43 CET, BEFORE the es v4 harvest and readout. Purpose: pre
 - Prose improves + numbers broken as predicted -> scale-up pushes justified (subject to explicit user confirmation); the numbers fix is the verbalizing frontend lane, not more data.
 - No prose improvement -> do NOT scale up; the pipeline has a training-dynamics defect that 25x data will only amplify. Investigate first.
 - Numbers mysteriously fixed -> investigate eval integrity before any decision.
+
+## OUTCOME (2026-12-23 00:35): readout void — training input poisoned, not a model verdict
+
+The first readout (0.99/1.0 both lanes) traced to void training: zeroed mimi encoder in the without-voice-cloning weights twin produced all-zero latents (docs/research/2026-12-23-void-training-incident.md). The predictions above remain UNTESTED — es v5 (fixed) is now running and the readout against these same expectations is the real test. Notably the incident validated the framework's core discipline: anomalous results triggered investigation before any scale-up decision, and the scale-up pushes never happened.
