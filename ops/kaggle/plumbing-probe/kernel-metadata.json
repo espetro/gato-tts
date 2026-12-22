@@ -1,0 +1,15 @@
+{
+  "id": "joqsocjoq/tiny-tts-plumbing-probe",
+  "title": "tiny-tts-plumbing-probe",
+  "code_file": "kernel.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_internet": true,
+  "enable_tpu": false,
+  "dataset_sources": [],
+  "competition_sources": [],
+  "kernel_sources": [],
+  "model_sources": []
+}
