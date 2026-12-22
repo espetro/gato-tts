@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from .ml_normalize_common_v2 import LangConfig, normalize_with
+from .ml_spoken_numbers_v1 import fold_de
 
 _MONTHS = (
     "januar|februar|märz|april|mai|juni|juli|august|september|oktober|november|dezember"
@@ -41,6 +42,7 @@ CONFIG = LangConfig(
     time_dot_re=r"(?<![\d.,])(?P<dh>\d{1,2})\.(?P<dm>\d{2})(?=\s+uhr\b)",
     time_sep="",
     fold_eszett=True,
+    fold=fold_de,
 )
 
 

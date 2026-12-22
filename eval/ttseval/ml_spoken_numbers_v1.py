@@ -94,9 +94,22 @@ def _fraction(toks: list, words: list, i: int, lang: NumberLang):
     return (got[0], str(got[1])) if got else None
 
 
-def fold_numbers(toks: list, lang: NumberLang, words: Optional[list] = None) -> list:
-    """Replace every well-formed number expression in one run with a digit token."""
-    words = words if words is not None else [t if k in ("w", "o") else None for k, t in toks]
+def _words(toks: list) -> list:
+    return [t if k in ("w", "o") else None for k, t in toks]
+
+
+def fold_numbers(toks: list, lang: NumberLang, pieces: Optional[list] = None) -> list:
+    """Replace every well-formed number expression in one run with a digit token.
+
+    `pieces` (German compounds) lists, per position of `toks`, the original token a
+    morpheme came from, or None for a continuation. A number must then cover whole
+    original tokens; otherwise the original token stays as written.
+    """
+    words = _words(toks)
+    starts = (
+        [i for i, p in enumerate(pieces) if p is not None] + [len(toks)] if pieces else list(range(len(toks) + 1))
+    )
+    boundary = set(starts)
     out: list = []
     i = 0
     after_number = False
@@ -110,6 +123,12 @@ def fold_numbers(toks: list, lang: NumberLang, words: Optional[list] = None) -> 
         # a scale word right after a number could not compose with it: keep it literal
         orphan = after_number and words[i] in (lang.thousand | lang.million)
         got = None if orphan else parse_number(toks, words, i, lang)
+        next_start = next(b for b in starts if b > i)
+        if got and got[0] not in boundary:
+            # ran into the middle of a compound: retry with this token alone
+            got = parse_number(toks[:next_start], words[:next_start], i, lang)
+            if got and got[0] != next_start:
+                got = None
         if got and got[0] == i + 1 and words[i] in lang.articles:
             is_zero_run = bool(out) and out[-1] == ("n", "0")
             is_decimal = i + 2 < len(toks) and words[i + 1] in lang.decimal_words and _fraction(toks, words, i + 2, lang)
@@ -120,8 +139,8 @@ def fold_numbers(toks: list, lang: NumberLang, words: Optional[list] = None) -> 
         elif toks[i][0] == "n":
             end, text = i + 1, toks[i][1]
         else:
-            out.append(toks[i])
-            i, after_number = i + 1, False
+            out.append(pieces[i] if pieces else toks[i])
+            i, after_number = next_start, False
             continue
         if end + 1 < len(toks) and words[end] in lang.decimal_words and text.isdigit():
             frac = _fraction(toks, words, end + 1, lang)
@@ -201,3 +220,94 @@ ES = NumberLang(
 
 def fold_es(toks: list) -> list:
     return fold_numbers(toks, ES)
+
+
+# --- German ------------------------------------------------------------------
+
+_DE_UNITS = {
+    "ein": 1, "eins": 1, "zwei": 2, "zwo": 2, "drei": 3, "vier": 4, "fünf": 5,
+    "sechs": 6, "sieben": 7, "acht": 8, "neun": 9,
+}
+_DE_TEENS = {
+    "null": 0, "zehn": 10, "elf": 11, "zwölf": 12, "dreizehn": 13, "vierzehn": 14,
+    "fünfzehn": 15, "sechzehn": 16, "siebzehn": 17, "achtzehn": 18, "neunzehn": 19,
+}
+# written after eszett folding, like the engine's tokens
+_DE_TENS = {
+    "zwanzig": 20, "dreissig": 30, "vierzig": 40, "fünfzig": 50, "sechzig": 60,
+    "siebzig": 70, "achtzig": 80, "neunzig": 90,
+}
+_DE_SCALES = ("hundert", "tausend")
+_DE_MILLION = frozenset({"million", "millionen"})
+_DE_MORPHEMES = sorted(
+    (*_DE_UNITS, *_DE_TEENS, *_DE_TENS, *_DE_SCALES, *_DE_MILLION, "eine", "und"), key=len, reverse=True
+)
+
+
+def de_split(word: str) -> Optional[list]:
+    """Split a compound into number morphemes; None unless the whole word is consumed."""
+    if not word:
+        return []
+    for m in _DE_MORPHEMES:
+        if word.startswith(m):
+            rest = de_split(word[len(m):])
+            if rest is not None:
+                return [m, *rest]
+    return None
+
+
+def _de_below100(words: list, i: int):
+    w = _at(words, i)
+    if w in _DE_TEENS:
+        return i + 1, _DE_TEENS[w]
+    if w in _DE_TENS:
+        return i + 1, _DE_TENS[w]
+    if w == "eine":
+        return (i + 1, 1) if _at(words, i + 1) in _DE_MILLION else None
+    if w in _DE_UNITS:
+        tens = _DE_TENS.get(_at(words, i + 2))
+        if w != "eins" and _at(words, i + 1) == "und" and tens:
+            return i + 3, _DE_UNITS[w] + tens
+        if w == "eins" and _at(words, i + 1) in (*_DE_SCALES, "und"):
+            return None
+        return i + 1, _DE_UNITS[w]
+    return None
+
+
+def _de_below1000(words: list, i: int):
+    head = _de_below100(words, i)
+    if head and _at(words, head[0]) == "hundert" and head[1] not in (0, 10):
+        # 11..99 hundert is the year reading (neunzehnhundert...)
+        value, j = head[1] * 100, head[0] + 1
+    elif _at(words, i) == "hundert":
+        value, j = 100, i + 1
+    else:
+        return head
+    rest = _de_below100(words, j)
+    # a trailing "ein" is an article ("hundert ein ...") unless a scale follows
+    if rest and rest[1] and not (words[j] == "ein" and rest[0] == j + 1 and _at(words, rest[0]) not in ("tausend", *_DE_MILLION)):
+        return rest[0], value + rest[1]
+    return j, value
+
+
+DE = NumberLang(
+    below1000=_de_below1000,
+    thousand=frozenset({"tausend"}),
+    million=_DE_MILLION,
+    articles=frozenset({"ein", "eine"}),
+    decimal_words=frozenset({"komma", "punkt"}),
+)
+
+
+def fold_de(toks: list) -> list:
+    morphemes: list = []
+    pieces: list = []
+    for tok in toks:
+        parts = de_split(tok[1]) if tok[0] == "w" else None
+        if parts:
+            morphemes += [("w", p) for p in parts]
+            pieces += [tok] + [None] * (len(parts) - 1)
+        else:
+            morphemes.append(tok)
+            pieces.append(tok)
+    return fold_numbers(morphemes, DE, pieces)

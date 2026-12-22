@@ -86,3 +86,37 @@ ES_PINS = [
 @pytest.mark.parametrize("text,expected", ES_PINS)
 def test_es_pins(text, expected):
     assert n5(text, "es") == expected
+
+
+def test_roundtrip_de():
+    assert _roundtrip_failures("de")[:10] == []
+
+
+DE_PINS = [
+    ("eintausendzweihundertsiebenundvierzig Artikel zu je achtunddreißig Komma fünf Euro", "1247 artikel zu je 38.5 euro"),
+    ("1.247 Artikel zu je 38,5 Euro", "1247 artikel zu je 38.5 euro"),
+    (
+        "von zwei Millionen vierhundertdreitausendeinhundertachtzehn auf zwei Millionen fünfhundertelftausendsechs",
+        "von 2403118 auf 2511006",
+    ),
+    ("neunzehnhundertneunundneunzig", "1999"),
+    # 173319Z-piper phones-001: units and tens split by the ASR; the wrong digits stay wrong
+    ("neun und vierzig", "49"),
+    ("drei und vier", "3 und 4"),
+    # whole-token requirement
+    ("Jahrzehnt dreifach", "jahrzehnt dreifach"),
+    # 174719Z-kitten-nano: not German, stays as words
+    ("einundzweihundertsiebenundvierzig", "einundzweihundertsiebenundvierzig"),
+    ("zweitausendvierhundertdreitausendeinhundert", "zweitausendvierhundertdreitausendeinhundert"),
+    ("ein Artikel und eine Million", "ein artikel und 1000000"),
+    ("hundert ein Mann", "100 ein mann"),
+    # 192954Z-qwen3-tts-0.6b: separator read aloud folds to a decimal and stays wrong
+    ("ein Punkt zweihundertsiebenundvierzig", "1.247"),
+    # 174719Z-kitten-nano: dropped group stays wrong
+    ("neunundneunzig Komma neunneun", "99.99"),
+]
+
+
+@pytest.mark.parametrize("text,expected", DE_PINS)
+def test_de_pins(text, expected):
+    assert n5(text, "de") == expected
