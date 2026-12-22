@@ -4,6 +4,12 @@ Korean and other spaceless-script scoring uses CER as the primary metric.
 Alphabetic languages use WER with normalization. The normalization is
 deliberately minimal and versioned here: if it changes, every historical
 result changes with it, so changes require a migration note in docs/.
+
+Normalization versions are named artifacts. Every scored row records the
+version that produced it, and old versions are never mutated: v1 is frozen
+as the behavior that produced the first baseline rows, v2 adds English
+spoken-form alignment (see en_normalize.py). New runs default to the
+latest version; old rows stay comparable only within their own version.
 """
 
 from __future__ import annotations
@@ -14,22 +20,47 @@ import unicodedata
 import jiwer
 
 CER_PRIMARY_LANGS = {"ko", "ja", "zh"}
-NORMALIZATION_VERSION = "v1"
+NORMALIZATION_VERSION = "v2"
+KNOWN_NORMALIZATION_VERSIONS = ("v1", "v2")
 
 _PUNCT_RE = re.compile(r"[^\w\s']", re.UNICODE)
 _SPACE_RE = re.compile(r"\s+")
 
 
-def normalize(text: str, lang: str) -> str:
+def _normalize_v1(text: str, lang: str) -> str:
     text = unicodedata.normalize("NFC", text).lower()
     text = _PUNCT_RE.sub(" ", text)
     text = _SPACE_RE.sub(" ", text).strip()
     return text
 
 
-def error_rate(reference: str, hypothesis: str, lang: str) -> float:
-    ref = normalize(reference, lang)
-    hyp = normalize(hypothesis, lang)
+def _normalize_v2(text: str, lang: str) -> str:
+    if lang == "en":
+        from ttseval.en_normalize import normalize_english_v2
+
+        return normalize_english_v2(text)
+    return _normalize_v1(text, lang)
+
+
+_NORMALIZERS = {"v1": _normalize_v1, "v2": _normalize_v2}
+
+
+def normalize(text: str, lang: str, version: str | None = None) -> str:
+    version = version or NORMALIZATION_VERSION
+    try:
+        fn = _NORMALIZERS[version]
+    except KeyError:
+        raise ValueError(
+            f"unknown normalization version {version!r}; known: {', '.join(KNOWN_NORMALIZATION_VERSIONS)}"
+        ) from None
+    return fn(text, lang)
+
+
+def error_rate(
+    reference: str, hypothesis: str, lang: str, version: str | None = None
+) -> float:
+    ref = normalize(reference, lang, version)
+    hyp = normalize(hypothesis, lang, version)
     if not ref:
         raise ValueError("empty reference after normalization")
     if lang in CER_PRIMARY_LANGS:

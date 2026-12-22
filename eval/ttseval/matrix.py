@@ -42,7 +42,9 @@ def run_matrix(
     audio_dir: Path | None = None,
     out_dir: Path | None = None,
     run_id: str | None = None,
+    normalization_version: str | None = None,
 ) -> dict:
+    norm_version = normalization_version or NORMALIZATION_VERSION
     backends = [load_backend(n) for n in asr_names]
     config = {
         "synth": synth.name,
@@ -54,7 +56,7 @@ def run_matrix(
         "quantization": quantization,
         "seed": seed,
         "max_utterances": max_utterances,
-        "normalization_version": NORMALIZATION_VERSION,
+        "normalization_version": norm_version,
         "suite_hashes": {lang: suite_hash(lang) for lang in langs},
     }
     config_hash = hash_json(config)
@@ -118,7 +120,7 @@ def run_matrix(
                 hyp = backend.transcribe(result.pcm, result.sample_rate, lang)
                 metric = metric_name(lang)
                 metric_id = f"{metric}/{backend.name}"
-                value = error_rate(utt.text, hyp, lang)
+                value = error_rate(utt.text, hyp, lang, version=norm_version)
                 transcriptions.append(
                     {
                         "backend": backend.name,
@@ -152,7 +154,7 @@ def run_matrix(
                             "rtf": rtf,
                             "artifact_bytes": result.artifact_bytes,
                             "audio_path": str(audio_path) if audio_path else None,
-                            "normalization_version": NORMALIZATION_VERSION,
+                            "normalization_version": norm_version,
                         },
                     ),
                     db=db or _default_db(),
@@ -205,7 +207,12 @@ def run_matrix(
                     checkpoint=checkpoint,
                     quantization=quantization,
                     seed=seed,
-                    extra={"n": agg["n"], "max": agg["max"], "scope": "language"},
+                    extra={
+                        "n": agg["n"],
+                        "max": agg["max"],
+                        "scope": "language",
+                        "normalization_version": norm_version,
+                    },
                 ),
                 db=db or _default_db(),
             )
@@ -223,7 +230,12 @@ def run_matrix(
                     checkpoint=checkpoint,
                     quantization=quantization,
                     seed=seed,
-                    extra={"n": agg["n"], "max": agg["max"], "scope": "language"},
+                    extra={
+                        "n": agg["n"],
+                        "max": agg["max"],
+                        "scope": "language",
+                        "normalization_version": norm_version,
+                    },
                 ),
                 db=db or _default_db(),
             )
@@ -243,7 +255,12 @@ def run_matrix(
                         checkpoint=checkpoint,
                         quantization=quantization,
                         seed=seed,
-                        extra={"n": agg["n"], "max": agg["max"], "scope": "category"},
+                        extra={
+                            "n": agg["n"],
+                            "max": agg["max"],
+                            "scope": "category",
+                            "normalization_version": norm_version,
+                        },
                     ),
                     db=db or _default_db(),
                 )

@@ -28,6 +28,7 @@ def main(argv: list[str] | None = None) -> int:
     p_score.add_argument("reference")
     p_score.add_argument("hypothesis")
     p_score.add_argument("--lang", default="en")
+    p_score.add_argument("--normalization-version")
 
     p_matrix = sub.add_parser("matrix", help="run the baseline matrix for one model")
     p_matrix.add_argument("--synth", required=True, help="synthesizer spec, e.g. piper:/path/model.onnx")
@@ -43,6 +44,11 @@ def main(argv: list[str] | None = None) -> int:
     p_matrix.add_argument("--out-dir", help="write run.json, manifest.jsonl, summary.json and audio evidence; default eval/runs/RUN_ID")
     p_matrix.add_argument("--no-artifacts", action="store_true", help="skip the evidence directory and write only central result rows")
     p_matrix.add_argument("--run-id", help="stable evidence id; generated when omitted")
+    p_matrix.add_argument("--normalization-version", help="normalization artifact version; default latest")
+
+    p_rescore = sub.add_parser("rescore", help="re-score a run's stored hypotheses under a normalization version")
+    p_rescore.add_argument("run_dir", help="run directory containing run.json and manifest.jsonl")
+    p_rescore.add_argument("--normalization-version", required=True)
 
     p_gate = sub.add_parser("gate", help="strictly gate a matrix summary")
     p_gate.add_argument("summary", help="run directory or summary.json path")
@@ -66,10 +72,10 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "score-wer":
-        value = error_rate(args.reference, args.hypothesis, args.lang)
+        value = error_rate(args.reference, args.hypothesis, args.lang, version=args.normalization_version)
         print(f"{metric_name(args.lang)}: {value:.4f}")
-        print(f"normalized ref: {normalize(args.reference, args.lang)}")
-        print(f"normalized hyp: {normalize(args.hypothesis, args.lang)}")
+        print(f"normalized ref: {normalize(args.reference, args.lang, args.normalization_version)}")
+        print(f"normalized hyp: {normalize(args.hypothesis, args.lang, args.normalization_version)}")
         return 0
 
     if args.command == "matrix":
@@ -100,6 +106,7 @@ def main(argv: list[str] | None = None) -> int:
             audio_dir=Path(args.audio_dir) if args.audio_dir else None,
             out_dir=out_dir,
             run_id=run_id,
+            normalization_version=args.normalization_version,
         )
         print(f"run_id: {summary['run_id']}")
         for lang, lang_summary in summary["languages"].items():
@@ -107,6 +114,20 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"{synth.name} {lang} {metric}: {agg['mean']:.4f} (n={agg['n']}, max={agg['max']:.4f})")
         if out_dir:
             print(f"evidence: {out_dir}")
+        return 0
+
+    if args.command == "rescore":
+        from pathlib import Path
+
+        from ttseval.rescore import rescore_run
+
+        summary = rescore_run(Path(args.run_dir), normalization_version=args.normalization_version)
+        print(f"run_id: {summary['run_id']}")
+        print(f"normalization_version: {summary['normalization_version']} (from {summary['rescored_from_version']})")
+        print(f"utterance rows appended: {summary['utterance_rows']}")
+        for lang, metrics in summary["languages"].items():
+            for metric, agg in metrics.items():
+                print(f"{lang} {metric}: {agg['mean']:.4f} (n={agg['n']}, max={agg['max']:.4f})")
         return 0
 
     if args.command == "gate":

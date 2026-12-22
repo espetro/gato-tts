@@ -21,6 +21,8 @@ Policy, resolved 2026-12-22 by user directive: anything released must be Apache-
 | Artifact | License chain | Status | Notes |
 |---|---|---|---|
 | gradium/phonon-31m-en weights | Apache-2.0 claimed, but built on Pocket TTS + Mimi whose public weights are CC-BY/gated | **research-only until audit resolves** | runtime and quality baseline now; teacher use blocked on audit. Also inference-shaped: missing Mimi encoder and speaker encoder |
+| gradium/phonon-31m-en @ 92741c5b07d085ff840e26fea8ce43110b87852f (model.q8.gguf + default-voice.safetensors + tokenizer) | Apache-2.0 per model card; Mimi codec decoder runs inside the ptts runtime, audit still open | research-only | eval baseline measured 2026-12-22 through ptts 0.10.0; teacher use still blocked |
+| ptts CLI v0.10.0 (gradium-ai/xn-ptts GitHub release, aarch64-apple-darwin) | MIT OR Apache-2.0 | accepted | eval runtime for the phonon baseline; cached at ~/.cache/tiny-tts/ptts/ |
 | kyutai pocket-tts code | MIT | accepted | training base; pinned at commit `796abfa0037a4172e9334566b3cfbf6df8eec240` (2026-12-18 main), LICENSE file verified present at that commit; integrated as a pinned fork at remote-venue bootstrap, not vendored (docs/decisions.md 2026-12-22) |
 | xn-ptts code | MIT OR Apache-2.0 | accepted | runtime base |
 | Mimi codec weights (kyutai) | CC-BY 4.0 | research-only | shipped artifact cannot depend on it without audit; decoder distillation or scratch codec training is the mitigation |
@@ -32,6 +34,7 @@ Policy, resolved 2026-12-22 by user directive: anything released must be Apache-
 | Model | License | Status | Notes |
 |---|---|---|---|
 | openai/whisper-large-v3 | Apache-2.0 | accepted | primary round-trip recognizer; implementation backend still needs pinning |
+| openai/whisper text normalizers (english.py, basic.py) | MIT | accepted | code adapted into eval/ttseval/en_normalize.py for normalization v2; no weights used |
 | Systran/faster-whisper-large-v3 | MIT model card, MIT implementation | candidate | practical local Whisper-family backend; pin exact revision before gating |
 | Systran/faster-whisper-small | MIT model card, MIT implementation | accepted for evaluation | local CPU lane used for the 2026-12-22 piper baseline; pinned revision 536b0662742c02347bc0e980a01041f333bce120 |
 | Qwen/Qwen3-ASR-1.7B and Qwen/Qwen3-ASR-0.6B | Apache-2.0 | accepted for evaluation | independent ASR family covering en/es/fr/de/ko; remote GPU eval dependency, not shipping artifact |
@@ -41,6 +44,17 @@ Policy, resolved 2026-12-22 by user directive: anything released must be Apache-
 | UTMOSv2 | pretrained-weight lineage unclear, VoiceMOS/BVCC-derived risk | research-only diagnostic | soft naturalness signal only, never a hard gate or shipped artifact dependency |
 | NISQA pretrained weights | CC BY-NC-SA 4.0 | rejected as a gate | noncommercial weights; diagnostic use requires separate review |
 | SCOREQ pretrained weights | CC BY-NC 4.0 | rejected as a gate | noncommercial weights; diagnostic use requires separate review |
+
+## Eval baseline synthesizers
+
+M0 baseline-matrix models. License text reviewed on the Hugging Face model cards and upstream repos 2026-12-22.
+
+| Artifact | License | Status | Notes |
+|---|---|---|---|
+| KittenML/kitten-tts-2-pico @ a5632deac7d92f6178db814d933eba746a97f2dc | Apache-2.0 (model card: models, voice packs and bundled G2P files; repo code Apache-2.0) | accepted | eval baseline, ONNX int8, 8 MB en graph + voices_en.npz; English voices Eleanor/Edith/Otis/Frank |
+| KittenML/kitten-tts-2-nano @ 0843ae614780b04e4260c91b601e374c4b81250d | Apache-2.0 (same terms as pico) | accepted | eval baseline, ONNX int8, 17.4 MB en graph; 10 English voices |
+| KittenML/kitten-tts-2 (1.7B) | Stellon Labs Community License, NOT Apache-2.0 | rejected for this project | code repo is Apache-2.0 but the flagship weights carry a separate community license; pico/nano/mini cards are Apache-2.0 and are the ones used |
+| en_core_web_sm 3.8.0 (spaCy model, via misaki en.G2P) | MIT | accepted | tokenizer/tagger model downloaded by the kitten frontend on first use |
 
 ## Voices
 
