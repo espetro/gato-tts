@@ -1,14 +1,14 @@
 {
   "gate_id": "m0",
   "schema_version": 1,
-  "description": "Milestone 0 baseline-matrix gate thresholds and policy. Authoritative source: ~/Documents/tiny-tts-iteration-plan.md (Milestone 0), docs/decisions.md (2026-12-21 ASR provenance), and eval audit finding 4.",
+  "description": "Milestone 0 baseline-matrix gate thresholds and policy. Authoritative source: ~/Documents/tiny-tts-iteration-plan.md (Milestone 0), docs/decisions.md (2026-12-21 ASR provenance), and eval audit finding 4. Note: pocket-tts rows are recorded under the adapter-registered name 'pocket'; required_models uses the registered name, not the plan's label.",
   "models": {
     "min_distinct_models": 4,
     "required_models": [
       "kitten-pico",
       "kitten-nano",
       "phonon-31m",
-      "pocket-tts",
+      "pocket",
       "piper"
     ],
     "optional_models": [
