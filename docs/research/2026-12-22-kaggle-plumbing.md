@@ -81,3 +81,7 @@ What this means for the pilot:
 Unmeasured, still open for the pilot's first real GPU run: torch+cu build on
 the GPU image, T4 count visible to the kernel (one vs two), flash-attn on GPU
 image, fp16/bf16 ratio on this exact image, GPU-shape disk/RAM.
+
+## Erratum and artifact-freshness lesson (2026-12-22 evening)
+
+The pilot kernel failed twice with an identical ForkError across versions 1-4, at first attributed to a platform behavior where Kaggle executes stale queued versions. That attribution was wrong. Verified mechanism: `kaggle kernels push` triggers execution of exactly the bytes pushed, promptly (status flipped COMPLETE -> QUEUED within seconds of a push experiment). The real defect was ours: `kernel_template.py` was fixed in f2306d1 but the pushed artifact `build/kernel.py` was never regenerated, so versions 2-4 all executed the same pre-fix bytes. Three process holes compounded: the build/ directory was covered by a gitignore pattern so the staleness never showed in `git status`; the push path has no freshness check; and verification compared the template rather than the pushed artifact. Fixes landed: build/ is now committed (gitignore exception), `test_build_directory_is_fresh` fails if build/ differs from a fresh assembly, and the verification rule is now "diff the artifact, never the source". The generalizable platform facts stand: push triggers execution, queue waits for GPU are multi-hour in the afternoon, and `kaggle kernels status` cannot distinguish versions of the same kernel.
