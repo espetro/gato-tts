@@ -311,3 +311,89 @@ def fold_de(toks: list) -> list:
             morphemes.append(tok)
             pieces.append(tok)
     return fold_numbers(morphemes, DE, pieces)
+
+
+# --- French ------------------------------------------------------------------
+
+_FR_UNITS = {
+    "un": 1, "une": 1, "deux": 2, "trois": 3, "quatre": 4, "cinq": 5,
+    "six": 6, "sept": 7, "huit": 8, "neuf": 9,
+}
+_FR_TEENS = {"dix": 10, "onze": 11, "douze": 12, "treize": 13, "quatorze": 14, "quinze": 15, "seize": 16}
+_FR_TENS = {
+    "vingt": 20, "trente": 30, "quarante": 40, "cinquante": 50, "soixante": 60,
+    "septante": 70, "octante": 80, "huitante": 80, "nonante": 90,
+}
+
+
+def _fr_teen(words: list, i: int):
+    """10..19, with "dix sept/huit/neuf" (the engine drops the hyphen)."""
+    w = _at(words, i)
+    if w not in _FR_TEENS:
+        return None
+    unit = _FR_UNITS.get(_at(words, i + 1))
+    if w == "dix" and unit and unit >= 7:
+        return i + 2, 10 + unit
+    return i + 1, _FR_TEENS[w]
+
+
+def _fr_below100(words: list, i: int):
+    w = _at(words, i)
+    nxt = _at(words, i + 1)
+    if w == "zéro":
+        return i + 1, 0
+    if w == "quatre" and nxt in ("vingt", "vingts"):
+        teen = _fr_teen(words, i + 2)
+        if teen:
+            return teen[0], 80 + teen[1]
+        unit = _FR_UNITS.get(_at(words, i + 2))
+        return (i + 3, 80 + unit) if unit else (i + 2, 80)
+    if w in _FR_UNITS:
+        return i + 1, _FR_UNITS[w]
+    if w in _FR_TEENS:
+        return _fr_teen(words, i)
+    if w not in _FR_TENS:
+        return None
+    base = _FR_TENS[w]
+    if nxt == "et":
+        # "et" only joins un (and onze after soixante)
+        last = _at(words, i + 2)
+        if last in ("un", "une"):
+            return i + 3, base + 1
+        if last == "onze" and base == 60:
+            return i + 3, 71
+        return i + 1, base
+    if base == 60:
+        teen = _fr_teen(words, i + 1)
+        if teen:
+            return teen[0], 60 + teen[1]
+    unit = _FR_UNITS.get(nxt)
+    if unit and unit >= 2:
+        return i + 2, base + unit
+    return i + 1, base
+
+
+def _fr_below1000(words: list, i: int):
+    w = _at(words, i)
+    unit = _FR_UNITS.get(w)
+    if unit and unit >= 2 and _at(words, i + 1) in ("cent", "cents"):
+        value, j = unit * 100, i + 2
+    elif w == "cent" and (i == 0 or words[i - 1] != "pour"):
+        value, j = 100, i + 1
+    else:
+        return _fr_below100(words, i)
+    rest = _fr_below100(words, j)
+    return (rest[0], value + rest[1]) if rest and rest[1] else (j, value)
+
+
+FR = NumberLang(
+    below1000=_fr_below1000,
+    thousand=frozenset({"mille"}),
+    million=frozenset({"million", "millions"}),
+    articles=frozenset({"un", "une"}),
+    decimal_words=frozenset({"virgule", "point"}),
+)
+
+
+def fold_fr(toks: list) -> list:
+    return fold_numbers(toks, FR)

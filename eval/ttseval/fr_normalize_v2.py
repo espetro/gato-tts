@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from .ml_normalize_common_v2 import LangConfig, normalize_with
+from .ml_spoken_numbers_v1 import fold_fr
 
 CONFIG = LangConfig(
     plus_word="plus",
@@ -22,6 +23,7 @@ CONFIG = LangConfig(
     time_dot_re=None,
     time_sep="h",
     split_apostrophe=True,
+    fold=fold_fr,
 )
 
 

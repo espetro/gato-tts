@@ -120,3 +120,38 @@ DE_PINS = [
 @pytest.mark.parametrize("text,expected", DE_PINS)
 def test_de_pins(text, expected):
     assert n5(text, "de") == expected
+
+
+def test_roundtrip_fr():
+    assert _roundtrip_failures("fr")[:10] == []
+
+
+def test_fr_70_to_99_exhaustive():
+    spoken = dict(_fixture("fr"))
+    assert [n for n in range(70, 100) if n5(spoken[n], "fr") != str(n)] == []
+
+
+FR_PINS = [
+    # 173238Z-piper fr-numbers-001, qwen
+    ("mille deux cent quarante-sept articles à trente-huit virgule cinq euros", "1247 articles à 38.5 euros"),
+    ("1 247 articles à 38,5 euros", "1247 articles à 38.5 euros"),
+    ("vers dix sept h", "vers 17 h"),
+    ("septante et un, nonante neuf", "71 99"),
+    # 173238Z-piper dates-001: 2025 for 2027 stays wrong
+    ("deux mille vingt et cinq", "2020 et 5"),
+    # never re-joined by the space-thousands rule
+    ("deux quatre cent trois", "2 403"),
+    # 173238Z-piper numbers-002: piper really said 611,006
+    ("six cent onze mille six", "611006"),
+    ("2e, et ils", "2° et ils"),
+    ("vingt et un", "21"),
+    ("un article, une place", "un article une place"),
+    # 192954Z-qwen3-tts-0.6b currency-001: a bare scale stays literal
+    ("en millions de yuans", "en millions de yuans"),
+    ("cent pour cent", "100 pour cent"),
+]
+
+
+@pytest.mark.parametrize("text,expected", FR_PINS)
+def test_fr_pins(text, expected):
+    assert n5(text, "fr") == expected
