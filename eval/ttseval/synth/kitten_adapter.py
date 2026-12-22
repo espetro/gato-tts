@@ -44,16 +44,40 @@ class KittenSynth:
         weights: str = "int8",
         voice: str | None = None,
         cache_dir: str | None = None,
+        prepack: bool = True,
     ):
         repo_id = _REPOS.get(model_spec, model_spec)
         from kittenml.kittentts2_tiny import KittenTTS2Tiny
 
         self._model = KittenTTS2Tiny(repo_id, cache_dir=cache_dir, weights=weights)
+        if not prepack:
+            self._disable_prepacking()
         self.repo_id = repo_id
         self.weights = weights
         self.name = _name_for(repo_id)
         self._voice = voice
         self._artifact = self._artifact_bytes("en")
+
+    def _disable_prepacking(self) -> None:
+        """Pre-create the ONNX session with GEMM prepacking off.
+
+        onnxruntime >=1.32 prepacked GEMM kernels change fp32 results vs the
+        unpacked path onnxruntime-web WASM uses; through kitten's LSTM duration
+        predictor that flips Round() on logits within ~1e-3 of .5 and shifts a
+        chunk by one duration unit (docs/research/2026-12-22-int8-ort-divergence.md).
+        kittenml builds SessionOptions internally, so we pre-seed its session
+        cache with an equivalent session before first use.
+        """
+        import onnxruntime as ort
+
+        entry = self._model.config["languages"]["en"]
+        path = self._model._model_files(entry)[self._model.weights]
+        so = ort.SessionOptions()
+        if self._model.threads:
+            so.intra_op_num_threads = self._model.threads
+        so.add_session_config_entry("session.disable_prepacking", "1")
+        kw = {} if self._model.providers is None else {"providers": self._model.providers}
+        self._model._sessions[path] = ort.InferenceSession(self._model._fetch(path), so, **kw)
 
     def _artifact_bytes(self, lang: str) -> int | None:
         try:

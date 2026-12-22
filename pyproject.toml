@@ -13,7 +13,7 @@ whisper = ["openai-whisper"]
 faster-whisper = ["faster-whisper>=1.1,<2"]
 canary = []
 qwen = ["qwen-asr==0.0.6"]
-dev = ["pytest"]
+dev = ["pytest", "onnx"]
 
 [project.scripts]
 ttseval = "ttseval.cli:main"

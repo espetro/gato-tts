@@ -46,7 +46,11 @@ def load_synthesizer(spec: str) -> Synthesizer:
         from ttseval.synth.kitten_adapter import KittenSynth
 
         parts = arg.split(":") if arg else ["pico"]
-        return KittenSynth(*parts)
+        prepack = True
+        if parts and parts[-1] == "noprepack":
+            prepack = False
+            parts.pop()
+        return KittenSynth(*parts, prepack=prepack)
     if kind == "kitten-wasm":
         from ttseval.synth.kitten_wasm_adapter import KittenWasmSynth
 

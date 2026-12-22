@@ -26,7 +26,8 @@ def main() -> None:
     weights = sys.argv[1] if len(sys.argv) > 1 and not sys.argv[1].startswith("--") else "int4"
     voice = sys.argv[sys.argv.index("--voice") + 1] if "--voice" in sys.argv else "fp16"
     max_n = int(sys.argv[sys.argv.index("--max") + 1]) if "--max" in sys.argv else None
-    stock = load_synthesizer(f"kitten:pico:{weights}")
+    stock_spec = f"kitten:pico:{weights}" + (":noprepack" if "--noprepack" in sys.argv else "")
+    stock = load_synthesizer(stock_spec)
     wasm = load_synthesizer(f"kitten-wasm:{weights}:1:{voice}")
     stock.synth("warmup.", "en")
     wasm.synth("warmup.", "en")
