@@ -20,3 +20,6 @@ runtime/parity/out/
 # exception: the pilot kernel build IS the pushed artifact and must be committed
 !ops/kaggle/pilot/build/
 !ops/kaggle/pilot/build/**
+!ops/kaggle/shard_kernel/build/
+!ops/kaggle/shard_kernel/build-*/
+!ops/kaggle/shard_kernel/build-*/**

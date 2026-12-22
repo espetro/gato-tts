@@ -36,10 +36,11 @@ def read_module_sources() -> dict[str, str]:
     return sources
 
 
-def metadata_dict() -> dict:
+def metadata_dict(lang: str = "es") -> dict:
+    slug = f"tiny-tts-shard-build-{lang}"
     return {
-        "id": KERNEL_ID,
-        "title": "tiny-tts shard build es",
+        "id": f"joqsocjoq/{slug}",
+        "title": f"tiny-tts shard build {lang}",
         "code_file": "kernel.py",
         "language": "python",
         "kernel_type": "script",
@@ -53,26 +54,32 @@ def metadata_dict() -> dict:
     }
 
 
-def kernel_source() -> str:
+LANG_CORPUS = {"es": "mls", "fr": "mls", "de": "mls", "ko": "zeroth_korean"}
+
+
+def kernel_source(lang: str = "es") -> str:
     template = (KERNEL_DIR / "kernel_template.py").read_text()
     sources = read_module_sources()
     marker = "__EMBEDDED_SHARDPREP__"
     if marker not in template:
         raise RuntimeError(f"template is missing {marker}")
+    corpus = LANG_CORPUS[lang]
+    template = template.replace('CORPUS = "mls"', f'CORPUS = "{corpus}"', 1)
+    template = template.replace('LANG = "es"', f'LANG = "{lang}"', 1)
     return template.replace(marker, repr(sources))
 
 
-def assemble(destination: Path) -> dict:
+def assemble(destination: Path, lang: str = "es") -> dict:
     destination = Path(destination)
     destination.mkdir(parents=True, exist_ok=True)
-    kernel = kernel_source()
+    kernel = kernel_source(lang)
     ast.parse(kernel)
     (destination / "kernel.py").write_text(kernel)
     (destination / "kernel-metadata.json").write_text(
-        json.dumps(metadata_dict(), indent=2) + "\n"
+        json.dumps(metadata_dict(lang), indent=2) + "\n"
     )
     return {"kernel_dir": str(destination), "kernel_bytes": len(kernel),
-            "embedded": list(read_module_sources())}
+            "lang": lang, "embedded": list(read_module_sources())}
 
 
 def push_command(kernel_dir: Path) -> str:
@@ -86,19 +93,21 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", default=str(KERNEL_DIR / "build"),
                         help="kernel directory to assemble into")
+    parser.add_argument("--lang", default="es", choices=sorted(LANG_CORPUS),
+                        help="language shard to build")
     parser.add_argument("--dry-run", action="store_true",
                         help="print the exact kernel.py, metadata and push command; write nothing")
     args = parser.parse_args(argv)
 
     if args.dry_run:
         print("=== kernel.py (exact contents) ===")
-        print(kernel_source())
+        print(kernel_source(args.lang))
         print("=== kernel-metadata.json ===")
-        print(json.dumps(metadata_dict(), indent=2))
+        print(json.dumps(metadata_dict(args.lang), indent=2))
         print("=== push command (run manually after user confirmation) ===")
         print(push_command(Path(args.out)))
         return 0
-    print(json.dumps(assemble(Path(args.out)), indent=2))
+    print(json.dumps(assemble(Path(args.out), lang=args.lang), indent=2))
     print("push (manual, after user confirmation):")
     print(f"  {push_command(Path(args.out))}")
     return 0

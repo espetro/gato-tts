@@ -106,13 +106,13 @@ for _lang, _mls_name in MLS_LANGUAGES.items():
 
 _register(CorpusSpec(
     key="zeroth_korean", lang="ko", license="CC-BY-4.0",
-    url="https://storage.googleapis.com/zeroth_project/zeroth_korean.tar.gz",
+    url="https://openslr.org/resources/40/zeroth_korean.tar.gz",
     indexer="transtxt",
     provenance={
         "corpus": "Zeroth-Korean (OpenSLR-40, 51.6 h train + 1.2 h test)",
         "release": "OpenSLR-40 (2018-07-16 content, zeroth_project GCS bucket)",
         "license": "CC-BY-4.0",
-        "url": "https://storage.googleapis.com/zeroth_project/zeroth_korean.tar.gz",
+        "url": "https://openslr.org/resources/40/zeroth_korean.tar.gz",
     },
 ))
 
