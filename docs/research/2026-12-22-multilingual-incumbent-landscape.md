@@ -26,3 +26,7 @@ Evidence: piper-voices HF tree probe (ko 404s at the API level); kitten-tts-2-na
 - kitten adapter multilingual extension (small task, high value)
 - ko teacher/model landscape research (provenance-reviewed)
 - G2P decision must be multilingual-aware (steer the in-flight worker)
+
+## Addendum: multilingual measurement validity is NOT established (piper es/fr probe)
+
+piper es lane: WER 0.7032 (n=14); fr lane: 0.3189 — vs en 0.10 with the same ASR. Case evidence (es-numbers-001): ref "El total es 1.247 unidades a 38,5 euros cada una." vs whisper-small hyp "El 12.247 unidades, a 38,5 euros, cada unarlo el aire." Three entangled causes, inseparable with one ASR: (1) normalization v1/v3 are English-only — European number formats (1.247 thousands-dot, 38,5 decimal-comma, which the suites CORRECTLY use) have no alignment rules for es/fr/de spoken forms; (2) whisper-small is plausibly weak in these languages ("cada una" -> "cada unarlo el aire" is gibberish); (3) real synthesis errors may exist but cannot be isolated. Until per-language normalization exists and the qwen lane (Qwen3-ASR is multilingual) covers non-English rows, all multilingual WER numbers are noise-dominated. This is now a critical-path item for the delivery goal: the suites and suites infrastructure are ready, the scoring is not.

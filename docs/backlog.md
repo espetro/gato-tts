@@ -8,6 +8,7 @@ Ordered by critical path. Coordinator acts on this mechanically at every wake: d
 2. **int8-divergence** — ort-web int8 root cause [devin, in flight ctx_386f1df1130b]
 3. **qwen-divergence-analysis** — gate lane standard verdict [opencode2, in flight ctx_a949c13216d4]
 4. **pilot-measurements** — harvest fixed-version pilot when it executes [harvester job 415 watching; BLOCKED on kaggle scheduler]
+5a. **per-language-normalization** — CRITICAL PATH: v3 is English-only; es/fr/de/ko WER is noise-dominated without it (evidence: docs/research/2026-12-22-multilingual-incumbent-landscape.md addendum). Includes number-format rules per language + verifying whisper-small sufficiency vs qwen lane for non-English. [unassigned, high priority]
 5. **multilingual-data-shards** — provenance-verified corpus shards for es/fr/de/ko: extend eval audio coverage + build training shard manifests per language (Common Voice validated CC0 first choice per register; MLS CC-BY as documented fallback with attribution). No GPU needed, start NOW. [unassigned]
 
 ## NEXT (blocked on above)
