@@ -33,6 +33,7 @@ Policy assumption under review: code and shipped weights Apache-2.0 or MIT; trai
 |---|---|---|---|
 | openai/whisper-large-v3 | Apache-2.0 | accepted | primary round-trip recognizer; implementation backend still needs pinning |
 | Systran/faster-whisper-large-v3 | MIT model card, MIT implementation | candidate | practical local Whisper-family backend; pin exact revision before gating |
+| Systran/faster-whisper-small | MIT model card, MIT implementation | accepted for evaluation | local CPU lane used for the 2026-12-22 piper baseline; pinned revision 536b0662742c02347bc0e980a01041f333bce120 |
 | Qwen/Qwen3-ASR-1.7B and Qwen/Qwen3-ASR-0.6B | Apache-2.0 | accepted for evaluation | independent ASR family covering en/es/fr/de/ko; remote GPU eval dependency, not shipping artifact |
 | Qwen/Qwen3-ForcedAligner-0.6B | Apache-2.0 | accepted for evaluation | forced-alignment lane for long-form stability across en/es/fr/de/ko |
 | nvidia/canary-1b-v2 | CC-BY-NC? verify | candidate | independent ASR cross-check for en/es/fr/de; verify license before gating on it |
@@ -43,8 +44,13 @@ Policy assumption under review: code and shipped weights Apache-2.0 or MIT; trai
 
 ## Voices
 
-No voice sources registered yet. Every shipped voice needs a signed or otherwise documentable consent chain, and the compression pipeline (PCA/quantization of conditioning latents) must be validated per voice before inclusion. HN feedback on incumbent products was unambiguous: anime-adjacent excited voices read as unusable in business contexts, so voice casting is a product decision, not a leftover.
+No shipped voices are registered. Every shipped voice needs a signed or otherwise documentable consent chain, and the compression pipeline (PCA/quantization of conditioning latents) must be validated per voice before inclusion. HN feedback on incumbent products was unambiguous: anime-adjacent excited voices read as unusable in business contexts, so voice casting is a product decision, not a leftover.
+
+| Voice | Source | License | Status | Notes |
+|---|---|---|---|---|
+| en_US-lessac-low (piper) | rhasspy/piper-voices @ 97f2183611472245675bc257b5849a85ad0e853e | license text not yet verified | research-only | eval baseline only, never training or shipping; flagged in decisions.md 2026-12-21 |
 
 ## Decision log
 
 - 2026-12-21: register created. KSS rejected for training chain on license grounds (CC BY-NC-SA). Phonon weights downgraded to research-only pending audit.
+- 2026-12-22: faster-whisper-small accepted for evaluation (local CPU lane, pinned revision). en_US-lessac-low registered research-only as eval baseline; license text still unverified.

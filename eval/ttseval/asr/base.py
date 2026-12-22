@@ -27,6 +27,13 @@ def load_backend(name: str) -> ASRBackend:
         from ttseval.asr.whisper_asr import WhisperASR
 
         return WhisperASR(model_name=arg or "large-v3")
+    if kind == "faster-whisper":
+        from ttseval.asr.faster_whisper_asr import MODELS, FasterWhisperASR
+
+        size = (arg or "small").lower()
+        if size not in MODELS:
+            raise ValueError(f"unknown faster-whisper size {size!r}; implemented: {', '.join(sorted(MODELS))}")
+        return FasterWhisperASR(model_name=size)
     if kind == "qwen":
         from ttseval.asr.qwen_asr import MODELS, QwenASR
 
@@ -34,4 +41,6 @@ def load_backend(name: str) -> ASRBackend:
         if size not in MODELS:
             raise ValueError(f"unknown qwen size {size!r}; implemented: {', '.join(sorted(MODELS))}")
         return QwenASR(model_path=MODELS[size])
-    raise ValueError(f"unknown ASR backend {name!r}; implemented: whisper, qwen[:0.6b|1.7b]")
+    raise ValueError(
+        f"unknown ASR backend {name!r}; implemented: whisper[:size], faster-whisper[:size], qwen[:0.6b|1.7b]"
+    )
