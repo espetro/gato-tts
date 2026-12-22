@@ -152,8 +152,11 @@ def align_shard() -> None:
         "--device", "cuda",
     ]
     mark("align_start")
+    # cwd is the shard dir, not the fork: manifest rows carry relative
+    # clips/... paths and nothing upstream rewrites them — module resolution
+    # travels over PYTHONPATH instead.
     with open(BOOTSTRAP_LOG, "a") as log:
-        result = subprocess.run(argv, cwd=FORK_DIR, env=env,
+        result = subprocess.run(argv, cwd=SHARD_DIR, env=env,
                                 stdout=log, stderr=subprocess.STDOUT, text=True)
     mark("align_exit", returncode=result.returncode)
     if result.returncode != 0:
@@ -166,7 +169,7 @@ def run_pilot() -> int:
     env["PILOT_ARTIFACT_DIR"] = str(PILOT_OUT)
     mark("pilot_start", argv=" ".join(PILOT_ARGV[1:]))
     with open(BOOTSTRAP_LOG, "a") as log:
-        result = subprocess.run(PILOT_ARGV, cwd=FORK_DIR, env=env,
+        result = subprocess.run(PILOT_ARGV, cwd=SHARD_DIR, env=env,
                                 stdout=log, stderr=subprocess.STDOUT, text=True)
     mark("pilot_exit", returncode=result.returncode)
     return result.returncode
