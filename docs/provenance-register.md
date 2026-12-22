@@ -65,6 +65,18 @@ Policy, resolved 2026-12-22 by user directive: anything released must be Apache-
 | NISQA pretrained weights | CC BY-NC-SA 4.0 | rejected as a gate | noncommercial weights; diagnostic use requires separate review |
 | SCOREQ pretrained weights | CC BY-NC 4.0 | rejected as a gate | noncommercial weights; diagnostic use requires separate review |
 
+## Training-time aligners
+
+Upstream pocket training requires word-level alignments in every training row (execution-discovered 2026-12-22, pilot v6 UnalignedEntry). `training/scripts/align_data.py` runs CTC forced alignment over any char-level HF Wav2Vec2ForCTC. The per-language set below was license-verified via the HF API 2026-12-22 (all apache-2.0 tags, gated false). These are training-time tooling, not shipping artifacts; alignments they produce are derived training data under the same license posture as the corpus they annotate.
+
+| Model | Language | License | Status | Notes |
+|---|---|---|---|---|
+| facebook/wav2vec2-base-960h | en | Apache-2.0 | accepted for training-time alignment | upstream align_data.py default, ungated |
+| jonatasgrosman/wav2vec2-large-xlsr-53-spanish | es | Apache-2.0 | accepted for training-time alignment | ungated, 249k downloads, char-level CTC — verify vocab coverage of es chars on first use |
+| jonatasgrosman/wav2vec2-large-xlsr-53-french | fr | Apache-2.0 | accepted for training-time alignment | ungated |
+| jonatasgrosman/wav2vec2-large-xlsr-53-german | de | Apache-2.0 | accepted for training-time alignment | ungated |
+| kresnik/wav2vec2-large-xlsr-korean | ko | Apache-2.0 | accepted for training-time alignment | ungated, 918k downloads; hangul char coverage must be verified before the ko shard run |
+
 ## Eval baseline synthesizers
 
 M0 baseline-matrix models. License text reviewed on the Hugging Face model cards and upstream repos 2026-12-22.
