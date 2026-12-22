@@ -39,3 +39,5 @@ Ordered by critical path. Coordinator acts on this mechanically at every wake: d
 - Gate-quality tradeoff decisions (quality vs speed vs size)
 - Any licensing ambiguity NOT covered by existing directive
 - Same infra failing twice in a row
+
+15. **piper-es baseline suspect** — dual-ASR matrix (2026-12-22) shows piper es poor on BOTH ASR lanes even without digits; before using it as a comparison baseline, verify the harness drives the voice correctly (sample rate, espeak-ng phonemization path). Also: spoken-number normalization for es/fr/de/ko is needed before worse-of-two-ASR can gate (claude's caveat) — eval-design work, normalization-versioned, needs migration note discipline per hard rule 4.
