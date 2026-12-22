@@ -235,8 +235,12 @@ def build_shard() -> None:
     (SHARD_DIR / "corpus.tar.gz").unlink(missing_ok=True)
     manifest = Path(result["manifest"])
     rows = [json.loads(line) for line in manifest.read_text().splitlines()]
+    # both builders record it only in the sidecar; None means unbalanced
+    provenance = json.loads(
+        (SHARD_DIR / "shard_manifest.provenance.json").read_text())
     mark("shard_ready", clips=result["clips"], spec=result["spec"],
          builder=SHARD_BUILDER,
+         balance_cap_relaxed=provenance.get("balance_cap_relaxed"),
          min_duration=min(r["duration"] for r in rows),
          max_duration=max(r["duration"] for r in rows))
 
