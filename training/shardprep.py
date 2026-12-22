@@ -65,6 +65,32 @@ MAX_DURATION_SEC = 12.0
 # transcripts lack durations (MLS, Common Voice) still terminate quickly.
 POOL_MULTIPLIER = 8
 
+# How the candidate pool is chosen for a streaming build.
+#
+# "legacy" probes `limit * POOL_MULTIPLIER` CANDIDATES and stops. The
+# multiplier reads like a margin but it is a margin on candidates, not on
+# usable clips: measured on the MLS corpora, only about 19% of the candidates
+# pass the [1 s, 12 s] window (every MLS segment is 10-20 s by construction,
+# so the window admits the 10-12 s tail only). At the 8000-clip scale the
+# legacy pool holds 64000 candidates, that is about 12200 valid clips, a 1.5x
+# margin on the target instead of the 8x the constant promises.
+#
+# "fraction" probes candidates until `limit * POOL_MULTIPLIER` VALID clips are
+# in hand, or until the corpus stream is exhausted, whichever comes first. The
+# exhausted case is the normal case for MLS (French has about 46000 valid
+# clips in total, an 8x target of 64000 is unreachable), so the build proceeds
+# with what the corpus actually has and marks the shortfall in the provenance
+# instead of failing or looping.
+POOL_MODE_LEGACY = "legacy"
+POOL_MODE_FRACTION = "fraction"
+POOL_MODE_AUTO = "auto"
+
+# The fraction-aware pool is a scale-up feature. It changes which candidates
+# are probed, so the 320-clip proof path keeps the legacy pool: the proof
+# shards already harvested (es, fr, de, ko) must reproduce byte for byte.
+FRACTION_AWARE_MIN_LIMIT = 1000
+
+
 
 @dataclass(frozen=True)
 class CorpusSpec:
@@ -638,9 +664,30 @@ def index_tar_stream(tar: tarfile.TarFile, spec: CorpusSpec) -> list[Clip]:
     return resolved
 
 
+def resolve_pool_mode(spec: CorpusSpec, limit: int,
+                      pool_mode: str = POOL_MODE_AUTO) -> str:
+    """Which candidate-pool semantics a streaming build uses.
+
+    "auto" picks the fraction-aware pool for scale-up builds (a shard of at
+    least FRACTION_AWARE_MIN_LIMIT clips) and the legacy pool below that, so
+    the 320-clip proof path keeps probing exactly the candidates it probed
+    when the proof shards were harvested.
+    """
+    if pool_mode == POOL_MODE_AUTO:
+        return (POOL_MODE_FRACTION if limit >= FRACTION_AWARE_MIN_LIMIT
+                else POOL_MODE_LEGACY)
+    if pool_mode in (POOL_MODE_LEGACY, POOL_MODE_FRACTION):
+        return pool_mode
+    raise ValueError(
+        f"unknown pool mode {pool_mode!r}; known: {POOL_MODE_AUTO}, "
+        f"{POOL_MODE_LEGACY}, {POOL_MODE_FRACTION}"
+    )
+
+
 def build_shard_streaming(spec: CorpusSpec, workdir: Path, limit: int = DEFAULT_CLIP_COUNT,
                           seed: int = 0, url: str | None = None,
-                          on_progress=None, balance_fraction: float | None = None) -> dict:
+                          on_progress=None, balance_fraction: float | None = None,
+                          pool_mode: str = POOL_MODE_AUTO) -> dict:
     """Kernel-side streaming build for tar.gz corpora.
 
     Downloads (with resume) once, then indexes the transcripts and walks the
@@ -675,7 +722,14 @@ def build_shard_streaming(spec: CorpusSpec, workdir: Path, limit: int = DEFAULT_
         on_progress(f"indexed {len(candidates)} transcript-audio pairs")
 
     order = ordered_candidates(candidates, seed)
-    pool = order[: limit * POOL_MULTIPLIER]
+    mode = resolve_pool_mode(spec, limit, pool_mode)
+    if mode == POOL_MODE_FRACTION:
+        # The whole corpus is the candidate pool: the fraction-aware probe
+        # stops when enough VALID clips are in hand, so the pool has to be
+        # able to grow to the whole corpus when the target is unreachable.
+        pool = order
+    else:
+        pool = order[: limit * POOL_MULTIPLIER]
     fraction = resolve_balance_fraction(spec, balance_fraction)
 
     if fraction is None:
@@ -683,7 +737,8 @@ def build_shard_streaming(spec: CorpusSpec, workdir: Path, limit: int = DEFAULT_
             archive, pool, clips_dir, limit, on_progress)
     else:
         selected, extra = _streaming_extract_balanced(
-            archive, pool, clips_dir, limit, spec, fraction, on_progress)
+            archive, pool, clips_dir, limit, spec, fraction, on_progress,
+            pool_mode=mode, valid_target=limit * POOL_MULTIPLIER)
 
     if len(selected) < limit:
         raise RuntimeError(
@@ -735,24 +790,38 @@ def _streaming_extract_unbalanced(archive: Path, pool: list[Clip], clips_dir: Pa
 
 def _streaming_extract_balanced(archive: Path, pool: list[Clip], clips_dir: Path,
                                  limit: int, spec: CorpusSpec, fraction: float,
-                                 on_progress=None) -> tuple[list[Clip], dict]:
+                                 on_progress=None,
+                                 pool_mode: str = POOL_MODE_LEGACY,
+                                 valid_target: int | None = None) -> tuple[list[Clip], dict]:
     """Balanced streaming selection: probe the pool, balance, then extract.
 
     The pool is probed for durations only (no audio is kept), the balanced
     selection runs over the seeded candidate order, and a final archive walk
     extracts exactly the selected members.
+
+    Two pool semantics live here. The legacy one probes the pool it is given
+    and stops. The fraction-aware one probes candidates until `valid_target`
+    VALID clips are in hand or the archive ends, whichever comes first, and
+    reports which of the two happened.
     """
     by_path = {clip.path: clip for clip in pool}
     durations: dict[str, float] = {}
+    probed = 0
+    target = limit * POOL_MULTIPLIER if valid_target is None else valid_target
     with tarfile.open(archive, "r:gz") as tar:
         for member in tar:
             if member.name not in by_path:
                 continue
             audio = tar.extractfile(member).read()
             duration = probe_duration(audio, member.name)
+            probed += 1
             if duration is None or not (MIN_DURATION_SEC <= duration <= MAX_DURATION_SEC):
                 continue
             durations[member.name] = duration
+            if pool_mode == POOL_MODE_FRACTION and len(durations) >= target:
+                # The target is in hand: probing more candidates cannot buy
+                # the selector more room than the cap allows it to use.
+                break
     if on_progress:
         on_progress(f"probed {len(durations)} of {len(pool)} pool candidates")
 
@@ -769,11 +838,11 @@ def _streaming_extract_balanced(archive: Path, pool: list[Clip], clips_dir: Path
                 continue
             clip = by_path[member.name]
             audio = tar.extractfile(member).read()
-            target = clips_dir / f"{len(selected):05d}_{Path(member.name).name}"
-            target.write_bytes(audio)
+            target_path = clips_dir / f"{len(selected):05d}_{Path(member.name).name}"
+            target_path.write_bytes(audio)
             selected.append(Clip(
                 clip_id=member.name.rsplit("/", 1)[-1].rsplit(".", 1)[0],
-                path=f"clips/{target.name}",
+                path=f"clips/{target_path.name}",
                 duration=durations[member.name],
                 transcript=clip.transcript,
                 speaker=clip.speaker,
@@ -782,7 +851,7 @@ def _streaming_extract_balanced(archive: Path, pool: list[Clip], clips_dir: Path
                 on_progress(f"selected {len(selected)}/{limit}")
     speaker_counts = {g: n for g, n in counts.items() if g.startswith("spk:")}
     book_counts = {g: n for g, n in counts.items() if g.startswith("book:")}
-    return selected, {
+    extra = {
         "builder": "streaming",
         "balanced": True,
         "balance_fraction": fraction,
@@ -794,6 +863,33 @@ def _streaming_extract_balanced(archive: Path, pool: list[Clip], clips_dir: Path
         "pool_candidates": len(pool),
         "probed_candidates": len(durations),
     }
+    if pool_mode == POOL_MODE_FRACTION:
+        # The two termination conditions, reported side by side: the pool was
+        # large enough (`pool_satisfied`) or the corpus ran out
+        # (`pool_exhausted`). A shortfall is the loud case: the corpus cannot
+        # supply the 8x valid margin the pool mode asks for, so the shard was
+        # built from everything the corpus has.
+        satisfied = len(durations) >= target
+        exhausted = not satisfied and probed >= len(pool)
+        extra.update({
+            "pool_mode": POOL_MODE_FRACTION,
+            "members_probed": probed,
+            "valid_clips_found": len(durations),
+            "valid_target": target,
+            "pool_satisfied": satisfied,
+            "pool_exhausted": exhausted,
+            "pool_shortfall": not satisfied,
+        })
+        if not satisfied:
+            message = (
+                f"valid pool exhausted: {len(durations)} valid clips in the "
+                f"whole corpus, target {target}; the shard is built from "
+                f"everything the corpus offers"
+            )
+            if on_progress:
+                on_progress(f"WARNING: {message}")
+            extra["pool_warning"] = message
+    return selected, extra
 
 
 def _download_with_resume(url: str, target: Path, on_progress=None, chunk: int = 1 << 20) -> None:
