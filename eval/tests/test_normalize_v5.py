@@ -245,3 +245,56 @@ def test_phone_runs(lang, text, expected):
 )
 def test_phone_reference_unchanged_from_v4(lang, reference):
     assert n5(reference, lang) == normalize(reference, lang, version="v4")
+
+
+def _nospace(text: str) -> str:
+    return text.replace(" ", "")
+
+
+def test_roundtrip_ko():
+    # anchored by 원; 1 is not special in Korean
+    failures = [
+        (n, words, got)
+        for n, words in _fixture("ko")
+        if _nospace(got := n5(f"{words} 원", "ko")) != f"{n}원"
+    ]
+    assert failures[:10] == []
+
+
+# ko is scored as CER with spaces stripped, so pins compare that way
+KO_PINS = [
+    ("천구백구십구 년 십이 월 이십오 일에", "1999년12월25일에"),
+    ("천이백사십칠 개이고 단가는 삼십팔점오입니다", "1247개이고단가는38.5입니다"),
+    ("삼십팔 점 오", "38.5"),
+    ("아홉 시가 되자 열일곱 명의 증인이", "9시가되자17명의증인이"),
+    ("거의 사십 년에 걸친", "거의40년에걸친"),
+    ("천구백구십 원", "1990원"),
+    ("백구만 구천구백구십 원", "1099990원"),
+    ("이백일 원", "201원"),
+    ("십칠 시", "17시"),
+    ("200만 원", "2000000원"),
+    ("240만 3118명", "2403118명"),
+    ("유월에", "6월에"),
+    ("공이 오오오 공일삼이", "025550132"),
+    ("내선 사사공칠번으로", "내선4407번으로"),
+    # 185516Z-melotts numbers: the defects stay
+    ("1, 200만 흔 일곱 개", "12000000흔7개"),
+    ("이 사영삼 백십팔 명에서", "이사영삼118명에서"),
+]
+
+
+@pytest.mark.parametrize("text,expected", KO_PINS)
+def test_ko_pins(text, expected):
+    assert _nospace(n5(text, "ko")) == expected
+
+
+KO_UNCHANGED = [
+    "청구 금액은", "천구 금액은", "회사", "오전", "이 software는", "이번 주말", "사회 문제", "만일",
+    "영원히", "김 박사는", "구 시", "사 시쯤", "두 사람은", "아니, 아니", "공이 오",
+    "아마도", "일반", "오늘",
+]
+
+
+@pytest.mark.parametrize("text", KO_UNCHANGED)
+def test_ko_homographs_and_wrong_readings_stay(text):
+    assert n5(text, "ko") == normalize(text, "ko", version="v4")

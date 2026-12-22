@@ -8,6 +8,7 @@ repair. Design: docs/research/2026-12-22-spoken-number-normalization-design.md.
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from typing import Callable, Optional
 
@@ -548,4 +549,227 @@ def fold_fr(toks: list) -> list:
     for i in range(len(out) - 1):
         if _is_int(out[i]) and _is_word(out[i + 1], ("heure", "heures")):
             out[i + 1] = ("w", "h")
+    return out
+
+
+# --- Korean ------------------------------------------------------------------
+# Number syllables are also ordinary syllables (이 "this", 일 "day", 사 as in 회사),
+# so a span only folds when a counter anchors it.
+
+_KO_DIGITS = {c: n for n, c in enumerate("일이삼사오육칠팔구", 1)}
+_KO_SPOKEN_DIGITS = {**_KO_DIGITS, "공": 0, "영": 0}
+_KO_GROUP = r"(?:[일이삼사오육칠팔구]?천)?(?:[일이삼사오육칠팔구]?백)?(?:[일이삼사오육칠팔구]?십)?[일이삼사오육칠팔구]?"
+_KO_SINO = re.compile(rf"(?:(?P<eok>{_KO_GROUP})(?P<e>억))?(?:(?P<man>{_KO_GROUP})(?P<m>만))?(?P<low>{_KO_GROUP})")
+_KO_NATIVE_TENS = {
+    "열": 10, "스물": 20, "스무": 20, "서른": 30, "마흔": 40, "쉰": 50,
+    "예순": 60, "일흔": 70, "여든": 80, "아흔": 90,
+}
+_KO_NATIVE_UNITS = {
+    "한": 1, "두": 2, "세": 3, "네": 4, "다섯": 5, "여섯": 6, "일곱": 7, "여덟": 8, "아홉": 9,
+}
+_KO_NATIVE = re.compile(rf"({'|'.join(_KO_NATIVE_TENS)})?({'|'.join(_KO_NATIVE_UNITS)})?")
+_KO_NATIVE_COUNTERS = (
+    "시간", "번째", "마리", "군데", "가지", "송이", "켤레", "개", "명", "살", "잔", "병", "권", "장",
+    "곳", "벌", "채", "그루", "시", "달", "배",
+)
+_KO_SINO_COUNTERS = (
+    "개월", "퍼센트", "킬로", "미터", "그램", "리터", "유로", "위안", "달러", "년", "월", "일", "분",
+    "초", "원", "엔", "등", "층", "호", "번", "도", "주", "회", "세", "점", "위", "차",
+)
+_KO_PARTICLES = (
+    "에서", "에게", "으로", "부터", "까지", "짜리", "정도", "마다", "보다", "입니다", "습니다", "이었",
+    "였", "었", "이다", "이며", "이고", "이나", "에", "로", "은", "는", "이", "가", "을", "를", "과",
+    "와", "의", "도", "만", "씩", "쯤", "인", "나", "반", "간", "째", "며", "고", "다",
+)
+_KO_PARTICLE_RUN = f"(?:{'|'.join(_KO_PARTICLES)})*"
+_KO_ANCHOR = re.compile(
+    f"(?P<counter>{'|'.join(sorted(_KO_NATIVE_COUNTERS + _KO_SINO_COUNTERS, key=len, reverse=True))})"
+    f"{_KO_PARTICLE_RUN}"
+)
+# ordinary words that happen to read as number + counter when written without a space
+_KO_WORDS = (
+    "이번", "이분", "이원", "이점", "이주", "일도", "일원", "일주", "사회", "사원", "사장", "사주", "사위",
+    "구분", "구원", "구장", "구호", "영원", "만일", "만점", "만년", "천장",
+)
+_KO_ORDINARY = re.compile(f"(?:{'|'.join(_KO_WORDS)}){_KO_PARTICLE_RUN}")
+_KO_MONTHS = {"유월": "6월", "시월": "10월"}
+_KO_DECIMAL = re.compile(r"(?P<int>\w*?)점(?P<rest>\w*)")
+
+
+def ko_sino(text: str) -> Optional[int]:
+    """Value of a whole Sino-Korean cardinal, or None."""
+    if text == "영":
+        return 0
+    m = _KO_SINO.fullmatch(text) if text else None
+    if not m or (m.group("e") and not m.group("eok")):
+        return None
+
+    def group(chars: str) -> int:
+        total, digit = 0, 0
+        for c in chars or "":
+            if c in _KO_DIGITS:
+                digit = _KO_DIGITS[c]
+            else:
+                total += (digit or 1) * {"천": 1000, "백": 100, "십": 10}[c]
+                digit = 0
+        return total + digit
+
+    value = group(m.group("low"))
+    if m.group("m"):
+        value += (group(m.group("man")) or 1) * 10_000
+    if m.group("e"):
+        value += group(m.group("eok")) * 100_000_000
+    return value
+
+
+def _ko_native(text: str) -> Optional[int]:
+    m = _KO_NATIVE.fullmatch(text) if text else None
+    if not m:
+        return None
+    return _KO_NATIVE_TENS.get(m.group(1), 0) + _KO_NATIVE_UNITS.get(m.group(2), 0)
+
+
+def _ko_counted(number: str, counter: str) -> Optional[int]:
+    """Value of `number` if its numeral system is right for `counter`."""
+    native = counter in _KO_NATIVE_COUNTERS
+    value = _ko_native(number)
+    if value is not None:
+        return value if native else None
+    value = ko_sino(number)
+    if value is None:
+        return None
+    # small Sino numbers before a native counter are a reading error (구 시 for 9시);
+    # large ones and the 24-hour clock are normal
+    if native and not (value >= 20 or (counter == "시" and value >= 13)):
+        return None
+    return value
+
+
+def _word(toks: list, i: int) -> str:
+    return toks[i][1] if i < len(toks) and toks[i][0] == "w" else ""
+
+
+def _ko_span(toks: list, i: int, prefix: str = ""):
+    """A counter-anchored number starting at word i: (end, replacement tokens) or None."""
+    word = _word(toks, i)
+    # "사십일만 육천 원": a number may continue over a space, only after 만 or 억.
+    # Tried first: in "백만 일 원" the 일 is a digit, and 사십일만 is not "40 일 만".
+    if word.endswith(("만", "억")) and ko_sino(prefix + word) is not None:
+        got = _ko_span(toks, i + 1, prefix + word)
+        if got:
+            return got
+    following = _KO_ANCHOR.fullmatch(_word(toks, i + 1))
+    # detached counter first: in "이백일 원" the 일 is a digit, not "day"
+    if following:
+        value = _ko_counted(prefix + word, following.group("counter"))
+        if value is not None:
+            return i + 1, [("n", str(value))]
+    if not _KO_ORDINARY.fullmatch(word):
+        for k in range(len(word) - 1, 0, -1):
+            anchor = _KO_ANCHOR.fullmatch(word[k:])
+            if anchor:
+                value = _ko_counted(prefix + word[:k], anchor.group("counter"))
+                if value is not None:
+                    return i + 1, [("n", str(value)), ("w", word[k:])]
+    return None
+
+
+def _ko_decimal(toks: list, i: int):
+    """`삼십팔 점 오`, `삼십팔점오`, `38점 오` -> `38.5`, with any counter left in place."""
+    joined, j = "", i
+    if toks[i][0] == "n" and toks[i][1].isdigit():
+        integer, j = toks[i][1], i + 1
+    else:
+        integer = None
+    while j < len(toks) and j < i + 3 and toks[j][0] == "w":
+        joined += toks[j][1]
+        j += 1
+        m = _KO_DECIMAL.fullmatch(joined)
+        if not m:
+            continue
+        left = integer if integer is not None and not m.group("int") else ko_sino(m.group("int"))
+        if left is None or (integer is not None and m.group("int")):
+            return None
+        rest = m.group("rest")
+        if not rest:
+            continue
+        # the longest digit run whose remainder is a counter or particles
+        for k in range(len(rest), 0, -1):
+            digits, tail = rest[:k], rest[k:]
+            if not all(c in _KO_SPOKEN_DIGITS for c in digits):
+                continue
+            if digits.endswith("이") and re.match("고|며|다", tail):
+                continue
+            if tail and not (_KO_ANCHOR.fullmatch(tail) or re.fullmatch(_KO_PARTICLE_RUN, tail)):
+                continue
+            fraction = "".join(str(_KO_SPOKEN_DIGITS[c]) for c in digits)
+            value = f"{left}.{fraction}".rstrip("0").rstrip(".")
+            return j, [("n", value)] + ([("w", tail)] if tail else [])
+        return None
+    return None
+
+
+def _ko_scaled_digits(toks: list, i: int):
+    """`200만`, `2천만 원`: a written multiplier with hangul scale syllables."""
+    kind, text = toks[i]
+    if not (kind == "n" and text.isdigit() and len(text) <= 4):
+        return None
+    m = re.fullmatch(r"(?P<scale>천?[만억]|천)(?P<tail>\w*)", _word(toks, i + 1))
+    if not m:
+        return None
+    tail = m.group("tail")
+    if tail and not (_KO_ANCHOR.fullmatch(tail) or re.fullmatch(_KO_PARTICLE_RUN, tail)):
+        return None
+    scale = 1
+    for c in m.group("scale"):
+        scale *= {"천": 1000, "만": 10_000, "억": 100_000_000}[c]
+    value, end = int(text) * scale, i + 2
+    # "240만 3118" continues with the written remainder
+    if not tail and scale >= 10_000 and end < len(toks):
+        rest_kind, rest = toks[end]
+        if rest_kind == "n" and rest.isdigit() and int(rest) < scale:
+            value, end = value + int(rest), end + 1
+    return end, [("n", str(value))] + ([("w", tail)] if tail else [])
+
+
+def _ko_digit_run(toks: list, i: int, cued: bool):
+    """Digit-by-digit readings: 7 or more digits, or anything after 내선."""
+    digits, j, tail = "", i, ""
+    while j < len(toks) and not tail:
+        kind, text = toks[j]
+        if cued and kind == "n" and text.isdigit():
+            digits, j = digits + text, j + 1
+            continue
+        if kind != "w":
+            break
+        k = 0
+        while k < len(text) and text[k] in _KO_SPOKEN_DIGITS:
+            k += 1
+        rest = text[k:]
+        if not k or (rest and not (rest.startswith("번") and _KO_ANCHOR.fullmatch(rest))):
+            break
+        digits += "".join(str(_KO_SPOKEN_DIGITS[c]) for c in text[:k])
+        j, tail = j + 1, rest
+    if j == i or (not cued and len(digits) < 7):
+        return None
+    return j, [("n", digits)] + ([("w", tail)] if tail else [])
+
+
+def fold_ko(toks: list) -> list:
+    out: list = []
+    i = 0
+    while i < len(toks):
+        cued = bool(out) and out[-1] == ("w", "내선")
+        month = re.fullmatch(f"(유월|시월)({_KO_PARTICLE_RUN})", _word(toks, i))
+        got = _ko_digit_run(toks, i, cued) or _ko_decimal(toks, i) or _ko_scaled_digits(toks, i)
+        if not got and month:
+            got = i + 1, [("w", _KO_MONTHS[month.group(1)] + month.group(2))]
+        if not got and toks[i][0] == "w":
+            got = _ko_span(toks, i)
+        if got:
+            i = got[0]
+            out += got[1]
+        else:
+            out.append(toks[i])
+            i += 1
     return out

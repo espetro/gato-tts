@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from .ml_normalize_common_v2 import LangConfig, normalize_with
+from .ml_spoken_numbers_v1 import fold_ko
 
 CONFIG = LangConfig(
     plus_word="플러스",
@@ -11,6 +12,7 @@ CONFIG = LangConfig(
     comma_always_thousands=True,
     word_map={},
     currency_words={"₩": "원", "$": "달러", "¥": "엔", "€": "유로"},
+    fold=fold_ko,
 )
 
 
