@@ -4,20 +4,20 @@ Ordered by critical path. Coordinator acts on this mechanically at every wake: d
 
 ## NOW (in flight — do not redispatch)
 
-1. **qwen3-teacher-lanes** [devin] — teacher quality ceiling per language, gates the codec track switch
-2. **distillation-pipeline-design** [opencode2 ctx_dacdb2b81097] — how upstream training wires, student shape options, cost template
-3. **shard-validation-tooling** [kimi] — harvest validation + speaker enrichment; fr/de/ko land within hours
-4. **ml-verbalization-js** [claude] — es/fr/de/ko number/date/currency verbalization for the shipping runtime (the pocket number-void answer)
-5. **shard kernels fr/de/ko** — RUNNING on Kaggle; harvester job 428 armed; es already harvested+validated
-6. **pilot-v6** — fp16 cost model, QUEUED on Kaggle GPU; harvest on completion
+1. **first-shard-training-es** — RUNNING on Kaggle GPU (v2, all three cwd-family bugs fixed: align cwd, transcode opus→flac, config anchoring). v1 execution-proved shard build + transcode 320/320 + Spanish alignment (130s GPU) before dying at train init; v2 past those by construction. Transition watcher job 442, harvester job 437 armed. Post-train eval is one command: ops/evaluate_es_train.sh.
+2. **qwen3-teacher-lanes** [devin] — 0.6B lanes harvested (run dir exists, ingest in flight), 1.7B lane COMPLETE pending harvest. Early probe: de/ko/en perfect digit fidelity, fr gibberish — formal scores pending.
+3. **dual-asr-backfill** [claude] — qwen3-asr lane across all existing es/fr/de runs; sharpens the incumbent matrix before the trained-model comparison.
+4. **shard-speaker-balance** [opencode2] — per-speaker cap in shardprep. Evidence: even the unbiased de reservoir sample has 30.6% single-speaker share — skew is corpus-distribution, not selection artifact.
+5. **shard-build-ko** — RUNNING on Kaggle (10.3GB flac off slow OpenSLR, ~90min download is normal); harvester 428 armed. es/fr/de harvested, validated, committed.
+6. **pilot-v8** — fp16 cost model; push armed in job 438, fires when second GPU slot frees (es-train holds one).
 
 ## NEXT (blocked, in dependency order)
 
-7. **first-shard-training-es** — THE goal milestone. Needs: pilot cost model (6) + design doc (2) + teacher decision input (1). Kernel shape: es shard + chosen student config; expected dispatch shape mirrors pilot overlay packaging. When unblocked, this takes priority over everything. STATE 2026-12-22: kernel ASSEMBLED (ops/kaggle/es_train/, design-doc section 7: es-finetune preset on the released Spanish weights, 3000 steps, B_eff 64) with glue extensions (build_es_finetune_args, upstream-EMA tracking, pocket safetensors export, in-run ear-check samples, encode_batch unpack fix) — not pushed, not run; coordinator owns the push after pilot cost model (6) lands.
-8. **shard-scale-up** — 320 clips is pipeline-proof scale; quality scale needs thousands. Parameter change in shardprep LIMIT + kernel repush once 7 proves the loop. KNOWN SKEW (validation.json): one es book contributes 115/320 clips — speaker-balancing cap per book needed at scale, plus duration distribution review.
-9. **ko-student-path** — decide melo-vs-qwen3 teacher for ko when 1 lands; melo fallback viability already documented (narration good, symbols void).
-10. **m1-runtime-remainder** — native inference, int8 workaround application, byte-budget tightening; runtime milestone work, parallel to training track.
-11. **multilingual-asr-dual-lane** — qwen ASR wiring for es/fr/de/ko scoring (accepted eval dependency, covers all five languages); single-whisper multilingual scoring is noise-limited per the migration note.
+7. **post-train-es-evaluation** — the moment es-train harvests: sh ops/evaluate_es_train.sh, compare vs incumbents (kitten-nano 0.1069 v4), write the gap analysis. This is the recipe-validation measurement everything downstream depends on.
+8. **training-verbalization-consistency** — production shard transcripts must pass through the same verbalization the inference frontend applies (claude's verbalize.js, item 4 of the old numbering, delivered). Otherwise the model trains a distribution the frontend never produces (the pocket number-void, taught back to us by our own pipeline). Applies to scale-up shards, NOT the 320-clip proofs. Design: verbalize at shard build time or at training load time — decide with evidence.
+9. **shard-scale-up** — needs: speaker balancing (4) + es proof (1) + verbalization decision (8). Thousands of clips per language, then the real training runs.
+10. **ko-student-path** — decide melo-vs-qwen3 teacher for ko when 2 lands; melo fallback viability documented (narration good, symbols void).
+11. **m1-runtime-remainder** — native inference, int8 workaround application, byte-budget tightening; runtime milestone work, parallel to training track.
 
 ## LATER (milestone-shaped)
 
