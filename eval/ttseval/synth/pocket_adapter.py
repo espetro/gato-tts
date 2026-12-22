@@ -1,0 +1,120 @@
+"""Pocket TTS adapter (Kyutai).
+
+Pocket TTS is both the architecture this project trains on and a baseline
+matrix model, so this adapter is the reference for "our own artifact" rows.
+It drives the pinned training fork (kyutai-labs/pocket-tts, MIT, checked out
+at ~/.cache/tiny-tts/pocket-tts-fork) rather than the PyPI package, so the
+evaluated inference path is byte-identical to the training fork pinned in
+docs/provenance-register.md.
+
+Measured configuration is the shipping default: language `english`
+(config pocket_tts/config/english.yaml, the same weights as english_2026-10,
+pinned at hf revision a7056f50 in the config), default generation parameters
+from the config (temperature 0.3, sampler_decode_steps 1, eos_threshold -4.0,
+fp32, CPU; TTSModel pins torch to one thread), and voice `alba` — the fork's
+DEFAULT_VOICE_FALLBACK, i.e. the voice a bare `pocket-tts generate` speaks
+with. Weights resolve through the config's weights_path_without_voice_cloning
+(the kyutai/pocket-tts repo is auth-gated; both repos carry the identical
+model.safetensors LFS object, verified by oid), and the alba voice is the
+predefined embedding shipped in the same non-gated repo. No voice cloning is
+involved: the embedding is the released default, and has_custom_weights stays
+False so predefined voices are legal.
+
+Timing: the model and the voice state load once at adapter construction
+(multi-second; a per-utterance subprocess would dwarf synthesis on a 100M
+model). Per-utterance seconds_total is the wall clock of generate_audio only
+(steady-state generation, copy_state=True so the voice prompt is re-cloned
+per call), so RTF is comparable across utterances but excludes model load.
+This differs from the piper/phonon adapters, which time a subprocess per
+utterance including load; pocket's load cost is reported here instead of
+being amortized into every row.
+"""
+
+from __future__ import annotations
+
+import os
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+
+from ttseval.synth.base import SynthResult
+
+_DEFAULT_FORK = "~/.cache/tiny-tts/pocket-tts-fork"
+_DEFAULT_LANGUAGE = "english"
+_DEFAULT_VOICE = "alba"
+
+
+def _import_fork():
+    """Import pocket_tts from the pinned fork, returning (TTSModel, utils)."""
+    fork = Path(os.environ.get("TTSEVAL_POCKET_FORK", _DEFAULT_FORK)).expanduser()
+    if not (fork / "pocket_tts" / "__init__.py").exists():
+        raise RuntimeError(
+            f"pocket-tts fork not found at {fork}; set TTSEVAL_POCKET_FORK to a checkout "
+            "of kyutai-labs/pocket-tts (pinned in docs/provenance-register.md)"
+        )
+    fork_str = str(fork)
+    if fork_str not in sys.path:
+        sys.path.insert(0, fork_str)
+    from pocket_tts import TTSModel
+    from pocket_tts.utils import utils as pocket_utils
+
+    return TTSModel, pocket_utils
+
+
+def _artifact_bytes(model, pocket_utils, language: str, voice: str) -> int | None:
+    """On-disk bytes the measured configuration needs: model bundle
+    (flow_lm + mimi safetensors) + tokenizer + predefined voice embedding.
+    All resolve through the fork's own download helper, which is a no-op
+    cache lookup by the time the model and voice state are loaded."""
+    try:
+        cfg = model.config
+        weights_spec = cfg.weights_path if model.has_voice_cloning else cfg.weights_path_without_voice_cloning
+        paths = [pocket_utils.download_if_necessary(weights_spec)]
+        tokenizer_spec = getattr(cfg.flow_lm, "tokenizer_path", None)
+        if tokenizer_spec:
+            paths.append(pocket_utils.download_if_necessary(tokenizer_spec))
+        paths.append(
+            pocket_utils.download_if_necessary(pocket_utils.get_predefined_voice(language, voice))
+        )
+        return sum(p.stat().st_size for p in paths)
+    except Exception:
+        return None
+
+
+class PocketSynth:
+    name = "pocket"
+    languages = ["en"]
+
+    def __init__(self, voice: str | None = None, language: str = _DEFAULT_LANGUAGE):
+        self.language = language
+        self._voice = voice or _DEFAULT_VOICE
+        TTSModel, pocket_utils = _import_fork()
+        self._pocket_utils = pocket_utils
+        self._model = TTSModel.load_model(language=self.language)
+        self._state = self._model.get_state_for_audio_prompt(self._voice)
+        self._artifact = _artifact_bytes(self._model, pocket_utils, self.language, self._voice)
+
+    @property
+    def voice(self) -> str:
+        return self._voice
+
+    def synth(self, text: str, lang: str, voice: str | None = None) -> SynthResult:
+        if lang != "en":
+            raise ValueError(f"pocket adapter is english-only in this baseline, got {lang!r}")
+        if voice is not None and voice != self._voice:
+            raise ValueError(
+                f"pocket adapter loads one voice state at construction ({self._voice!r}); "
+                f"got voice={voice!r}. Instantiate a second adapter for another voice."
+            )
+        start = time.monotonic()
+        audio = self._model.generate_audio(self._state, text)
+        elapsed = time.monotonic() - start
+        pcm = audio.detach().cpu().numpy().astype(np.float32)
+        return SynthResult(
+            pcm=pcm,
+            sample_rate=int(self._model.sample_rate),
+            seconds_total=elapsed,
+            artifact_bytes=self._artifact,
+        )

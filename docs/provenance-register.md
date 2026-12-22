@@ -56,6 +56,8 @@ M0 baseline-matrix models. License text reviewed on the Hugging Face model cards
 | KittenML/kitten-tts-2-nano @ 0843ae614780b04e4260c91b601e374c4b81250d | Apache-2.0 (same terms as pico) | accepted | eval baseline, ONNX int8, 17.4 MB en graph; 10 English voices |
 | KittenML/kitten-tts-2 (1.7B) | Stellon Labs Community License, NOT Apache-2.0 | rejected for this project | code repo is Apache-2.0 but the flagship weights carry a separate community license; pico/nano/mini cards are Apache-2.0 and are the ones used |
 | en_core_web_sm 3.8.0 (spaCy model, via misaki en.G2P) | MIT | accepted | tokenizer/tagger model downloaded by the kitten frontend on first use |
+| kyutai/pocket-tts-without-voice-cloning, languages/english @ a7056f505a4a8ca72d8b5fb1440071d6f1a35739 (model.safetensors 219,029,196 bytes + tokenizer.json) | CC-BY 4.0 declared in model card metadata; no standalone LICENSE file in the repo (verified 404 on /raw/main/LICENSE 2026-12-22) — the model card is the license text | research-only | Pocket TTS english weights (flow_lm 6L/d1024 + bundled Mimi decoder), the eval baseline for the project's own architecture. Same safetensors LFS oid as the auth-gated kyutai/pocket-tts copy (@ db04f0e6), so bytes are identical regardless of which repo serves them; carries the same CC-BY/gated-use constraints as the Mimi row above — eval baseline allowed, shipping or teacher chain blocked until the codec audit resolves |
+| kyutai/pocket-tts-without-voice-cloning, languages/english/embeddings/alba.safetensors @ 0fc18535ef60b43603130f82832a2b6dbbe6b04b (6,244,152 bytes) | CC-BY 4.0, same repo terms as above | research-only | predefined voice state (precomputed kvcache) for the Pocket TTS eval baseline; the fork's DEFAULT_VOICE_FALLBACK, i.e. the voice a bare `pocket-tts generate` speaks with. Derived upstream from kyutai/tts-voices alba-mackenna/casual.wav |
 
 ## Voices
 
@@ -64,6 +66,7 @@ No shipped voices are registered. Every shipped voice needs a signed or otherwis
 | Voice | Source | License | Status | Notes |
 |---|---|---|---|---|
 | en_US-lessac-low (piper) | rhasspy/piper-voices @ 97f2183611472245675bc257b5849a85ad0e853e | license text not yet verified | research-only | eval baseline only, never training or shipping; flagged in decisions.md 2026-12-21 |
+| alba (pocket-tts predefined voice) | kyutai/pocket-tts-without-voice-cloning @ 0fc18535ef60b43603130f82832a2b6dbbe6b04b (embedding derived from kyutai/tts-voices alba-mackenna/casual.wav) | CC-BY 4.0 per model card metadata, same row as the pocket weights above | research-only | eval baseline voice for the pocket matrix rows 2026-12-22; never training or shipping |
 
 ## Decision log
 

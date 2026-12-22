@@ -51,4 +51,8 @@ def load_synthesizer(spec: str) -> Synthesizer:
         from ttseval.synth.phonon_adapter import PhononSynth
 
         return PhononSynth(model=arg or None)
-    raise ValueError(f"unknown synthesizer {spec!r}; implemented: piper, kitten, phonon")
+    if kind == "pocket":
+        from ttseval.synth.pocket_adapter import PocketSynth
+
+        return PocketSynth(voice=arg or None)
+    raise ValueError(f"unknown synthesizer {spec!r}; implemented: piper, kitten, phonon, pocket")

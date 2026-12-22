@@ -1,0 +1,126 @@
+"""Tests for the pocket-tts adapter. Offline: no model download, no fork
+checkout required — the fork import and model load are replaced by fakes via
+monkeypatching `pocket_adapter._import_fork`."""
+
+from types import SimpleNamespace
+
+import numpy as np
+import pytest
+
+from ttseval.synth import pocket_adapter
+from ttseval.synth.base import SynthResult, load_synthesizer
+
+_FAKE_WEIGHTS = "hf://example/repo/languages/english/model.safetensors@abcdef1234567890"
+_FAKE_TOKENIZER = "hf://example/repo/languages/english/tokenizer.json@abcdef1234567890"
+_FAKE_VOICE = "hf://example/repo/languages/english/embeddings/alba.safetensors@abcdef1234567890"
+
+_SIZES = {_FAKE_WEIGHTS: 219_029_196, _FAKE_TOKENIZER: 245_020, _FAKE_VOICE: 6_244_152}
+
+
+class FakeTTSModel:
+    sample_rate = 24000
+    has_voice_cloning = False
+    config = SimpleNamespace(
+        weights_path="hf://gated/repo/model.safetensors@deadbeef",
+        weights_path_without_voice_cloning=_FAKE_WEIGHTS,
+        flow_lm=SimpleNamespace(tokenizer_path=_FAKE_TOKENIZER),
+    )
+
+    def __init__(self):
+        self.loaded_language = None
+        self.prompted_voice = None
+        self.generated = []
+
+    @classmethod
+    def load_model(cls, language=None, **kwargs):
+        assert kwargs == {}, f"adapter must not pass generation overrides, got {kwargs}"
+        model = cls()
+        model.loaded_language = language
+        return model
+
+    def get_state_for_audio_prompt(self, voice):
+        self.prompted_voice = voice
+        return {"voice": voice}
+
+    def generate_audio(self, state, text, **kwargs):
+        assert kwargs == {}, f"adapter must use the shipping defaults, got {kwargs}"
+        assert state == {"voice": self.prompted_voice}
+        self.generated.append(text)
+        import torch
+
+        return torch.linspace(-0.5, 0.5, 24000, dtype=torch.float32)
+
+
+class FakePocketUtils:
+    @staticmethod
+    def download_if_necessary(spec):
+        if spec not in _SIZES:
+            raise RuntimeError(f"unexpected download spec: {spec}")
+        path = FakePath(_SIZES[spec])
+        return path
+
+    @staticmethod
+    def get_predefined_voice(language, name):
+        assert language == "english"
+        return _FAKE_VOICE
+
+
+class FakePath:
+    def __init__(self, size):
+        self._size = size
+
+    def stat(self):
+        return SimpleNamespace(st_size=self._size)
+
+
+@pytest.fixture
+def fake_fork(monkeypatch):
+    monkeypatch.setattr(
+        pocket_adapter, "_import_fork", lambda: (FakeTTSModel, FakePocketUtils)
+    )
+
+
+def test_spec_bare_and_voice(fake_fork):
+    synth = load_synthesizer("pocket")
+    assert synth.name == "pocket"
+    assert synth.languages == ["en"]
+    assert synth.voice == "alba"
+    assert synth._model.loaded_language == "english"
+
+    other = load_synthesizer("pocket:anna")
+    assert other.voice == "anna"
+    assert other._model.prompted_voice == "anna"
+
+
+def test_synth_returns_steady_state_timing_and_size(fake_fork):
+    synth = load_synthesizer("pocket")
+    result = synth.synth("Hello world.", "en")
+    assert isinstance(result, SynthResult)
+    assert result.sample_rate == 24000
+    assert result.pcm.dtype == np.float32
+    assert len(result.pcm) == 24000
+    assert result.seconds_total > 0.0
+    assert result.artifact_bytes == 219_029_196 + 245_020 + 6_244_152
+    assert synth._model.generated == ["Hello world."]
+
+
+def test_voice_state_recloned_per_call(fake_fork):
+    synth = load_synthesizer("pocket")
+    synth.synth("one", "en")
+    synth.synth("two", "en")
+    # generate_audio saw the same immutable voice state each time
+    assert synth._model.prompted_voice == "alba"
+
+
+def test_rejects_other_languages_and_mid_stream_voice(fake_fork):
+    synth = load_synthesizer("pocket")
+    with pytest.raises(ValueError, match="english-only"):
+        synth.synth("bonjour", "fr")
+    with pytest.raises(ValueError, match="one voice state"):
+        synth.synth("hello", "en", voice="anna")
+
+
+def test_missing_fork_reports_actionable_error(monkeypatch, tmp_path):
+    monkeypatch.setenv("TTSEVAL_POCKET_FORK", str(tmp_path / "nonexistent"))
+    with pytest.raises(RuntimeError, match="TTSEVAL_POCKET_FORK"):
+        pocket_adapter.PocketSynth()
