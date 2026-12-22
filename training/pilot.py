@@ -488,6 +488,28 @@ def _train_segment(
     resume_path = latest_checkpoint(ckpt_dir)
     backend = resolve_backend(args, device, dtype_choice, resume=resume_path is not None)
 
+    if backend.name == "pocket":
+        # Data-validity preflight (void-training incident, 2026-12-23): the
+        # latents the model is about to train on must carry real variance.
+        # Runs after precompute on the first leg and on every resume leg —
+        # a corrupt store fails here, before optimizer steps burn GPU-hours.
+        from training import pocket as fork_glue
+
+        latents_manifest = Path(backend.args.data.train_jsonl)
+        if "_latents" in latents_manifest.name:
+            try:
+                smoke = fork_glue.latent_validity_smoke(latents_manifest)
+            except fork_glue.LatentValidityError as exc:
+                _log_line(log_path, {
+                    "event": "latent_validity_smoke_failed",
+                    "manifest": str(latents_manifest), "error": str(exc)})
+                raise
+            _log_line(log_path, {"event": "latent_validity_smoke",
+                                 "manifest": str(latents_manifest), **smoke})
+        else:
+            _log_line(log_path, {"event": "latent_validity_smoke_skipped",
+                                 "train_jsonl": str(latents_manifest)})
+
     resumed_from_step = 0
     continuity = None
     if resume_path is not None:
