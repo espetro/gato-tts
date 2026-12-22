@@ -29,3 +29,18 @@ Sample, de-nano `de-currency-001`: REF "Die Rechnung beträgt 1.099,99 Euro, zah
 ## Verdict
 
 Kitten is a viable per-language shard base. The architecture produces fluent, correctly-pronounced es/fr/de on the common cases and fails gracefully (espeak letter-spelling, name mangling) on the same hard-text categories that stress every G2P front-end. Two structural notes for the shard plan: (1) non-en G2P routes through espeak-ng (GPL) — fine for eval/shard generation, needs a licensing decision before any shipping path; (2) the `noprepack` parity workaround is now applied across all languages, so int8 stock-vs-web comparisons stay honest in every lane.
+
+## Rescore at per-language normalization v4 (coordinator, same evening)
+
+All six lanes rescored in place (`ttseval rescore --normalization-version v4`); v1 and v4 rows both in eval/db. Means:
+
+| lane | v1 | v4 |
+|---|---|---|
+| kitten-nano/es | 0.1416 | 0.1069 |
+| kitten-pico/es | 0.2062 | 0.1650 |
+| kitten-nano/fr | 0.1921 | 0.1686 |
+| kitten-pico/fr | 0.1653 | 0.1535 |
+| kitten-nano/de | 0.1290 | 0.1762 |
+| kitten-pico/de | 0.2395 | 0.2467 |
+
+es improves sharply for both models, fr improves mildly, de regresses. Direct inspection of the worst de utterances shows the regression is not a normalizer defect: de-names-001 is whisper-small mishearing foreign names (Saoirse becomes Sauerse), de-numbers-001 is whisper mishearing "1.247" as "an den 247" — both ASR errors that format normalization cannot fix, amplified by the denominator shrinkage the migration note predicts. The valid reading: within-lane model comparisons at v4 are meaningful (nano beats pico on es/de, fr is close), absolute values still carry the single-ASR confound until a second ASR family covers es/fr/de.
