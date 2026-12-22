@@ -69,9 +69,12 @@ def load_synthesizer(spec: str) -> Synthesizer:
 
         # 'pocket' -> english default voice; 'pocket:spanish' -> language variant;
         # 'pocket:alba:spanish' -> explicit voice + language
+        # 'pocket:spanish:weights=/path/model.safetensors' evaluates a fine-tuned
+        # export (the path itself must not contain a colon)
         parts = [x for x in arg.split(":") if x]
         language_names = set(_LANG_TO_POCKET.values())
         language = next((x for x in parts if x in language_names), "english")
-        voice = next((x for x in parts if x not in language_names), None)
-        return PocketSynth(voice=voice, language=language)
+        weights = next((x[len("weights="):] for x in parts if x.startswith("weights=")), None)
+        voice = next((x for x in parts if x not in language_names and not x.startswith("weights=")), None)
+        return PocketSynth(voice=voice, language=language, weights=weights)
     raise ValueError(f"unknown synthesizer {spec!r}; implemented: piper, kitten, kitten-wasm, phonon, pocket, melo")

@@ -131,3 +131,45 @@ def test_missing_fork_reports_actionable_error(monkeypatch, tmp_path):
     monkeypatch.setenv("TTSEVAL_POCKET_FORK", str(tmp_path / "nonexistent"))
     with pytest.raises(RuntimeError, match="TTSEVAL_POCKET_FORK"):
         pocket_adapter.PocketSynth()
+
+
+def test_derived_config_rewrites_both_bundle_paths(tmp_path, monkeypatch):
+    """The fine-tuned lane writes <configs>/ttseval-finetuned/<lang>.yaml with
+    both safetensors bundle paths swapped for the local export; every other
+    line is byte-identical to the stock config."""
+    configs = tmp_path / "config"
+    configs.mkdir()
+    stock = configs / "spanish.yaml"
+    stock.write_text(
+        "weights_path: hf://gated/repo/model.safetensors@deadbeef\n"
+        "weights_path_without_voice_cloning: hf://mirror/repo/model.safetensors@beef\n"
+        "flow_lm:\n  depth: 6\n"
+    )
+    fork = tmp_path
+    (fork / "pocket_tts").mkdir()
+    import shutil
+    shutil.move(str(configs), str(fork / "pocket_tts" / "config"))
+    monkeypatch.setenv("TTSEVAL_POCKET_FORK", str(fork))
+    weights = tmp_path / "model.safetensors"
+    weights.write_bytes(b"fake")
+    out = pocket_adapter._derived_config("spanish", str(weights))
+    assert out.endswith("ttseval-finetuned/spanish.yaml")
+    text = open(out).read()
+    assert f"weights_path: {weights.resolve()}" in text
+    assert f"weights_path_without_voice_cloning: {weights.resolve()}" in text
+    assert "flow_lm:\n  depth: 6" in text
+
+
+def test_spec_weights_token_routes_to_adapter(monkeypatch):
+    """'pocket:spanish:weights=/w/model.safetensors' reaches PocketSynth as
+    language + weights, not as a voice token."""
+    captured = {}
+
+    class Probe:
+        def __init__(self, voice=None, language=None, weights=None):
+            captured.update(voice=voice, language=language, weights=weights)
+
+    import ttseval.synth.base as base_mod
+    monkeypatch.setattr("ttseval.synth.pocket_adapter.PocketSynth", Probe)
+    synth = load_synthesizer("pocket:spanish:weights=/w/model.safetensors")
+    assert captured == {"voice": None, "language": "spanish", "weights": "/w/model.safetensors"}

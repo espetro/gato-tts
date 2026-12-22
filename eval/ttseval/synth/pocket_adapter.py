@@ -83,19 +83,54 @@ def _artifact_bytes(model, pocket_utils, language: str, voice: str) -> int | Non
         return None
 
 
+def _derived_config(language: str, weights: str) -> str:
+    """Copy the fork's stock <language>.yaml with the safetensors bundle paths
+    pointing at a local fine-tuned export. Returns the derived YAML's path."""
+    fork = Path(os.environ.get("TTSEVAL_POCKET_FORK", _DEFAULT_FORK)).expanduser()
+    stock = fork / "pocket_tts" / "config" / f"{language}.yaml"
+    weights_abs = str(Path(weights).expanduser().resolve())
+    if not Path(weights_abs).exists():
+        raise RuntimeError(f"fine-tuned weights not found: {weights_abs}")
+    text = stock.read_text()
+    lines = []
+    for line in text.splitlines():
+        if line.startswith("weights_path:") or line.startswith("weights_path_without_voice_cloning:"):
+            key = line.split(":", 1)[0]
+            lines.append(f"{key}: {weights_abs}")
+        else:
+            lines.append(line)
+    # Predefined voices resolve by the config file's stem (tts_model.py:1116)
+    # and require the config under CONFIGS_DIR, so the derived YAML lives at
+    # <configs>/ttseval-finetuned/<language>.yaml — stem stays the language.
+    configs_dir = stock.parent
+    outdir = configs_dir / "ttseval-finetuned"
+    outdir.mkdir(exist_ok=True)
+    out = outdir / f"{language}.yaml"
+    out.write_text("\n".join(lines) + "\n")
+    return str(out)
+
+
 _LANG_TO_POCKET = {"en": "english", "es": "spanish", "fr": "french", "de": "german"}
 
 
 class PocketSynth:
     name = "pocket"
 
-    def __init__(self, voice: str | None = None, language: str = _DEFAULT_LANGUAGE):
+    def __init__(self, voice: str | None = None, language: str = _DEFAULT_LANGUAGE,
+                 weights: str | None = None):
         self.language = language
         self.languages = [code for code, name in _LANG_TO_POCKET.items() if name == language]
         self._voice = voice or _DEFAULT_VOICE
         TTSModel, pocket_utils = _import_fork()
         self._pocket_utils = pocket_utils
-        self._model = TTSModel.load_model(language=self.language)
+        if weights is not None:
+            # Fine-tuned artifact lane: the stock language config with both
+            # bundle paths swapped for the local exported safetensors.
+            # download_if_necessary passes plain paths through unchanged.
+            self._config_path = _derived_config(language, weights)
+            self._model = TTSModel.load_model(config=self._config_path)
+        else:
+            self._model = TTSModel.load_model(language=self.language)
         self._state = self._model.get_state_for_audio_prompt(self._voice)
         self._artifact = _artifact_bytes(self._model, pocket_utils, self.language, self._voice)
 
