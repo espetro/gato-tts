@@ -23,3 +23,7 @@ runtime/parity/out/
 !ops/kaggle/shard_kernel/build/
 !ops/kaggle/shard_kernel/build-*/
 !ops/kaggle/shard_kernel/build-*/**
+ops/kaggle/shard_kernel/out*/shard/clips/
+ops/kaggle/shard_kernel/out*/__pycache__/
+ops/kaggle/shard_kernel/out*/*.log
+ops/kaggle/pilot/out*/
