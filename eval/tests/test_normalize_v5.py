@@ -200,3 +200,45 @@ MARKER_NEGATIVES = [
 @pytest.mark.parametrize("lang,text,expected", MARKER_NEGATIVES)
 def test_marker_negatives(lang, text, expected):
     assert n5(text, lang) == expected
+
+
+PHONE_PINS = [
+    # 174554Z-kitten es-phones-001, qwen: the whole number read in groups
+    (
+        "es",
+        "Llama al más treinta y cuatro novecientos quince cincuenta y cinco cero uno treinta y dos o a la extensión cuatro mil cuatrocientos siete en horario de oficina.",
+        "llama al más 34915550132 o a la extensión 4407 en horario de oficina",
+    ),
+    ("fr", "Appelez le plus 33 un 55 55 01 32 ou le poste 4 407", "appelez le plus 33155550132 ou le poste 4407"),
+    (
+        "de",
+        "plus neunundvierzig dreißigtausendfünfhundertfünfundfünfzig null eins drei zwei oder durchwahl viertausendvierhundertsieben",
+        "plus 49305550132 oder durchwahl 4407",
+    ),
+    # 173319Z-piper de-phones-001: "30.555" spoken as one number is the same digit string
+    ("de", "plus neun und vierzig dreißigtausend fünfhundertfünf und fünfzig Null eins drei zwei", "plus 49305550132"),
+    # "dreitausend" for "30.555" loses a digit and stays wrong
+    ("de", "plus neunundvierzig dreitausendfünfhundertfünfundfünfzig null eins drei zwei", "plus 4935550132"),
+    # no cue, no join
+    ("es", "2 403 118", "2 403 118"),
+    ("es", "cinco cinco uno", "5 5 uno"),
+    ("de", "vier vier null sieben", "4 4 0 7"),
+    ("es", "más una vez", "más una vez"),
+]
+
+
+@pytest.mark.parametrize("lang,text,expected", PHONE_PINS)
+def test_phone_runs(lang, text, expected):
+    assert n5(text, lang) == expected
+
+
+@pytest.mark.parametrize(
+    "lang,reference",
+    [
+        ("es", "Llama al +34 915 55 01 32"),
+        ("fr", "Appelez le +33 1 55 55 01 32"),
+        ("de", "Rufen Sie +49 30 555 0132"),
+    ],
+)
+def test_phone_reference_unchanged_from_v4(lang, reference):
+    assert n5(reference, lang) == normalize(reference, lang, version="v4")

@@ -183,6 +183,34 @@ def merge_cents(toks: list, currency: frozenset, connectors: frozenset, cents: f
     return out
 
 
+def join_cued_digits(toks: list, cues: frozenset, articles: frozenset) -> list:
+    """After a phone cue, join adjacent numbers until a non-number.
+
+    Inside the run "uno"/"un" is a digit once a number has been read. Without a cue
+    nothing joins: `2 403 118` may be a number with its scale words dropped.
+    """
+    out: list = []
+    i = 0
+    while i < len(toks):
+        out.append(toks[i])
+        cued = _is_word(toks[i], cues)
+        i += 1
+        if not cued:
+            continue
+        digits = ""
+        while i < len(toks):
+            if toks[i][0] == "n" and toks[i][1].isdigit():
+                digits += toks[i][1]
+            elif digits and _is_word(toks[i], articles):
+                digits += "1"
+            else:
+                break
+            i += 1
+        if digits:
+            out.append(("n", digits))
+    return out
+
+
 # --- Spanish -----------------------------------------------------------------
 
 _ES_UNITS = {
@@ -283,7 +311,7 @@ ES = NumberLang(
 
 def fold_es(toks: list) -> list:
     out = merge_cents(
-        fold_numbers(toks, ES),
+        join_cued_digits(fold_numbers(toks, ES), frozenset({"más", "extensión"}), ES.articles),
         frozenset({"euros"}), frozenset({"con"}), frozenset({"céntimos", "céntimo", "centimos"}),
     )
     # "las N y M" -> "las N M", as "9:45" is written
@@ -375,7 +403,7 @@ DE = NumberLang(
 
 def fold_de(toks: list) -> list:
     out = merge_cents(
-        _fold_de_numbers(toks), frozenset({"euro"}), frozenset({"und"}), frozenset({"cent", "cents"}),
+        join_cued_digits(_fold_de_numbers(toks), frozenset({"plus", "durchwahl"}), DE.articles), frozenset({"euro"}), frozenset({"und"}), frozenset({"cent", "cents"}),
     )
     # "neun Uhr fünfundvierzig" -> "9 45 uhr", as "9:45 Uhr" is written
     for i in range(len(out) - 2):
@@ -510,7 +538,7 @@ FR = NumberLang(
 
 def fold_fr(toks: list) -> list:
     out = merge_cents(
-        fold_numbers(toks, FR),
+        join_cued_digits(fold_numbers(toks, FR), frozenset({"plus", "poste"}), FR.articles),
         frozenset({"euros"}), frozenset({"et"}), frozenset({"centimes", "centime", "cents"}),
     )
     # "dix sept heures" -> "17 h", as "17 h" is written
