@@ -36,3 +36,17 @@ hardtext-ko under the same measurement, and the per-category rows show where mel
 is weak (numbers/dates/currency formatted text — the normalization-sensitive
 categories). Given whisper-small's Korean weakness the true melo quality is better
 than 0.22 suggests; treat it as a floor measurement, not a quality verdict.
+
+## Addendum: per-utterance reading — melo is better than CER 0.2186 suggests
+
+ko-longform-001 transcribes near-perfectly; the divergences are whisper-small
+orthographic normalization (9시 vs 아홉 시, 17명 vs 열일곱 명 — meaning melo READ
+the verbalized Korean numerals correctly) plus isolated consonant errors
+(위원자/위원장, 지민/증인). ko-numbers mostly correct including digit groups.
+Foreign names degrade gracefully (알렉산들을). Punctuation-only text is clean.
+
+Consequence: melo is a plausible data-generation teacher for narration-style
+Korean if the Qwen3-TTS teacher lanes disappoint — with two hard limits:
+no symbol/ascii-bearing text (the '@' void) and foreign-name noise. The ko
+student's realistic quality ceiling via melo-distillation is "good narration,
+weak formatted text"; via Qwen3-TTS it is unknown until lanes land.
