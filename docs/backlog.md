@@ -14,7 +14,7 @@ Ordered by critical path. Coordinator acts on this mechanically at every wake: d
 ## NEXT (blocked, in dependency order)
 
 7. **first-shard-training-es** — THE goal milestone. Needs: pilot cost model (6) + design doc (2) + teacher decision input (1). Kernel shape: es shard + chosen student config; expected dispatch shape mirrors pilot overlay packaging. When unblocked, this takes priority over everything.
-8. **shard-scale-up** — 320 clips is pipeline-proof scale; quality scale needs thousands. Parameter change in shardprep LIMIT + kernel repush once 7 proves the loop. Consider speaker-balance and duration distribution review at scale.
+8. **shard-scale-up** — 320 clips is pipeline-proof scale; quality scale needs thousands. Parameter change in shardprep LIMIT + kernel repush once 7 proves the loop. KNOWN SKEW (validation.json): one es book contributes 115/320 clips — speaker-balancing cap per book needed at scale, plus duration distribution review.
 9. **ko-student-path** — decide melo-vs-qwen3 teacher for ko when 1 lands; melo fallback viability already documented (narration good, symbols void).
 10. **m1-runtime-remainder** — native inference, int8 workaround application, byte-budget tightening; runtime milestone work, parallel to training track.
 11. **multilingual-asr-dual-lane** — qwen ASR wiring for es/fr/de/ko scoring (accepted eval dependency, covers all five languages); single-whisper multilingual scoring is noise-limited per the migration note.
