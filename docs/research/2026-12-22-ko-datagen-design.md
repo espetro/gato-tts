@@ -215,8 +215,8 @@ hot, `OVERSAMPLE`, `WANT_VOICES`, and `ASR_CHECK` are kernel constants;
 `ops/probes/ko-datagen-proof-2026-12-22/run_proof.py` ran the real lane end
 to end on this Mac (CPU fp32, Qwen3-TTS-12Hz-0.6B-Base, two clone voices:
 the piper-en `ref.wav` and a MeloTTS-ko eval wav as second distinct
-voice), 6 handwritten ko texts, whisper-small int8 ASR gate, 2026-12-22
-23:0x. **6/6 clips kept, 0 dropped, 194 s wall** (18 s model load, 153 s
+voice), 6 handwritten ko texts, whisper-small int8 ASR gate, run
+2026-12-22 ~22:57-23:00. **6/6 clips kept, 0 dropped, 194 s wall** (18 s model load, 153 s
 synthesis, ~25 s ASR).
 
 Manifest rows (`out/shard/shard_manifest.jsonl`, upstream schema):
