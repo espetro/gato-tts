@@ -94,6 +94,11 @@ def main() -> None:
         (WORKING / "shard" / "corpus.tar.gz").unlink(missing_ok=True)
     manifest = Path(result["manifest"])
     rows = [json.loads(line) for line in manifest.read_text().splitlines()]
+    # both builders record it only in the sidecar; a shortfall shard (the
+    # corpus could not supply the pool margin) must be visible in the coarse
+    # marker without opening the sidecar
+    provenance = json.loads(
+        manifest.with_name("shard_manifest.provenance.json").read_text())
     summary = {
         "spec": spec.corpus_name(),
         "license": spec.license,
@@ -103,12 +108,15 @@ def main() -> None:
         "min_duration": min(r["duration"] for r in rows),
         "max_duration": max(r["duration"] for r in rows),
         "valid_count": result.get("valid_count"),
+        "balance_cap_relaxed": provenance.get("balance_cap_relaxed"),
+        "pool_shortfall": provenance.get("pool_shortfall"),
         "sample_transcripts": [r["transcript"][:80] for r in rows[:5]],
         "manifest": str(manifest),
         "provenance": str(manifest.with_name("shard_manifest.provenance.json")),
     }
     (WORKING / "run_summary.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False) + "\n")
-    mark("done", clips=summary["clips"], min_d=summary["min_duration"], max_d=summary["max_duration"])
+    mark("done", clips=summary["clips"], min_d=summary["min_duration"], max_d=summary["max_duration"],
+         pool_shortfall=summary["pool_shortfall"])
 
 
 if __name__ == "__main__":

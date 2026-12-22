@@ -241,6 +241,7 @@ def build_shard() -> None:
     mark("shard_ready", clips=result["clips"], spec=result["spec"],
          builder=SHARD_BUILDER,
          balance_cap_relaxed=provenance.get("balance_cap_relaxed"),
+         pool_shortfall=provenance.get("pool_shortfall"),
          min_duration=min(r["duration"] for r in rows),
          max_duration=max(r["duration"] for r in rows))
 

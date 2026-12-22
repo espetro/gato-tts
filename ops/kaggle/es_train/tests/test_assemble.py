@@ -133,15 +133,21 @@ def test_earcheck_sentences_come_from_hardtext_suite(lang):
     assert "EARCHECK_SENTENCES" in kernel
 
 
+@pytest.mark.parametrize("shortfall", [True, False, None])
 @pytest.mark.parametrize("relaxed", [True, False, None])
 @pytest.mark.parametrize("lang", LANGS)
-def test_shard_ready_marker_reports_balance_cap_relaxed(lang, relaxed, tmp_path,
+def test_shard_ready_marker_reports_balance_cap_relaxed(lang, relaxed, shortfall,
+                                                        tmp_path,
                                                         monkeypatch):
     """Run the rendered build_shard with a stub builder and read its marker."""
     def build(spec, workdir, **kwargs):
         manifest = workdir / "shard_manifest.jsonl"
         manifest.write_text('{"duration": 2.0}\n')
-        extra = {} if relaxed is None else {"balance_cap_relaxed": relaxed}
+        extra = {}
+        if relaxed is not None:
+            extra["balance_cap_relaxed"] = relaxed
+        if shortfall is not None:
+            extra["pool_shortfall"] = shortfall
         (workdir / "shard_manifest.provenance.json").write_text(json.dumps(extra))
         return {"manifest": str(manifest), "clips": 1, "spec": "stub"}
 
@@ -163,6 +169,7 @@ def test_shard_ready_marker_reports_balance_cap_relaxed(lang, relaxed, tmp_path,
     exec(compile(ast.Module([function], []), "kernel", "exec"), namespace)
     namespace["build_shard"]()
     assert marks["shard_ready"]["balance_cap_relaxed"] is relaxed
+    assert marks["shard_ready"]["pool_shortfall"] is shortfall
 
 
 def test_ko_transcode_is_noop_for_flac():

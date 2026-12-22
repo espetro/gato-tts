@@ -7,6 +7,8 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
 KERNEL_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(KERNEL_DIR))
 
@@ -111,3 +113,37 @@ def test_no_credentials_in_kernel():
     kernel = assemble.kernel_source()
     for forbidden in ("KAGGLE_KEY", "KAGGLE_USERNAME"):
         assert forbidden not in kernel
+
+
+@pytest.mark.parametrize("shortfall", [True, False, None])
+def test_done_marker_reports_pool_shortfall(shortfall, tmp_path, monkeypatch):
+    """Run the rendered main() with a stub shardprep: a shortfall shard must
+    be visible in the coarse done marker, not only the provenance sidecar."""
+    import types
+
+    def build_shard_streaming(spec, workdir, limit, seed, on_progress=None):
+        workdir.mkdir(parents=True, exist_ok=True)
+        manifest = workdir / "shard_manifest.jsonl"
+        manifest.write_text('{"duration": 2.0, "transcript": "x"}\n')
+        extra = {} if shortfall is None else {"pool_shortfall": shortfall}
+        (workdir / "shard_manifest.provenance.json").write_text(json.dumps(extra))
+        return {"manifest": str(manifest), "clips": 1, "valid_count": 1}
+
+    stub = types.ModuleType("shardprep")
+    stub.get_spec = lambda *a: types.SimpleNamespace(
+        corpus_name=lambda: "stub", license="x", url="x")
+    stub.should_use_reservoir = lambda spec: False
+    stub.build_shard_streaming = build_shard_streaming
+    stub.build_shard_reservoir = build_shard_streaming
+    monkeypatch.setitem(sys.modules, "shardprep", stub)
+
+    source = assemble.kernel_source()
+    namespace = {"__name__": "not_main"}
+    exec(compile(source, "kernel", "exec"), namespace)
+    namespace["WORKING"] = tmp_path
+    marks = {}
+    namespace["mark"] = lambda step, **fields: marks.setdefault(step, fields)
+    namespace["main"]()
+    assert marks["done"]["pool_shortfall"] is shortfall
+    summary = json.loads((tmp_path / "run_summary.json").read_text())
+    assert summary["pool_shortfall"] is shortfall
