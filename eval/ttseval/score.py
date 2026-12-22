@@ -12,7 +12,7 @@ spoken-form alignment (see en_normalize.py), v3 fixes over-normalization
 and false-error bugs found by the independent audit, v4 adds format-only
 spelled-out number fixes (docs/normalization-v4-migration.md), v5 folds es/fr/de/ko
 number words to digits (docs/normalization-v5-migration.md). New runs default to
-NORMALIZATION_VERSION (still v4: v5 is opt-in until its rows are backfilled); old
+NORMALIZATION_VERSION (v5 since 2026-12-22 after independent review, docs/research/2026-12-22-v5-independent-review.md); old
 rows stay comparable only within their own version.
 """
 
@@ -24,7 +24,7 @@ import unicodedata
 import jiwer
 
 CER_PRIMARY_LANGS = {"ko", "ja", "zh"}
-NORMALIZATION_VERSION = "v4"
+NORMALIZATION_VERSION = "v5"
 KNOWN_NORMALIZATION_VERSIONS = ("v1", "v2", "v3", "v4", "v5")
 
 _PUNCT_RE = re.compile(r"[^\w\s']", re.UNICODE)

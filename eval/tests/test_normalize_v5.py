@@ -19,8 +19,9 @@ def n5(text: str, lang: str) -> str:
     return normalize(text, lang, version="v5")
 
 
-def test_v5_is_opt_in():
-    assert NORMALIZATION_VERSION == "v4"
+def test_v5_is_default():
+    # flipped 2026-12-22 after independent review (docs/research/2026-12-22-v5-independent-review.md)
+    assert NORMALIZATION_VERSION == "v5"
 
 
 def test_english_is_v4_unchanged():

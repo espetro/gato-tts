@@ -29,7 +29,7 @@ POP_REF = "The population grew from 2,403,118 to 2,511,006 in one decade."
 
 def test_registry_and_default():
     assert KNOWN_NORMALIZATION_VERSIONS == ("v1", "v2", "v3", "v4", "v5")
-    assert NORMALIZATION_VERSION == "v4"
+    assert NORMALIZATION_VERSION == "v5"  # v5 flipped to default 2026-12-22
     assert normalize("Hello, World", "ko", version="v4") == normalize("Hello, World", "ko", version="v1")
 
 

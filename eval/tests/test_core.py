@@ -145,7 +145,7 @@ def test_matrix_writes_linked_evidence_and_gate(tmp_path, monkeypatch):
     performance = summary["languages"]["en"]["performance"]
     assert performance["rtf"]["mean"] == pytest.approx(0.02)
     assert performance["artifact_bytes"]["mean"] == 123.0
-    assert summary["config"]["normalization_version"] == "v4"
+    assert summary["config"]["normalization_version"] == "v5"
     assert len(summary["config"]["suite_hashes"]["en"]) == 64
 
     passing = evaluate_gate(summary, max_mean_error=10.0, max_category_error=10.0)

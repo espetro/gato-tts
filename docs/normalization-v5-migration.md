@@ -72,3 +72,7 @@ Before the backfill I rehearsed it on a copy of the database. The gate with a te
 - The version tuple assertions in `test_normalize_v3.py` and `test_normalize_v4.py` now include v5.
 
 One check is still open. The design asks for someone other than the parser author to read the rows that change. I read the diffs myself and found no harmful folding, so an independent review should happen before the default flips.
+
+## Flip record (2026-12-22)
+
+Independent review: docs/research/2026-12-22-v5-independent-review.md — verdict flip-safe for es/fr/de, flip-with-caveats for ko (CER lengthens on garbled transcripts because wrong numeral tokens expand; correct exposure of real errors, not a fold artifact). Default and m0 pin flipped to v5 in the same commit; 1044 backfilled rows already in eval/db/results.jsonl. English rows byte-identical under both versions.
