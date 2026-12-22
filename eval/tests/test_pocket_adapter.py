@@ -114,10 +114,17 @@ def test_voice_state_recloned_per_call(fake_fork):
 
 def test_rejects_other_languages_and_mid_stream_voice(fake_fork):
     synth = load_synthesizer("pocket")
-    with pytest.raises(ValueError, match="english-only"):
+    with pytest.raises(ValueError, match="instantiate with the matching language variant"):
         synth.synth("bonjour", "fr")
     with pytest.raises(ValueError, match="one voice state"):
         synth.synth("hello", "en", voice="anna")
+
+
+def test_language_variant_declaration(fake_fork):
+    spanish = load_synthesizer("pocket:spanish")
+    assert spanish.languages == ["es"]
+    english = load_synthesizer("pocket")
+    assert english.languages == ["en"]
 
 
 def test_missing_fork_reports_actionable_error(monkeypatch, tmp_path):
