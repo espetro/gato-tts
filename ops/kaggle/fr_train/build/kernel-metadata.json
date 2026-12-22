@@ -9,7 +9,9 @@
   "machine_shape": "NvidiaTeslaT4",
   "enable_internet": true,
   "enable_tpu": false,
-  "dataset_sources": [],
+  "dataset_sources": [
+    "joqsocjoq/tiny-tts-mimi-encoder"
+  ],
   "kernel_sources": [],
   "model_sources": []
 }
