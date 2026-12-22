@@ -56,6 +56,9 @@ def parse_number(toks: list, words: list, i: int, lang: NumberLang):
     g = group(j)
     if g and g[1] and scale_at(g[0], lang.million):
         total, j, scaled = g[1] * 1_000_000, g[0] + 1, True
+        # `2 millions 403 118`: the engine has already joined the written remainder
+        if j < n and toks[j][0] == "n" and toks[j][1].isdigit() and 4 <= len(toks[j][1]) <= 6 and toks[j][1][0] != "0":
+            return j + 1, total + int(toks[j][1])
         g = group(j)
     if g and g[1] and scale_at(g[0], lang.thousand):
         total, j, scaled = total + g[1] * 1000, g[0] + 1, True

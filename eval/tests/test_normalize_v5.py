@@ -141,6 +141,9 @@ FR_PINS = [
     ("deux mille vingt et cinq", "2020 et 5"),
     # never re-joined by the space-thousands rule
     ("deux quatre cent trois", "2 403"),
+    # written remainder after a spoken or written scale word; without the word it stays an error
+    ("de 2 millions 403 118 à", "de 2403118 à"),
+    ("de 2 403118 à", "de 2 403118 à"),
     # 173238Z-piper numbers-002: piper really said 611,006
     ("six cent onze mille six", "611006"),
     ("2e, et ils", "2° et ils"),
