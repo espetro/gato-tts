@@ -322,7 +322,9 @@ def metadata_dict(lang: str, variant: str = "proof") -> dict:
         "machine_shape": "NvidiaTeslaT4",
         "enable_internet": True,
         "enable_tpu": False,
-        "dataset_sources": [],
+        # the mimi encoder transplant asset: 18.5MB binary cannot ride the
+        # text embed channel (void-training incident 2026-12-23)
+        "dataset_sources": ["joqsocjoq/tiny-tts-mimi-encoder"],
         "kernel_sources": (
             [spec.shard_kernel_id] if spec.shard_kernel_id else []
         ),

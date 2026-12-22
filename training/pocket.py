@@ -32,6 +32,7 @@ measurement shape (no EMA, no export).
 
 from __future__ import annotations
 
+import math
 import os
 import shutil
 import subprocess
@@ -70,6 +71,24 @@ RESEARCH_ONLY_NOTE = (
 MIMI_ENCODER_ASSET = Path(__file__).resolve().parent / "assets" / "mimi_encoder.safetensors"
 
 
+KAGGLE_ENCODER_DATASET = Path("/kaggle/input/tiny-tts-mimi-encoder/mimi_encoder.safetensors")
+
+
+def resolve_mimi_encoder_asset():
+    """The transplant asset path, or None when nowhere resolvable.
+
+    Repo checkouts carry the committed asset; Kaggle kernels cannot embed an
+    18.5MB binary through the text embed channel, so the kernel metadata
+    attaches the joqsocjoq/tiny-tts-mimi-encoder dataset instead and the
+    asset resolves under /kaggle/input/.
+    """
+    if MIMI_ENCODER_ASSET.exists():
+        return MIMI_ENCODER_ASSET
+    if KAGGLE_ENCODER_DATASET.exists():
+        return KAGGLE_ENCODER_DATASET
+    return None
+
+
 def mimi_encoder_is_zero(mimi) -> bool:
     """True when every frozen encoder tensor is all-zero (the
     without-voice-cloning signature)."""
@@ -92,15 +111,16 @@ def ensure_mimi_encoder(mimi) -> str:
     """
     if not mimi_encoder_is_zero(mimi):
         return "intact"
-    if not MIMI_ENCODER_ASSET.exists():
+    asset = resolve_mimi_encoder_asset()
+    if asset is None:
         raise ForkError(
             f"mimi encoder is all-zero (voice-cloning-stripped twin weights) "
-            f"and the transplant asset is missing at {MIMI_ENCODER_ASSET}; "
+            f"and the transplant asset is missing everywhere (repo path {MIMI_ENCODER_ASSET}, Kaggle dataset attachment); "
             "extract it per training/assets/mimi_encoder.provenance.json"
         )
     import safetensors.torch
 
-    blob = safetensors.torch.load_file(str(MIMI_ENCODER_ASSET))
+    blob = safetensors.torch.load_file(str(asset))
     incompatible = mimi.load_state_dict(blob, strict=False)
     if incompatible.unexpected_keys:
         raise ForkError(
@@ -111,7 +131,7 @@ def ensure_mimi_encoder(mimi) -> str:
         raise ForkError(
             "mimi encoder transplant did not take: encoder still all-zero"
         )
-    return f"transplanted {len(blob)} encoder tensors from {MIMI_ENCODER_ASSET.name}"
+    return f"transplanted {len(blob)} encoder tensors from {asset.name}"
 
 
 class ForkError(RuntimeError):
@@ -689,6 +709,92 @@ def precompute_latents(modules: SimpleNamespace, train_args: object,
     """Run upstream latent precompute (Mimi encoding) and return the latents manifest path."""
     modules.train_utils.ensure_train_latents(train_args, mimi, device, 0, 1)
     return train_args.data.train_jsonl
+
+
+class LatentValidityError(RuntimeError):
+    """The precomputed latent store is degenerate (the void-training class)."""
+
+
+# A healthy Mimi latent is a continuous codec output with real variance; the
+# void-training incident (docs/research/2026-12-23-void-training-incident.md)
+# produced EXACT zeros on every row. Thresholds sit orders of magnitude below
+# any plausible healthy scale yet far above the observed failure, so only a
+# dead/degenerate encoder or corrupt store can trip them.
+LATENT_SMOKE_MIN_MAX_ABS = 1e-4
+LATENT_SMOKE_MIN_STD = 1e-5
+LATENT_SMOKE_ROWS = 8
+LATENT_SMOKE_MIN_HEALTHY = 0.5
+
+
+def latent_validity_smoke(manifest_path: str | Path,
+                          sample_rows: int = LATENT_SMOKE_ROWS) -> dict:
+    """Assert the precomputed latents are nonzero and non-degenerate.
+
+    Runs after Mimi latent precompute and before the first optimizer step
+    (and again on every resume leg). Loads a small even spread of the
+    per-utterance safetensors the upstream precompute writes and requires a
+    majority of sampled rows to carry real variance. This is the data-validity
+    half of the void-training guard: ensure_mimi_encoder() covers the known
+    zeroed-twin encoder at construction time; this smoke covers ANY future
+    mechanism that yields degenerate latents (transcode corruption to
+    silence, a partial encoder transplant, a stale/corrupt latents store).
+
+    Raises LatentValidityError — pilot exits nonzero before GPU-hours burn.
+    Returns the per-row stats for the train log either way.
+    """
+    import json
+
+    from safetensors.torch import load_file
+
+    path = Path(manifest_path)
+    lines = path.read_text().splitlines()
+    if not lines:
+        raise LatentValidityError(
+            f"LATENT_VALIDITY_SMOKE_FAILED: latents manifest {path} is empty")
+    n = len(lines)
+    if n == 1:
+        idxs = [0]
+    else:
+        idxs = sorted({round(i * (n - 1) / (sample_rows - 1))
+                       for i in range(sample_rows)})
+    per_row = []
+    for i in idxs:
+        entry = {"row": i}
+        try:
+            row = json.loads(lines[i])
+            rel = row.get("latents_file")
+            if not rel:
+                raise ValueError("row has no latents_file")
+            tensor = load_file(str(path.parent / rel))
+            latents = next(iter(tensor.values())).float()
+            entry.update(
+                max_abs=round(latents.abs().max().item(), 6),
+                std=round(latents.std().item(), 6),
+                frames=int(latents.shape[0]) if latents.ndim else 0,
+            )
+            entry["healthy"] = bool(
+                entry["max_abs"] > LATENT_SMOKE_MIN_MAX_ABS
+                and entry["std"] > LATENT_SMOKE_MIN_STD)
+        except Exception as exc:  # unreadable/missing latent counts against
+            entry["error"] = f"{type(exc).__name__}: {exc}"
+            entry["healthy"] = False
+        per_row.append(entry)
+    healthy = sum(1 for e in per_row if e["healthy"])
+    required = max(1, math.ceil(len(per_row) * LATENT_SMOKE_MIN_HEALTHY))
+    stats = {
+        "rows": n,
+        "sampled": len(per_row),
+        "healthy": healthy,
+        "min_healthy_required": required,
+        "per_row": per_row,
+    }
+    if healthy < required:
+        raise LatentValidityError(
+            "LATENT_VALIDITY_SMOKE_FAILED: "
+            f"{healthy}/{len(per_row)} sampled latent rows healthy "
+            f"(need >= {required}); manifest={path} rows={n}; "
+            f"per_row={per_row}")
+    return stats
 
 
 def clone_fork(destination: Path, pin: str = FORK_PIN) -> Path:
