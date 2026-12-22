@@ -19,6 +19,9 @@ Policy, resolved 2026-12-22 by user directive: anything released must be Apache-
 
 ## Teacher and codec artifacts
 
+
+| Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice (+VoiceDesign) | Apache-2.0 (HF metadata + card, verified 2026-12-22) | candidate teacher + eval reference | 1.7B multilingual TTS covering ko/de/fr/es/en + 5 more; teacher for distillation and quality-ceiling reference; not a shipping artifact (size). Tokenizer is Qwen3-TTS-Tokenizer-12Hz (separate row). docs/research/2026-12-22-multilingual-incumbent-landscape.md |
+| myshell-ai/MeloTTS-Korean | MIT (HF metadata, verified 2026-12-22) | candidate ko tiny-class baseline | Korean TTS in the tiny class; eval baseline candidate for ko where no other incumbent exists. Training data provenance unverified — eval-only until reviewed. docs/research/2026-12-22-multilingual-incumbent-landscape.md |
 | Artifact | License chain | Status | Notes |
 |---|---|---|---|
 | gradium/phonon-31m-en weights | Apache-2.0 claimed, but built on Pocket TTS + Mimi whose public weights are CC-BY/gated | **research-only until audit resolves** | runtime and quality baseline now; teacher use blocked on audit. Also inference-shaped: missing Mimi encoder and speaker encoder |

@@ -34,3 +34,14 @@ piper es lane: WER 0.7032 (n=14); fr lane: 0.3189 — vs en 0.10 with the same A
 ## Addendum 2: kitten-tts-2 multilingual synthesis verified working
 
 Direct test (nano int8, language='es'): input "El total es mil doscientas cuarenta y siete unidades." produced 3.85s audio; whisper-small transcription "El total es 1247 unidades." — intelligible, correct Spanish. The adapter's generate() already accepts language; only the class declaration languages=["en"] gates the matrix. Non-en synthesis requires espeakng-loader + phonemizer python packages (installed in .venv today). STRUCTURAL LICENSING FACT: kittenml's non-English G2P routes through espeak-ng (GPL-3.0). This is not a kitten quirk — piper does the same, which means the entire tiny-TTS incumbent ecosystem is espeak-dependent for multilingual phonemization. The G2P licensing decision (in-flight worker) is therefore THE central licensing question for multilingual shipping: accept GPL contamination with isolation, or invest in in-house permissive G2P — and the latter is per-language work.
+
+## Addendum 3: Qwen3-TTS — the permissive multilingual teacher exists (and covers Korean)
+
+Verified from HF API and model card 2026-12-22: **Qwen3-TTS-12Hz-1.7B is Apache-2.0** and covers 10 languages including ALL our targets: Korean, German, French, Spanish, English (plus Chinese, Japanese, Russian, Portuguese, Italian). 1.37M downloads. Streaming-capable, instruction-controlled. Consequences:
+
+1. **Korean is no longer zero-incumbent in the permissive world** — only in the *tiny* class. Qwen3-TTS is the ko reference and teacher candidate.
+2. The licensing coherent path exists: Qwen3-TTS teacher (Apache-2.0) + Qwen3-TTS-Tokenizer-12Hz codec (Apache-2.0, already in the codec audit as closest permissive match) — a fully permissive distillation chain with no CC-BY entanglement, though at real re-architecture cost vs the pocket-tts/Mimi path (discrete 16-RVQ vs continuous 32-d).
+3. Size note: 1.7B is far outside the tiny class — it cannot be our artifact, but teacher scale is irrelevant for distillation and useful as a quality-ceiling reference in eval.
+4. Also found: MeloTTS-Korean (myshell-ai), MIT license, 97k downloads — a tiny-class Korean baseline candidate. Community qwen3-tts Korean finetunes exist (amps93) but with unverified data provenance — rejected for chain use, noted for completeness.
+
+Immediate impact on backlog: the per-language shard plan gains a teacher option per language; the ko story changes from "no reference" to "teacher exists, tiny-class baseline absent". Execution decision (downloads are multi-GB — rule 6) deferred to the training-infrastructure phase; eval-side measurement of Qwen3-TTS quality per language belongs on Kaggle GPU, not this Mac.
