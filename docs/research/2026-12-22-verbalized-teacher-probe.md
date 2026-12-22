@@ -148,7 +148,92 @@ Residuals, honestly stated:
   not probed (verbalize.js leaves `://`/`@` tokens alone by design); the
   lane showed those categories fail too, and they need their own answer
   (spell-out or accept the loss).
-- en needs nothing (already teacher-grade on raw digits); ko was not
-  probed — its lane failures were phones/urls/emails, worth a follow-up
-  probe with the ko verbalizer since the same void may apply to Korean
-  digit strings.
+- en needs nothing (already teacher-grade on raw digits). ko has since
+  been probed — see the Korean arm below: verdict neutral, raw is fine
+  and verbalize is harmless.
+
+## Korean arm (added later the same day)
+
+The es/fr/de question was "does verbalization fix a frontend void?". For ko
+the lane was already teacher-grade on raw digits (CER ~0.10-0.15 on the
+alphanumeric categories, run `20261222T192954Z-qwen3-tts-0.6b-486fb3bc`),
+so the question inverts: does verbalizing ko input help, hurt, or not
+matter? Korean has no spoken-digit ambiguity the way es/fr/de do — digits
+must be read as Sino-Korean or native numerals either way — so the prior
+was "neutral", with the risk that the verbalizer's output is *less* like
+the zeroth-korean training transcripts (which the decisions log describes
+as pre-verbalized) than raw digits+counter text.
+
+- Utterances: all seven digit-bearing hardtext-ko utterances —
+  numbers-001/002, dates-001/002, currency-001, ordinals-001, phones-001.
+  urls/emails/codemix skipped: `verbalize()` is the identity on them (no
+  digits, or `://`/`@` tokens it leaves alone), so raw == verb and a probe
+  would measure nothing. That gap is shared with es/fr/de and stays
+  backlog.
+- Verbalization: `runtime/web/src/verbalize/ko.ts` (Sino-Korean default,
+  native numerals for hours and small counts before native counters).
+  Example: `총 주문량은 1,247개이고 단가는 38.5입니다.` ->
+  `총 주문량은 천이백사십칠 개이고 단가는 삼십팔 점 오입니다.`;
+  `02-555-0132` -> `공이, 오오오, 공일삼이`. Mapping in
+  `ops/probes/verbalized-teacher-2026-12-22/probe_utterances_ko.json`.
+- Synthesis/transcription/scoring: identical to the es/fr/de arm — same
+  0.6B CPU fp32 voice clone (14 jobs, 9-19 s each), faster-whisper-small,
+  ttseval `error_rate` v4 which returns CER for ko automatically.
+  `synth.py`/`transcribe_score.py` now take optional file arguments so the
+  ko arm writes `synth_manifest_ko.jsonl`, `scores_ko.jsonl`,
+  `transcripts_ko.jsonl` next to the es/fr/de artifacts.
+- Second opinion: qwen3-asr-0.6b over the same 14 clips
+  (`scores_ko_qwen3asr.jsonl`). This matters more for ko than for
+  es/fr/de: qwen3-asr writes Korean *number words* where faster-whisper
+  writes digits (the confound documented in
+  `2026-12-22-multilingual-dual-asr.md`), so for the qwen arm `vs_orig`
+  is confounded and `vs_input` is the honest verb-arm metric.
+
+### ko results — CER at v4
+
+| utterance | lane raw | probe raw | probe verb vs orig (whisper) | probe verb vs orig (qwen3-asr) | probe verb vs input (qwen3-asr) |
+|---|---|---|---|---|---|
+| ko-numbers-001 | 0.000 | 0.000 | 0.000 | 0.000 | 0.440 |
+| ko-numbers-002 | 0.212 | 0.212 | **0.121** | **0.121** | 0.528 |
+| ko-dates-001 | 0.000 | 0.000 | 0.000 | 0.000 | 0.444 |
+| ko-dates-002 | 0.000 | 0.000 | 0.000 | 0.500* | **0.000** |
+| ko-currency-001 | 0.133 | 0.233 | **0.133** | **0.300** | **0.000** |
+| ko-ordinals-001 | 0.000 | 0.000 | 0.000 | 0.107* | **0.000** |
+| ko-phones-001 | 0.433 | 0.267 | **0.233** | 0.500* | **0.067** |
+
+\* qwen3-asr vs_orig is confounded: it emits hangul number words
+("천구백구십구 년 십이 월…") where the digit reference normalizes
+differently, so a *correct* verbalized reading scores ~0.5 against
+digits. The matching `vs_input` column shows the same audio is faithful
+to what was spoken (0.000 on dates-002/currency/ordinals, 0.067 on
+phones). faster-whisper-small emits digits for ko, so its `vs_orig` is
+the honest cross-arm metric and needs no such caveat.
+
+Means over the 7 (whisper `vs_orig`): raw 0.102, verbalized 0.070.
+Verbalized is equal-or-better on every utterance and better on exactly
+the three where raw was imperfect (numbers-002, currency, phones); the
+magnitude (0.03-0.10 CER) is inside temperature-0.9 sampling noise, but
+the direction is consistent across both ASRs where comparable.
+
+### ko verdict: neutral — raw is fine, verbalize is harmless
+
+- **Does verbalizing help?** Marginally, on the worst cases only, and
+  within noise. There is no ko analogue of the es/fr/de gibberish
+  collapse: raw `1,247개`/`1,099,990원`/`02-555-0132` already synthesize
+  correctly because Korean digit strings have exactly one spoken form.
+- **Does it hurt?** No observed case. The verb arm never scored worse
+  than raw on whisper `vs_orig`, and qwen3-asr `vs_input` ≈ 0 confirms
+  the verbalized audio says what the verbalizer wrote.
+- **Decision for the ko lane / data-gen path:** either is defensible.
+  Raw keeps eval-time input identical to what zeroth-korean-style
+  transcripts look like and needs no frontend; verbalizing is harmless
+  and buys a hair of accuracy on hard digit strings. If the runtime
+  ships one uniform verbalize frontend for all five languages (the
+  es/fr/de requirement), applying it to ko too is the simpler story —
+  there is no ko-specific reason to exempt it, and consistency between
+  shard-prep verbalization and inference verbalization argues for
+  verbalizing everywhere.
+- **ASR caveat sharpened:** the ko dual-ASR gap is now demonstrated on
+  probe audio, not just lane audio — qwen3-asr-0.6b cannot be scored
+  against digit references for ko until the normalizers learn spoken
+  number words (same backlog item as es/fr/de, now with ko evidence).

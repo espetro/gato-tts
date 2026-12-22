@@ -1,0 +1,14 @@
+{"utterance_id": "ko-numbers-001", "variant": "raw", "lang": "ko", "category": "numbers", "wer_vs_original_ref": 0.0, "wer_vs_spoken_input": 0.0, "hypothesis": "총 주문량은 1247개이고 단가는 38.5입니다."}
+{"utterance_id": "ko-numbers-001", "variant": "verb", "lang": "ko", "category": "numbers", "wer_vs_original_ref": 0.0, "wer_vs_spoken_input": 0.44, "hypothesis": "총 주문량은 1247개이고 단가는 38.5입니다."}
+{"utterance_id": "ko-numbers-002", "variant": "raw", "lang": "ko", "category": "numbers", "wer_vs_original_ref": 0.2121, "wer_vs_spoken_input": 0.2121, "hypothesis": "인구는 10년 동안 2,413명에서 2,5116명으로 늘었습니다."}
+{"utterance_id": "ko-numbers-002", "variant": "verb", "lang": "ko", "category": "numbers", "wer_vs_original_ref": 0.1212, "wer_vs_spoken_input": 0.5278, "hypothesis": "인구는 10년 동안 240만 3,118명에서 250일 만 1,006명으로 늘었습니다."}
+{"utterance_id": "ko-dates-001", "variant": "raw", "lang": "ko", "category": "dates", "wer_vs_original_ref": 0.0, "wer_vs_spoken_input": 0.0, "hypothesis": "회의는 2027년 3월 3일 오전 9시 45분에 있습니다."}
+{"utterance_id": "ko-dates-001", "variant": "verb", "lang": "ko", "category": "dates", "wer_vs_original_ref": 0.0, "wer_vs_spoken_input": 0.4444, "hypothesis": "회의는 2027년 3월 3일 오전 9시 45분에 있습니다."}
+{"utterance_id": "ko-dates-002", "variant": "raw", "lang": "ko", "category": "dates", "wer_vs_original_ref": 0.0, "wer_vs_spoken_input": 0.0, "hypothesis": "그녀는 1999년 12월 25일에 태어나 2020년 1월 1일에 이사 왔습니다."}
+{"utterance_id": "ko-dates-002", "variant": "verb", "lang": "ko", "category": "dates", "wer_vs_original_ref": 0.0, "wer_vs_spoken_input": 0.4595, "hypothesis": "그녀는 1999년 12월 25일에 태어나 2020년 1월 1일에 이사 왔습니다."}
+{"utterance_id": "ko-currency-001", "variant": "raw", "lang": "ko", "category": "currency", "wer_vs_original_ref": 0.2333, "wer_vs_spoken_input": 0.2333, "hypothesis": "청구금액은 1099에 5이며 달러나 앤화로도 집을 할 수 있습니다."}
+{"utterance_id": "ko-currency-001", "variant": "verb", "lang": "ko", "category": "currency", "wer_vs_original_ref": 0.1333, "wer_vs_spoken_input": 0.375, "hypothesis": "천구 금액은 199,990원이며 달러나 에나로도 지불할 수 있습니다."}
+{"utterance_id": "ko-ordinals-001", "variant": "raw", "lang": "ko", "category": "ordinals", "wer_vs_original_ref": 0.0, "wer_vs_spoken_input": 0.0, "hypothesis": "그는 1등으로 들어왔고, 그녀는 2등, 두 사람은 공동 3등이었습니다."}
+{"utterance_id": "ko-ordinals-001", "variant": "verb", "lang": "ko", "category": "ordinals", "wer_vs_original_ref": 0.0, "wer_vs_spoken_input": 0.1071, "hypothesis": "그는 1등으로 들어왔고 그녀는 2등 두 사람은 공동 3등이었습니다."}
+{"utterance_id": "ko-phones-001", "variant": "raw", "lang": "ko", "category": "phones", "wer_vs_original_ref": 0.2667, "wer_vs_spoken_input": 0.2667, "hypothesis": "근무 시간에 0이 뒤 55, 5천 월토 또는 내선 4, 5, 7번으로 전화하세요."}
+{"utterance_id": "ko-phones-001", "variant": "verb", "lang": "ko", "category": "phones", "wer_vs_original_ref": 0.2333, "wer_vs_spoken_input": 0.4333, "hypothesis": "끈무시간의 공이 0155, 013이 또는 내선 4407번으로 전화하세요."}

@@ -39,16 +39,24 @@ def read_wav(path: Path):
 
 
 def main():
-    rows = json.loads((HERE / "probe_utterances.json").read_text())
+    # Positional args: <utterances.json> <manifest.jsonl> <scores.jsonl>
+    # <transcripts.jsonl> [asr-backend]. Defaults reproduce the es/fr/de run.
+    utterances_path = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE / "probe_utterances.json"
+    manifest_path = Path(sys.argv[2]) if len(sys.argv) > 2 else OUT / "synth_manifest.jsonl"
+    scores_path = Path(sys.argv[3]) if len(sys.argv) > 3 else OUT / "scores.jsonl"
+    transcripts_path = Path(sys.argv[4]) if len(sys.argv) > 4 else OUT / "transcripts.jsonl"
+    backend_name = sys.argv[5] if len(sys.argv) > 5 else "faster-whisper:small"
+
+    rows = json.loads(utterances_path.read_text())
     ref_by_id = {r["id"]: r for r in rows}
     manifest = [
         json.loads(l)
-        for l in (OUT / "synth_manifest.jsonl").read_text().splitlines()
+        for l in manifest_path.read_text().splitlines()
         if l.strip()
     ]
     manifest = [m for m in manifest if m.get("status") == "ok"]
 
-    backend = load_backend("faster-whisper:small")
+    backend = load_backend(backend_name)
     transcripts = []
     scores = []
     for m in manifest:
@@ -83,10 +91,10 @@ def main():
             flush=True,
         )
 
-    (OUT / "transcripts.jsonl").write_text(
+    transcripts_path.write_text(
         "".join(json.dumps(t, ensure_ascii=False) + "\n" for t in transcripts)
     )
-    (OUT / "scores.jsonl").write_text(
+    scores_path.write_text(
         "".join(json.dumps(s, ensure_ascii=False) + "\n" for s in scores)
     )
     print(f"wrote {len(scores)} rows", flush=True)

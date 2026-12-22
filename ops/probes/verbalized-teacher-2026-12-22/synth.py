@@ -27,7 +27,7 @@ REF_WAV = REPO / "ops/kaggle/qwen3-ref/dataset/ref.wav"
 REF_TEXT = (REPO / "ops/kaggle/qwen3-ref/dataset/ref.txt").read_text().strip()
 MODEL_ID = "Qwen/Qwen3-TTS-12Hz-0.6B-Base"
 
-LANGUAGE_NAMES = {"es": "Spanish", "fr": "French", "de": "German"}
+LANGUAGE_NAMES = {"es": "Spanish", "fr": "French", "de": "German", "ko": "Korean"}
 JOB_TIMEOUT_S = 600  # Kaggle lane: ~65s/utt worst case; 10x headroom
 
 
@@ -37,8 +37,13 @@ def wav_seconds(path):
 
 
 def main():
+    # Optional args: <utterances.json> <manifest.jsonl> — defaults reproduce
+    # the es/fr/de run; the ko arm passes probe_utterances_ko.json and
+    # synth_manifest_ko.jsonl so neither clobbers the other.
+    utterances_path = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE / "probe_utterances.json"
+    manifest_path = Path(sys.argv[2]) if len(sys.argv) > 2 else OUT / "synth_manifest.jsonl"
     AUDIO.mkdir(parents=True, exist_ok=True)
-    rows = json.loads((HERE / "probe_utterances.json").read_text())
+    rows = json.loads(utterances_path.read_text())
     jobs = []
     for r in rows:
         jobs.append((r["id"], "raw", r["reference"]))
@@ -103,7 +108,7 @@ def main():
             print(f"[{i + 1}/{len(jobs)}] {utt_id}.{variant} ERROR {e!r}", flush=True)
         finally:
             signal.setitimer(signal.ITIMER_REAL, 0)
-        (OUT / "synth_manifest.jsonl").write_text(
+        manifest_path.write_text(
             "".join(json.dumps(m) + "\n" for m in manifest)
         )
     print(f"done: {len(manifest)} jobs", flush=True)
