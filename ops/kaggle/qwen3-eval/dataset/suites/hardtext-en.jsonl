@@ -1,0 +1,20 @@
+{"id": "en-numbers-001", "lang": "en", "category": "numbers", "text": "The order total is 1,247 items at 38.5 units each."}
+{"id": "en-numbers-002", "lang": "en", "category": "numbers", "text": "Pi is approximately 3.14159, not 3.15149."}
+{"id": "en-numbers-003", "lang": "en", "category": "numbers", "text": "The population grew from 2,403,118 to 2,511,006 in one decade."}
+{"id": "en-dates-001", "lang": "en", "category": "dates", "text": "The meeting is on March 3rd, 2027 at 9:45 AM."}
+{"id": "en-dates-002", "lang": "en", "category": "dates", "text": "She was born on 12/25/1999 and moved here on January 1st, 2020."}
+{"id": "en-currency-001", "lang": "en", "category": "currency", "text": "The invoice is $1,099.99, payable in euros at 1,023.40 or in yen."}
+{"id": "en-ordinals-001", "lang": "en", "category": "ordinals", "text": "He finished 1st, she came 2nd, and they tied for 3rd and 4th place."}
+{"id": "en-urls-001", "lang": "en", "category": "urls", "text": "Download it from https://example.com/files/report-2026.pdf before Friday."}
+{"id": "en-emails-001", "lang": "en", "category": "emails", "text": "Write to dr.martinez-lopez@research-institute.org for the dataset."}
+{"id": "en-phones-001", "lang": "en", "category": "phones", "text": "Call +1 (415) 555-0132 or extension 4407 during office hours."}
+{"id": "en-abbrev-001", "lang": "en", "category": "abbreviations", "text": "Dr. Smith met Prof. Lee on St. Louis Ave. at approximately 5 p.m."}
+{"id": "en-abbrev-002", "lang": "en", "category": "abbreviations", "text": "The FBI, CIA and NASA each issued statements, but the NSA did not."}
+{"id": "en-homographs-001", "lang": "en", "category": "homographs", "text": "She read the book he had read aloud. I live where they used to live."}
+{"id": "en-homographs-002", "lang": "en", "category": "homographs", "text": "The wind will wind the clock. Tears fell as she mended the tears in the fabric."}
+{"id": "en-names-001", "lang": "en", "category": "names", "text": "Saoirse Ronan and Chiwetel Ejiofor visited Nguyen's bakery in Albuquerque."}
+{"id": "en-names-002", "lang": "en", "category": "names", "text": "President Zelensky met Prime Minister Katarzyna in Reykjavik yesterday."}
+{"id": "en-longform-001", "lang": "en", "category": "longform", "text": "The committee convened at dawn. By nine o'clock, seventeen witnesses had testified, and the evidence presented spanned nearly four decades of public records. The chairperson, visibly tired, called for a recess. Outside, reporters waited in the rain, microphones ready, cameras pointed at the courthouse steps. Nobody expected a verdict before the end of the week. The defense attorney, however, seemed unusually confident, and that confidence unsettled even the most seasoned observers in the gallery."}
+{"id": "en-longform-002", "lang": "en", "category": "longform", "text": "First, measure two cups of flour and sift it into a large bowl. Second, add a teaspoon of baking soda, half a teaspoon of salt, and a pinch of nutmeg. Third, cream the butter and sugar in a separate bowl until the mixture turns pale and fluffy, which usually takes about four minutes. Fourth, beat in the eggs one at a time. Fifth, fold the dry ingredients into the wet mixture, alternating with splashes of buttermilk. Finally, bake at three hundred fifty degrees for twenty-five minutes, and let the cake cool completely before frosting it."}
+{"id": "en-punctuation-001", "lang": "en", "category": "punctuation", "text": "Wait... you're serious? No, no, no! That's exactly what he said: \"perhaps.\" Well, perhaps is not a yes."}
+{"id": "en-codemix-001", "lang": "en", "category": "codemix", "text": "The restaurant is called Maison de la Rue, and their rendang curry is excellent."}
