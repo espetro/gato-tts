@@ -2,7 +2,7 @@
 
 Every corpus, teacher artifact, voice recording and pretrained component that enters training or shipping is registered here before use. A source without a row does not exist for this project. Status values: `candidate` (unreviewed), `accepted` (license and quality reviewed), `rejected` (with reason), `research-only` (usable in experiments, never in shipped artifacts or their training chain).
 
-Policy assumption under review: code and shipped weights Apache-2.0 or MIT; training data may include CC-BY 4.0 material with attribution. If CC-BY training data is ruled out, several rows below change status.
+Policy, resolved 2026-12-22 by user directive: anything released must be Apache-2.0 or MIT unless a dependency forces more restrictive or mixed licensing; in that case alternatives that avoid the restrictive license must be explored first. Consequences: (1) shipped code and weights target Apache-2.0/MIT. (2) CC-BY 4.0 training data is the tolerated mixed case — usable with attribution machinery — but CC0/public-domain/Apache-licensed alternatives are preferred wherever volume allows, and every CC-BY row carries an explicit why-no-permissive-alternative note before entering a training chain. (3) Whether model weights trained on CC-BY audio inherit attribution obligations is legally unsettled; the conservative project position is to treat them as if they do, which is why preference order matters at data selection time, not at release time. (4) GPL/NC/SA anything never enters a shipping or training chain; eval-only references stay isolated as separate binaries or remote diagnostics.
 
 ## Audio corpora
 
