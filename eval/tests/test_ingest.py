@@ -58,7 +58,7 @@ def test_ingest_scores_transcripts_into_db(tmp_path):
     )
     db = tmp_path / "results.jsonl"
 
-    summary = ingest_transcripts(run_dir, transcripts, backend="qwen3-asr-0.6b", db=db)
+    summary = ingest_transcripts(run_dir, transcripts, backend="qwen3-asr-0.6b", normalization_version="v2", db=db)
 
     assert summary["utterance_rows"] == 2
     assert summary["matched"] == 2
@@ -93,7 +93,7 @@ def test_ingest_reports_missing_and_extra(tmp_path):
     )
     db = tmp_path / "results.jsonl"
 
-    summary = ingest_transcripts(run_dir, transcripts, backend="qwen3-asr-0.6b", db=db)
+    summary = ingest_transcripts(run_dir, transcripts, backend="qwen3-asr-0.6b", normalization_version="v2", db=db)
 
     assert summary["utterance_rows"] == 1
     assert summary["missing_in_transcripts"] == [utts[1].id]
