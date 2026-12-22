@@ -38,6 +38,16 @@ def load_synthesizer(spec: str) -> Synthesizer:
     here as they land; unknown kinds fail loudly rather than silently
     skipping a baseline."""
     kind, _, arg = spec.partition(":")
+    if kind == "verb":
+        # 'verb:<inner-spec>': verbalize synth input through the committed
+        # runtime verbalizer before the inner model sees it (design:
+        # docs/research/2026-12-23-verbalizer-integration-design.md). The
+        # inner spec keeps its own colons ('verb:pocket:spanish').
+        from ttseval.synth.verb_adapter import VerbalizedSynth
+
+        if not arg:
+            raise ValueError("verb: spec requires an inner synthesizer spec, e.g. verb:pocket:spanish")
+        return VerbalizedSynth(load_synthesizer(arg))
     if kind == "piper":
         from ttseval.synth.piper_adapter import PiperSynth
 

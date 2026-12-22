@@ -1,0 +1,197 @@
+{
+  "generated_by": "eval/ttseval/synth/verbalize_bridge.py against runtime/web/src/verbalize",
+  "cases": [
+    {
+      "lang": "es",
+      "id": "es-numbers-001",
+      "text": "El total es 1.247 unidades a 38,5 euros cada una.",
+      "verbalized": "El total es mil doscientas cuarenta y siete unidades a treinta y ocho coma cinco euros cada una."
+    },
+    {
+      "lang": "es",
+      "id": "es-numbers-002",
+      "text": "La población creció de 2.403.118 a 2.511.006 en una década.",
+      "verbalized": "La población creció de dos millones cuatrocientos tres mil ciento dieciocho a dos millones quinientos once mil seis en una década."
+    },
+    {
+      "lang": "es",
+      "id": "es-phones-001",
+      "text": "Llama al +34 915 55 01 32 o a la extensión 4407 en horario de oficina.",
+      "verbalized": "Llama al más tres cuatro, nueve uno cinco, cinco cinco, cero uno, tres dos o a la extensión cuatro cuatro cero siete en horario de oficina."
+    },
+    {
+      "lang": "es",
+      "id": "es-dates-001",
+      "text": "La reunión es el 3 de marzo de 2027 a las 9:45 de la mañana.",
+      "verbalized": "La reunión es el tres de marzo de dos mil veintisiete a las nueve y cuarenta y cinco de la mañana."
+    },
+    {
+      "lang": "es",
+      "id": "es-currency-001",
+      "text": "La factura es de 1.099,99 euros, pagadera en dólares o en yenes.",
+      "verbalized": "La factura es de mil noventa y nueve euros con noventa y nueve céntimos, pagadera en dólares o en yenes."
+    },
+    {
+      "lang": "es",
+      "id": "es-longform-001",
+      "text": "El comité se reunió al amanecer. A las nueve, diecisiete testigos habían declarado, y las pruebas presentadas abarcaban casi cuatro décadas de registros públicos. La presidenta, visiblemente cansada, pidió un receso. Afuera, los reporteros esperaban bajo la lluvia, con los micrófonos listos y las cámaras apuntando a las escalinatas del juzgado. Nadie esperaba un veredicto antes del fin de semana. El abogado defensor, sin embargo, parecía inusualmente confiado, y esa confianza inquietó incluso a los observadores más experimentados de la sala.",
+      "verbalized": "El comité se reunió al amanecer. A las nueve, diecisiete testigos habían declarado, y las pruebas presentadas abarcaban casi cuatro décadas de registros públicos. La presidenta, visiblemente cansada, pidió un receso. Afuera, los reporteros esperaban bajo la lluvia, con los micrófonos listos y las cámaras apuntando a las escalinatas del juzgado. Nadie esperaba un veredicto antes del fin de semana. El abogado defensor, sin embargo, parecía inusualmente confiado, y esa confianza inquietó incluso a los observadores más experimentados de la sala."
+    },
+    {
+      "lang": "fr",
+      "id": "fr-numbers-001",
+      "text": "Le total est de 1 247 articles à 38,5 euros pièce.",
+      "verbalized": "Le total est de mille deux cent quarante-sept articles à trente-huit virgule cinq euros pièce."
+    },
+    {
+      "lang": "fr",
+      "id": "fr-numbers-002",
+      "text": "La population est passée de 2 403 118 à 2 511 006 habitants en une décennie.",
+      "verbalized": "La population est passée de deux millions quatre cent trois mille cent dix-huit à deux millions cinq cent onze mille six habitants en une décennie."
+    },
+    {
+      "lang": "fr",
+      "id": "fr-phones-001",
+      "text": "Appelez le +33 1 55 55 01 32 ou le poste 4407 pendant les heures de bureau.",
+      "verbalized": "Appelez le plus trois trois, un, cinq cinq, cinq cinq, zéro un, trois deux ou le poste quatre quatre zéro sept pendant les heures de bureau."
+    },
+    {
+      "lang": "fr",
+      "id": "fr-dates-001",
+      "text": "La réunion aura lieu le 3 mars 2027 à 9 h 45.",
+      "verbalized": "La réunion aura lieu le trois mars deux mille vingt-sept à neuf heures quarante-cinq."
+    },
+    {
+      "lang": "fr",
+      "id": "fr-currency-001",
+      "text": "La facture s'élève à 1 099,99 euros, payable en dollars ou en yens.",
+      "verbalized": "La facture s'élève à mille quatre-vingt-dix-neuf euros quatre-vingt-dix-neuf, payable en dollars ou en yens."
+    },
+    {
+      "lang": "fr",
+      "id": "fr-longform-001",
+      "text": "Le comité s'est réuni à l'aube. À neuf heures, dix-sept témoins avaient déposé, et les preuves présentées couvraient près de quatre décennies d'archives publiques. La présidente, visiblement fatiguée, a demandé une suspension de séance. Dehors, les journalistes attendaient sous la pluie, microphones prêts, caméras braquées sur les marches du palais de justice. Personne ne s'attendait à un verdict avant la fin de la semaine. L'avocat de la défense, pourtant, semblait étonnamment confiant, et cette confiance a troublé même les observateurs les plus expérimentés de la salle.",
+      "verbalized": "Le comité s'est réuni à l'aube. À neuf heures, dix-sept témoins avaient déposé, et les preuves présentées couvraient près de quatre décennies d'archives publiques. La présidente, visiblement fatiguée, a demandé une suspension de séance. Dehors, les journalistes attendaient sous la pluie, microphones prêts, caméras braquées sur les marches du palais de justice. Personne ne s'attendait à un verdict avant la fin de la semaine. L'avocat de la défense, pourtant, semblait étonnamment confiant, et cette confiance a troublé même les observateurs les plus expérimentés de la salle."
+    },
+    {
+      "lang": "de",
+      "id": "de-numbers-001",
+      "text": "Die Bestellung umfasst 1.247 Artikel zu je 38,5 Euro.",
+      "verbalized": "Die Bestellung umfasst tausendzweihundertsiebenundvierzig Artikel zu je achtunddreißig Komma fünf Euro."
+    },
+    {
+      "lang": "de",
+      "id": "de-numbers-002",
+      "text": "Die Bevölkerung wuchs in einem Jahrzehnt von 2.403.118 auf 2.511.006.",
+      "verbalized": "Die Bevölkerung wuchs in einem Jahrzehnt von zwei Millionen vierhundertdreitausendeinhundertachtzehn auf zwei Millionen fünfhundertelftausendsechs."
+    },
+    {
+      "lang": "de",
+      "id": "de-phones-001",
+      "text": "Rufen Sie +49 30 555 0132 oder Durchwahl 4407 während der Bürozeiten an.",
+      "verbalized": "Rufen Sie plus vier neun, drei null, fünf fünf fünf, null eins drei zwei oder Durchwahl vier vier null sieben während der Bürozeiten an."
+    },
+    {
+      "lang": "de",
+      "id": "de-dates-001",
+      "text": "Die Besprechung ist am 3. März 2027 um 9:45 Uhr.",
+      "verbalized": "Die Besprechung ist am dritten März zweitausendsiebenundzwanzig um neun Uhr fünfundvierzig."
+    },
+    {
+      "lang": "de",
+      "id": "de-currency-001",
+      "text": "Die Rechnung beträgt 1.099,99 Euro, zahlbar in Dollar oder Yen.",
+      "verbalized": "Die Rechnung beträgt tausendneunundneunzig Euro neunundneunzig, zahlbar in Dollar oder Yen."
+    },
+    {
+      "lang": "de",
+      "id": "de-longform-001",
+      "text": "Der Ausschuss trat bei Tagesanbruch zusammen. Um neun Uhr hatten siebzehn Zeugen ausgesagt, und die vorgelegten Beweise umfassten fast vier Jahrzehnte öffentlicher Aufzeichnungen. Die Vorsitzende, sichtlich müde, beantragte eine Pause. Draußen warteten Reporter im Regen, die Mikrofone bereit, die Kameras auf die Gerichtstreppen gerichtet. Niemand erwartete ein Urteil vor Ende der Woche. Der Verteidiger jedoch wirkte ungewöhnlich zuversichtlich, und diese Zuversicht beunruhigte selbst die erfahrensten Beobachter im Saal.",
+      "verbalized": "Der Ausschuss trat bei Tagesanbruch zusammen. Um neun Uhr hatten siebzehn Zeugen ausgesagt, und die vorgelegten Beweise umfassten fast vier Jahrzehnte öffentlicher Aufzeichnungen. Die Vorsitzende, sichtlich müde, beantragte eine Pause. Draußen warteten Reporter im Regen, die Mikrofone bereit, die Kameras auf die Gerichtstreppen gerichtet. Niemand erwartete ein Urteil vor Ende der Woche. Der Verteidiger jedoch wirkte ungewöhnlich zuversichtlich, und diese Zuversicht beunruhigte selbst die erfahrensten Beobachter im Saal."
+    },
+    {
+      "lang": "ko",
+      "id": "ko-numbers-001",
+      "text": "총 주문량은 1,247개이고 단가는 38.5입니다.",
+      "verbalized": "총 주문량은 천이백사십칠 개이고 단가는 삼십팔 점 오입니다."
+    },
+    {
+      "lang": "ko",
+      "id": "ko-numbers-002",
+      "text": "인구는 10년 동안 2,403,118명에서 2,511,006명으로 늘었습니다.",
+      "verbalized": "인구는 십 년 동안 이백사십만 삼천백십팔 명에서 이백오십일만 천육 명으로 늘었습니다."
+    },
+    {
+      "lang": "ko",
+      "id": "ko-phones-001",
+      "text": "근무 시간에 02-555-0132 또는 내선 4407번으로 전화하세요.",
+      "verbalized": "근무 시간에 공이, 오오오, 공일삼이 또는 내선 사사공칠 번으로 전화하세요."
+    },
+    {
+      "lang": "ko",
+      "id": "ko-dates-001",
+      "text": "회의는 2027년 3월 3일 오전 9시 45분에 있습니다.",
+      "verbalized": "회의는 이천이십칠 년 삼월 삼 일 오전 아홉 시 사십오 분에 있습니다."
+    },
+    {
+      "lang": "ko",
+      "id": "ko-dates-002",
+      "text": "그녀는 1999년 12월 25일에 태어나 2020년 1월 1일에 이사 왔습니다.",
+      "verbalized": "그녀는 천구백구십구 년 십이월 이십오 일에 태어나 이천이십 년 일월 일 일에 이사 왔습니다."
+    },
+    {
+      "lang": "ko",
+      "id": "ko-currency-001",
+      "text": "청구 금액은 1,099,990원이며 달러나 엔화로도 지불할 수 있습니다.",
+      "verbalized": "청구 금액은 백구만 구천구백구십 원이며 달러나 엔화로도 지불할 수 있습니다."
+    },
+    {
+      "lang": "ko",
+      "id": "ko-longform-001",
+      "text": "위원회는 새벽에 소집되었습니다. 아홉 시가 되자 열일곱 명의 증인이 증언을 마쳤고, 제시된 증거는 거의 사십 년에 걸친 공공 기록을 아울렀습니다. 위원장은 눈에 띄게 지친 모습으로 휴정을 선언했습니다. 밖에서는 기자들이 비를 맞으며 마이크를 준비한 채 법원 계단을 향해 카메라를 겨누고 있었습니다. 그 주말이 지나기 전에 평결이 나올 것이라고 예상한 사람은 아무도 없었습니다. 그러나 변호인은 이례적으로 자신만만해 보였고, 그 자신감은 방청석의 가장 노련한 참관인들조차 불안하게 만들었습니다.",
+      "verbalized": "위원회는 새벽에 소집되었습니다. 아홉 시가 되자 열일곱 명의 증인이 증언을 마쳤고, 제시된 증거는 거의 사십 년에 걸친 공공 기록을 아울렀습니다. 위원장은 눈에 띄게 지친 모습으로 휴정을 선언했습니다. 밖에서는 기자들이 비를 맞으며 마이크를 준비한 채 법원 계단을 향해 카메라를 겨누고 있었습니다. 그 주말이 지나기 전에 평결이 나올 것이라고 예상한 사람은 아무도 없었습니다. 그러나 변호인은 이례적으로 자신만만해 보였고, 그 자신감은 방청석의 가장 노련한 참관인들조차 불안하게 만들었습니다."
+    },
+    {
+      "lang": "en",
+      "id": "en-numbers-001",
+      "text": "The order total is 1,247 items at 38.5 units each.",
+      "verbalized": "The order total is one thousand, two hundred and forty-seven items at thirty-eight point five units each."
+    },
+    {
+      "lang": "en",
+      "id": "en-numbers-002",
+      "text": "Pi is approximately 3.14159, not 3.15149.",
+      "verbalized": "Pi is approximately three point one four one five nine, not three point one five one four nine."
+    },
+    {
+      "lang": "en",
+      "id": "en-phones-001",
+      "text": "Call +1 (415) 555-0132 or extension 4407 during office hours.",
+      "verbalized": "Call plus one, four one five, five five five, zero one three two or extension four four zero seven during office hours."
+    },
+    {
+      "lang": "en",
+      "id": "en-dates-001",
+      "text": "The meeting is on March 3rd, 2027 at 9:45 AM.",
+      "verbalized": "The meeting is on March third, twenty twenty-seven at nine forty-five AM."
+    },
+    {
+      "lang": "en",
+      "id": "en-dates-002",
+      "text": "She was born on 12/25/1999 and moved here on January 1st, 2020.",
+      "verbalized": "She was born on December twenty-fifth, nineteen ninety-nine and moved here on January first, twenty twenty."
+    },
+    {
+      "lang": "en",
+      "id": "en-currency-001",
+      "text": "The invoice is $1,099.99, payable in euros at 1,023.40 or in yen.",
+      "verbalized": "The invoice is one thousand and ninety-nine dollars and ninety-nine cents, payable in euros at one thousand and twenty-three point four zero or in yen."
+    },
+    {
+      "lang": "en",
+      "id": "en-longform-001",
+      "text": "The committee convened at dawn. By nine o'clock, seventeen witnesses had testified, and the evidence presented spanned nearly four decades of public records. The chairperson, visibly tired, called for a recess. Outside, reporters waited in the rain, microphones ready, cameras pointed at the courthouse steps. Nobody expected a verdict before the end of the week. The defense attorney, however, seemed unusually confident, and that confidence unsettled even the most seasoned observers in the gallery.",
+      "verbalized": "The committee convened at dawn. By nine o'clock, seventeen witnesses had testified, and the evidence presented spanned nearly four decades of public records. The chairperson, visibly tired, called for a recess. Outside, reporters waited in the rain, microphones ready, cameras pointed at the courthouse steps. Nobody expected a verdict before the end of the week. The defense attorney, however, seemed unusually confident, and that confidence unsettled even the most seasoned observers in the gallery."
+    }
+  ]
+}
