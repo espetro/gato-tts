@@ -47,6 +47,11 @@ def load_synthesizer(spec: str) -> Synthesizer:
 
         parts = arg.split(":") if arg else ["pico"]
         return KittenSynth(*parts)
+    if kind == "kitten-wasm":
+        from ttseval.synth.kitten_wasm_adapter import KittenWasmSynth
+
+        parts = arg.split(":") if arg else ["int4"]
+        return KittenWasmSynth(*parts)
     if kind == "phonon":
         from ttseval.synth.phonon_adapter import PhononSynth
 
@@ -55,4 +60,4 @@ def load_synthesizer(spec: str) -> Synthesizer:
         from ttseval.synth.pocket_adapter import PocketSynth
 
         return PocketSynth(voice=arg or None)
-    raise ValueError(f"unknown synthesizer {spec!r}; implemented: piper, kitten, phonon, pocket")
+    raise ValueError(f"unknown synthesizer {spec!r}; implemented: piper, kitten, kitten-wasm, phonon, pocket")
