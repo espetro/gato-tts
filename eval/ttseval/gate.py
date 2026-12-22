@@ -540,6 +540,7 @@ def evaluate_m0_gate(
     primary_family = asr_cfg.get("primary_family")
     allowed_indep = set(asr_cfg.get("allowed_independent_families", []))
     asr_failures: list[str] = []
+    asr_warnings: list[str] = []
     unregistered_backends: list[str] = []
     cell_families: dict[str, list[str]] = {}
 
@@ -587,7 +588,16 @@ def evaluate_m0_gate(
                     f"missing independent non-{primary_family} ASR family from {sorted(allowed_indep)}"
                 )
             if issues:
-                asr_failures.append(f"{cell_key}: {'; '.join(issues)}")
+                # Blocking only for the gate's required languages: cells in
+                # merely-expected languages are exploration lanes whose dual
+                # ASR coverage is a later-milestone contract (multilingual
+                # lanes are currently noise-dominated anyway, per
+                # docs/research/2026-12-22-multilingual-incumbent-landscape.md).
+                line = f"{cell_key}: {'; '.join(issues)}"
+                if lang in required_langs:
+                    asr_failures.append(line)
+                else:
+                    asr_warnings.append(line)
 
     if unregistered_backends:
         asr_failures.append(f"unregistered ASR backend(s): {', '.join(unregistered_backends)}")
@@ -606,6 +616,7 @@ def evaluate_m0_gate(
                     "families_by_cell": cell_families,
                     "unregistered_backends": unregistered_backends,
                     "failures": asr_failures,
+                    "exploration_lane_warnings": asr_warnings,
                 },
             )
         )
@@ -621,6 +632,7 @@ def evaluate_m0_gate(
                     "primary_family": primary_family,
                     "allowed_independent_families": sorted(allowed_indep),
                     "families_by_cell": cell_families,
+                    "exploration_lane_warnings": asr_warnings,
                 },
             )
         )
