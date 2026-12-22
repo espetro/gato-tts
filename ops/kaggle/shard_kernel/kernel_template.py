@@ -1,13 +1,23 @@
-"""CPU kernel: download MLS Spanish, build a provenance-stamped 320-clip shard.
+"""CPU kernel: build a provenance-stamped 320-clip shard from an MLS corpus.
 
 Proof kernel for the multilingual shard pipeline
 (docs/research/2026-12-22-multilingual-data-plan.md). CPU-only, no GPU quota,
 no dataset inputs: the corpus comes from Mozilla-free anonymous HTTPS
-(dl.fbaipublicfiles.com, OpenSLR-94 MLS Spanish, CC-BY-4.0).
+(dl.fbaipublicfiles.com, OpenSLR-94 MLS, CC-BY-4.0).
 
 Kaggle layout facts (docs/research/2026-12-22-kaggle-plumbing.md): stdout is a
 JSONL log stream, so every artifact goes to files under /kaggle/working and
 stdout carries only coarse `MARK` lines the poller can grep.
+
+Two builders, picked by corpus size (the kernel disk is 21.0 GB total, the
+German MLS tarball is ~29 GB, docs/research/2026-12-22-kaggle-plumbing.md):
+
+- `streaming` downloads the archive to disk and processes it there. Works for
+  the corpora that fit: MLS es (14 GB), fr (16 GB), zeroth ko.
+- `reservoir` streams the archive straight from the HTTP response and samples
+  the shard while it passes (training/shardprep.build_shard_reservoir). The
+  corpus never touches the disk, so it works for MLS de (29 GB), which the
+  download builder cannot stage.
 """
 
 from __future__ import annotations
@@ -27,6 +37,7 @@ CORPUS = "mls"  # registry key in the embedded shardprep module
 LANG = "es"
 LIMIT = 320
 SEED = 0
+BUILDER = "auto"  # "auto": reservoir when the corpus does not fit the kernel disk
 
 EMBEDDED_FILES = __EMBEDDED_SHARDPREP__
 
@@ -61,24 +72,37 @@ def main() -> None:
 
     ensure_deps()
 
+    builder = BUILDER
+    if builder == "auto":
+        builder = "reservoir" if shardprep.should_use_reservoir(spec) else "streaming"
+    mark("builder", builder=builder)
+
     def progress(message: str) -> None:
         mark("progress", message=message[:200])
 
-    result = shardprep.build_shard_streaming(
-        spec, WORKING / "shard", limit=LIMIT, seed=SEED, on_progress=progress
-    )
-    # the multi-GB corpus copy is a build input, not a product: keep it out of
-    # the kernel output or harvesting downloads 14-29 GB of dead weight.
-    (WORKING / "shard" / "corpus.tar.gz").unlink(missing_ok=True)
+    if builder == "reservoir":
+        # the corpus is streamed, never staged: no archive on the kernel disk
+        result = shardprep.build_shard_reservoir(
+            spec, WORKING / "shard", limit=LIMIT, seed=SEED, on_progress=progress
+        )
+    else:
+        result = shardprep.build_shard_streaming(
+            spec, WORKING / "shard", limit=LIMIT, seed=SEED, on_progress=progress
+        )
+        # the multi-GB corpus copy is a build input, not a product: keep it out of
+        # the kernel output or harvesting downloads 14-29 GB of dead weight.
+        (WORKING / "shard" / "corpus.tar.gz").unlink(missing_ok=True)
     manifest = Path(result["manifest"])
     rows = [json.loads(line) for line in manifest.read_text().splitlines()]
     summary = {
         "spec": spec.corpus_name(),
         "license": spec.license,
+        "builder": builder,
         "clips": len(rows),
         "seed": SEED,
         "min_duration": min(r["duration"] for r in rows),
         "max_duration": max(r["duration"] for r in rows),
+        "valid_count": result.get("valid_count"),
         "sample_transcripts": [r["transcript"][:80] for r in rows[:5]],
         "manifest": str(manifest),
         "provenance": str(manifest.with_name("shard_manifest.provenance.json")),

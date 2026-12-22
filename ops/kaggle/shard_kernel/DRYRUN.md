@@ -19,6 +19,13 @@ coarse `MARK {...}` JSON lines for the poller
 (docs/research/2026-12-22-kaggle-plumbing.md). Expected wall time 30–45 min,
 dominated by the download.
 
+The builder is chosen by corpus size (`assemble.builder_for`): the German
+kernel (`build-de/`) uses the reservoir builder, which streams the ~29 GB
+corpus from the HTTP response and samples the shard while it passes, because
+that corpus does not fit the 21.0 GB kernel disk. Spanish, French and Korean
+use the download builder above. See
+docs/research/2026-12-22-shard-reservoir-de.md.
+
 Push (manual, after user confirmation):
 
 ```sh

@@ -70,6 +70,33 @@ def test_committed_build_matches_assembly():
     assert json.loads((BUILD / "kernel-metadata.json").read_text()) == assemble.metadata_dict()
 
 
+def test_builder_is_chosen_by_corpus_size():
+    """The German corpus does not fit the kernel disk (21.0 GB vs 29 GB), so
+    it streams; the corpora that fit keep the download builder."""
+    assert assemble.builder_for("de") == "reservoir"
+    assert assemble.builder_for("es") == "streaming"
+    assert assemble.builder_for("fr") == "streaming"
+    assert assemble.builder_for("ko") == "streaming"
+
+
+def test_de_kernel_uses_the_reservoir_builder():
+    kernel = assemble.kernel_source("de")
+    assert 'BUILDER = "reservoir"' in kernel
+    assert "build_shard_reservoir" in kernel
+    assert 'LANG = "de"' in kernel
+
+
+def test_committed_build_de_matches_assembly():
+    build_de = KERNEL_DIR / "build-de"
+    if not (build_de / "kernel.py").exists():
+        import pytest
+
+        pytest.skip("build-de/ not generated yet; run assemble.py --lang de")
+    assert (build_de / "kernel.py").read_text() == assemble.kernel_source("de")
+    assert json.loads((build_de / "kernel-metadata.json").read_text()) == \
+        assemble.metadata_dict("de")
+
+
 def test_no_credentials_in_kernel():
     kernel = assemble.kernel_source()
     for forbidden in ("KAGGLE_KEY", "KAGGLE_USERNAME"):
