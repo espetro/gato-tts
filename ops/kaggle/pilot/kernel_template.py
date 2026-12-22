@@ -30,12 +30,13 @@ FORK_DEPS = [
     "numpy>=2", "pydantic", "sentencepiece", "tokenizers", "safetensors",
     "einops", "scipy", "soundfile", "sphn", "huggingface_hub", "requests",
     "typing_extensions", "typer", "fastapi", "uvicorn", "python-multipart",
+    "transformers",
 ]
 
 PILOT_ARGV = [
     sys.executable, "-m", "training.pilot",
     "--model-backend", "pocket",
-    "--manifest", str(SHARD_DIR / "shard_manifest.jsonl"),
+    "--manifest", str(SHARD_DIR / "shard_manifest.aligned.jsonl"),
     "--fork-path", str(FORK_DIR),
     "--steps", "100",
     "--kill-resume-drill",
@@ -139,6 +140,26 @@ def build_shard() -> None:
          provenance=summary["provenance"]["corpus"])
 
 
+def align_shard() -> None:
+    """Upstream loader requires word-level alignments (UnalignedEntry otherwise);
+    CTC forced alignment with the default English wav2vec2, on GPU."""
+    env = dict(os.environ)
+    env["PYTHONPATH"] = str(FORK_DIR) + os.pathsep + env.get("PYTHONPATH", "")
+    argv = [
+        sys.executable, "-m", "training.scripts.align_data",
+        str(SHARD_DIR / "shard_manifest.jsonl"),
+        str(SHARD_DIR / "shard_manifest.aligned.jsonl"),
+        "--device", "cuda",
+    ]
+    mark("align_start")
+    with open(BOOTSTRAP_LOG, "a") as log:
+        result = subprocess.run(argv, cwd=FORK_DIR, env=env,
+                                stdout=log, stderr=subprocess.STDOUT, text=True)
+    mark("align_exit", returncode=result.returncode)
+    if result.returncode != 0:
+        raise SystemExit("align_data failed; see bootstrap.log")
+
+
 def run_pilot() -> int:
     env = dict(os.environ)
     env["PYTHONPATH"] = str(FORK_DIR) + os.pathsep + env.get("PYTHONPATH", "")
@@ -177,6 +198,7 @@ def main() -> int:
     mark("deps_installed")
     bootstrap_fork()
     build_shard()
+    align_shard()
     exit_code = run_pilot()
     publish_artifacts(exit_code)
     # Meaningful exit: Kaggle marks ERROR on nonzero, so distinguish via
