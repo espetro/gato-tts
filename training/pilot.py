@@ -18,7 +18,11 @@ artifact under the directory given by ``PILOT_ARTIFACT_DIR`` (or
 - 3: wall-clock budget exhausted (a checkpoint is written before exit)
 - 1: any other failure
 
-Single GPU only, no DDP. ``CUDA_VISIBLE_DEVICES`` is honored via torch.
+Model backends (``--model-backend``): ``pocket`` is the real Pocket-TTS
+training path from the pinned fork (training/pocket.py) and measures true
+steps/s and VRAM; ``tiny`` is the local stand-in for CPU smoke tests;
+``auto`` picks pocket on CUDA and tiny on CPU. Single GPU only, no DDP.
+``CUDA_VISIBLE_DEVICES`` is honored via torch.
 """
 
 from __future__ import annotations
@@ -102,8 +106,25 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help="wall-clock budget; on exhaustion a checkpoint is written and exit code is 3",
     )
     parser.add_argument("--batch-size", type=int, default=8)
-    parser.add_argument("--model-width", type=int, default=None, help="override tiny model width")
-    parser.add_argument("--model-layers", type=int, default=None, help="override tiny model depth")
+    parser.add_argument(
+        "--model-backend",
+        choices=["auto", "tiny", "pocket"],
+        default="auto",
+        help="auto: pocket on CUDA, tiny on CPU. pocket needs --manifest and the pinned fork",
+    )
+    parser.add_argument(
+        "--manifest",
+        default=None,
+        help="train JSONL manifest (pocket backend): upstream schema "
+        '{"path", "duration", "transcript"}; Mimi latents are precomputed from it',
+    )
+    parser.add_argument(
+        "--fork-path",
+        default=None,
+        help="pocket-tts fork checkout (default: $POCKET_TTS_FORK or the local cache)",
+    )
+    parser.add_argument("--model-width", type=int, default=None, help="tiny backend only: width")
+    parser.add_argument("--model-layers", type=int, default=None, help="tiny backend only: depth")
     return parser.parse_args(argv)
 
 
@@ -143,19 +164,6 @@ def git_revision() -> str:
         return out.stdout.strip() if out.returncode == 0 else "unknown"
     except Exception:
         return "unknown"
-
-
-def _model_config(device: torch.device) -> TinyFlowConfig:
-    return tiny_cpu_config() if device.type == "cpu" else TinyFlowConfig()
-
-
-def _build_model(args: argparse.Namespace, device: torch.device) -> TinyFlowModel:
-    config = _model_config(device)
-    if args.model_width is not None:
-        config.width = args.model_width
-    if args.model_layers is not None:
-        config.layers = args.model_layers
-    return TinyFlowModel(config).to(device)
 
 
 def _rng_snapshot() -> dict:
@@ -198,21 +206,156 @@ class _BudgetExhausted(Exception):
         self.step = step
 
 
-def _payload(args, model, optimizer, scaler, sampler, step, dtype_choice) -> dict:
+# --- model backends ---
+
+
+class TinyBackend:
+    """Stand-in model for the CPU smoke: synthetic batches, flow-matching MSE.
+
+    Measures plumbing, not the venue. See training/tinymodel.py.
+    """
+
+    name = "tiny"
+
+    def __init__(self, args: argparse.Namespace, device: torch.device):
+        config = tiny_cpu_config() if device.type == "cpu" else TinyFlowConfig()
+        if args.model_width is not None:
+            config.width = args.model_width
+        if args.model_layers is not None:
+            config.layers = args.model_layers
+        self.config = config
+        self.device = device
+        self.model = TinyFlowModel(config).to(device)
+        self.optimizer = torch.optim.AdamW(self.model.parameters(), lr=args.lr)
+        self.scaler = None
+        self.batch_size = args.batch_size
+        self.sampler = SyntheticSampler(
+            args.batch_size, config.seq_len, config.latent_dim, config.vocab,
+            seed=args.seed, device=device,
+        )
+
+    @property
+    def dtype_torch(self) -> torch.dtype:
+        return torch.float32
+
+    def step(self) -> tuple[float, int]:
+        tokens, latents, noise, t = self.sampler.next_batch()
+        self.optimizer.zero_grad(set_to_none=True)
+        loss = flow_loss(self.model, tokens, latents, noise, t)
+        loss.backward()
+        self.optimizer.step()
+        return loss.item(), self.batch_size
+
+    def position(self) -> dict:
+        return self.sampler.state_dict()
+
+    def restore_position(self, position: dict) -> None:
+        self.sampler.load_state_dict(position)
+
+    def config_summary(self) -> dict:
+        return {"backend": "tiny", **self.config.to_dict()}
+
+
+def resolve_backend(
+    args: argparse.Namespace,
+    device: torch.device,
+    dtype_choice,
+    resume: bool,
+) -> "TinyBackend | object":
+    """Build the training backend for this run, including fork validation."""
+    backend_name = args.model_backend
+    if backend_name == "auto":
+        backend_name = "pocket" if device.type == "cuda" else "tiny"
+    if backend_name == "tiny":
+        return TinyBackend(args, device)
+    if device.type != "cuda":
+        raise RuntimeError(
+            "pocket backend measures real training and needs CUDA; "
+            "use --model-backend tiny for the CPU smoke"
+        )
+    if not args.manifest:
+        raise RuntimeError("pocket backend requires --manifest (train JSONL)")
+    from training import pocket as fork_glue
+
+    fork = fork_glue.resolve_fork(args.fork_path)
+    modules = fork_glue.load_fork_modules(fork)
+    train_args = fork_glue.build_train_args(
+        modules, args.manifest, args.steps, args.batch_size, args.lr, args.seed
+    )
+    backend = fork_glue.PocketBackend.create(modules, train_args, device, dtype_choice)
+    if not resume:
+        # First leg: Mimi-encode the shard into upstream latent format, then
+        # point the loader at the latent manifest. CC-BY research-only codec,
+        # measurement use only (module docstring of training/pocket.py).
+        latents_jsonl = fork_glue.precompute_latents(
+            modules, backend.args, backend.mimi, device
+        )
+        backend.reset_loader(modules, latents_jsonl)
+    else:
+        latents_jsonl = _latents_manifest_path(args.manifest)
+        if not Path(latents_jsonl).exists():
+            raise RuntimeError(
+                f"resume requested but latent manifest {latents_jsonl} is missing; "
+                "the precompute leg must complete before a resume can attach"
+            )
+        if Path(latents_jsonl) != Path(backend.args.data.train_jsonl):
+            backend.reset_loader(modules, latents_jsonl)
+    return backend
+
+
+def _latents_manifest_path(manifest: str) -> str:
+    path = Path(manifest)
+    return str(path.with_name(path.stem + "_latents" + path.suffix))
+
+
+# --- training segments ---
+
+
+def _config_hash(args, backend_name: str) -> str:
+    return config_hash(
+        {"steps": args.steps, "seed": args.seed, "batch_size": args.batch_size,
+         "lr": args.lr, "backend": backend_name}
+    )
+
+
+def _payload(args, backend, step: int, dtype_choice) -> dict:
     return {
         "step": step,
-        "model": model.state_dict(),
-        "optimizer": optimizer.state_dict(),
-        "scaler": scaler.state_dict() if scaler is not None else None,
+        "model": backend.model.state_dict(),
+        "optimizer": backend.optimizer.state_dict(),
+        "scaler": backend.scaler.state_dict() if backend.scaler is not None else None,
         "rng": _rng_snapshot(),
-        "sampler": sampler.state_dict(),
-        "config_hash": config_hash(
-            {"steps": args.steps, "seed": args.seed, "batch_size": args.batch_size,
-             "lr": args.lr, "width": args.model_width, "layers": args.model_layers}
-        ),
+        "sampler": backend.position(),
+        "config": backend.config_summary(),
+        "config_hash": _config_hash(args, backend.name),
         "git_revision": git_revision(),
         "dtype": dtype_choice.name,
     }
+
+
+def _snapshot_continuity(backend, step: int) -> dict:
+    return {
+        "step": step,
+        "param_sha256": param_sha256(backend.model),
+        "rng_sha256": _rng_sha(_rng_snapshot()),
+        "position": backend.position(),
+    }
+
+
+def _verify_continuity(backend, step: int, snapshot: dict) -> dict:
+    """Compare a freshly-resumed backend against the pre-kill snapshot.
+
+    Bitwise equality is expected on CPU and on CUDA with deterministic
+    settings; any mismatch is reported, not hidden.
+    """
+    checks = {
+        "step_match": step == snapshot["step"],
+        "params_match": param_sha256(backend.model) == snapshot["param_sha256"],
+        "rng_match": _rng_sha(_rng_snapshot()) == snapshot["rng_sha256"],
+        "position_match": backend.position() == snapshot["position"],
+    }
+    checks["all_match"] = all(checks.values())
+    return checks
 
 
 def _train_segment(
@@ -222,53 +365,43 @@ def _train_segment(
     dtype_choice,
     kill_step: int | None,
     log_path: Path,
+    expected_snapshot: dict | None = None,
 ) -> dict:
     """Train from the newest checkpoint (or from scratch) to args.steps.
 
-    With ``kill_step`` set, returns at that step after writing a
-    checkpoint and snapshotting continuity references, simulating a
-    process kill. Without it, runs to completion. All training state is
-    local to this function so the kill drill tears it down for real.
+    With ``kill_step`` set, returns at that step after writing a checkpoint
+    and snapshotting continuity references, simulating a process kill. With
+    ``expected_snapshot`` set (the resume leg), verifies continuity against
+    it immediately after restoring from disk, before any further step. All
+    training state is local to this function so the kill drill tears it
+    down for real.
     """
-    config = _model_config(device)
-    if args.model_width is not None:
-        config.width = args.model_width
-    if args.model_layers is not None:
-        config.layers = args.model_layers
-    model = TinyFlowModel(config).to(device)
-    if device.type == "cuda":
-        model.to(getattr(torch, dtype_choice.torch_dtype))
-    optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr)
-    scaler = (
-        torch.cuda.amp.GradScaler()
-        if device.type == "cuda" and dtype_choice.use_grad_scaler
-        else None
-    )
+    ckpt_dir = artifact_dir / CHECKPOINT_SUBDIR
+    resume_path = latest_checkpoint(ckpt_dir)
+    backend = resolve_backend(args, device, dtype_choice, resume=resume_path is not None)
 
     resumed_from_step = 0
-    resume_path = latest_checkpoint(artifact_dir / CHECKPOINT_SUBDIR)
+    continuity = None
     if resume_path is not None:
         payload = load_checkpoint(resume_path)
-        model.load_state_dict(payload["model"])
-        optimizer.load_state_dict(payload["optimizer"])
-        if scaler is not None and payload.get("scaler") is not None:
-            scaler.load_state_dict(payload["scaler"])
+        if payload.get("config_hash") != _config_hash(args, backend.name):
+            _log_line(log_path, {"event": "config_mismatch_warning",
+                                 "checkpoint": str(resume_path)})
+        backend.model.load_state_dict(payload["model"])
+        backend.optimizer.load_state_dict(payload["optimizer"])
+        if backend.scaler is not None and payload.get("scaler") is not None:
+            backend.scaler.load_state_dict(payload["scaler"])
         _rng_restore(payload["rng"])
-        sampler = SyntheticSampler(
-            args.batch_size, config.seq_len, config.latent_dim, config.vocab,
-            seed=args.seed, device=device,
-        )
-        sampler.load_state_dict(payload["sampler"])
+        backend.restore_position(payload["sampler"])
         resumed_from_step = payload["step"]
+        if expected_snapshot is not None:
+            continuity = _verify_continuity(backend, resumed_from_step, expected_snapshot)
         _log_line(log_path, {"event": "resume", "step": resumed_from_step,
-                             "checkpoint": str(resume_path)})
-    else:
-        sampler = SyntheticSampler(
-            args.batch_size, config.seq_len, config.latent_dim, config.vocab,
-            seed=args.seed, device=device,
-        )
+                             "checkpoint": str(resume_path),
+                             "continuity": continuity})
 
     step_times: list[float] = []
+    step_rows: list[int] = []
     peak_vram_mb = 0.0
     checkpoint_writes: list[dict] = []
     segment_start = time.perf_counter()
@@ -276,107 +409,69 @@ def _train_segment(
 
     for step in range(resumed_from_step + 1, args.steps + 1):
         step_start = time.perf_counter()
-        tokens, latents, noise, t = sampler.next_batch()
-        optimizer.zero_grad(set_to_none=True)
-        if scaler is not None:
-            with torch.cuda.amp.autocast(dtype=getattr(torch, dtype_choice.torch_dtype)):
-                loss = flow_loss(model, tokens, latents, noise, t)
-            scaler.scale(loss).backward()
-            scaler.step(optimizer)
-            scaler.update()
-        else:
-            loss = flow_loss(model, tokens, latents, noise, t)
-            loss.backward()
-            optimizer.step()
+        loss, rows = backend.step()
         step_s = time.perf_counter() - step_start
         step_times.append(step_s)
+        step_rows.append(rows)
         if device.type == "cuda":
             peak_vram_mb = max(peak_vram_mb, torch.cuda.max_memory_allocated() / 2**20)
             torch.cuda.reset_peak_memory_stats()
         _log_line(log_path, {
-            "event": "step", "step": step, "loss": round(loss.item(), 6),
+            "event": "step", "step": step, "loss": round(loss, 6),
             "s_per_step": round(step_s, 4), "peak_vram_mb": round(peak_vram_mb, 1),
-            "rows_per_s": round(args.batch_size / step_s, 1), "sampler_index": sampler.index,
+            "rows_per_s": round(rows / step_s, 1),
         })
 
         if kill_step is not None and step == kill_step:
-            payload = _payload(args, model, optimizer, scaler, sampler, step, dtype_choice)
-            path, write_s = save_checkpoint(
-                artifact_dir / CHECKPOINT_SUBDIR, step, payload, keep=args.keep
-            )
+            payload = _payload(args, backend, step, dtype_choice)
+            path, write_s = save_checkpoint(ckpt_dir, step, payload, keep=args.keep)
             _log_line(log_path, {"event": "checkpoint", "step": step, "path": str(path),
                                  "write_s": round(write_s, 4), "reason": "pre-kill drill"})
             return {
                 "outcome": "killed",
                 "step": step,
-                "loss": loss.item(),
-                "continuity_snapshot": {
-                    "step": step,
-                    "param_sha256": param_sha256(model),
-                    "rng_sha256": _rng_sha(payload["rng"]),
-                    "sampler_index": sampler.index,
-                },
+                "loss": loss,
+                "continuity_snapshot": _snapshot_continuity(backend, step),
                 "peak_vram_mb": peak_vram_mb,
                 "step_times": step_times,
+                "step_rows": step_rows,
                 "checkpoint_writes": checkpoint_writes,
                 "resumed_from_step": resumed_from_step,
             }
 
         if step % args.ckpt_every == 0 or step == args.steps:
-            payload = _payload(args, model, optimizer, scaler, sampler, step, dtype_choice)
-            path, write_s = save_checkpoint(
-                artifact_dir / CHECKPOINT_SUBDIR, step, payload, keep=args.keep
-            )
+            payload = _payload(args, backend, step, dtype_choice)
+            path, write_s = save_checkpoint(ckpt_dir, step, payload, keep=args.keep)
             checkpoint_writes.append({"step": step, "write_s": write_s, "path": str(path)})
             _log_line(log_path, {"event": "checkpoint", "step": step, "path": str(path),
                                  "write_s": round(write_s, 4), "reason": "cadence"})
 
         if args.max_seconds is not None and time.perf_counter() - segment_start > args.max_seconds:
-            payload = _payload(args, model, optimizer, scaler, sampler, step, dtype_choice)
-            save_checkpoint(artifact_dir / CHECKPOINT_SUBDIR, step, payload, keep=args.keep)
+            payload = _payload(args, backend, step, dtype_choice)
+            save_checkpoint(ckpt_dir, step, payload, keep=args.keep)
             raise _BudgetExhausted(step)
 
     return {
         "outcome": "completed",
         "step": args.steps,
-        "loss": loss.item() if loss is not None else None,
+        "loss": loss,
         "peak_vram_mb": peak_vram_mb,
         "step_times": step_times,
+        "step_rows": step_rows,
         "checkpoint_writes": checkpoint_writes,
         "resumed_from_step": resumed_from_step,
+        "resume_continuity": continuity,
     }
 
 
-def _verify_resume(args: argparse.Namespace, artifact_dir: Path,
-                   snapshot: dict) -> dict:
-    """Reload the pre-kill checkpoint from disk and compare against the
-    continuity snapshot taken in memory just before the simulated kill.
-
-    Bitwise equality is expected on CPU and on CUDA with deterministic
-    settings; any mismatch is reported, not hidden.
-    """
-    path = (artifact_dir / CHECKPOINT_SUBDIR
-            / f"ckpt_step_{snapshot['step']:08d}.pt")
-    payload = load_checkpoint(path)
-    model = _build_model(args, torch.device("cpu"))
-    model.load_state_dict(payload["model"])
-    checks = {
-        "step_match": payload["step"] == snapshot["step"],
-        "params_match": param_sha256(model) == snapshot["param_sha256"],
-        "rng_match": _rng_sha(payload["rng"]) == snapshot["rng_sha256"],
-        "sampler_index_match": payload["sampler"]["index"] == snapshot["sampler_index"],
-    }
-    checks["all_match"] = all(checks.values())
-    return {"checkpoint": str(path), **checks}
-
-
-def _summarize(times: list[float], batch_size: int) -> dict:
+def _summarize(times: list[float], batch_rows: list[int]) -> dict:
     if not times:
         return {"median_s_per_step": None, "mean_rows_per_s": None}
     ordered = sorted(times)
+    total_rows = sum(batch_rows) if batch_rows else None
     return {
         "median_s_per_step": round(ordered[len(ordered) // 2], 4),
-        "mean_rows_per_s": round(batch_size / (sum(times) / len(times)), 1),
+        "mean_rows_per_s": round(total_rows / sum(times), 1) if total_rows else None,
     }
 
 
@@ -389,9 +484,13 @@ def main(argv: list[str] | None = None) -> int:
     probe = probe_environment()
 
     if args.dry_run:
+        backend_name = args.model_backend
+        if backend_name == "auto":
+            backend_name = "pocket" if probe["cuda_available"] else "tiny"
         plan = {
             "command": f"python -m training.pilot --steps {args.steps}"
             + (" --kill-resume-drill" if args.kill_resume_drill else ""),
+            "model_backend": backend_name,
             "artifact_dir": str(artifact_dir),
             "ckpt_every": args.ckpt_every,
             "keep": args.keep,
@@ -433,7 +532,6 @@ def main(argv: list[str] | None = None) -> int:
     try:
         first = _train_segment(args, artifact_dir, device, dtype_choice, kill_step, log_path)
         if first["outcome"] == "completed" and kill_step is not None:
-            # The kill step is past the end of a run too short to drill.
             print(f"drill skipped: --steps {args.steps} reaches the kill point "
                   f"({kill_step}) only at the end", file=sys.stderr)
         if first["outcome"] == "killed":
@@ -446,16 +544,14 @@ def main(argv: list[str] | None = None) -> int:
             gc.collect()
             if device.type == "cuda":
                 torch.cuda.empty_cache()
-            # Verify BEFORE resuming: the resumed segment prunes old
-            # checkpoints (keep=args.keep) and would delete the pre-kill
-            # checkpoint this verification reloads from disk.
-            verification = _verify_resume(args, artifact_dir, snapshot)
-            resumed = _train_segment(args, artifact_dir, device, dtype_choice, None, log_path)
+            resumed = _train_segment(args, artifact_dir, device, dtype_choice, None,
+                                     log_path, expected_snapshot=snapshot)
+            continuity = resumed.get("resume_continuity") or {}
             drill = {"kill_step": snapshot["step"],
                      "resumed_from_step": resumed["resumed_from_step"],
-                     "continuity": verification}
+                     "continuity": continuity}
             _log_line(log_path, {"event": "drill_result", **drill})
-            print(f"drill: continuity {verification}")
+            print(f"drill: continuity {continuity}")
             result = resumed
         else:
             result = first
@@ -473,7 +569,7 @@ def main(argv: list[str] | None = None) -> int:
         "steps_completed": result["step"],
         "final_loss": result["loss"],
         "peak_vram_mb": result["peak_vram_mb"],
-        "performance": _summarize(result["step_times"], args.batch_size),
+        "performance": _summarize(result["step_times"], result["step_rows"]),
         "checkpoint_writes_s": [round(w["write_s"], 4) for w in result["checkpoint_writes"]],
         "drill": drill,
         "git_revision": git_revision(),

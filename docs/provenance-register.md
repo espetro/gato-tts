@@ -14,7 +14,8 @@ Policy, resolved 2026-12-22 by user directive: anything released must be Apache-
 | KSS | ko | CC BY-NC-SA 4.0 | ~12 | 1 | book readings | **rejected for shipping chain** | non-commercial; usable only as eval reference, never training |
 | zeroth-korean | ko | check per subset | ~52 | 1 primary | read sentences | candidate | verify exact license text before any use |
 | KsponSpeech | ko | restrictive research license | ~1k | ~2000 | spontaneous speech transcripts | candidate, likely research-only | license permits research; commercial use unclear, must resolve |
-| Common Voice (validated) | es/fr/de/ko | CC0 | varies by language and release | crowd | crowd-validated read sentences | candidate | Korean volume thin; audio quality inconsistent, filter hard |
+| Common Voice (validated) | es/fr/de/ko | CC0 | varies by language and release | crowd | crowd-validated read sentences | candidate | Korean volume thin; audio quality inconsistent, filter hard. First-choice clean corpus for the project; en validated is the preferred pilot/M2 source BUT all CV downloads are auth-walled as of 2026-12-22 (no headless path; HF repos are stubs), so the pilot uses LibriSpeech dev-clean instead — see decisions.md 2026-12-22 |
+| LibriSpeech dev-clean | en | CC BY 4.0 | ~5.4 (dev-clean) | 40 (dev-clean) | publisher-aligned audiobook text (LibriVox/Gutenberg, public-domain sources) | accepted for pilot measurement | 337 MB direct anonymous HTTPS (openslr.org/resources/12); chosen for the pilot shard because CV is auth-walled; CC-BY requires attribution in any shipping chain; not registered for other splits yet |
 
 ## Teacher and codec artifacts
 
@@ -25,7 +26,7 @@ Policy, resolved 2026-12-22 by user directive: anything released must be Apache-
 | ptts CLI v0.10.0 (gradium-ai/xn-ptts GitHub release, aarch64-apple-darwin) | MIT OR Apache-2.0 | accepted | eval runtime for the phonon baseline; cached at ~/.cache/tiny-tts/ptts/ |
 | kyutai pocket-tts code | MIT | accepted | training base; pinned at commit `796abfa0037a4172e9334566b3cfbf6df8eec240` (2026-12-18 main), LICENSE file verified present at that commit; integrated as a pinned fork at remote-venue bootstrap, not vendored (docs/decisions.md 2026-12-22) |
 | xn-ptts code | MIT OR Apache-2.0 | accepted | runtime base |
-| Mimi codec weights (kyutai) | CC-BY 4.0 | research-only | shipped artifact cannot depend on it without audit; decoder distillation or scratch codec training is the mitigation |
+| Mimi codec weights (kyutai) | CC-BY 4.0 | research-only | shipped artifact cannot depend on it without audit; decoder distillation or scratch codec training is the mitigation. The pilot kernel downloads them via the English config (`hf://kyutai/pocket-tts/languages/english/model.safetensors@db04f0e653473e5c7333c69686ac92b7460b0c1d`) for venue measurement only; nothing pilot-produced enters a shipping chain (docs/decisions.md 2026-12-22 blocker note) |
 | Descript Audio Codec (DAC) | MIT code, weights license check open | candidate | reference for codec training, not a drop-in replacement: interface is not Mimi-shaped |
 | SNAC | check | candidate | same caveat as DAC |
 

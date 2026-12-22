@@ -212,7 +212,7 @@ def test_kill_resume_drill_on_cpu(tmp_path):
     assert continuity["step_match"]
     assert continuity["params_match"], "resumed params must match pre-kill bitwise on CPU"
     assert continuity["rng_match"]
-    assert continuity["sampler_index_match"]
+    assert continuity["position_match"]
     assert continuity["all_match"]
     log_lines = [
         json.loads(line) for line in (artifact / "train_log.jsonl").read_text().splitlines()

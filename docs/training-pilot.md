@@ -74,15 +74,35 @@ Real: the entire operational envelope — environment probe, GPU assertion,
 dtype policy, AMP+GradScaler path, optimizer/step loop, per-step structured
 logging, atomic rolling checkpoints, automatic resume, the kill drill with
 bitwise continuity verification, wall-clock budget, exit codes, artifact
-layout. All of it runs and is tested locally
-(`.venv/bin/pytest training/tests -q`, 17 tests, seconds).
+layout — plus, on the `--model-backend pocket` path (the default on CUDA),
+the real training workload: the released 6-layer d1024 English FlowLM built
+by upstream's `build_models`, the upstream LSD flow-matching loss, the
+upstream dataloader over a real audio shard, and the upstream optimizer
+wiring (`training/pocket.py`, fork pinned at `796abfa0`). Two documented
+deviations: autocast dtype follows the compute-capability policy instead of
+upstream's hard-coded bf16, and the loader resumes at exact batch
+granularity by replaying consumed batches.
 
-Stubbed: the model and the data. `training/tinymodel.py` is a tiny
-text-conditioned flow-matching transformer (plain `torch.nn`) on synthetic
-random batches with a resumable sampler position. It exercises the same
-plumbing shape as the real trainer but says nothing about audio quality.
-The real Pocket-TTS model and dataloader arrive with the upstream fork
-integration; this module is the venue ruler they will be dropped into.
+Stubbed: nothing on the measurement path. `--model-backend tiny`
+(`training/tinymodel.py`, the default on CPU) remains the Apple Silicon
+smoke stand-in on synthetic data. Quality knobs (effective batch 8 not 64,
+AdamW, compile off) are measurement-only deviations recorded in
+docs/decisions.md. The real model code arrives by cloning the pinned fork at
+venue bootstrap and overlaying these modules into it — never vendored here
+(stack doc's fork rule).
+
+Local evidence: `.venv/bin/pytest training/tests ops/kaggle/pilot/tests -q`
+(38 tests) includes subprocess overlay imports of the real cached fork and
+TrainArgs wiring against upstream dataclasses.
+
+## Kaggle kernel
+
+`ops/kaggle/pilot/` assembles the pilot kernel (packaging only; the
+coordinator triggers the push after user confirmation). `DRYRUN.md` there
+shows the exact kernel contents, the push command, and the
+poll/download sequence. The kernel encodes the plumbing doc's facts:
+stdout is only a JSONL `.log` stream, so every measurement lands as a file
+under `/kaggle/working`.
 
 ## Upstream reference and torch policy
 
