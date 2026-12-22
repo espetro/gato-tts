@@ -1,0 +1,28 @@
+<!doctype html><meta charset="utf-8"><title>tiny-tts runtime test</title>
+<script type="module">
+const q = new URLSearchParams(location.search);
+const worker = new Worker('/src/worker.mjs', { type: 'module' });
+const wait = (pred) => new Promise((res, rej) => { const h = ({ data }) => { if (data.type === 'error') { worker.removeEventListener('message', h); rej(new Error(data.message)); } else if (pred(data)) { worker.removeEventListener('message', h); res(data); } }; worker.addEventListener('message', h); });
+window.tts = {
+  isolated: self.crossOriginIsolated,
+  async init() {
+    const w = wait((d) => d.type === 'ready');
+    worker.postMessage({ type: 'init', ortUrl: new URL('/node_modules/onnxruntime-web/dist/ort.wasm.min.mjs', location).href,
+      wasmBase: new URL('/node_modules/onnxruntime-web/dist/', location).href,
+      modelUrl: '/artifacts/' + q.get('model'), voiceUrl: '/artifacts/' + q.get('voice') });
+    return await w;
+  },
+  async synth(id, chunks) {
+    const parts = []; const times = [];
+    const h = ({ data }) => { if (data.type === 'chunk' && data.id === id) { parts.push(Array.from(data.pcm)); times.push(data.t); } };
+    worker.addEventListener('message', h);
+    const worker_start = performance.now();
+    worker.postMessage({ type: 'synth', id, chunks });
+    const done = await wait((d) => d.type === 'done' && d.id === id);
+    worker.removeEventListener('message', h);
+    return { parts, firstMs: times[0], totalMs: done.totalMs };
+  },
+  async cacheKeys() { const c = await caches.open('tiny-tts-v1'); return (await c.keys()).map((r) => r.url); },
+};
+window.ready = true;
+</script>
