@@ -39,7 +39,7 @@ def read_module_sources() -> dict[str, str]:
 def metadata_dict() -> dict:
     return {
         "id": KERNEL_ID,
-        "title": "tiny-tts shard build es (MLS Spanish, CPU, do not edit by hand)",
+        "title": "tiny-tts shard build es",
         "code_file": "kernel.py",
         "language": "python",
         "kernel_type": "script",
