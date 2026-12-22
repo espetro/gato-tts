@@ -77,10 +77,11 @@ Shape (Orca/coordinate Monitor pattern — never busy-poll in the foreground):
      runtime was reclaimed, or if ticks stopped advancing with the kernel supposedly
      busy (evidence of execution kill — the signal that free Colab cannot run this
      workload even supervised).
-- Lilo itself sleeps tabs left alone (browser_config `idlePosture`). Whether a slept
-  tab drops the Colab websocket is unknown; if it does, the visible symptom is a
-  stale frontend, not a dead runtime, and step 2 covers it. Measured as part of the
-  running experiment.
+- Lilo itself sleeps tabs left alone (browser_config `idlePosture`), but the user set
+  their tabs to never sleep on 2026-12-22, so the deployment configuration keeps the
+  notebook tab at full rate and the slept-tab failure mode is designed out rather than
+  tolerated. The running experiment therefore measures the production configuration,
+  not the degraded one.
 
 ToS read: this loop operates the notebook UI exactly as a human operator would —
 open tab, reconnect when dropped, answer presence dialogs. It does not bypass the
@@ -123,6 +124,6 @@ Results fill in here after the run — see `docs/decisions.md` 2026-12-22 entry.
 ## Open empirical questions (the experiment answers 1-2)
 
 1. Does execution continue with the browser tab fully closed? (FAQ implies yes.)
-2. Does a Lilo-slept tab drop the frontend websocket? (Symptom: stale output, reconnect button.)
+2. ~~Does a Lilo-slept tab drop the frontend websocket?~~ Moot as of 2026-12-22: the user's Lilo tabs are set to never sleep.
 3. Does the "Are you still there?" dialog appear during active execution, or only after?
 4. Does the reCAPTCHA challenge trigger for this account at all, and at what cadence?
