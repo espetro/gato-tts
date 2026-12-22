@@ -42,4 +42,13 @@ def load_synthesizer(spec: str) -> Synthesizer:
         from ttseval.synth.piper_adapter import PiperSynth
 
         return PiperSynth(model_path=arg or None)
-    raise ValueError(f"unknown synthesizer {spec!r}; implemented: piper")
+    if kind == "kitten":
+        from ttseval.synth.kitten_adapter import KittenSynth
+
+        parts = arg.split(":") if arg else ["pico"]
+        return KittenSynth(*parts)
+    if kind == "phonon":
+        from ttseval.synth.phonon_adapter import PhononSynth
+
+        return PhononSynth(model=arg or None)
+    raise ValueError(f"unknown synthesizer {spec!r}; implemented: piper, kitten, phonon")
