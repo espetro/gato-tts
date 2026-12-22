@@ -116,8 +116,19 @@ class LangSpec:
     aligner_model: str        # HF CTC aligner for training.scripts.align_data
     model_config_yaml: str    # fork config the train preset anchors
     train_preset: str         # training/pocket.py preset name
-    config_note: str | None   # extra run-record line when the config is provisional
+    config_note: str | None   # extra run-record line when the config is nonstandard
     scaleup_clip_count: int = 8000  # clips in the scale-up shard
+    # Non-Python files under training/ embedded into the kernel next to the
+    # modules (paths relative to training/). The ko tokenizer lands at
+    # <fork>/training/assets/ko/ko_tokenizer.json, where
+    # training/pocket.py:ko_tokenizer_path resolves it.
+    embedded_assets: tuple[str, ...] = ()
+    # Header sentence describing the fine-tune shape; None renders the
+    # default "same-language fine-tune of the released <lang> weights".
+    finetune_desc: str | None = None
+    # Extra lines spliced into the run-record dict after
+    # "start_from_pretrained" (must be valid inside the dict literal).
+    config_extra: str = ""
 
     @property
     def lang_upper(self) -> str:
@@ -172,12 +183,33 @@ LANG_SPECS: dict[str, LangSpec] = {
         lang="ko", lang_name="Korean",
         corpus_key="zeroth_korean", corpus_size_gb="~7",
         aligner_model="kresnik/wav2vec2-large-xlsr-korean",
-        # No released korean.yaml in the pinned fork (design doc section 5):
-        # spanish.yaml anchors Mimi + architecture until the ko preset exists.
-        model_config_yaml="pocket_tts/config/spanish.yaml",
+        # Cross-language fine-tune (design doc
+        # docs/research/2026-12-22-ko-student-prerequisites.md): no released
+        # korean.yaml exists at the fork pin, so the donor is english.yaml —
+        # upstream's own finetune_language.yaml recipe donors English. The
+        # preset overrides the lookup-table tokenizer to the embedded ko
+        # tokenizer and resets the text embedding.
+        # Execution-unproven on this recipe (design doc section 4): the
+        # kresnik aligner's hangul coverage is verified statically against
+        # the vocab and the zeroth transcript inventory, never executed;
+        # reset_text_embedding + start_from_pretrained is pinned in
+        # training/tests/test_pocket_glue.py against the fork dataclasses
+        # and builders.py source, never run end to end.
+        model_config_yaml="pocket_tts/config/english.yaml",
         train_preset="ko-finetune",
-        config_note="provisional: no released korean.yaml; ko train preset "
-                   "not built yet (design doc section 5)",
+        config_note="cross-language: english.yaml donor + embedded ko "
+                   "tokenizer + reset_text_embedding "
+                   "(docs/research/2026-12-22-ko-student-prerequisites.md)",
+        embedded_assets=("assets/ko/ko_tokenizer.json",),
+        finetune_desc="cross-language fine-tune of the English-donor\n"
+                      "# pocket-tts weights (english.yaml; ko tokenizer "
+                      "override + reset_text_embedding) on the "
+                      "zeroth_korean-ko",
+        config_extra=(
+            '\n    "reset_text_embedding": True,\n'
+            '    "model_overrides": {"flow_lm.lookup_table.tokenizer_path": '
+            '"training/assets/ko/ko_tokenizer.json"},'
+        ),
     ),
 }
 
@@ -233,6 +265,14 @@ def kernel_slug_for(lang: str, variant: str = "proof") -> str:
     return f"tiny-tts-{lang}-train{resolved.dir_suffix}"
 
 
+def read_training_file(path: str) -> str:
+    """Any file under training/ at git HEAD (modules and assets alike)."""
+    result = subprocess.run(
+        ["git", "-C", str(REPO_ROOT), "show", f"HEAD:training/{path}"],
+        capture_output=True, text=True, check=True)
+    return result.stdout
+
+
 def read_module_sources() -> dict[str, str]:
     """Embedded module sources, read from git HEAD — not the working tree.
 
@@ -241,13 +281,7 @@ def read_module_sources() -> dict[str, str]:
     (a dirty training/ tree must not silently change what a push runs).
     Commit the training change first, then re-assemble.
     """
-    sources: dict[str, str] = {}
-    for name in EMBEDDED_MODULES:
-        result = subprocess.run(
-            ["git", "-C", str(REPO_ROOT), "show", f"HEAD:training/{name}"],
-            capture_output=True, text=True, check=True)
-        sources[name] = result.stdout
-    return sources
+    return {name: read_training_file(name) for name in EMBEDDED_MODULES}
 
 
 def earcheck_sentences(lang: str) -> list[str]:
@@ -290,11 +324,21 @@ def kernel_source(lang: str, variant: str = "proof") -> str:
     resolved = variant_for(lang, variant)
     template = (MODULE_DIR / "kernel_template.py").read_text()
     sources = read_module_sources()
+    for asset in spec.embedded_assets:
+        sources[asset] = read_training_file(asset)
     marker = "__EMBEDDED_TRAINING_MODULES__"
     if marker not in template:
         raise RuntimeError(f"template is missing {marker}")
     kernel = template.replace(marker, repr(sources))
+    finetune_desc = spec.finetune_desc
+    if finetune_desc is None:
+        finetune_desc = (
+            "same-language fine-tune of the released\n"
+            f"# {spec.lang_name} pocket-tts weights on the "
+            f"{spec.corpus_key}-{spec.lang}"
+        )
     replacements = {
+        "%%FINETUNE_DESC%%": finetune_desc,
         "%%LANG%%": spec.lang,
         "%%LANG_UPPER%%": spec.lang_upper,
         "%%LANG_NAME%%": spec.lang_name,
@@ -317,6 +361,7 @@ def kernel_source(lang: str, variant: str = "proof") -> str:
             f'    "model_config_note": {json.dumps(spec.config_note)},\n'
             if spec.config_note else ""
         ),
+        "%%CONFIG_EXTRA%%": spec.config_extra,
     }
     for token, value in replacements.items():
         kernel = kernel.replace(token, value)
@@ -335,11 +380,13 @@ def assemble(lang: str, destination: Path, variant: str = "proof") -> dict:
     (destination / "kernel-metadata.json").write_text(
         json.dumps(metadata_dict(lang, variant), indent=2) + "\n"
     )
+    spec = LANG_SPECS[lang]
     return {"kernel_dir": str(destination), "kernel_bytes": len(kernel),
             "variant": variant_for(lang, variant).name,
             "clip_count": variant_for(lang, variant).clip_count,
             "train_steps": variant_for(lang, variant).train_steps,
-            "embedded": list(read_module_sources())}
+            "embedded": list(read_module_sources())
+            + list(spec.embedded_assets)}
 
 
 def push_command(kernel_dir: Path) -> str:

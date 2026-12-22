@@ -50,7 +50,9 @@ EXPECTED_KNOBS = {
            "out_dir": "de_out", "run_config": "de_train_config.json"},
     "ko": {"corpus": ('get_spec("zeroth_korean", "ko")', "zeroth_korean", "ko"),
            "aligner": "kresnik/wav2vec2-large-xlsr-korean",
-           "model_config": "pocket_tts/config/spanish.yaml",  # provisional
+           # Cross-language fine-tune: english.yaml donor, not a released
+           # korean.yaml (none exists at the fork pin).
+           "model_config": "pocket_tts/config/english.yaml",
            "preset": "ko-finetune",
            "out_dir": "ko_out", "run_config": "ko_train_config.json"},
 }
@@ -186,12 +188,50 @@ def test_kernel_stage_order_and_shared_values():
         assert artifact in kernel
 
 
-def test_ko_run_config_flags_provisional_model_config():
+def _embedded_file_keys(kernel: str) -> set[str]:
+    """The EMBEDDED_FILES dict keys of a rendered kernel (module + asset
+    paths relative to the fork's training/ dir)."""
+    for node in ast.walk(ast.parse(kernel)):
+        if (isinstance(node, ast.Assign)
+                and getattr(node.targets[0], "id", "") == "EMBEDDED_FILES"):
+            return set(ast.literal_eval(node.value))
+    raise AssertionError("kernel has no EMBEDDED_FILES assignment")
+
+
+def test_ko_run_config_records_cross_language_recipe():
+    """The ko run record must say what the preset actually does: english.yaml
+    donor, tokenizer override, reset text embedding — not the stale
+    'provisional spanish.yaml' note the refusing kernel carried."""
     kernel = assemble.kernel_source("ko")
+    assert '"model_config": "pocket_tts/config/english.yaml"' in kernel
     assert '"model_config_note"' in kernel
-    assert "no released korean.yaml" in kernel
-    es_kernel = assemble.kernel_source("es")
-    assert '"model_config_note"' not in es_kernel
+    assert "english.yaml donor" in kernel
+    assert '"reset_text_embedding": True' in kernel
+    assert "ko_tokenizer.json" in kernel
+    for lang in ("es", "fr", "de"):
+        other = assemble.kernel_source(lang)
+        assert '"model_config_note"' not in other
+        assert '"reset_text_embedding"' not in other
+        # The es/fr/de kernels embed the same pocket.py source, which names
+        # the ko tokenizer path — what must NOT ship is the asset itself.
+        assert "assets/ko/ko_tokenizer.json" not in _embedded_file_keys(other)
+
+
+def test_ko_kernel_embeds_the_tokenizer_asset():
+    """The ko preset's tokenizer_path override resolves inside the kernel at
+    <fork>/training/assets/ko/ko_tokenizer.json; the assembler must embed the
+    committed asset there (and only for ko — es/fr/de kernels stay lean)."""
+    ko_kernel = assemble.kernel_source("ko")
+    asset = (REPO_ROOT / "training" / "assets" / "ko" / "ko_tokenizer.json")
+    assert asset.exists()
+    assert repr(asset.read_text()) in ko_kernel
+    spec = assemble.LANG_SPECS["ko"]
+    assert spec.embedded_assets == ("assets/ko/ko_tokenizer.json",)
+    assert "assets/ko/ko_tokenizer.json" in _embedded_file_keys(ko_kernel)
+    for lang in ("es", "fr", "de"):
+        assert assemble.LANG_SPECS[lang].embedded_assets == ()
+        assert "assets/ko/ko_tokenizer.json" not in _embedded_file_keys(
+            assemble.kernel_source(lang))
 
 
 def test_wall_backstop_present():

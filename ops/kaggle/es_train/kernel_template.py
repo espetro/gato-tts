@@ -4,8 +4,7 @@
 # this one template).
 #
 # What runs (docs/research/2026-12-22-distillation-pipeline-design.md
-# section 7): an upstream-native same-language fine-tune of the released
-# %%LANG_NAME%% pocket-tts weights on the %%CORPUS_KEY%%-%%LANG%% shard
+# section 7): an upstream-native %%FINETUNE_DESC%% shard
 # (%%CLIP_COUNT_NOTE%% clips, CC-BY-4.0), driven by the training glue's
 # %%TRAIN_PRESET%% preset (training/pocket.py; per-language presets are a
 # follow-up, see docs/research/2026-12-22-train-kernel-generalization.md).
@@ -58,7 +57,7 @@ SHARD_BUILDER = None
 %%LANG_UPPER%%_TRAIN_CONFIG = {
     "train_preset": "%%TRAIN_PRESET%%",
     "model_config": "%%MODEL_CONFIG_YAML%%",
-%%CONFIG_NOTE_LINE%%    "start_from_pretrained": True,
+%%CONFIG_NOTE_LINE%%    "start_from_pretrained": True,%%CONFIG_EXTRA%%
     "batch_size": 8,
     "grad_accum_steps": 8,
     "max_steps": %%TRAIN_STEPS%%,
