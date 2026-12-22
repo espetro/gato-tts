@@ -32,6 +32,18 @@ WEIGHTS_ABS="$(cd "$(dirname "$WEIGHTS")" && pwd)/$(basename "$WEIGHTS")"
 
 # weights paths contain no colons on this machine; the spec parser splits on ':'
 SPEC="pocket:$POCKET_LANG:weights=$WEIGHTS_ABS$SPEC_EXTRA"
+# Verbalized twin of the raw spec: same weights through the committed
+# runtime verbalizer before the model sees the text (verb: wrapper,
+# eval/ttseval/synth/verb_adapter.py; design docs/research/2026-12-23-
+# verbalizer-integration-design.md). References stay digit-form; the
+# normalization below folds the spoken hypothesis back.
+SPEC_VERB="verb:$SPEC"
+
+# All lanes score at v5 (the pinned default): the v4 flags this script used
+# to carry are stale after the v5 flip, the migration note forbids
+# v4-vs-v5 comparison, and the verbalized lane REQUIRES the v5 fold —
+# without it the spoken hypothesis scores against digit references and the
+# numbers void reopens. Incumbent references in the final echo are v5 too.
 
 echo "== step 0: ear-check samples (in-run quality signal) =="
 if ls ops/kaggle/${LANG}_train/out/samples/*.wav >/dev/null 2>&1; then
@@ -61,19 +73,85 @@ else
   echo "no samples dir in harvest (training may have died before step 500)"
 fi
 
-echo "== lane 1/2: faster-whisper-small =="
+echo "== lane 1/3: faster-whisper-small (raw input) =="
 .venv/bin/ttseval matrix --synth "$SPEC" --lang "$LANG" \
   --asr faster-whisper:small --runtime kaggle-t4-finetune --hardware mac \
-  --checkpoint "$WEIGHTS_ABS" --normalization-version v4
+  --checkpoint "$WEIGHTS_ABS"
+RAW_RUN_DIR=$(ls -td eval/runs/* | head -1)
 
-echo "== lane 2/2: qwen3-asr-0.6b (dual-ASR confound control) =="
-RUN_DIR=$(ls -td eval/runs/*pocket* 2>/dev/null | head -1)
-echo "run dir: $RUN_DIR"
-.venv/bin/ttseval transcribe "$RUN_DIR" --asr qwen3:0.6b
-.venv/bin/ttseval ingest-asr "$RUN_DIR" "$RUN_DIR/transcripts-qwen3-asr-0.6b.jsonl" \
-  --backend qwen3-asr-0.6b --normalization-version v4
+echo "== lane 2/3: qwen3-asr-0.6b on the raw run (dual-ASR confound control) =="
+echo "run dir: $RAW_RUN_DIR"
+.venv/bin/ttseval transcribe "$RAW_RUN_DIR" --asr qwen3:0.6b
+.venv/bin/ttseval ingest-asr "$RAW_RUN_DIR" "$RAW_RUN_DIR/transcripts-qwen3-asr-0.6b.jsonl" \
+  --backend qwen3-asr-0.6b
+
+echo "== lane 3/3: faster-whisper-small through the verbalizer (verb:$SPEC) =="
+.venv/bin/ttseval matrix --synth "$SPEC_VERB" --lang "$LANG" \
+  --asr faster-whisper:small --runtime kaggle-t4-finetune --hardware mac \
+  --checkpoint "$WEIGHTS_ABS"
+VERB_RUN_DIR=$(ls -td eval/runs/* | head -1)
+
+echo "== lane 3b: qwen3-asr-0.6b on the verbalized run =="
+echo "run dir: $VERB_RUN_DIR"
+.venv/bin/ttseval transcribe "$VERB_RUN_DIR" --asr qwen3:0.6b
+.venv/bin/ttseval ingest-asr "$VERB_RUN_DIR" "$VERB_RUN_DIR/transcripts-qwen3-asr-0.6b.jsonl" \
+  --backend qwen3-asr-0.6b
+
+echo "== readout: trained raw vs trained verbalized vs incumbents (v5) =="
+export READOUT_LANG="$LANG" READOUT_CHECKPOINT="$WEIGHTS_ABS"
+.venv/bin/python - <<'PYEOF'
+import json, os
+from collections import defaultdict
+
+lang = os.environ["READOUT_LANG"]
+checkpoint = os.environ["READOUT_CHECKPOINT"]
+rows = [json.loads(l) for l in open("eval/db/results.jsonl") if l.strip()]
+newest = {}
+for r in rows:
+    if r.get("kind") != "utterance" or r.get("lang") != lang:
+        continue
+    if r["extra"].get("normalization_version") != "v5":
+        continue
+    metric = r["metric"]
+    if not (metric.startswith("wer/faster-whisper-small") or metric.startswith("wer/qwen3-asr-0.6b")):
+        continue
+    key = (r["model"], metric, r["utterance_id"], r.get("checkpoint"))
+    if key not in newest or r["timestamp"] > newest[key]["timestamp"]:
+        newest[key] = r
+
+def mean(model, metric, ckpt=None, ckpt_exclude=None):
+    vals = [r["value"] for (m, me, _, c), r in newest.items()
+            if m == model and me == metric
+            and (ckpt is None or c == ckpt)
+            and (ckpt_exclude is None or c != ckpt_exclude)]
+    return (sum(vals) / len(vals), len(vals)) if vals else (None, 0)
+
+metrics = (["cer/faster-whisper-small", "cer/qwen3-asr-0.6b"] if lang == "ko"
+           else ["wer/faster-whisper-small", "wer/qwen3-asr-0.6b"])
+print(f"lang={lang}  normalization=v5  (newest row per model/metric/utterance)")
+hdr = f"{'model':<28}" + "".join(f"{m.replace('wer/','').replace('cer/',''):>26}" for m in metrics)
+print(hdr)
+for label, model, ckpt in [
+    ("trained raw (this harvest)", "pocket", checkpoint),
+    ("trained verbalized", "verb:pocket", checkpoint),
+    ("stock pocket", "pocket", "EXCLUDE_TRAINED"),
+    ("kitten-nano (incumbent)", "kitten-nano", None),
+    ("kitten-pico (incumbent)", "kitten-pico", None),
+    ("piper (incumbent)", "piper", None),
+]:
+    cells = []
+    for m in metrics:
+        if ckpt == "EXCLUDE_TRAINED":
+            v, n = mean(model, m, ckpt_exclude=checkpoint)
+        else:
+            v, n = mean(model, m, ckpt=ckpt)
+        cells.append(f"{v:>16.4f} (n={n})" if v is not None else f"{'—':>16} (n=0)  ")
+    print(f"{label:<28}" + "".join(cells))
+print("stock-pocket/incumbent cells exclude this harvest's checkpoint;")
+print("trained cells are filtered to it.")
+PYEOF
 
 case "$LANG" in
   ko) echo "== done; ko has no incumbent rows yet — first readout sets the baseline ==";;
-  *)  echo "== done; compare against ${LANG} incumbents: kitten-nano 0.1069 / kitten-pico 0.1650 / piper 0.7409 (wer/faster-whisper-small v4) ==";;
+  *)  echo "== done; incumbent reference values are the v5 cells printed above ==";;
 esac
