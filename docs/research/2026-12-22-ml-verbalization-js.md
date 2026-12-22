@@ -62,4 +62,4 @@ German years from 1100 to 1999 are read in hundreds only after a month, "Jahr", 
 
 Korean 번 is always Sino, so "3번 봤어요" (three times) reads 삼 번 instead of 세 번. Counters not in the list get Sino numerals.
 
-Not handled: fractions ("1/2"), ranges (the hyphen stays, "diez-veinte"), roman numerals, units such as km or kg, abbreviations (Dr., Av.), scale suffixes outside English dollars ("5 Mio"), and spoken forms of URL or e-mail punctuation. Numbers over 15 digits are read digit by digit. Phone numbers are read digit by digit even where a language normally groups them in pairs.
+Not handled: fractions ("1/2"), ranges (the hyphen stays, "diez-veinte"), roman numerals, units such as km or kg, scale suffixes outside English dollars ("5 Mio"). Abbreviations and URL/e-mail spoken forms now are handled — see `2026-12-22-verbalize-url-email-abbrev.md`: abbreviations keep their written form (masked during number passes), URLs and e-mail addresses are respelled with per-language letter names. Numbers over 15 digits are read digit by digit. Phone numbers are read digit by digit even where a language normally groups them in pairs.
