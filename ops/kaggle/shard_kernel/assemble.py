@@ -1,0 +1,108 @@
+"""Assemble the CPU shard-build kernel (MLS Spanish proof).
+
+Packaging only: this builds a script-kernel directory (kernel.py +
+kernel-metadata.json); pushing is a manual, user-confirmed step (autonomy
+policy, Kaggle rules of engagement). The kernel embeds the current
+`training/shardprep.py` so the pushed bytes are reproducible from this repo;
+regenerate `build/` after any shardprep change.
+
+Plumbing facts reused from ops/kaggle/pilot (docs/research/2026-12-22-kaggle-plumbing.md):
+stdout is a JSONL log stream; artifacts go to /kaggle/working; internet works
+with enable_internet. CPU-only: no enable_gpu, no machine_shape.
+"""
+
+from __future__ import annotations
+
+import argparse
+import ast
+import json
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parents[3]
+KERNEL_DIR = Path(__file__).resolve().parent
+KERNEL_SLUG = "tiny-tts-shard-build-es"
+KERNEL_ID = f"joqsocjoq/{KERNEL_SLUG}"
+
+# Modules embedded into the kernel, written to /kaggle/working at kernel start.
+EMBEDDED_MODULES = ["shardprep.py"]
+
+
+def read_module_sources() -> dict[str, str]:
+    sources = {}
+    for name in EMBEDDED_MODULES:
+        source = (REPO_ROOT / "training" / name).read_text()
+        ast.parse(source)
+        sources[name] = source
+    return sources
+
+
+def metadata_dict() -> dict:
+    return {
+        "id": KERNEL_ID,
+        "title": "tiny-tts shard build es (MLS Spanish, CPU, do not edit by hand)",
+        "code_file": "kernel.py",
+        "language": "python",
+        "kernel_type": "script",
+        "is_private": True,
+        "enable_gpu": False,
+        "enable_tpu": False,
+        "enable_internet": True,
+        "dataset_sources": [],
+        "kernel_sources": [],
+        "model_sources": [],
+    }
+
+
+def kernel_source() -> str:
+    template = (KERNEL_DIR / "kernel_template.py").read_text()
+    sources = read_module_sources()
+    marker = "__EMBEDDED_SHARDPREP__"
+    if marker not in template:
+        raise RuntimeError(f"template is missing {marker}")
+    return template.replace(marker, repr(sources))
+
+
+def assemble(destination: Path) -> dict:
+    destination = Path(destination)
+    destination.mkdir(parents=True, exist_ok=True)
+    kernel = kernel_source()
+    ast.parse(kernel)
+    (destination / "kernel.py").write_text(kernel)
+    (destination / "kernel-metadata.json").write_text(
+        json.dumps(metadata_dict(), indent=2) + "\n"
+    )
+    return {"kernel_dir": str(destination), "kernel_bytes": len(kernel),
+            "embedded": list(read_module_sources())}
+
+
+def push_command(kernel_dir: Path) -> str:
+    return (
+        f"cd {kernel_dir} && set -a && . {REPO_ROOT}/.env && set +a && "
+        "unset KAGGLE_KEY && kaggle kernels push -p ."
+    )
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--out", default=str(KERNEL_DIR / "build"),
+                        help="kernel directory to assemble into")
+    parser.add_argument("--dry-run", action="store_true",
+                        help="print the exact kernel.py, metadata and push command; write nothing")
+    args = parser.parse_args(argv)
+
+    if args.dry_run:
+        print("=== kernel.py (exact contents) ===")
+        print(kernel_source())
+        print("=== kernel-metadata.json ===")
+        print(json.dumps(metadata_dict(), indent=2))
+        print("=== push command (run manually after user confirmation) ===")
+        print(push_command(Path(args.out)))
+        return 0
+    print(json.dumps(assemble(Path(args.out)), indent=2))
+    print("push (manual, after user confirmation):")
+    print(f"  {push_command(Path(args.out))}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
