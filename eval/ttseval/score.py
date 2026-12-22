@@ -70,6 +70,10 @@ def _normalize_v4(text: str, lang: str) -> str:
         from ttseval.de_normalize_v1 import normalize as _de
 
         return _de(text)
+    if lang == "ko":
+        from ttseval.ko_normalize_v1 import normalize as _ko
+
+        return _ko(text)
     return _normalize_v1(text, lang)
 
 

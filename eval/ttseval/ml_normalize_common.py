@@ -18,7 +18,7 @@ import unicodedata
 from dataclasses import dataclass, field
 from typing import Optional
 
-CURRENCY_SYMBOLS = ("€", "$", "¥", "£")
+CURRENCY_SYMBOLS = ("€", "$", "¥", "£", "₩")
 
 # English-style grouping (2,403,118). Needs two or more groups so a lone
 # `1,247` stays a decimal comma in the European reading.
@@ -40,6 +40,7 @@ class LangConfig:
     time_sep: str = ""                      # word emitted between hour and minute ("" or "h")
     split_apostrophe: bool = False
     fold_eszett: bool = False
+    comma_always_thousands: bool = False    # ko: even single-group 1,247 is thousands
 
 
 def _canon(raw: str, kind: str) -> str:
@@ -69,10 +70,14 @@ def _compile(cfg: LangConfig) -> re.Pattern:
         parts.append(rf"(?P<timeh>{cfg.time_h_re})")
     if cfg.time_dot_re:
         parts.append(rf"(?P<timed>{cfg.time_dot_re})")
+    en_thou = _EN_THOUSANDS
+    if cfg.comma_always_thousands:
+        # single comma group already reads as thousands (Korean convention)
+        en_thou = r"(?<![\d.,])[1-9]\d{0,2}(?:,\d{3})+(?:\.\d+)?(?![\d,])"
     parts += [
         r"(?P<timec>(?<![\d.,:])(?P<ch>\d{1,2}):(?P<cm>\d{2})(?![\d:]))",
         rf"(?P<thou>(?<![\d.,]){cfg.thousands_re})",
-        rf"(?P<en_thou>{_EN_THOUSANDS})",
+        rf"(?P<en_thou>{en_thou})",
         rf"(?P<dec>{_BARE_NUMBER})",
         r"(?P<word>[^\W\d_]\w*(?:'\w+)*|\w+)",
         rf"(?P<sym>[{sym}])",
