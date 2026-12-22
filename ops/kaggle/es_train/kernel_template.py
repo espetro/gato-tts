@@ -68,6 +68,7 @@ FORK_DEPS = [
     "numpy>=2", "pydantic", "sentencepiece", "tokenizers", "safetensors",
     "einops", "scipy", "soundfile", "sphn", "huggingface_hub", "requests",
     "typing_extensions", "typer", "fastapi", "uvicorn", "python-multipart",
+    "transformers",
 ]
 
 # Wall backstop (seconds) for the TRAINING subprocess. Kaggle GPU sessions
@@ -83,7 +84,7 @@ TRAIN_MAX_SECONDS = "32400"
 TRAIN_ARGV = [
     sys.executable, "-m", "training.pilot",
     "--model-backend", "pocket",
-    "--manifest", str(SHARD_DIR / "shard_manifest.jsonl"),
+    "--manifest", str(SHARD_DIR / "shard_manifest.aligned.jsonl"),
     "--fork-path", str(FORK_DIR),
     "--train-preset", "es-finetune",
     "--sample-sentences-file", str(SENTENCES_FILE),
@@ -218,13 +219,41 @@ def write_finetune_overlay() -> None:
     mark("finetune_overlay_ready", sentences=len(EARCHECK_SENTENCES))
 
 
+def align_shard() -> None:
+    """Upstream loader raises UnalignedEntry without word-level alignments
+    (pilot v6, execution-discovered). align_data.py is upstream's batched CTC
+    forced aligner; the Spanish wav2vec2 is Apache-2.0 ungated (provenance
+    register). cwd must be SHARD_DIR: manifest rows carry relative clips/...
+    paths and nothing upstream rewrites them (pilot v7 lesson)."""
+    env = dict(os.environ)
+    env["PYTHONPATH"] = str(FORK_DIR) + os.pathsep + env.get("PYTHONPATH", "")
+    argv = [
+        sys.executable, "-m", "training.scripts.align_data",
+        str(SHARD_DIR / "shard_manifest.jsonl"),
+        str(SHARD_DIR / "shard_manifest.aligned.jsonl"),
+        "--device", "cuda",
+        "--model", "jonatasgrosman/wav2vec2-large-xlsr-53-spanish",
+    ]
+    mark("align_start")
+    with open(BOOTSTRAP_LOG, "a") as log:
+        result = subprocess.run(argv, cwd=SHARD_DIR, env=env,
+                                stdout=log, stderr=subprocess.STDOUT, text=True)
+    mark("align_exit", returncode=result.returncode)
+    if result.returncode != 0:
+        raise SystemExit("align_data failed; see bootstrap.log")
+    aligned = SHARD_DIR / "shard_manifest.aligned.jsonl"
+    rows = sum(1 for _ in aligned.open()) if aligned.exists() else 0
+    if rows < 300:
+        raise SystemExit(f"aligned manifest incomplete: {rows} rows of 320")
+
+
 def run_training() -> int:
     env = dict(os.environ)
     env["PYTHONPATH"] = str(FORK_DIR) + os.pathsep + env.get("PYTHONPATH", "")
     env["PILOT_ARTIFACT_DIR"] = str(TRAIN_OUT)
     mark("training_start", argv=" ".join(TRAIN_ARGV[1:]))
     with open(BOOTSTRAP_LOG, "a") as log:
-        result = subprocess.run(TRAIN_ARGV, cwd=FORK_DIR, env=env,
+        result = subprocess.run(TRAIN_ARGV, cwd=SHARD_DIR, env=env,
                                 stdout=log, stderr=subprocess.STDOUT, text=True)
     mark("training_exit", returncode=result.returncode)
     return result.returncode
@@ -264,6 +293,7 @@ def main() -> int:
     mark("deps_installed")
     bootstrap_fork()
     build_shard()
+    align_shard()
     write_finetune_overlay()
     exit_code = run_training()
     publish_artifacts(exit_code)
