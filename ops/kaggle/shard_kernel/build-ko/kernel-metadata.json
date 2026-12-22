@@ -1,0 +1,14 @@
+{
+  "id": "joqsocjoq/tiny-tts-shard-build-ko",
+  "title": "tiny-tts shard build ko",
+  "code_file": "kernel.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_tpu": false,
+  "enable_internet": true,
+  "dataset_sources": [],
+  "kernel_sources": [],
+  "model_sources": []
+}
