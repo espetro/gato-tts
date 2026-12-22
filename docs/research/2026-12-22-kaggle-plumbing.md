@@ -41,3 +41,43 @@ Notes for reuse:
 - Parse output log as JSONL: each line is `{"stream_name": "stdout"|"stderr", "time": <sec>, "data": "..."}`.
 - CPU kernels cost zero GPU quota; GPU quota only burns while a GPU session runs.
 - Keep pushes human-scale (1-2 per verification, per ToS reading in the 2026-12-21 doc). Poll with sleeps of ~20-30 s; a 100-step smoke will take far longer than this probe's ~80 s.
+
+## GPU image probe (2026-12-22, second push)
+
+Kernel `joqsocjoq/tiny-tts-gpu-probe`, source in `ops/kaggle/gpu-probe/`,
+metadata: `kernel_type: "script"`, `is_private: true`, `enable_gpu: true`,
+`machine_shape: "NvidiaTeslaT4"`, `enable_internet: true`.
+
+**Result: never ran.** Pushed at 11:01:45 local; polled `kaggle kernels status`
+every 60 s for the full 20-minute window allowed by the task. Status stayed
+`KernelWorkerStatus.QUEUED` the entire time (last check ~11:22, ~20 min queued,
+zero transitions to RUNNING). This confirms the product-feedback reports of
+multi-hour T4 queue stalls on free tier — GPU capacity is contended and a
+queued kernel gives no signal about whether `machine_shape` was honored.
+
+What this means for the pilot:
+
+- **GPU queue wait is the dominant uncertainty**, not runtime. A "Save & Run
+  All" or API push can sit QUEUED indefinitely; the orchestrator must poll with
+  a long horizon (tens of minutes to hours) and treat QUEUED as a normal state,
+  not a failure. The 20-minute cap in this task was arbitrary; real planning
+  should assume queue waits of 0-? hours.
+- **`machine_shape` acceptance is still unverified.** The push was accepted
+  (CLI v2.2.6 returned success), but whether the kernel will actually land on a
+  T4 — versus silently dropping to CPU per the known kaggle-cli issue — cannot
+  be known until it runs. The probe script prints `nvidia-smi` and
+  `torch.cuda.device_count()` first thing, so the first RUNNING log will
+  answer it.
+- The kernel remains queued on Kaggle's side and may still execute later; its
+  log can be fetched any time with
+  `kaggle kernels output joqsocjoq/tiny-tts-gpu-probe -p out`. If it completes,
+  append the measured torch/CUDA build, nvidia-smi device count, flash-attn
+  presence, fp16-vs-bf16 autocast matmul timings, and GPU-shape disk/RAM to
+  this section.
+- GPU quota accounting: a QUEUED kernel has consumed no measurable GPU time;
+  `kaggle quota` still shows the full 30 h weekly pool (worth re-checking after
+  it runs to confirm queue time is not billed).
+
+Unmeasured, still open for the pilot's first real GPU run: torch+cu build on
+the GPU image, T4 count visible to the kernel (one vs two), flash-attn on GPU
+image, fp16/bf16 ratio on this exact image, GPU-shape disk/RAM.
