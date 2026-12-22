@@ -20,6 +20,22 @@ _ORD_WORDS = {
     for ending in ("e", "er", "en", "es", "em")
 }
 
+# 11..31, eszett already folded
+_ORD_HIGH_STEMS = {
+    "elft": 11, "zwölft": 12, "dreizehnt": 13, "vierzehnt": 14, "fünfzehnt": 15,
+    "sechzehnt": 16, "siebzehnt": 17, "achtzehnt": 18, "neunzehnt": 19, "zwanzigst": 20,
+    **{
+        f"{unit}undzwanzigst": 20 + n
+        for n, unit in enumerate(
+            ("ein", "zwei", "drei", "vier", "fünf", "sechs", "sieben", "acht", "neun"), 1
+        )
+    },
+    "dreissigst": 30, "einunddreissigst": 31,
+}
+_ORD_WORDS.update(
+    {stem + ending: n for stem, n in _ORD_HIGH_STEMS.items() for ending in ("e", "er", "en", "es", "em")}
+)
+
 CONFIG = LangConfig(
     plus_word="plus",
     thousands_re=r"[1-9]\d{0,2}(?:\.\d{3})+(?:,\d+)?(?![\d.]\d)(?![\d])",

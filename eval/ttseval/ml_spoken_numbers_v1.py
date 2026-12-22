@@ -21,7 +21,7 @@ class NumberLang:
     million: frozenset
     articles: frozenset          # never fold alone: "un", "una", "ein", ...
     decimal_words: frozenset
-    ordinal: Optional[Callable] = None  # (toks, i) -> (end, value) | None
+    ordinal: Optional[Callable] = None  # (toks, i, previous output) -> (end, value) | None
 
 
 def _int_token(tok: Tok) -> Optional[int]:
@@ -115,7 +115,7 @@ def fold_numbers(toks: list, lang: NumberLang, pieces: Optional[list] = None) ->
     after_number = False
     while i < len(toks):
         if lang.ordinal:
-            got = lang.ordinal(toks, i)
+            got = lang.ordinal(toks, i, out[-1] if out else None)
             if got:
                 out.append(("o", str(got[1])))
                 i, after_number = got[0], False
@@ -148,6 +148,38 @@ def fold_numbers(toks: list, lang: NumberLang, pieces: Optional[list] = None) ->
                 end, text = frac[0], f"{text}.{frac[1]}".rstrip("0").rstrip(".")
         out.append(("n", text))
         i, after_number = end, True
+    return out
+
+
+# --- Markers applied after the fold -------------------------------------------
+
+def _is_int(tok, low: int = 0, high: int = 10**12) -> bool:
+    return tok is not None and tok[0] == "n" and tok[1].isdigit() and low <= int(tok[1]) <= high
+
+
+def _is_word(tok, words) -> bool:
+    return tok is not None and tok[0] in ("w", "c") and tok[1] in words
+
+
+def merge_cents(toks: list, currency: frozenset, connectors: frozenset, cents: frozenset) -> list:
+    """`N euros [con] M céntimos` / `N euros M` -> `N.M euros`.
+
+    Without the cents word, M must be two digits and follow the currency directly.
+    """
+    out = list(toks)
+    i = 0
+    while i + 2 < len(out):
+        if not (_is_int(out[i]) and _is_word(out[i + 1], currency)):
+            i += 1
+            continue
+        j = i + 2 + bool(_is_word(out[i + 2], connectors))
+        amount = out[j] if j < len(out) else None
+        named = j + 1 < len(out) and _is_word(out[j + 1], cents)
+        bare = j == i + 2 and _is_int(amount, 10, 99) and len(amount[1]) == 2
+        if _is_int(amount, 1, 99) and (named or bare):
+            value = f"{out[i][1]}.{int(amount[1]):02d}".rstrip("0")
+            out[i : j + 1 + named] = [("n", value), out[i + 1]]
+        i += 1
     return out
 
 
@@ -209,17 +241,59 @@ def _es_below1000(words: list, i: int):
     return _es_below100(words, i)
 
 
+_ES_ORDINALS = {
+    stem + ending: value
+    for stem, value in (
+        ("segund", 2), ("cuart", 4), ("quint", 5), ("sext", 6), ("séptim", 7), ("sétim", 7),
+        ("octav", 8), ("noven", 9), ("décim", 10), ("undécim", 11), ("duodécim", 12),
+        ("decimotercer", 13), ("decimocuart", 14), ("decimoquint", 15), ("decimosext", 16),
+        ("decimoséptim", 17), ("decimoctav", 18), ("decimonoven", 19), ("vigésim", 20),
+        ("trigésim", 30),
+    )
+    for ending in ("o", "a")
+}
+# homographs: "un segundo" is a time unit, "un cuarto" a room or a quarter
+_ES_TIME_HOMOGRAPHS = frozenset({"segundo", "cuarto"})
+
+
+def _es_ordinal(toks: list, i: int, previous):
+    kind, word = toks[i]
+    value = _ES_ORDINALS.get(word) if kind == "w" else None
+    if value is None:
+        return None
+    if word in _ES_TIME_HOMOGRAPHS and previous and (previous[0] == "n" or previous == ("w", "un")):
+        return None
+    if value in (10, 20, 30) and i + 1 < len(toks):
+        nxt_kind, nxt = toks[i + 1]
+        unit = int(nxt) if nxt_kind == "o" else _ES_ORDINALS.get(nxt)
+        if unit and unit <= 9 and value + unit <= 31:
+            return i + 2, value + unit
+    return i + 1, value
+
+
 ES = NumberLang(
     below1000=_es_below1000,
     thousand=frozenset({"mil"}),
     million=frozenset({"millón", "millones"}),
     articles=frozenset({"un", "uno", "una"}),
     decimal_words=frozenset({"coma", "punto"}),
+    ordinal=_es_ordinal,
 )
 
 
 def fold_es(toks: list) -> list:
-    return fold_numbers(toks, ES)
+    out = merge_cents(
+        fold_numbers(toks, ES),
+        frozenset({"euros"}), frozenset({"con"}), frozenset({"céntimos", "céntimo", "centimos"}),
+    )
+    # "las N y M" -> "las N M", as "9:45" is written
+    for i in range(len(out) - 4, -1, -1):
+        if (
+            _is_word(out[i], ("las", "la")) and _is_int(out[i + 1], 0, 24)
+            and _is_word(out[i + 2], ("y",)) and _is_int(out[i + 3], 0, 59)
+        ):
+            del out[i + 2]
+    return out
 
 
 # --- German ------------------------------------------------------------------
@@ -300,6 +374,17 @@ DE = NumberLang(
 
 
 def fold_de(toks: list) -> list:
+    out = merge_cents(
+        _fold_de_numbers(toks), frozenset({"euro"}), frozenset({"und"}), frozenset({"cent", "cents"}),
+    )
+    # "neun Uhr fünfundvierzig" -> "9 45 uhr", as "9:45 Uhr" is written
+    for i in range(len(out) - 2):
+        if _is_int(out[i], 0, 24) and _is_word(out[i + 1], ("uhr",)) and _is_int(out[i + 2], 0, 59):
+            out[i + 1], out[i + 2] = out[i + 2], out[i + 1]
+    return out
+
+
+def _fold_de_numbers(toks: list) -> list:
     morphemes: list = []
     pieces: list = []
     for tok in toks:
@@ -386,14 +471,50 @@ def _fr_below1000(words: list, i: int):
     return (rest[0], value + rest[1]) if rest and rest[1] else (j, value)
 
 
+# ordinal form -> the cardinal word it is built on
+_FR_ORDINAL_BASE = {
+    "unième": "un", "deuxième": "deux", "troisième": "trois", "quatrième": "quatre",
+    "cinquième": "cinq", "sixième": "six", "septième": "sept", "huitième": "huit",
+    "neuvième": "neuf", "dixième": "dix", "onzième": "onze", "douzième": "douze",
+    "treizième": "treize", "quatorzième": "quatorze", "quinzième": "quinze",
+    "seizième": "seize", "vingtième": "vingt", "trentième": "trente",
+}
+
+
+def _fr_ordinal(toks: list, i: int, previous):
+    kind, word = toks[i]
+    if kind == "w" and word in ("second", "seconde"):
+        # "une seconde" is a time unit
+        unit_of_time = previous and (previous[0] == "n" or previous in (("w", "un"), ("w", "une")))
+        return None if unit_of_time else (i + 1, 2)
+    for j in range(i, min(i + 5, len(toks))):
+        base = _FR_ORDINAL_BASE.get(toks[j][1])
+        if base is None or (j == i and base == "un"):
+            continue
+        words = [t if k == "w" else None for k, t in toks[i:j]] + [base]
+        got = _fr_below100(words, 0)
+        if got and got[0] == len(words) and got[1] <= 31:
+            return j + 1, got[1]
+    return None
+
+
 FR = NumberLang(
     below1000=_fr_below1000,
     thousand=frozenset({"mille"}),
     million=frozenset({"million", "millions"}),
     articles=frozenset({"un", "une"}),
     decimal_words=frozenset({"virgule", "point"}),
+    ordinal=_fr_ordinal,
 )
 
 
 def fold_fr(toks: list) -> list:
-    return fold_numbers(toks, FR)
+    out = merge_cents(
+        fold_numbers(toks, FR),
+        frozenset({"euros"}), frozenset({"et"}), frozenset({"centimes", "centime", "cents"}),
+    )
+    # "dix sept heures" -> "17 h", as "17 h" is written
+    for i in range(len(out) - 1):
+        if _is_int(out[i]) and _is_word(out[i + 1], ("heure", "heures")):
+            out[i + 1] = ("w", "h")
+    return out

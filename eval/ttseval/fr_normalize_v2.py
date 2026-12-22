@@ -9,7 +9,8 @@ CONFIG = LangConfig(
     plus_word="plus",
     thousands_re=r"[1-9]\d{0,2}(?: \d{3})+(?:,\d+)?(?!\d)",
     ordinal_digits_re=r"(?<![\d.,])(?P<od>\d{1,3})(?:er|re|ère|e|ème|è|nd|nde)(?![\w])",
-    ordinal_words={"premier": 1, "première": 1, "deuxième": 2, "troisième": 3},
+    # every other ordinal is composed in the fold, so "vingt deuxième" stays one number
+    ordinal_words={"premier": 1, "première": 1},
     pre_subs=(
         (r"(?<![\w@./-])etc\.", "et cetera"),
         (r"(?<=\d) ?heures?(?![\w])", " h"),

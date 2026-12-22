@@ -155,3 +155,48 @@ FR_PINS = [
 @pytest.mark.parametrize("text,expected", FR_PINS)
 def test_fr_pins(text, expected):
     assert n5(text, "fr") == expected
+
+
+# slice 5: a digit reference and its spoken form must normalize identically
+MARKER_PAIRS = [
+    ("es", "La reunión es el 3 de marzo de 2027 a las 9:45 de la mañana.",
+     "La reunión es el tres de marzo de dos mil veintisiete a las nueve y cuarenta y cinco de la mañana."),
+    ("es", "La factura es de 1.099,99 euros", "La factura es de mil noventa y nueve euros con noventa y nueve céntimos"),
+    ("es", "La factura es de 1.099,99 euros", "La factura es de 1099 euros con 99 céntimos"),
+    ("es", "Llegó en 1.er lugar, ella en 2.º, y empataron en el 3.er puesto.",
+     "Llegó en primer lugar, ella en segundo, y empataron en el tercer puesto."),
+    ("es", "el 21.º", "el vigésimo primero"),
+    ("de", "Die Besprechung ist am 3. März 2027 um 9:45 Uhr.",
+     "Die Besprechung ist am dritten März zweitausendsiebenundzwanzig um neun Uhr fünfundvierzig."),
+    ("de", "Die Rechnung beträgt 1.099,99 Euro", "Die Rechnung beträgt eintausendneunundneunzig Euro neunundneunzig"),
+    ("de", "am 25. Dezember", "am fünfundzwanzigsten Dezember"),
+    ("fr", "La réunion aura lieu le 3 mars 2027 à 9 h 45.",
+     "La réunion aura lieu le trois mars deux mille vingt-sept à neuf heures quarante-cinq."),
+    ("fr", "La facture s'élève à 1 099,99 euros", "La facture s'élève à mille quatre-vingt-dix-neuf euros quatre-vingt-dix-neuf"),
+    ("fr", "La facture s'élève à 1 099,99 euros",
+     "La facture s'élève à mille quatre-vingt-dix-neuf euros et quatre-vingt-dix-neuf centimes"),
+    ("fr", "Il a fini 1er, elle est arrivée 2e, et la 3e place, la 21e.",
+     "Il a fini premier, elle est arrivée deuxième, et la troisième place, la vingt et unième."),
+    ("fr", "la 22e", "la vingt-deuxième"),
+]
+
+
+@pytest.mark.parametrize("lang,reference,spoken", MARKER_PAIRS)
+def test_marker_pairs(lang, reference, spoken):
+    assert n5(spoken, lang) == n5(reference, lang)
+
+
+MARKER_NEGATIVES = [
+    ("es", "un segundo", "un segundo"),
+    ("es", "cinco segundo", "5 segundo"),
+    ("es", "2 euros con 5 personas", "2 euros con 5 personas"),
+    ("es", "cinco euros cinco céntimos", "5.05 euros"),
+    ("es", "2 euros, 50 personas", "2 euros 50 personas"),
+    ("fr", "une seconde", "une seconde"),
+    ("de", "um 9 Uhr, 45 Personen", "um 9 uhr 45 personen"),
+]
+
+
+@pytest.mark.parametrize("lang,text,expected", MARKER_NEGATIVES)
+def test_marker_negatives(lang, text, expected):
+    assert n5(text, lang) == expected
