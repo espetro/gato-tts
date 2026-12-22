@@ -30,6 +30,8 @@ EMBEDDED = {
             "__init__.py", "score.py", "en_normalize.py", "en_normalize_v3.py",
             "en_normalize_v4.py", "es_normalize_v1.py", "fr_normalize_v1.py",
             "de_normalize_v1.py", "ko_normalize_v1.py", "ml_normalize_common.py",
+            "es_normalize_v2.py", "fr_normalize_v2.py", "de_normalize_v2.py",
+            "ko_normalize_v2.py", "ml_normalize_common_v2.py", "ml_spoken_numbers_v1.py",
             "asr/__init__.py", "asr/base.py", "asr/faster_whisper_asr.py", "asr/whisper_asr.py",
         )
     },
