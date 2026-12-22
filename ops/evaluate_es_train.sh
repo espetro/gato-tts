@@ -16,7 +16,7 @@ case "$LANG" in
   de) POCKET_LANG=german;;
   *) echo "lang $LANG not yet mapped (ko has no pocket variant)" >&2; exit 2;;
 esac
-WEIGHTS="${1:-ops/kaggle/es_train/out/model.safetensors}"
+WEIGHTS="${1:-ops/kaggle/${LANG}_train/out/model.safetensors}"
 [ -f "$WEIGHTS" ] || { echo "weights not found: $WEIGHTS" >&2; exit 1; }
 WEIGHTS_ABS="$(cd "$(dirname "$WEIGHTS")" && pwd)/$(basename "$WEIGHTS")"
 
@@ -24,16 +24,17 @@ WEIGHTS_ABS="$(cd "$(dirname "$WEIGHTS")" && pwd)/$(basename "$WEIGHTS")"
 SPEC="pocket:$POCKET_LANG:weights=$WEIGHTS_ABS"
 
 echo "== step 0: ear-check samples (in-run quality signal) =="
-if ls ops/kaggle/es_train/out/samples/*.wav >/dev/null 2>&1; then
+if ls ops/kaggle/${LANG}_train/out/samples/*.wav >/dev/null 2>&1; then
   .venv/bin/python - <<'PYEOF'
 import json, glob, os
+lang = os.environ["EVAL_LANG"]
 try:
     from faster_whisper import WhisperModel
 except ImportError:
     print("faster-whisper not in venv; skipping sample transcription")
     raise SystemExit(0)
-samples = sorted(glob.glob("ops/kaggle/es_train/out/samples/*.wav"))
-sentences_file = "ops/kaggle/es_train/out/earcheck_sentences.txt"
+samples = sorted(glob.glob("ops/kaggle/" + lang + "_train/out/samples/*.wav"))
+sentences_file = "ops/kaggle/" + lang + "_train/out/earcheck_sentences.txt"
 refs = [l.strip() for l in open(sentences_file) if l.strip()] if os.path.exists(sentences_file) else []
 import soundfile as sf
 m = WhisperModel("small", device="cpu", compute_type="int8")
