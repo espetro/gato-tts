@@ -401,6 +401,11 @@ class PocketBackend:
     def position(self) -> dict:
         return {"batches_consumed": self.batches_consumed}
 
+    def config_summary(self) -> dict:
+        # pydantic mode="json" keeps the checkpoint payload json-serializable
+        # (PosixPath and friends become strings)
+        return {"backend": "pocket", **self.config.model_dump(mode="json")}
+
     def ema_state_dict(self) -> dict | None:
         """EMA shadow for the checkpoint payload (None when EMA is off)."""
         return self.ema.state_dict() if self.ema is not None else None

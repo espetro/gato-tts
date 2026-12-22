@@ -244,3 +244,18 @@ def test_pilot_argv_new_flags():
     assert default.train_preset == "pilot"
     assert default.grad_accum_steps == 1
     assert default.sample_sentences_file is None
+
+
+def test_pocket_backend_interface_covers_pilot_calls():
+    """Regression for the es-train v2 step-500 crash: pilot.py calls methods on
+    the backend object that the tiny backend has but PocketBackend lacked
+    (config_summary). CPU smoke never exercised the pocket path, so pin the
+    interface statically: every method pilot.py invokes on `backend` must be
+    defined on PocketBackend.
+    """
+    import re
+
+    pilot_src = (Path(__file__).parent.parent / "pilot.py").read_text()
+    called = sorted(set(re.findall(r"backend\.(\w+)\(", pilot_src)))
+    missing = [name for name in called if not callable(getattr(pocket.PocketBackend, name, None))]
+    assert not missing, f"PocketBackend missing methods pilot.py calls: {missing}"
