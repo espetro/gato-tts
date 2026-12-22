@@ -8,12 +8,18 @@
       "kitten-pico",
       "kitten-nano",
       "phonon-31m",
-      "pocket",
+      "pocket-tts",
       "piper"
     ],
     "optional_models": [
       "supertonic-3"
-    ]
+    ],
+    "model_aliases": {
+      "pocket-tts": [
+        "pocket-tts",
+        "pocket"
+      ]
+    }
   },
   "asr": {
     "min_independent_families": 2,

@@ -369,9 +369,19 @@ def evaluate_m0_gate(
     selected, malformed_count = _select_latest_utterances(pinned_rows_raw)
 
     # Index deduplicated rows by (model, lang) -> metric -> list[row]
+    # Model aliases: rows recorded under an adapter-registered shorthand count
+    # toward their canonical required model (e.g. "pocket" -> "pocket-tts").
+    # Aliases are project naming policy, so they live in the versioned config.
+    model_aliases: dict = models_cfg.get("model_aliases", {})
+    canonical_of = {
+        alias: canonical
+        for canonical, aliases in model_aliases.items()
+        for alias in aliases
+    }
+
     cells: dict[tuple[str, str], dict[str, dict[str, dict]]] = defaultdict(lambda: defaultdict(dict))
     for (model, lang, metric, utt_id), row in selected.items():
-        cells[(model, lang)][metric][utt_id] = row
+        cells[(canonical_of.get(model, model), lang)][metric][utt_id] = row
 
     models_on_required_langs = sorted(
         {m for (m, l) in cells if l in required_langs}
