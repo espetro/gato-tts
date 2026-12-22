@@ -80,7 +80,7 @@ Upstream pocket training requires word-level alignments in every training row (e
 | jonatasgrosman/wav2vec2-large-xlsr-53-spanish | es | Apache-2.0 | accepted for training-time alignment | ungated, 249k downloads, char-level CTC — verify vocab coverage of es chars on first use |
 | jonatasgrosman/wav2vec2-large-xlsr-53-french | fr | Apache-2.0 | accepted for training-time alignment | ungated |
 | jonatasgrosman/wav2vec2-large-xlsr-53-german | de | Apache-2.0 | accepted for training-time alignment | ungated |
-| kresnik/wav2vec2-large-xlsr-korean | ko | Apache-2.0 | accepted for training-time alignment | ungated, 918k downloads; hangul char coverage must be verified before the ko shard run |
+| kresnik/wav2vec2-large-xlsr-korean | ko | Apache-2.0 | accepted for training-time alignment | ungated, 918k downloads; hangul coverage verified 2026-12-22 (docs/research/2026-12-22-ko-student-prerequisites.md): vocab is 1202 hangul syllable chars + `|` delimiter, covers 100% of zeroth-korean transcript syllables; digits/latin/punctuation are dropped per-word by align_data's vocab filter, not misaligned |
 
 ## Eval baseline synthesizers
 
