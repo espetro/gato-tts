@@ -97,3 +97,15 @@ def test_fork_pin_matches_glue():
 
     template = (assemble.PILOT_DIR / "kernel_template.py").read_text()
     assert pocket.FORK_PIN in template
+
+
+def test_pilot_argv_includes_fork_path():
+    """The kernel must pass --fork-path to the pilot subprocess so it uses
+    the bootstrapped fork at /kaggle/working/pocket-tts-fork, not the default
+    cache. Regression for: argv shows --fork_path null and fork validation
+    fails looking in /root/.cache/tiny-tts/pocket-tts-fork."""
+    kernel = assemble.kernel_source()
+    # The template uses str(FORK_DIR) in PILOT_ARGV, which expands at runtime
+    assert '"--fork-path", str(FORK_DIR)' in kernel or "'--fork-path', str(FORK_DIR)" in kernel
+    # And FORK_DIR must be defined as the working directory path
+    assert 'FORK_DIR = WORKING / "pocket-tts-fork"' in kernel

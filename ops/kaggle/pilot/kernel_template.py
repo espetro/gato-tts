@@ -36,6 +36,7 @@ PILOT_ARGV = [
     sys.executable, "-m", "training.pilot",
     "--model-backend", "pocket",
     "--manifest", str(SHARD_DIR / "shard_manifest.jsonl"),
+    "--fork-path", str(FORK_DIR),
     "--steps", "100",
     "--kill-resume-drill",
     "--batch-size", "8",
