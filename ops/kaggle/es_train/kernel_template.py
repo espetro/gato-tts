@@ -219,6 +219,33 @@ def write_finetune_overlay() -> None:
     mark("finetune_overlay_ready", sentences=len(EARCHECK_SENTENCES))
 
 
+def transcode_clips_to_flac() -> None:
+    """sphn (the audio reader upstream alignment AND latent precompute use)
+    cannot decode opus: 'unsupported codec' verified locally against a real
+    shard clip (pilot v7 follow-on). MLS shards are opus end to end, so every
+    clip is transcoded to flac here and the manifest paths rewritten. Flac is
+    what the pilot's en corpus already proved readable end to end."""
+    import soundfile as sf
+
+    manifest = SHARD_DIR / "shard_manifest.jsonl"
+    rows = [json.loads(line) for line in manifest.read_text().splitlines()]
+    converted = 0
+    for row in rows:
+        src = SHARD_DIR / row["path"]
+        if src.suffix != ".opus":
+            continue
+        wav, sr = sf.read(src)
+        dst = src.with_suffix(".flac")
+        sf.write(dst, wav, sr, format="FLAC")
+        src.unlink()
+        row["path"] = str(Path(row["path"]).with_suffix(".flac"))
+        converted += 1
+    manifest.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows))
+    mark("transcode_done", converted=converted, total=len(rows))
+    if converted < 300:
+        raise SystemExit(f"transcode incomplete: {converted} of {len(rows)}")
+
+
 def align_shard() -> None:
     """Upstream loader raises UnalignedEntry without word-level alignments
     (pilot v6, execution-discovered). align_data.py is upstream's batched CTC
@@ -293,6 +320,7 @@ def main() -> int:
     mark("deps_installed")
     bootstrap_fork()
     build_shard()
+    transcode_clips_to_flac()
     align_shard()
     write_finetune_overlay()
     exit_code = run_training()
