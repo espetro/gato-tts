@@ -67,6 +67,9 @@ def main() -> None:
     result = shardprep.build_shard_streaming(
         spec, WORKING / "shard", limit=LIMIT, seed=SEED, on_progress=progress
     )
+    # the multi-GB corpus copy is a build input, not a product: keep it out of
+    # the kernel output or harvesting downloads 14-29 GB of dead weight.
+    (WORKING / "shard" / "corpus.tar.gz").unlink(missing_ok=True)
     manifest = Path(result["manifest"])
     rows = [json.loads(line) for line in manifest.read_text().splitlines()]
     summary = {

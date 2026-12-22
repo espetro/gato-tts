@@ -100,7 +100,34 @@ def bootstrap_fork() -> None:
         target = FORK_DIR / "training" / name
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(content)
-    mark("fork_ready", rev=rev[:12], overlaid_modules=sorted(EMBEDDED_FILES))
+    # The kyutai/pocket-tts repo is auth-gated and the kernel has no HF token;
+    # kyutai/pocket-tts-without-voice-cloning carries the byte-identical weights
+    # (verified by LFS oid in the provenance register). Rewrite every config's
+    # weights_path to the non-gated twin before anything resolves it.
+    rewrote = []
+    for yaml_path in (FORK_DIR / "pocket_tts" / "config").glob("*.yaml"):
+        text = yaml_path.read_text()
+        lines = text.splitlines()
+        mirror = None
+        for line in lines:
+            if line.startswith("weights_path_without_voice_cloning:"):
+                mirror = line.split(":", 1)[1].strip()
+        if mirror is None:
+            continue
+        out = []
+        changed = False
+        for line in lines:
+            if line.startswith("weights_path:") and "hf://kyutai/pocket-tts/" in line:
+                indent = line[: len(line) - len(line.lstrip())]
+                out.append(f"{indent}weights_path: {mirror}")
+                changed = True
+            else:
+                out.append(line)
+        if changed:
+            yaml_path.write_text("\n".join(out) + "\n")
+            rewrote.append(yaml_path.name)
+    mark("fork_ready", rev=rev[:12], overlaid_modules=sorted(EMBEDDED_FILES),
+         weights_mirror_rewrites=rewrote)
 
 
 def build_shard() -> None:
