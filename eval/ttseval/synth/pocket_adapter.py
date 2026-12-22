@@ -83,12 +83,15 @@ def _artifact_bytes(model, pocket_utils, language: str, voice: str) -> int | Non
         return None
 
 
+_LANG_TO_POCKET = {"en": "english", "es": "spanish", "fr": "french", "de": "german"}
+
+
 class PocketSynth:
     name = "pocket"
-    languages = ["en"]
 
     def __init__(self, voice: str | None = None, language: str = _DEFAULT_LANGUAGE):
         self.language = language
+        self.languages = [code for code, name in _LANG_TO_POCKET.items() if name == language]
         self._voice = voice or _DEFAULT_VOICE
         TTSModel, pocket_utils = _import_fork()
         self._pocket_utils = pocket_utils
@@ -101,8 +104,11 @@ class PocketSynth:
         return self._voice
 
     def synth(self, text: str, lang: str, voice: str | None = None) -> SynthResult:
-        if lang != "en":
-            raise ValueError(f"pocket adapter is english-only in this baseline, got {lang!r}")
+        if lang not in self.languages:
+            raise ValueError(
+                f"this pocket instance serves {self.languages}, got {lang!r}; "
+                "instantiate with the matching language variant"
+            )
         if voice is not None and voice != self._voice:
             raise ValueError(
                 f"pocket adapter loads one voice state at construction ({self._voice!r}); "

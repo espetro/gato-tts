@@ -60,8 +60,18 @@ def load_synthesizer(spec: str) -> Synthesizer:
         from ttseval.synth.phonon_adapter import PhononSynth
 
         return PhononSynth(model=arg or None)
-    if kind == "pocket":
-        from ttseval.synth.pocket_adapter import PocketSynth
+    if kind == "melo":
+        from ttseval.synth.melo_adapter import MeloSynth
 
-        return PocketSynth(voice=arg or None)
-    raise ValueError(f"unknown synthesizer {spec!r}; implemented: piper, kitten, kitten-wasm, phonon, pocket")
+        return MeloSynth(arg or "KR")
+    if kind == "pocket":
+        from ttseval.synth.pocket_adapter import PocketSynth, _LANG_TO_POCKET
+
+        # 'pocket' -> english default voice; 'pocket:spanish' -> language variant;
+        # 'pocket:alba:spanish' -> explicit voice + language
+        parts = [x for x in arg.split(":") if x]
+        language_names = set(_LANG_TO_POCKET.values())
+        language = next((x for x in parts if x in language_names), "english")
+        voice = next((x for x in parts if x not in language_names), None)
+        return PocketSynth(voice=voice, language=language)
+    raise ValueError(f"unknown synthesizer {spec!r}; implemented: piper, kitten, kitten-wasm, phonon, pocket, melo")
