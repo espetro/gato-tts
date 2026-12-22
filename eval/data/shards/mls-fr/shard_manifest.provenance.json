@@ -1,0 +1,9 @@
+{
+  "corpus": "Multilingual LibriSpeech (french, opus)",
+  "license": "CC-BY-4.0",
+  "seed": 0,
+  "clips": 320,
+  "release": "OpenSLR-94 (2020-12, post-paper update)",
+  "url": "https://dl.fbaipublicfiles.com/mls/mls_french_opus.tar.gz",
+  "approx_hours": "~1.0k"
+}
