@@ -57,6 +57,62 @@ RESEARCH_ONLY_NOTE = (
     "(docs/provenance-register.md); pilot measurement use only."
 )
 
+# The frozen Mimi encoder (mimi.encoder.* + mimi.encoder_transformer.*, 42
+# tensors, byte-identical across all released pocket-tts language files).
+# kyutai/pocket-tts-without-voice-cloning — the repo the Kaggle kernels
+# resolve tokenless — ships every one of these tensors ALL-ZERO (voice
+# cloning stripped upstream). builders.py loads it strict=True, which accepts
+# zeros, and export_pocket_safetensors dumps mimi.state_dict() verbatim, so
+# a run that builds on the twin exports an artifact whose voice-prompt
+# encoder is dead (es proof readout 2026-12-23: WER 0.99/1.0, root cause).
+# The asset is the real encoder extracted from the gated kyutai/pocket-tts
+# weights; provenance: training/assets/mimi_encoder.provenance.json.
+MIMI_ENCODER_ASSET = Path(__file__).resolve().parent / "assets" / "mimi_encoder.safetensors"
+
+
+def mimi_encoder_is_zero(mimi) -> bool:
+    """True when every frozen encoder tensor is all-zero (the
+    without-voice-cloning signature)."""
+    import torch
+
+    entries = [(k, v) for k, v in mimi.state_dict().items()
+               if k.startswith("encoder")]
+    return bool(entries) and all(
+        not torch.count_nonzero(v).item() for _, v in entries)
+
+
+def ensure_mimi_encoder(mimi) -> str:
+    """Carry the real frozen encoder through training and export.
+
+    If the loaded mimi is the zeroed twin, transplant the committed stock
+    encoder tensors into the live module; the export then dumps real frozen
+    weights and the artifact is self-contained. Raises ForkError loudly when
+    the encoder is (still) zero — a training run must never ship a dead
+    codec silently.
+    """
+    if not mimi_encoder_is_zero(mimi):
+        return "intact"
+    if not MIMI_ENCODER_ASSET.exists():
+        raise ForkError(
+            f"mimi encoder is all-zero (voice-cloning-stripped twin weights) "
+            f"and the transplant asset is missing at {MIMI_ENCODER_ASSET}; "
+            "extract it per training/assets/mimi_encoder.provenance.json"
+        )
+    import safetensors.torch
+
+    blob = safetensors.torch.load_file(str(MIMI_ENCODER_ASSET))
+    incompatible = mimi.load_state_dict(blob, strict=False)
+    if incompatible.unexpected_keys:
+        raise ForkError(
+            f"mimi encoder transplant has unexpected keys: "
+            f"{incompatible.unexpected_keys[:5]}"
+        )
+    if mimi_encoder_is_zero(mimi):
+        raise ForkError(
+            "mimi encoder transplant did not take: encoder still all-zero"
+        )
+    return f"transplanted {len(blob)} encoder tensors from {MIMI_ENCODER_ASSET.name}"
+
 
 class ForkError(RuntimeError):
     """The pinned pocket-tts fork is missing, unpinned, or not the MIT repo."""
@@ -419,6 +475,12 @@ class PocketBackend:
         import torch
 
         model, mimi, config = modules.builders.build_models(train_args)
+        encoder_state = ensure_mimi_encoder(mimi)
+        if encoder_state != "intact":
+            import logging
+
+            logging.getLogger(__name__).warning(
+                "mimi encoder repaired at load: %s", encoder_state)
         optimizer = modules.train_utils.build_optimizer(model, train_args, device, 0)
         mimi.to(device)
         model.to(device)
