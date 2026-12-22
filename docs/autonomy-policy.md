@@ -56,6 +56,18 @@ document cannot relax them.
   migration notes per AGENTS.md rules 4-5, and are escalated when they affect
   comparisons.
 
+## Harness diversity (user directive 2026-12-22)
+
+Workers are spread across harnesses, never stacked on one provider: rotate devin,
+opencode2, claude, codex, antigravity and the other installed agent CLIs. Within a
+harness pick the model by task shape: plan modes for design-heavy work, execute/default
+modes for implementation, haiku/free-router lanes for mechanical chores, strong lanes
+for anything touching gates or licensing. Beyond load spreading and cost, diversity is
+a verification hedge: review or verification of one worker's output goes to a different
+harness than the author whenever practical, so a single model family's blind spots
+cannot both write and approve the same work — the cross-check version of AGENTS.md
+rule 1.
+
 ## Coordination mechanics
 
 - The coordinating chat dispatches Orca workers for unit work, waits on worker_done
