@@ -24,3 +24,8 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["eval/ttseval"]
+
+[tool.pytest.ini_options]
+# Vendored pocket-tts fork checkouts under ops/kaggle/*/out*/ carry their own
+# upstream tests (uninstalled deps); only the repo's own ops tests run.
+norecursedirs = ["out*", "build", "dist", "*.egg*", ".*", "__pycache__"]

@@ -29,6 +29,7 @@ import argparse
 import ast
 import json
 import shutil
+import subprocess
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
@@ -69,9 +70,18 @@ FOR_DEPS = [
 
 
 def read_module_sources() -> dict[str, str]:
+    """Read embedded module sources from git HEAD — not the working tree.
+
+    The committed build/ dir is the pushed artifact; embedding uncommitted
+    edits would ship unreviewed code and break the build-freshness
+    invariant. Commit the training change first, then re-assemble.
+    """
     sources: dict[str, str] = {}
     for name in EMBEDDED_MODULES:
-        sources[name] = (REPO_ROOT / "training" / name).read_text()
+        result = subprocess.run(
+            ["git", "-C", str(REPO_ROOT), "show", f"HEAD:training/{name}"],
+            capture_output=True, text=True, check=True)
+        sources[name] = result.stdout
     return sources
 
 

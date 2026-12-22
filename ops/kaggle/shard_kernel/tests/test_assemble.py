@@ -10,7 +10,14 @@ from pathlib import Path
 KERNEL_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(KERNEL_DIR))
 
-import assemble  # noqa: E402
+import importlib.util  # noqa: E402
+
+# Load this directory's assemble.py by path: the other ops test dirs import a
+# same-named module, so a plain `import assemble` collides in one pytest run.
+_spec = importlib.util.spec_from_file_location("shard_kernel_assemble", KERNEL_DIR / "assemble.py")
+assemble = importlib.util.module_from_spec(_spec)
+sys.modules["shard_kernel_assemble"] = assemble
+_spec.loader.exec_module(assemble)
 
 BUILD = KERNEL_DIR / "build"
 
@@ -25,11 +32,14 @@ def test_metadata_is_cpu_private_internet():
     assert meta["kernel_type"] == "script"
 
 
-def test_rendered_kernel_parses_and_embeds_current_shardprep():
+def test_rendered_kernel_parses_and_embeds_committed_shardprep():
     kernel = assemble.kernel_source()
     tree = ast.parse(kernel)
     assert "__EMBEDDED_SHARDPREP__" not in kernel, "marker must be replaced"
-    repo_shardprep = (assemble.REPO_ROOT / "training" / "shardprep.py").read_text()
+    # Embedded sources come from git HEAD, not the working tree: the committed
+    # build/ is the pushed artifact, so a dirty training/ tree must not change
+    # what a push runs (same invariant as the train-kernel assembler).
+    repo_shardprep = assemble.read_module_sources()["shardprep.py"]
     embedded = None
     for node in tree.body:
         if isinstance(node, ast.Assign) and any(
@@ -38,7 +48,7 @@ def test_rendered_kernel_parses_and_embeds_current_shardprep():
             embedded = ast.literal_eval(node.value)
     assert embedded is not None
     assert embedded["shardprep.py"] == repo_shardprep, (
-        "kernel must embed the current training/shardprep.py; rerun assemble.py"
+        "kernel must embed the committed training/shardprep.py; rerun assemble.py"
     )
 
 

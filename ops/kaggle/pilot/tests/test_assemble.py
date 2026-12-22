@@ -20,7 +20,14 @@ REPO_ROOT = Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(OPS_DIR))
 sys.path.insert(0, str(REPO_ROOT))
 
-import assemble  # noqa: E402
+import importlib.util  # noqa: E402
+
+# Load this directory's assemble.py by path: the other ops test dirs import a
+# same-named module, so a plain `import assemble` collides in one pytest run.
+_spec = importlib.util.spec_from_file_location("pilot_assemble", OPS_DIR / "assemble.py")
+assemble = importlib.util.module_from_spec(_spec)
+sys.modules["pilot_assemble"] = assemble
+_spec.loader.exec_module(assemble)
 
 
 def test_metadata_contract():

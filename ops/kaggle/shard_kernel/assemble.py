@@ -20,6 +20,7 @@ from __future__ import annotations
 import argparse
 import ast
 import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -38,9 +39,18 @@ EMBEDDED_MODULES = ["shardprep.py"]
 
 
 def read_module_sources() -> dict[str, str]:
+    """Read embedded module sources from git HEAD — not the working tree.
+
+    The committed build/ dir is the pushed artifact; embedding uncommitted
+    edits would ship unreviewed code and break the build-freshness
+    invariant. Commit the training change first, then re-assemble.
+    """
     sources = {}
     for name in EMBEDDED_MODULES:
-        source = (REPO_ROOT / "training" / name).read_text()
+        result = subprocess.run(
+            ["git", "-C", str(REPO_ROOT), "show", f"HEAD:training/{name}"],
+            capture_output=True, text=True, check=True)
+        source = result.stdout
         ast.parse(source)
         sources[name] = source
     return sources
