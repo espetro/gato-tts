@@ -114,3 +114,40 @@ the production answer is data scale plus an epoch budget, not a loader change.
 The cross-utterance loader (training/xutt.py) stays behind its opt-in: it is
 not a fix, but removing the shortcut is independently correct for deployment
 distribution match and may matter once memorization pressure is controlled.
+
+
+## Update 2: lever-space closure and adaptation-value readout (same day, evening)
+
+The regenerated e320 artifact reproduced the gate result exactly (ratio 0.78,
+delta +0.138 vs +0.138 original — the mechanism validation is robust across
+torch versions and machine restarts). The full lever-space scan at 320-clip scale:
+
+| run | epochs | muon_lr | gate ratio | behavior |
+|-----|--------|---------|-----------|----------|
+| e320 | ~4 | 5e-4 | 0.78 | correct content, light adaptation |
+| e1000 | ~12.5 | 5e-4 | 0.51 | garbled morphology |
+| e1000lowlr | ~12.5 | 5e-5 | 0.51 | garbled morphology, identical |
+
+Negative result: lr does not rescue conditioning at fixed exposure — the
+memorization budget is data-scale-bound and lr-independent in this range.
+The (lr x epochs) lever space collapses to one dominant axis: epochs of
+exposure. Corpus scale is the binding constraint; no cheap lever substitutes.
+
+Adaptation value, hardtext-es matrix (whisper-large-v3, harness-measured):
+
+- stock 0.393 vs e320 0.453 mean WER. Fine-tune degradation concentrates in
+  format-heavy categories (homographs 0.00->0.38, punctuation 0.10->0.40,
+  ordinals 0.46->0.69) with small wins in spoken-number categories
+  (phones 0.85->0.62). Longform essentially perfect for both (0.00/0.04).
+- Interpretation: distribution narrowing toward audiobook prose. Sound
+  pipeline, pointless objective at 320 clips of literary MLS.
+
+Milestone implication: the es/fr pipeline proof is COMPLETE — mechanism
+understood, gate banked, correct fine-tunes produced on demand. Quality
+adaptation is a separate milestone whose first requirement is corpus scale
+and diversity; scale-up quota should go to genuinely larger corpora, not
+bigger versions of the same narrow shard.
+
+Artifacts preserved outside /tmp: ~/.cache/tiny-tts/proof-artifacts/
+(e320-es-4ep.safetensors the reference correct fine-tune,
+e1000lowlr-es-12.5ep.safetensors the degraded-regime contrast).
