@@ -319,7 +319,7 @@ def build_lang_finetune_args(
         flow=fork_args.FlowArgs(type="lsd", kwargs={}),  # finetune.yaml:13-15
         optim=fork_args.OptimArgs(
             lr=2e-5,  # finetune.yaml:23 (same-language tenth-of-scratch rate)
-            muon_lr=5e-4,  # finetune.yaml:24
+            muon_lr=float(os.environ.get('TINY_TTS_MUON_LR', '5e-4')),  # finetune.yaml:24; env override is experiment-only
             schedule="constant",  # finetune.yaml:25
             warmup_steps=100,  # finetune.yaml:26 is 1000; design-doc shortening
             type="muon",  # args.py:68-73, upstream default and quality recipe
