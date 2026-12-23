@@ -95,11 +95,17 @@ def test_small_manifest_still_sampled(tmp_path):
     assert stats["healthy"] == 3
 
 
-# The real void-training store, harvested from the es v4 kernel output. It is
-# gitignored run output, so the pin skips on machines without the harvest.
+# The real void-training store, harvested from the es v4 kernel output. The
+# pin reads a dedicated fixture path, NOT the live shard output dir: the
+# shard dir is a working location that legitimately holds re-encoded healthy
+# latents once training runs locally (2026-12-23 collision: a local MPS run
+# re-encoded in place, unskipping the pin against a healthy store). Copy the
+# incident manifest plus its latents/ subtree here to activate the pin; it
+# skips otherwise. Zero-content latents are already covered synthetically by
+# test_zero_latents_fail_loudly.
 INCIDENT_LATENTS = (
-    Path(__file__).resolve().parents[2]
-    / "ops/kaggle/es_train/out/shard/shard_manifest.aligned_latents.jsonl"
+    Path(__file__).resolve().parent
+    / "fixtures/incident-es-v4/shard_manifest.aligned_latents.jsonl"
 )
 
 

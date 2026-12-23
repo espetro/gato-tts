@@ -31,33 +31,101 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 
 def test_dtype_bf16_on_ampere_and_newer():
     for cc in [(8, 0), (8, 6), (9, 0), (10, 0), (12, 0)]:
-        choice = select_dtype(cc)
+        choice = select_dtype("cuda", cc)
         assert choice.name == "bf16", cc
         assert not choice.use_grad_scaler, cc
 
 
 def test_dtype_fp16_with_scaler_on_turing_t4():
-    choice = select_dtype((7, 5))
+    choice = select_dtype("cuda", (7, 5))
     assert choice.name == "fp16"
     assert choice.use_grad_scaler
     assert "Turing" in choice.reason
 
 
 def test_dtype_fp16_with_scaler_on_older():
-    choice = select_dtype((6, 1))
+    choice = select_dtype("cuda", (6, 1))
     assert choice.name == "fp16"
     assert choice.use_grad_scaler
 
 
 def test_dtype_cpu_is_fp32_no_scaler():
-    choice = select_dtype(None)
+    choice = select_dtype("cpu")
     assert choice.name == "fp32"
     assert not choice.use_grad_scaler
 
 
+def test_dtype_cuda_requires_capability():
+    with pytest.raises(ValueError):
+        select_dtype("cuda")
+
+
 def test_dtype_rejects_invalid_capability():
     with pytest.raises(ValueError):
-        select_dtype((-1, 0))
+        select_dtype("cuda", (-1, 0))
+
+
+def test_dtype_rejects_unknown_device():
+    with pytest.raises(ValueError):
+        select_dtype("tpu")
+
+
+# --- MPS policy ---
+
+def test_dtype_mps_is_fp32_no_scaler():
+    """The verified-by-measurement default: fp32 batch-1 trains on MPS
+    (M4 Air spike 2026-12-23, ~2 s/step); half precision is opt-in only."""
+    choice = select_dtype("mps")
+    assert choice.name == "fp32"
+    assert not choice.use_grad_scaler
+    assert choice.device_type == "mps"
+    assert "unverified" in choice.reason
+
+
+def test_dtype_override_bf16_on_mps():
+    from training.dtypesel import dtype_override
+
+    choice = dtype_override("mps", "bf16")
+    assert choice.name == "bf16"
+    assert choice.torch_dtype == "bfloat16"
+    assert not choice.use_grad_scaler  # bf16 never scales
+
+
+def test_dtype_override_fp16_scales_only_on_cuda():
+    from training.dtypesel import dtype_override
+
+    assert dtype_override("cuda", "fp16").use_grad_scaler
+    assert not dtype_override("mps", "fp16").use_grad_scaler
+    assert not dtype_override("cpu", "fp16").use_grad_scaler
+
+
+def test_dtype_override_rejects_unknown():
+    from training.dtypesel import dtype_override
+
+    with pytest.raises(ValueError):
+        dtype_override("mps", "int8")
+
+
+# --- device resolution (pure logic) ---
+
+def test_resolve_device_auto_priority():
+    assert pilot.resolve_device("auto", cuda_available=True, mps_available=True) == "cuda"
+    assert pilot.resolve_device("auto", cuda_available=False, mps_available=True) == "mps"
+    assert pilot.resolve_device("auto", cuda_available=False, mps_available=False) == "cpu"
+    assert pilot.resolve_device("auto", cuda_available=True, mps_available=False) == "cuda"
+
+
+def test_resolve_device_explicit():
+    assert pilot.resolve_device("cpu", False, False) == "cpu"
+    assert pilot.resolve_device("cuda", True, False) == "cuda"
+    assert pilot.resolve_device("mps", False, True) == "mps"
+
+
+def test_resolve_device_explicit_missing_fails_loud():
+    with pytest.raises(RuntimeError, match="cuda"):
+        pilot.resolve_device("cuda", cuda_available=False, mps_available=True)
+    with pytest.raises(RuntimeError, match="mps"):
+        pilot.resolve_device("mps", cuda_available=True, mps_available=False)
 
 
 def test_dtype_selection_never_uses_is_bf16_supported():
@@ -159,6 +227,8 @@ def test_sampler_resume_reproduces_stream():
 def _run_pilot(argv: list[str]) -> subprocess.CompletedProcess:
     return subprocess.run(
         [sys.executable, "-m", "training.pilot", *argv],
+    # NOTE: CPU smoke invocations below pass --device cpu explicitly so the
+    # tests are host-independent: on Apple Silicon auto resolves to mps.
         cwd=REPO_ROOT,
         capture_output=True,
         text=True,
@@ -169,7 +239,7 @@ def _run_pilot(argv: list[str]) -> subprocess.CompletedProcess:
 def test_cpu_smoke_end_to_end(tmp_path):
     artifact = tmp_path / "out"
     proc = _run_pilot([
-        "--steps", "10", "--allow-cpu", "--ckpt-every", "5",
+        "--steps", "10", "--device", "cpu", "--allow-cpu", "--ckpt-every", "5",
         "--artifact-dir", str(artifact), "--batch-size", "4",
     ])
     assert proc.returncode == 0, proc.stderr
@@ -191,15 +261,15 @@ def test_cpu_smoke_end_to_end(tmp_path):
 def test_gpu_assertion_hard_fails_on_cpu_without_flag(tmp_path):
     if pilot.probe_environment()["cuda_available"]:
         pytest.skip("only meaningful on a machine without CUDA")
-    proc = _run_pilot(["--steps", "2", "--artifact-dir", str(tmp_path / "out")])
+    proc = _run_pilot(["--steps", "2", "--device", "cpu", "--artifact-dir", str(tmp_path / "out")])
     assert proc.returncode == pilot.EXIT_ENV
-    assert "GPU assertion failed" in proc.stderr
+    assert "accelerator assertion failed" in proc.stderr
 
 
 def test_kill_resume_drill_on_cpu(tmp_path):
     artifact = tmp_path / "out"
     proc = _run_pilot([
-        "--steps", "10", "--allow-cpu", "--ckpt-every", "5",
+        "--steps", "10", "--device", "cpu", "--allow-cpu", "--ckpt-every", "5",
         "--kill-resume-drill", "--artifact-dir", str(artifact),
         "--batch-size", "4",
     ])
@@ -223,7 +293,7 @@ def test_kill_resume_drill_on_cpu(tmp_path):
 
 def test_dry_run_prints_plan_without_training(tmp_path):
     artifact = tmp_path / "out"
-    proc = _run_pilot(["--steps", "100", "--kill-resume-drill",
+    proc = _run_pilot(["--steps", "100", "--device", "cpu", "--kill-resume-drill",
                        "--artifact-dir", str(artifact), "--dry-run"])
     assert proc.returncode == 0, proc.stderr
     plan = json.loads(proc.stdout)
@@ -236,7 +306,7 @@ def test_dry_run_prints_plan_without_training(tmp_path):
 def test_wall_clock_budget_exit_code(tmp_path):
     artifact = tmp_path / "out"
     proc = _run_pilot([
-        "--steps", "1000", "--allow-cpu", "--artifact-dir", str(artifact),
+        "--steps", "1000", "--device", "cpu", "--allow-cpu", "--artifact-dir", str(artifact),
         "--batch-size", "4", "--max-seconds", "0.001",
     ])
     assert proc.returncode == pilot.EXIT_BUDGET

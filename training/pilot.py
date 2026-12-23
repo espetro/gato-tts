@@ -48,7 +48,7 @@ from training.checkpoint import (
     load_checkpoint,
     save_checkpoint,
 )
-from training.dtypesel import select_dtype
+from training.dtypesel import dtype_override, select_dtype
 from training.tinymodel import (
     SyntheticSampler,
     TinyFlowConfig,
@@ -84,6 +84,21 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         "--allow-cpu",
         action="store_true",
         help="permit CPU execution for the Apple Silicon smoke ONLY; logged loudly",
+    )
+    parser.add_argument(
+        "--device",
+        choices=["auto", "cuda", "mps", "cpu"],
+        default="auto",
+        help="training device; auto resolves cuda > mps > cpu. An explicit "
+        "accelerator choice fails loudly when unavailable. CPU execution "
+        "still requires --allow-cpu regardless of how it was selected.",
+    )
+    parser.add_argument(
+        "--dtype",
+        choices=["fp32", "fp16", "bf16"],
+        default=None,
+        help="experimental dtype override bypassing the device policy table "
+        "(e.g. bf16 autocast on MPS); the caller owns the numerics risk",
     )
     parser.add_argument(
         "--dry-run",
@@ -152,7 +167,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 
 def probe_environment() -> dict:
-    """Everything the GPU assertion and the dtype decision need."""
+    """Everything the accelerator assertion and the dtype decision need."""
     cuda_available = torch.cuda.is_available()
     nvidia_smi = shutil.which("nvidia-smi")
     device_count = torch.cuda.device_count() if cuda_available else 0
@@ -162,6 +177,11 @@ def probe_environment() -> dict:
         capability = torch.cuda.get_device_capability(0)
         compute_capability = (int(capability[0]), int(capability[1]))
         device_name = torch.cuda.get_device_name(0)
+    try:
+        mps_available = bool(torch.backends.mps.is_available())
+    except AttributeError:
+        mps_available = False
+    auto_device = "cuda" if cuda_available else ("mps" if mps_available else "cpu")
     return {
         "torch_version": torch.__version__,
         "python_version": platform.python_version(),
@@ -172,8 +192,39 @@ def probe_environment() -> dict:
         "device_name": device_name,
         "compute_capability": compute_capability,
         "cuda_visible_devices": os.environ.get("CUDA_VISIBLE_DEVICES"),
-        "dtype": asdict(select_dtype(compute_capability)),
+        "mps_available": mps_available,
+        "auto_device": auto_device,
+        "dtype": asdict(select_dtype(auto_device, compute_capability)),
     }
+
+
+def resolve_device(requested: str, cuda_available: bool, mps_available: bool) -> str:
+    """Resolve the --device flag to a device type, failing loud on absence.
+
+    Pure logic, torch-free, unit-testable. ``requested`` is one of
+    "auto", "cuda", "mps", "cpu"; returns "cuda", "mps" or "cpu".
+    """
+    if requested == "cpu":
+        return "cpu"
+    if requested == "cuda":
+        if not cuda_available:
+            raise RuntimeError(
+                "--device cuda requested but torch.cuda.is_available() is false"
+            )
+        return "cuda"
+    if requested == "mps":
+        if not mps_available:
+            raise RuntimeError(
+                "--device mps requested but torch.backends.mps.is_available() is false"
+            )
+        return "mps"
+    if requested == "auto":
+        if cuda_available:
+            return "cuda"
+        if mps_available:
+            return "mps"
+        return "cpu"
+    raise RuntimeError(f"unknown --device value: {requested!r}")
 
 
 def git_revision() -> str:
@@ -289,10 +340,10 @@ def resolve_backend(
     """Build the training backend for this run, including fork validation."""
     backend_name = args.model_backend
     if backend_name == "auto":
-        backend_name = "pocket" if device.type == "cuda" else "tiny"
+        backend_name = "pocket" if device.type in ("cuda", "mps") else "tiny"
     if backend_name == "tiny":
         return TinyBackend(args, device)
-    if device.type != "cuda":
+    if device.type not in ("cuda", "mps"):
         raise RuntimeError(
             "pocket backend measures real training and needs CUDA; "
             "use --model-backend tiny for the CPU smoke"
@@ -548,6 +599,8 @@ def _train_segment(
         if device.type == "cuda":
             peak_vram_mb = max(peak_vram_mb, torch.cuda.max_memory_allocated() / 2**20)
             torch.cuda.reset_peak_memory_stats()
+        elif device.type == "mps":
+            peak_vram_mb = max(peak_vram_mb, torch.mps.current_allocated_memory() / 2**20)
         _log_line(log_path, {
             "event": "step", "step": step, "loss": round(loss, 6),
             "s_per_step": round(step_s, 4), "peak_vram_mb": round(peak_vram_mb, 1),
@@ -641,7 +694,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.dry_run:
         backend_name = args.model_backend
         if backend_name == "auto":
-            backend_name = "pocket" if probe["cuda_available"] else "tiny"
+            backend_name = "pocket" if probe["auto_device"] in ("cuda", "mps") else "tiny"
         plan = {
             "command": f"python -m training.pilot --steps {args.steps}"
             + (" --kill-resume-drill" if args.kill_resume_drill else ""),
@@ -661,24 +714,47 @@ def main(argv: list[str] | None = None) -> int:
     _log_line(log_path, {"event": "start", "args": vars(args), "environment": probe,
                          "git_revision": git_revision()})
 
-    gpu_ok = probe["cuda_available"] and probe["nvidia_smi_present"]
-    if not gpu_ok and not args.allow_cpu:
-        _log_line(log_path, {"event": "gpu_assertion_failed", "probe": probe})
+    try:
+        device_type = resolve_device(
+            args.device, probe["cuda_available"], probe["mps_available"],
+        )
+    except RuntimeError as exc:
+        _log_line(log_path, {"event": "device_resolution_failed", "error": str(exc),
+                             "probe": probe})
+        print(f"FATAL: {exc}", file=sys.stderr)
+        return EXIT_ENV
+    device = torch.device(device_type)
+    # Accelerator assertion, unchanged for the CUDA venue: a Kaggle session
+    # that lost its GPU must die at step 0 rather than burn hours silently.
+    # MPS is itself an accelerator (Apple Silicon is a real training venue
+    # for this project), so only CPU resolution ever refuses.
+    accel_ok = (
+        device_type == "mps"
+        or (device_type == "cuda" and probe["cuda_available"] and probe["nvidia_smi_present"])
+    )
+    if not accel_ok and not args.allow_cpu:
+        _log_line(log_path, {"event": "gpu_assertion_failed", "probe": probe,
+                             "resolved_device": device_type})
         print(
-            "FATAL: GPU assertion failed at step 0: "
+            "FATAL: accelerator assertion failed at step 0: "
+            f"resolved_device={device_type} "
             f"cuda_available={probe['cuda_available']} "
+            f"mps_available={probe['mps_available']} "
             f"nvidia_smi_present={probe['nvidia_smi_present']}. "
             "Silent CPU fallback is a documented failure mode; refusing to run. "
-            "Use --allow-cpu only for the local Apple Silicon smoke.",
+            "Use --allow-cpu only for the local smoke, or --device mps on Apple Silicon.",
             file=sys.stderr,
         )
         return EXIT_ENV
-    device = torch.device("cuda" if probe["cuda_available"] else "cpu")
-    dtype_choice = select_dtype(probe["compute_capability"])
+    if args.dtype is not None:
+        dtype_choice = dtype_override(device_type, args.dtype)
+    else:
+        dtype_choice = select_dtype(device_type, probe["compute_capability"])
     if device.type == "cpu":
         print("WARNING: --allow-cpu set: CPU smoke mode, measurements are not venue numbers.",
               file=sys.stderr)
-    print(f"pilot: device={device} ({probe['device_name'] or 'cpu'}) "
+    device_label = probe["device_name"] or ("apple-silicon" if device_type == "mps" else "cpu")
+    print(f"pilot: device={device} ({device_label}) "
           f"dtype={dtype_choice.name} grad_scaler={dtype_choice.use_grad_scaler} "
           f"({dtype_choice.reason})")
 

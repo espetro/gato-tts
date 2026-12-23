@@ -32,6 +32,7 @@ measurement shape (no EMA, no export).
 
 from __future__ import annotations
 
+import contextlib
 import math
 import os
 import shutil
@@ -189,6 +190,16 @@ def load_fork_modules(path: Path) -> SimpleNamespace:
     root = str(path)
     if root not in sys.path:
         sys.path.insert(0, root)
+    # Portability shim: the fork's precompute_latents.default_decode_workers
+    # calls os.sched_getaffinity, which exists only on Linux. macOS and
+    # Windows lack it; os is a singleton module object, so installing the
+    # fallback here covers every in-process fork code path. The fallback
+    # reports all cores as available, which matches the affinity mask's
+    # meaning on a machine with no affinity restrictions.
+    import os as _os  # noqa: E402
+
+    if not hasattr(_os, "sched_getaffinity"):
+        _os.sched_getaffinity = lambda pid=0: range(_os.cpu_count() or 8)  # type: ignore[attr-defined]
     import training.args as fork_args  # noqa: E402  (fork's package, not ours)
     import training.dataloader as fork_dataloader  # noqa: E402
     import training.modules.builders as fork_builders  # noqa: E402
@@ -587,16 +598,25 @@ class PocketBackend:
         # text tokens ride on the batch, as upstream train.py unpacks it.
         latents, mask, voice_prompt_latents, num_frames = self.modules_encode(batch)
         text_tokens = batch.text_tokens
-        autocast_dtype = (
-            getattr(torch, self.dtype_choice.torch_dtype)
-            if self.device.type == "cuda"
-            else torch.float32
+        # Autocast is enabled whenever the dtype policy picked a half
+        # precision on an accelerator: CUDA bf16/fp16 (the venue path,
+        # unchanged) and MPS bf16/fp16 (opt-in experiment via --dtype).
+        # fp32 anywhere is a null context: torch.autocast validates the
+        # dtype argument even when disabled, and fp32 is not a valid
+        # autocast dtype on either accelerator.
+        use_autocast = (
+            self.device.type in ("cuda", "mps") and self.dtype_choice.name != "fp32"
         )
+        if use_autocast:
+            autocast_ctx = torch.autocast(
+                device_type=self.device.type,
+                dtype=getattr(torch, self.dtype_choice.torch_dtype),
+                enabled=True,
+            )
+        else:
+            autocast_ctx = contextlib.nullcontext()
         self.optimizer.zero_grad(set_to_none=True)
-        with torch.autocast(
-            device_type=self.device.type, dtype=autocast_dtype,
-            enabled=self.device.type == "cuda",
-        ):
+        with autocast_ctx:
             loss, _metrics = self.model(
                 latents,
                 mask,
