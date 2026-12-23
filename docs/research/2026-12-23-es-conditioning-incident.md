@@ -84,3 +84,33 @@ Success metrics (the shift-left gates this incident motivates):
 - The fanless Air swaps to death at fp32 batch-8 with inference processes resident:
   heavy training runs serialize through flock/coordinate, bf16 batch-4 is the
   proven fit envelope (docs/research/2026-12-23-mps-training-measurements.md).
+
+
+## Update: cross-utterance negative result and the real leak (same day, later)
+
+A/B 250-step local probes (bf16 batch-4, 8-clip shard), measured with the
+permutation-loss gate at each checkpoint:
+
+- control (upstream continuation prompts): ratio 0.22 FAIL; delta collapses
+  +0.17 (stock) -> +0.028 by step 50, ~0.004 by step 150; correct-text loss
+  reaches 0.001 at step 250 — near-perfect memorization with zero text use.
+- fix (cross-utterance donor prompts, verified active): ratio 0.22 FAIL,
+  trajectory statistically identical.
+
+Negative result: the continuation shortcut is NOT the operative cause. The
+real leak is teacher forcing itself: the input sequence carries the stitch
+(the first 2.9 s of the target audio) plus every preceding target frame, so
+on a memorized clip the model recognizes WHICH clip it is decoding from the
+target's own acoustic prefix and recalls the continuation — text is redundant
+regardless of voice-prompt provenance. At inference no target audio exists,
+nothing retrieves the memorized content, and the never-reinforced text
+pathway produces fluent noise.
+
+Implication: small-shard probes cannot validate data-side fixes (memorization
+is trivial at 8 clips). The operative variable is epochs of exposure: es v3
+was ~600 epochs over 320 clips. The decisive follow-up measures conditioning
+survival at 320-clip scale with bounded exposure (~4 epochs); if it survives,
+the production answer is data scale plus an epoch budget, not a loader change.
+The cross-utterance loader (training/xutt.py) stays behind its opt-in: it is
+not a fix, but removing the shortcut is independently correct for deployment
+distribution match and may matter once memorization pressure is controlled.
