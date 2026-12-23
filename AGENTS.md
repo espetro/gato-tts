@@ -7,7 +7,7 @@ Before changing direction, read the three companion documents in `~/Documents/`:
 ## Commands
 
 ```bash
-uv venv .venv && uv pip install -e '.[dev]'   # environment
+uv venv .venv --python 3.13 && uv pip install -e '.[dev,train]'   # environment (3.13: moshi pins torch<2.10, whose compile needs <3.14; also the Kaggle interpreter)
 .venv/bin/pytest eval/tests -q                # smoke tests, seconds, no GPU
 .venv/bin/ttseval suite list                  # inspect suites
 ```
@@ -21,7 +21,7 @@ Never use pip directly; use uv.
 3. **Paid compute is gated.** HF Jobs scripts print commands and cost ceilings; submission requires explicit user confirmation.
 4. **Normalization is versioned.** `eval/ttseval/score.py` normalization changes only with a migration note in `docs/`, because they invalidate cross-time comparisons.
 5. **Suite integrity.** Hard-text suites are append-mostly. Removing or editing an utterance invalidates historical comparisons for that id; prefer adding new ids.
-6. The Mac is orchestration-first. Heavy training or large model downloads belong on remote jobs, not this machine. Apple Silicon smoke tests must stay tiny (see stack doc, Apple Silicon policy).
+6. The Mac is orchestration-first, but trial-and-error and proof-scale training run locally on Apple Silicon MPS (user directive 2026-12-23): `python -m training.pilot --device mps` resolves the accelerator, fp32 batch-2 trains at ~1.6 s/step (M4 Air). Scale-up and venue-comparable runs still belong on Kaggle. Mind the thermal envelope: the Air has no fan, so sustained training throttles; batch and duration choices live in docs/research/2026-12-23-memory-efficient-training-playbook.md. CPU smoke tests stay tiny.
 7. **Eval independence.** `eval/ttseval` is the project-owned model-development harness. `assay` is a separate machine-wide effort; copy useful measurement discipline from it, but do not make tiny-tts evaluation depend on assay or turn `ttseval` into a general eval substrate.
 
 ## Milestone position
