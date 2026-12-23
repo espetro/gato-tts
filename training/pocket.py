@@ -213,6 +213,17 @@ def load_fork_modules(path: Path) -> SimpleNamespace:
     )
 
 
+def _loader_cls(modules):
+    """DataLoader class for backend construction. Cross-utterance voice
+    prompts (training/xutt.py) are opt-in via env TINY_TTS_XUTT=1 while the
+    A/B validation runs; the default stays upstream byte-identical."""
+    if os.environ.get("TINY_TTS_XUTT") == "1":
+        from training.xutt import make_cross_utterance_loader_cls
+
+        return make_cross_utterance_loader_cls(modules.dataloader.DataLoader)
+    return modules.dataloader.DataLoader
+
+
 def build_train_args(
     modules: SimpleNamespace,
     manifest: str,
@@ -517,7 +528,8 @@ class PocketBackend:
         optimizer = modules.train_utils.build_optimizer(model, train_args, device, 0)
         mimi.to(device)
         model.to(device)
-        loader = modules.dataloader.DataLoader(
+        loader_cls = _loader_cls(modules)
+        loader = loader_cls(
             jsonl=train_args.data.train_jsonl,
             tokenize=model.flow_lm.conditioner.tokenizer.encode,
             batch_size=train_args.batch_size,
@@ -568,7 +580,8 @@ class PocketBackend:
         latent one on the first leg of a run.
         """
         self.args.data.train_jsonl = str(jsonl)
-        loader = modules.dataloader.DataLoader(
+        loader_cls = _loader_cls(modules)
+        loader = loader_cls(
             jsonl=str(jsonl),
             tokenize=self.model.flow_lm.conditioner.tokenizer.encode,
             batch_size=self.args.batch_size,
