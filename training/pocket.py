@@ -71,21 +71,23 @@ RESEARCH_ONLY_NOTE = (
 MIMI_ENCODER_ASSET = Path(__file__).resolve().parent / "assets" / "mimi_encoder.safetensors"
 
 
-KAGGLE_ENCODER_DATASET = Path("/kaggle/input/tiny-tts-mimi-encoder/mimi_encoder.safetensors")
-
-
 def resolve_mimi_encoder_asset():
     """The transplant asset path, or None when nowhere resolvable.
 
     Repo checkouts carry the committed asset; Kaggle kernels cannot embed an
     18.5MB binary through the text embed channel, so the kernel metadata
-    attaches the joqsocjoq/tiny-tts-mimi-encoder dataset instead and the
-    asset resolves under /kaggle/input/.
+    attaches the joqsocjoq/tiny-tts-mimi-encoder dataset instead. Kaggle
+    mounts dataset sources at /kaggle/input/datasets/<user>/<slug>/ (probe-
+    verified 2026-12-23, ops/kaggle attach-probe) — the exact prefix is
+    version-dependent, so search recursively rather than hardcode it.
     """
     if MIMI_ENCODER_ASSET.exists():
         return MIMI_ENCODER_ASSET
-    if KAGGLE_ENCODER_DATASET.exists():
-        return KAGGLE_ENCODER_DATASET
+    kaggle_input = Path("/kaggle/input")
+    if kaggle_input.exists():
+        matches = sorted(kaggle_input.rglob("mimi_encoder.safetensors"))
+        if matches:
+            return matches[0]
     return None
 
 
