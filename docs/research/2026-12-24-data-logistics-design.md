@@ -82,7 +82,14 @@ Option C is the fallback if the VPS turns out unsuitable.
 2. transcribe.cpp RTF on the VPS x86 CPU with the q8_0 ultra model — one
    10-minute test once specs are known.
 3. Opus bitrate floor: encode a validation set at 24 vs 32 kbps, mimi-encode
-   both, compare latent reconstruction — decides the final encoding.
+   both, compare latent reconstruction — decides the final encoding. The
+   rehearsal surfaced a second dimension: harvest encodes once and consume
+   trims-and-re-encodes, so training clips are TWO opus generations removed
+   from the source. The measurement must therefore compare single- vs
+   double-generation chains at each bitrate; if double-generation loss is
+   audible in the mimi latents, harvest moves to 48 kbps (21.6 MB/h — still
+   cheap) or the consume trim switches to frame-aligned cutting without
+   re-encode.
 4. HF egress behavior under sustained streaming from a clean IP with an
    authenticated free token — measured by the first real tar pull, trivially.
 

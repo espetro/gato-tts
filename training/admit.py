@@ -513,7 +513,7 @@ def composite_decision(reports) -> dict:
     review flags annotate."""
     hard = {"structure:missing_file", "structure:undecodable", "asr1:cer_hard_reject",
             "glotlid:text_lang_mismatch", "parakeet:cer_hard_reject"}
-    decisions = {"admit": 0, "review": 0, "reject": 0}
+    decisions = {"admit": 0, "review": 0, "reject": 0, "structural_only": 0}
     for rep in reports:
         if not rep.lanes:
             continue
@@ -522,6 +522,11 @@ def composite_decision(reports) -> dict:
             decisions["reject"] += 1
         elif flags:
             decisions["review"] += 1
+        elif "asr1" not in rep.lanes:
+            # structural lanes run on every clip, model lanes on the sample;
+            # a clip with no model-lane reading is unevaluated, not admitted —
+            # counting it as admit inflates the rate (2026-12-24 rehearsal artifact)
+            decisions["structural_only"] += 1
         elif rep.lanes.get("structure", {}).get("ok"):
             decisions["admit"] += 1
     return decisions
