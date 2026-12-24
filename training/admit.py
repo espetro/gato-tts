@@ -57,7 +57,16 @@ WER_REVIEW = 0.35
 
 # A4/A7 defaults — per-language overrides belong in the admission config.
 LID_CONFIDENCE_DEFAULT = 0.80
-DNSMOS_OVRL_DEFAULT = 3.0
+# DNSMOS floor calibration v1 (2026-12-24, n=40 real YODAS clips): ovrl does
+# NOT correlate with transcript agreement (corr -0.06) — the lane measures
+# recording quality only, orthogonal to content correctness by design. A 3.0
+# floor (Emilia's premium-data tier) would discard half the in-the-wild
+# diversity that the scale-up exists to buy. The synthetic noise control
+# measured 1.93; the real-clip distribution is continuous p25 2.49 / median
+# 2.97 / p75 3.49 with no natural break. Floor placed at 2.5: keeps the
+# diversity, cuts the degraded tail. Provisional — re-derive at n>=200 when
+# the multi-tar harvest lands, ideally with ear-labeled anchors.
+DNSMOS_OVRL_DEFAULT = 2.5
 
 
 @dataclass
