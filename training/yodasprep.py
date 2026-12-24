@@ -223,11 +223,60 @@ def stream_extract(
     for s in specs:
         wanted.setdefault(s.video_id, []).append(s)
 
-    req = urllib.request.Request(tar_url, headers={"User-Agent": "tiny-tts-yodasprep"})
-    resp = urllib.request.urlopen(req, timeout=120)
     rows = []
     stats = {"bytes_read": 0, "tar_entries": 0, "videos_cut": 0, "clips_written": 0,
-             "videos_wanted": len(wanted), "aborted_budget": False}
+             "videos_wanted": len(wanted), "aborted_budget": False, "retries": 0}
+
+    # Rate-limit resilience (2026-12-24 research): HF resolver limits are
+    # per-request and generous (3-5k per 5 min) — a tar stream is ONE request,
+    # so the practical risks are connection drops over multi-GB reads and the
+    # per-IP/per-account CDN egress allowance, not request counts. Mitigations
+    # here: retry with exponential backoff, and skip videos already cut in a
+    # previous attempt so a resume costs download bytes only, never
+    # re-computation. Using an authenticated HF token (free tier) moves the
+    # egress accounting off shared per-IP pools — important on venues like
+    # Kaggle whose egress IPs are crowded.
+    done_file = out_dir / ".cut_videos"
+    already_cut = set()
+    all_wanted = dict(wanted)
+    if done_file.exists():
+        already_cut = set(done_file.read_text().split())
+        # recover rows for videos cut in a previous attempt so the manifest
+        # stays complete across resumes
+        for vid in already_cut:
+            if vid not in all_wanted:
+                continue
+            for idx, spec in enumerate(all_wanted[vid]):
+                clip = clips_dir / f"{vid[:16]}_{idx:03d}.opus"
+                if clip.exists():
+                    rows.append({
+                        "path": f"clips/{clip.name}",
+                        "duration": round(spec.duration_ms / 1000.0, 2),
+                        "transcript": spec.text,
+                        "yodas_video_id": vid,
+                        "yodas_start_ms": spec.start_ms,
+                    })
+        wanted = {v: s for v, s in wanted.items() if v not in already_cut}
+        if not wanted:
+            return {"rows": rows, "stats": {**stats, "all_videos_already_cut": True,
+                                            "clips_written": len(rows)}}
+
+    import time as _time
+    max_attempts = 4
+    for attempt in range(max_attempts):
+        if attempt:
+            backoff = 30 * (2 ** (attempt - 1))
+            print(f"retry {attempt}/{max_attempts - 1} after {backoff}s", flush=True)
+            _time.sleep(backoff)
+            stats["retries"] += 1
+        try:
+            req = urllib.request.Request(tar_url, headers={"User-Agent": "tiny-tts-yodasprep"})
+            resp = urllib.request.urlopen(req, timeout=120)
+            break
+        except Exception as e:
+            print(f"open failed: {e}", flush=True)
+    else:
+        raise RuntimeError(f"could not open tar stream after {max_attempts} attempts")
 
     class CountingReader:
         def __init__(self, raw):
@@ -240,6 +289,9 @@ def stream_extract(
                 raise EOFError("byte budget reached")
             return data
 
+    # NOTE: a mid-stream drop currently aborts the scan; the checkpoint above
+    # makes re-invocation cheap (already-cut videos are skipped), so the
+    # caller's retry loop is the resume mechanism.
     try:
         with tarfile.open(fileobj=CountingReader(resp), mode="r|") as tar:
             for member in tar:
@@ -261,6 +313,8 @@ def stream_extract(
                     continue
                 audio_bytes = fobj.read()
                 rows.extend(_cut_video(audio_bytes, stem, wanted[stem], clips_dir))
+                with open(done_file, "a") as df:
+                    df.write(stem + "\n")
                 stats["videos_cut"] += 1
                 stats["clips_written"] = len(rows)
                 if verbose:
