@@ -149,3 +149,39 @@ forced-aligner comparison (Qwen3-ForcedAligner standalone API validated as
 functional but its unconstrained-window timings looked unreliable vs the
 whisper-matching approach, which additionally unifies realignment with the
 agreement gate — whisper realignment is the chosen lane).
+
+
+## Update 3, 2026-12-24: acquisition hardening — dual-ASR independence and fetch resilience
+
+Second-reader lane landed: parakeet-server (tdt-0.6b-v3 multilingual, local,
+~20x realtime vs whisper-small ~4x) is the independent agreement reader in
+training/admit.py (commit 63695f3). This breaks the circularity where whisper
+both realigned and graded its own match; the dual-ASR verdict now gates on
+independent evidence. Validated: wrong-transcript controls fail hard on both
+engines independently. Roles are fixed by capability: whisper realigns (word
+timestamps), parakeet scores agreement (segment-level only).
+
+Fetch-resilience research (primary sources, accessed 2026-12-24):
+
+- HF resolver rate limits are per-REQUEST and generous: 3,000 per 5 min
+  anonymous, 5,000 free account (huggingface.co/docs/hub/en/rate-limits). A
+  tar stream is ONE request; the entire es job is a few hundred requests
+  spread over hours. Request-count rate limiting is a non-issue.
+- The binding constraint is the CDN egress allowance, a separate per-plan
+  byte budget metered over 30 days (huggingface.co/docs/hub/en/download-analytics).
+  Mitigations: stream-once discipline (never re-download — the per-video
+  checkpoint resume in yodasprep re-reads bytes only after a drop), and an
+  authenticated free-tier HF token in venue jobs, because anonymous limits
+  are per-IP and shared venue egress IPs (Kaggle) are crowded.
+- Streaming resilience implemented (commit 5aed405): exponential-backoff
+  retry on open, per-video checkpoint file, rows recovered on resume so
+  manifests stay complete.
+- Direct YouTube/media extraction is NOT part of this pipeline and should
+  stay out of it: yt-dlp at scale hits the bot-check wall ("Sign in to
+  confirm you are not a bot" — dozens of tracker issues through 2026), an
+  arms race of PO tokens, cookies and residential proxies. The architectural
+  answer is that YODAS already did the extraction; we consume the extracted
+  artifacts. Companion lane analysis for other media sources (podcasts,
+  archive.org, music) lives in docs/research/2026-12-24-scaled-dataset-media-lanes.md
+  (parallel session) — its verdicts are consistent: nothing beats the YODAS
+  lane for es/fr scale.
