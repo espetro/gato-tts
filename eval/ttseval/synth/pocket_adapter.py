@@ -154,6 +154,22 @@ class PocketSynth:
             self._model = TTSModel.load_model(language=self.language)
         self._state = self._model.get_state_for_audio_prompt(self._voice)
         self._artifact = _artifact_bytes(self._model, pocket_utils, self.language, self._voice)
+        # Decode one latent frame per call, not "every queued frame in one call".
+        #
+        # The fork's default (max_decoder_frames_per_call=0) drains the latent
+        # queue with get_nowait(), so how many frames land in a single Mimi
+        # decode call depends on a race against the producer thread. Same
+        # latents, different batching, and the convnet's float accumulation
+        # order changes: measured max diff ~3e-7 on a handful of near-zero
+        # samples. Those sign flips are inaudible but faster-whisper turns
+        # them into different WER, which silently destroys the paired
+        # comparison the int4 PTQ gate depends on.
+        #
+        # Pinning this makes a seeded run reproduce bit-identical audio across
+        # processes (verified: the same sha256 over repeated fresh-process
+        # synthesis). It changes only the batching, not the decoded content,
+        # so measured audio is the same up to float rounding.
+        self._model.max_decoder_frames_per_call = 1
 
     @property
     def voice(self) -> str:

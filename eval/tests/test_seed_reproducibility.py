@@ -15,7 +15,9 @@ These tests pin the properties the PTQ comparison relies on:
   2. the draws do not depend on how many utterances ran before it
      (order independence);
   3. different seeds yield different draws (the seed is not a no-op);
-  4. the matrix runner applies the seed before each utterance.
+  4. the matrix runner applies the seed before each utterance;
+  5. the adapter pins the Mimi decoder to one latent frame per call, so a
+     seeded run reproduces bit-identical audio across processes.
 """
 
 from __future__ import annotations
@@ -31,6 +33,8 @@ def _make_synth(monkeypatch) -> PocketSynth:
     class FakeModel:
         sample_rate = 24000
         has_voice_cloning = False
+        # The fork's default; the adapter is expected to override it.
+        max_decoder_frames_per_call = 0
 
         def __init__(self):
             self.draws = []
@@ -55,6 +59,21 @@ def _make_synth(monkeypatch) -> PocketSynth:
     synth = PocketSynth(voice="alba", language="english")
     synth._artifact_bytes = None
     return synth
+
+
+def test_adapter_pins_decoder_to_one_frame_per_call(monkeypatch):
+    """Seeding alone is not enough for reproducible audio.
+
+    The fork's default decoder drains the latent queue with get_nowait(), so
+    how many frames land in one Mimi decode call depends on a race against the
+    producer thread. Same latents, different batching, and the convnet's float
+    accumulation order changes (~3e-7 on near-zero samples), which flips their
+    sign. faster-whisper turns those sign flips into different WER, so the
+    paired PTQ comparison silently breaks. Pinning to one frame per call is
+    what makes a seeded run reproduce bit-identical audio across processes.
+    """
+    synth = _make_synth(monkeypatch)
+    assert synth._model.max_decoder_frames_per_call == 1
 
 
 def test_same_seed_and_utterance_reproduce_the_same_draw(monkeypatch):

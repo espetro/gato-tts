@@ -122,21 +122,28 @@ def main(argv: list[str] | None = None) -> int:
 
     # Pair every scope against fp32 at the same seed.
     summary = {"seeds": seeds, "scopes": scopes, "cells": cells, "comparisons": {}}
+    # The CLI takes a spec ("faster-whisper:small"); the manifest stores the
+    # backend NAME ("faster-whisper-small"). Pairing needs the name.
+    backend_name = backend.split(":", 1)[0]
+    if ":" in backend:
+        backend_name = f"{backend_name}-{backend.split(':', 1)[1]}"
     for scope in scopes:
         if scope == "fp32":
             continue
         for seed in seeds:
             base_dir = REPO / "eval" / "runs" / cells["fp32"][seed]
             cand_dir = REPO / "eval" / "runs" / cells[scope][seed]
-            result = ptq_compare.compare(base_dir, cand_dir, backend=args.backend)
+            result = ptq_compare.compare(base_dir, cand_dir, backend=backend_name)
             result["comparability_warnings"] = ptq_compare._check_comparable(base_dir, cand_dir)
             key = f"{scope}@seed{seed}"
             summary["comparisons"][key] = result
+            rel = result["delta_rel_pct"]
+            rel_s = f"{rel:+.1f}%" if rel is not None else "n/a"
             print(
                 f"{key:32s} fp32 {result['baseline_mean']:.4f} -> "
                 f"{result['candidate_mean']:.4f} "
                 f"delta {result['delta_mean']:+.4f} "
-                f"({result['delta_rel_pct']:+.1f}%) "
+                f"({rel_s}) "
                 f"CI {result['delta_ci95'][0]:+.3f}..{result['delta_ci95'][1]:+.3f} "
                 f"sign p={result['sign_test_p']}",
                 flush=True,
