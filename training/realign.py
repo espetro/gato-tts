@@ -42,6 +42,13 @@ class RealignResult:
     coverage: float
     matched_words: int
     ref_words: int
+    # word-level detail for pause-aware splitting in the consume stage:
+    # hypothesis words inside the matched span as (norm, start_s, end_s),
+    # the sequence-matcher blocks mapping ref<->hyp positions, and the
+    # normalized reference words.
+    hyp_words: list | None = None
+    blocks: list | None = None
+    ref_seq: list | None = None
 
 
 def norm_word(w: str) -> str:
@@ -143,4 +150,6 @@ def realign_window(pcm, transcript: str, model) -> RealignResult | None:
     start = max(0.0, words[first][1] - EDGE_PAD_SEC)
     end = words[last][2] + EDGE_PAD_SEC
     return RealignResult(start=start, end=end, coverage=round(coverage, 3),
-                         matched_words=matched, ref_words=len(ref))
+                         matched_words=matched, ref_words=len(ref),
+                         hyp_words=words[first:last + 1], blocks=blocks,
+                         ref_seq=ref)

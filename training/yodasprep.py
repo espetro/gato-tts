@@ -333,17 +333,21 @@ def stream_extract(
 def _cut_video(audio_bytes: bytes, video_id: str, specs: list[SegmentSpec], clips_dir,
                window_pad_ms: int = 0, bitrate: str = "32k") -> list[dict]:
     """Decode one video's audio and cut segment clips at their timestamps.
-    Cuts are sample-accurate ffmpeg seeks on the decoded pcm stream, not
-    container-level seeks — youtube captions drift, and the admission ASR
-    lane is the arbiter of the residue.
+
+    ONE ffmpeg invocation per video with multiple outputs: each output seeks
+    independently on the shared decoded stream (input-level -ss before -i is
+    per-input, so we use output-level -ss/-t which ffmpeg applies per output).
+    Measured motivation (2026-12-24 VPS harvest): spawning one ffmpeg per
+    segment serializes behind the tar stream — 150 videos in 21 minutes at
+    1.4 MB/s effective while the network can burst 22 MB/s; the stream stalls
+    during every decode-cut. A single invocation decodes once and writes all
+    segments, lifting the cut phase off the critical path.
 
     ``window_pad_ms`` > 0 selects harvest mode (data logistics design
     2026-12-24): clips are cut at caption span plus padding on both sides and
     rows carry both caption and window spans, so realignment can run later
     without re-downloading the source tar. The encoding is opus mono at 24
-    kHz — the transcode-at-extraction decision: the mimi path is 24 kHz mono,
-    anything beyond ~32 kbps mono is byte waste, and the corpus shrinks 4-5x
-    against the source webm."""
+    kHz — the transcode-at-extraction decision."""
     import subprocess
     import tempfile
     from pathlib import Path
@@ -353,6 +357,8 @@ def _cut_video(audio_bytes: bytes, video_id: str, specs: list[SegmentSpec], clip
         tmp.write(audio_bytes)
         tmp_path = tmp.name
     try:
+        cmd = ["ffmpeg", "-v", "quiet", "-y", "-i", tmp_path]
+        planned = []
         for idx, spec in enumerate(specs):
             out = clips_dir / f"{video_id[:16]}_{idx:03d}.opus"
             cap_start_s = spec.start_ms / 1000.0
@@ -360,14 +366,16 @@ def _cut_video(audio_bytes: bytes, video_id: str, specs: list[SegmentSpec], clip
             pad_s = window_pad_ms / 1000.0
             start_s = max(0.0, cap_start_s - pad_s)
             dur_s = cap_dur_s + 2 * pad_s
-            proc = subprocess.run(
-                ["ffmpeg", "-v", "quiet", "-y",
-                 "-ss", f"{start_s:.3f}", "-t", f"{dur_s:.3f}",
-                 "-i", tmp_path, "-ac", "1", "-ar", "24000",
-                 "-c:a", "libopus", "-b:a", bitrate, str(out)],
-                capture_output=True, timeout=120,
-            )
-            if proc.returncode != 0 or not out.exists() or out.stat().st_size == 0:
+            # output-level seek: ffmpeg applies -ss/-t after decoding when
+            # placed before the output file — sample-accurate at a small
+            # decode cost, correct for youtube caption drift analysis
+            cmd += ["-ss", f"{start_s:.3f}", "-t", f"{dur_s:.3f}",
+                    "-ac", "1", "-ar", "24000", "-c:a", "libopus", "-b:a", bitrate,
+                    str(out)]
+            planned.append((out, spec, start_s, dur_s))
+        proc = subprocess.run(cmd, capture_output=True, timeout=600)
+        for out, spec, start_s, dur_s in planned:
+            if not out.exists() or out.stat().st_size == 0:
                 continue
             rows.append({
                 "path": f"clips/{out.name}",

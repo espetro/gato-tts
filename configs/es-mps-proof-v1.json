@@ -1,0 +1,25 @@
+{
+  "name": "es-mps-proof-v1",
+  "invariant": {
+    "preset": "es-finetune",
+    "steps": 30,
+    "seed": 1234,
+    "lr": 2e-05,
+    "manifest": "/Volumes/Sandisk/agents/cache/tiny-tts/consume-rehearsal-es0000-v2/shard_manifest.jsonl",
+    "sample_sentences_file": "configs/es-sample-sentences.txt",
+    "ckpt_every": 10,
+    "keep_checkpoints": 2,
+    "effective_batch": 64,
+    "flow_batch_multiplier": 4
+  },
+  "backends": {
+    "mps-proof": {
+      "device": "mps",
+      "dtype": "bf16",
+      "micro_batch": 4,
+      "grad_accum_steps": 16,
+      "max_seconds": 5400,
+      "artifact_dir": "/Volumes/Sandisk/agents/cache/tiny-tts/runs/es-mps-proof-v1"
+    }
+  }
+}

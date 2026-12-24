@@ -34,18 +34,135 @@ def decode_pcm(path, sr: int = 16000) -> np.ndarray:
     return np.frombuffer(out.stdout, dtype=np.float32).copy()
 
 
-def write_opus(pcm: np.ndarray, sr: int, out_path, bitrate: str = "32k"):
-    """Encode pcm float32 mono to opus at the training-form rate (24k)."""
+def write_flac(pcm: np.ndarray, sr: int, out_path):
+    """Encode pcm float32 mono to flac at the training-form rate (24k).
+
+    Training-form is flac, not opus: upstream reads audio through moshi's
+    sphn (symphonia), which is compiled without the opus feature — measured
+    2026-12-24, "core (codec): unsupported codec". flac is lossless over the
+    harvest opus decode (no further generation loss) at ~100 MB/h for 24 kHz
+    mono speech vs opus 14.4 MB/h; the corpus stays opus-sized only in the
+    harvest/candidate layer, and the size arithmetic in the logistics doc
+    applies to transfer, not to the training shard itself."""
     proc = subprocess.run(
         ["ffmpeg", "-v", "quiet", "-y", "-f", "f32le", "-ar", str(sr), "-ac", "1",
-         "-i", "-", "-ar", "24000", "-c:a", "libopus", "-b:a", bitrate, str(out_path)],
+         "-i", "-", "-ar", "24000", "-c:a", "flac", str(out_path)],
         input=pcm.astype(np.float32).tobytes(), capture_output=True, timeout=120,
     )
     return proc.returncode == 0 and Path(out_path).exists() and Path(out_path).stat().st_size > 0
 
 
+def split_at_pauses(res, transcript: str, max_sec: float = 12.0, min_sec: float = 3.0):
+    """Split a realigned span into <=max_sec pieces at the largest inter-word
+    gaps, carrying the matching transcript slice per piece.
+
+    Why this exists: youtube captions merge into 14-20 s tight spans but the
+    upstream finetune design caps training clips at 12 s — unclipped, 86% of
+    the consumed rehearsal data was dropped by the loader. Splitting at pause
+    boundaries keeps the realignment quality of long windows while producing
+    training-length clips. Transcript mapping walks the original tokens
+    against the normalized reference sequence; misalignment residue is caught
+    downstream by the admission CER lane, so approximate mapping is safe.
+    Returns [(start_s, end_s, transcript_piece)] — one entry when no split
+    is needed."""
+    if res.hyp_words is None or not res.blocks:
+        return [(res.start, res.end, transcript)]
+    span = res.end - res.start
+    if span <= max_sec:
+        return [(res.start, res.end, transcript)]
+
+    words = res.hyp_words
+    # choose split hyp-word indices: greedy accumulation with largest-gap
+    # backtrack inside each piece
+    splits = []  # hyp-word indices (into `words`) where a new piece starts
+    piece_start_t = res.start
+    cur_piece_first = 0
+    i = 0
+    while i < len(words):
+        if words[i][2] - piece_start_t > max_sec and i > cur_piece_first:
+            # find the largest gap within the piece so far, preferring gaps
+            # in its latter half so pieces stay close to max_sec
+            best_gap, best_at = 0.0, i - 1
+            scan_from = cur_piece_first + max(1, (i - cur_piece_first) // 2)
+            for j in range(scan_from, i):
+                gap = words[j][1] - words[j - 1][2]
+                if gap >= best_gap:
+                    best_gap, best_at = gap, j
+            splits.append(best_at)
+            piece_start_t = words[best_at - 1][2]
+            cur_piece_first = best_at
+            i = best_at
+        else:
+            i += 1
+    if not splits:
+        return [(res.start, res.end, transcript)]
+
+    # map hyp split indices to ref positions via the matching blocks
+    # (blocks are (a=ref, b=hyp, size) with hyp indices relative to the full
+    # hypothesis; hyp_words is the matched-span slice — reconstruct the offset
+    # from the first block)
+    first_hyp = min(b.b for b in res.blocks if b.size > 0)
+
+    def ref_pos(hyp_rel: int) -> int:
+        hyp_abs = hyp_rel + first_hyp
+        best = 0
+        for b in sorted(res.blocks, key=lambda x: x.b):
+            if b.size == 0:
+                continue
+            if hyp_abs < b.b:
+                break
+            if hyp_abs < b.b + b.size:
+                return b.a + (hyp_abs - b.b)
+            best = b.a + b.size
+        return best
+
+    # align normalized ref positions back to original transcript tokens:
+    # walk both sequences; tokens that normalize empty attach forward
+    from training.realign import norm_word
+    orig_tokens = transcript.split()
+    ref_seq = res.ref_seq or []
+    tok_for_ref = []  # original token index for each ref position
+    j = 0
+    for ti, tok in enumerate(orig_tokens):
+        nw = norm_word(tok)
+        if not nw:
+            continue
+        if j < len(ref_seq) and nw == ref_seq[j]:
+            tok_for_ref.append(ti)
+            j += 1
+        elif j < len(ref_seq):
+            # mismatch (caption vs normalization artifact): advance anyway
+            tok_for_ref.append(ti)
+            j += 1
+    while len(tok_for_ref) < len(ref_seq):
+        tok_for_ref.append(len(orig_tokens))
+
+    bounds = [0] + splits + [len(words)]
+    pieces = []
+    for pi in range(len(bounds) - 1):
+        w0, w1 = bounds[pi], bounds[pi + 1]
+        if w1 - w0 < 1:
+            continue
+        p_start = max(res.start, words[w0][1] - 0.05) if pi else res.start
+        p_end = words[w1 - 1][2] + 0.05
+        if p_end - p_start < min_sec and pieces:
+            # too short: fold into the previous piece
+            prev = pieces[-1]
+            pieces[-1] = (prev[0], p_end, prev[2])
+            continue
+        r0 = ref_pos(w0) if pi else 0
+        r1 = ref_pos(w1) if pi < len(bounds) - 2 else len(ref_seq)
+        t0 = tok_for_ref[r0] if r0 < len(tok_for_ref) else 0
+        t1 = tok_for_ref[r1] if r1 < len(tok_for_ref) else len(orig_tokens)
+        piece_text = " ".join(orig_tokens[t0:t1]) if t1 > t0 else ""
+        pieces.append((p_start, p_end, piece_text))
+    return pieces or [(res.start, res.end, transcript)]
+
+
+
+
 def consume(candidates_dir, out_dir, coverage_min: float = 0.7,
-            min_tight_sec: float = 3.0, max_tight_sec: float = 30.0,
+            min_tight_sec: float = 3.0, max_tight_sec: float = 12.0,
             bitrate: str = "32k", verbose: bool = True) -> dict:
     """Realign every candidate and write the tight-clip shard.
 
@@ -88,25 +205,44 @@ def consume(candidates_dir, out_dir, coverage_min: float = 0.7,
                 stats["low_coverage"] += 1
                 continue
             tight = res.end - res.start
-            if not (min_tight_sec <= tight <= max_tight_sec):
+            if tight < min_tight_sec:
                 stats["out_of_band"] += 1
                 continue
             stats["realigned"] += 1
-            s16 = int(res.start * 16000)
-            e16 = int(res.end * 16000)
-            out_clip = clips_dir / Path(clip_rel).name
-            if not write_opus(pcm[s16:e16], 16000, out_clip, bitrate=bitrate):
-                continue
-            manifest_rows.append({
-                "path": f"clips/{out_clip.name}",
-                "duration": round(tight, 2),
-                "transcript": row["transcript"],
-                "yodas_video_id": row.get("yodas_video_id"),
-                "realign_coverage": round(res.coverage, 3),
-                "realign_start_in_window": round(res.start, 3),
-                "realign_end_in_window": round(res.end, 3),
-            })
-            stats["written"] += 1
+            pieces = split_at_pauses(res, row["transcript"], max_sec=max_tight_sec,
+                                     min_sec=min_tight_sec)
+            stem = Path(clip_rel).stem
+            wrote_any = False
+            for pnum, (p_start, p_end, p_text) in enumerate(pieces):
+                if not p_text.strip():
+                    continue
+                dur = p_end - p_start
+                if dur < min_tight_sec:
+                    continue
+                suffix = f"_p{pnum}" if len(pieces) > 1 else ""
+                out_clip = clips_dir / f"{stem}{suffix}.flac"
+                s16 = int(p_start * 16000)
+                e16 = int(p_end * 16000)
+                if not write_flac(pcm[s16:e16], 16000, out_clip):
+                    continue
+                # absolute paths: upstream precompute_latents uses manifest paths
+                # verbatim (no manifest-parent join), so relative paths only
+                # resolve when cwd happens to be the shard root. pathlib consumers
+                # (admit: shard_root / row["path"]) handle absolute operands
+                # correctly, so absolute is strictly safer.
+                manifest_rows.append({
+                    "path": str(out_clip.resolve()),
+                    "duration": round(dur, 2),
+                    "transcript": p_text,
+                    "yodas_video_id": row.get("yodas_video_id"),
+                    "realign_coverage": round(res.coverage, 3),
+                    "realign_start_in_window": round(p_start, 3),
+                    "realign_end_in_window": round(p_end, 3),
+                })
+                stats["written"] += 1
+                wrote_any = True
+            if not wrote_any:
+                stats["out_of_band"] += 1
             with open(done_file, "a") as df:
                 df.write(clip_rel + "\n")
             if verbose and stats["written"] % 20 == 0:
