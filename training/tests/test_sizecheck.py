@@ -82,21 +82,14 @@ def test_packed_int4_bytes_match_formula_and_brotli():
                                     insert_bos_before_voice=True)
     import torch
 
-    def _blob(param, bits):
-        weight = param.detach().float()
-        maxq = 2 ** (bits - 1) - 1
-        scale = weight.abs().amax(dim=1, keepdim=True).clamp(min=1e-8) / maxq
-        quant = torch.round(weight / scale).clamp(-maxq - 1, maxq)
-        if bits == 4:
-            nibbles = (quant.to(torch.int8) + 8).to(torch.uint8)
-            high, low = nibbles[:, 0::2], nibbles[:, 1::2]
-            if high.shape[1] != low.shape[1]:  # odd column count
-                low = torch.cat([low, torch.zeros_like(high[:, :1])], dim=1)
-            values = ((high << 4) | low).to(torch.uint8).numpy().tobytes()
-        else:
-            values = quant.to(torch.int8).numpy().tobytes()
-        return values + scale.half().numpy().tobytes(), quant
+    from training import quant as quantmod
 
+    def _blob(param, bits):
+        # Delegate to the canonical quantizer so this reference packer and the
+        # training fake-quant share one grid (no 1e-12/1e-8 divergence).
+        if bits == 4:
+            return quantmod.pack_int4(param), quantmod.quantize_int(param, 4)[0]
+        return quantmod.pack_int8(param), quantmod.quantize_int(param, 8)[0]
     packed_total = 0
     packed_brotli = 0
     fp32_brotli = 0
@@ -107,18 +100,23 @@ def test_packed_int4_bytes_match_formula_and_brotli():
             packed_total += 4 * param.numel()
             continue
         bits = 8 if name.startswith("conditioner") else 4
-        blob, quant = _blob(param, bits)
+        blob, codes = _blob(param, bits)
         packed_total += len(blob)
         packed_brotli += len(brotli.compress(blob, quality=11))
-        fp32_brotli += len(brotli.compress(quant.numpy().tobytes(), quality=11))
+        # The honest fp32-stored baseline is the DEQUANTIZED float32 values,
+        # not the integer codes: an int8 code array is already 1 byte per
+        # value, so comparing packed bytes against it understates the gap.
+        # The old test compared against int8 codes and reported 1.22x.
+        deq = quantmod.quantize_dequantize(param, bits=bits).detach()
+        fp32_brotli += len(brotli.compress(deq.numpy().tobytes(), quality=11))
     report = sizecheck.analyze(model, config_label="band")
     # packed measurement agrees with the analytic formula within 2%
     assert abs(packed_total - report.packed_bytes) / report.packed_bytes < 0.02
-    # decoder-probe caveat, measured here at 1.22x (not the probe's ~2x, which
-    # was a different tensor mix): fp32-stored quantized weights still brotli
-    # LARGER than packed; pinning the real numbers, direction is what matters
+    # decoder-probe caveat: fp32-stored quantized weights still brotli LARGER
+    # than packed. Measured 2026-12-24 against the fp32-dequantized baseline
+    # (the old int8-code baseline reported 1.22x).
     assert packed_brotli < fp32_brotli
-    assert fp32_brotli / packed_brotli == pytest.approx(1.22, abs=0.1)
+    assert fp32_brotli / packed_brotli == pytest.approx(1.78, abs=0.1)
 
 
 def test_width_256_forward_smoke(tmp_path):
@@ -136,7 +134,7 @@ def test_width_256_forward_smoke(tmp_path):
     overlay = tmp_path / "overlay"
     shutil.copytree(fork / "training", overlay / "training")
     shutil.copytree(fork / "pocket_tts", overlay / "pocket_tts")
-    for module in ("sizecheck.py", "fertility.py", "pocket.py"):
+    for module in ("sizecheck.py", "fertility.py", "pocket.py", "quant.py"):
         (overlay / "training" / module).write_text(
             (REPO / "training" / module).read_text())
     assets = REPO / "training" / "assets"

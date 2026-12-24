@@ -43,6 +43,8 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
+from . import quant
+
 FORK_ENV = "POCKET_TTS_FORK"
 DEFAULT_FORK_CACHE = Path.home() / ".cache" / "tiny-tts" / "pocket-tts-fork"
 
@@ -68,6 +70,13 @@ class FakeQuantInt4Row(nn.Module):
     row's max absolute value, which is how the packer derives its scale, so
     the training-time noise matches the deployment-time grid.
 
+    The grid itself lives in `training.quant` (one canonical implementation
+    shared by the fake-quant, the packer and the byte accounting). Before that
+    module, this class carried its own formula with a 1e-12 scale clamp while
+    the reference packer used 1e-8: a real divergence, since QAT learns the
+    noise of ITS quantizer. Sharing one implementation removes it by
+    construction.
+
     The scale is NOT backpropagated (full STE, equivalent to
     `stop_gradient_scale=True` in Rybakov et al. 2023). LSQ-style learned
     step sizes are a separate option we do not exercise here.
@@ -78,24 +87,12 @@ class FakeQuantInt4Row(nn.Module):
         if bits != 4:
             raise ValueError("only int4 is exercised")
         self.bits = bits
-        self.qmax = 2 ** (bits - 1) - 1  # 7
-        self.qmin = -(2 ** (bits - 1))  # -8
 
     def forward(self, weight: torch.Tensor) -> torch.Tensor:
-        if weight.ndim != 2:
-            raise ValueError(f"expected 2D weight, got {tuple(weight.shape)}")
-        absmax = weight.abs().amax(dim=1, keepdim=True).clamp_min(1e-12)
-        scale = absmax / self.qmax
-        q = torch.round(weight / scale).clamp(self.qmin, self.qmax)
-        deq = q * scale
-        # Straight-through estimator: forward uses deq, backward is identity.
-        return weight + (deq - weight).detach()
+        return quant.quantize_dequantize(weight, bits=self.bits)
 
     def relative_error(self, weight: torch.Tensor) -> float:
-        with torch.no_grad():
-            deq = self.forward(weight)
-            denom = weight.abs().mean().clamp_min(1e-12)
-            return float((weight - deq).abs().mean() / denom)
+        return quant.relative_error(weight, bits=self.bits)
 
 
 class QuantLinear(nn.Module):

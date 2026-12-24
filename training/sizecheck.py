@@ -28,6 +28,8 @@ import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from training.quant import pack_row_int4_bytes as _packed_int4_bytes
+
 DEFAULT_SENSITIVE_GROUPS = ("conditioner",)
 BYTES_PER_MB = 1_000_000
 
@@ -123,8 +125,12 @@ def build_flow_lm(flow_config, latent_dim: int, insert_bos_before_voice: bool):
 
 
 def pack_row_int4_bytes(rows: int, cols: int) -> int:
-    """Symmetric per-row int4: packed values + one fp16 scale per row."""
-    return (rows * cols + 1) // 2 + 2 * rows
+    """Symmetric per-row int4: packed values + one fp16 scale per row.
+
+    Delegates to the canonical implementation in training.quant so the byte
+    formula and the packer cannot diverge.
+    """
+    return _packed_int4_bytes(rows, cols)
 
 
 def pack_row_int8_bytes(rows: int, cols: int) -> int:
