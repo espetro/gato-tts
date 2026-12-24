@@ -108,3 +108,12 @@ First harvest rehearsal validated the arithmetic:
 - Window padding inflates duration ~44% over tight captions (26.3 s window vs
   18.3 s caption on the sample row) — the price of never re-downloading, and
   the reason the realign stage is a consumption-time operation.
+
+## Addendum 2026-12-24: storage lifecycle policy (measured)
+
+Measured per-tar footprint on the full es-0000 consume: input ~425 MB windowed opus -> ~2.6 GB tight-clip flac (lossless 24 kHz mono is ~86 MB/h vs 14.4 MB/h for opus-32k, a 6x expansion) + ~100 MB latents. Sandisk has <10 GB free, so the multi-language plan (3 tars x 3 languages) cannot hold all intermediate forms simultaneously. Policy:
+
+1. **Opus harvest windows are the canonical stored form** (small, portable, persist to VPS/HF). Flac clips and latents are disposable pipeline intermediates, regenerable from opus in ~1 h per tar on the Mac.
+2. Process serially: consume one tar, train on it, then delete its flac + latents before the next tar's consume. Never hold more than one tar's flac at a time.
+3. sphn opus support re-verified absent in moshi 0.2.13 ("unsupported codec" on read) — the flac training form stands. If a future moshi build enables symphonia's opus feature, the 6x expansion vanishes and this policy can be revisited.
+4. Long-term persistence target remains an HF dataset home (design above); VPS disk (30 GB) covers the harvest queue in the meantime.
