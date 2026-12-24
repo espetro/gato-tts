@@ -63,14 +63,14 @@ def split_at_pauses(res, transcript: str, max_sec: float = 12.0, min_sec: float 
     training-length clips. Transcript mapping walks the original tokens
     against the normalized reference sequence; misalignment residue is caught
     downstream by the admission CER lane, so approximate mapping is safe.
-    Returns [(start_s, end_s, transcript_piece)] — one entry when no split
-    is needed."""
+    Returns [(start_s, end_s, transcript_piece, words)] where words is the
+    upstream loader alignment schema ({"word","start","end"} seconds relative
+    to piece start) — the training loader requires alignments and the
+    realignment already knows them, so running upstream's aligner would be
+    redundant compute. One entry when no split is needed."""
     if res.hyp_words is None or not res.blocks:
-        return [(res.start, res.end, transcript)]
+        return [(res.start, res.end, transcript, [])]
     span = res.end - res.start
-    if span <= max_sec:
-        return [(res.start, res.end, transcript)]
-
     words = res.hyp_words
     # choose split hyp-word indices: greedy accumulation with largest-gap
     # backtrack inside each piece
@@ -94,8 +94,8 @@ def split_at_pauses(res, transcript: str, max_sec: float = 12.0, min_sec: float 
             i = best_at
         else:
             i += 1
-    if not splits:
-        return [(res.start, res.end, transcript)]
+    # (no early return here: piece_words is defined below and both the
+    # split and unsplit paths format through it)
 
     # map hyp split indices to ref positions via the matching blocks
     # (blocks are (a=ref, b=hyp, size) with hyp indices relative to the full
@@ -137,6 +137,34 @@ def split_at_pauses(res, transcript: str, max_sec: float = 12.0, min_sec: float 
     while len(tok_for_ref) < len(ref_seq):
         tok_for_ref.append(len(orig_tokens))
 
+    def piece_words(t0i: int, t1i: int, p_start: float) -> list:
+        """Upstream loader schema for the token range: interpolate each
+        token's times from the matching blocks."""
+        out = []
+        last_end = 0.0
+        first_hyp = min(b.b for b in res.blocks if b.size > 0)
+        for ti in range(t0i, t1i):
+            tok = orig_tokens[ti]
+            if not norm_word(tok):
+                continue
+            rpos = sum(1 for t2 in orig_tokens[:ti] if norm_word(t2))
+            st = en = None
+            for b in sorted(res.blocks, key=lambda x: x.a):
+                if b.size and b.a <= rpos < b.a + b.size:
+                    hi = b.b + (rpos - b.a) - first_hyp
+                    if 0 <= hi < len(words):
+                        st, en = words[hi][1], words[hi][2]
+                    break
+            if st is None:
+                st = last_end + 0.02 if out else 0.02
+            if en is None or en <= st:
+                en = st + 0.08
+            rel_st = max(0.0, st - p_start)
+            rel_en = max(rel_st + 0.02, en - p_start)
+            out.append({"word": tok, "start": round(rel_st, 3), "end": round(rel_en, 3)})
+            last_end = en
+        return out
+
     bounds = [0] + splits + [len(words)]
     pieces = []
     for pi in range(len(bounds) - 1):
@@ -148,16 +176,21 @@ def split_at_pauses(res, transcript: str, max_sec: float = 12.0, min_sec: float 
         if p_end - p_start < min_sec and pieces:
             # too short: fold into the previous piece
             prev = pieces[-1]
-            pieces[-1] = (prev[0], p_end, prev[2])
+            pieces[-1] = (prev[0], p_end, prev[2], prev[3])
             continue
         r0 = ref_pos(w0) if pi else 0
         r1 = ref_pos(w1) if pi < len(bounds) - 2 else len(ref_seq)
         t0 = tok_for_ref[r0] if r0 < len(tok_for_ref) else 0
         t1 = tok_for_ref[r1] if r1 < len(tok_for_ref) else len(orig_tokens)
         piece_text = " ".join(orig_tokens[t0:t1]) if t1 > t0 else ""
-        pieces.append((p_start, p_end, piece_text))
-    return pieces or [(res.start, res.end, transcript)]
-
+        pieces.append((p_start, p_end, piece_text, piece_words(t0, t1, p_start)))
+    if not pieces and span <= max_sec:
+        return [(res.start, res.end, transcript,
+                 piece_words(0, len(orig_tokens), res.start))]
+    if not splits:
+        return [(res.start, res.end, transcript,
+                 piece_words(0, len(orig_tokens), res.start))]
+    return pieces or [(res.start, res.end, transcript, [])]
 
 
 
@@ -213,7 +246,7 @@ def consume(candidates_dir, out_dir, coverage_min: float = 0.7,
                                      min_sec=min_tight_sec)
             stem = Path(clip_rel).stem
             wrote_any = False
-            for pnum, (p_start, p_end, p_text) in enumerate(pieces):
+            for pnum, (p_start, p_end, p_text, p_words) in enumerate(pieces):
                 if not p_text.strip():
                     continue
                 dur = p_end - p_start
@@ -238,6 +271,7 @@ def consume(candidates_dir, out_dir, coverage_min: float = 0.7,
                     "realign_coverage": round(res.coverage, 3),
                     "realign_start_in_window": round(p_start, 3),
                     "realign_end_in_window": round(p_end, 3),
+                    "words": p_words,
                 })
                 stats["written"] += 1
                 wrote_any = True
