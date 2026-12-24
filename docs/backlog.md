@@ -2,6 +2,10 @@
 
 Ordered by critical path. Coordinator acts on this mechanically at every wake: dispatch top unblocked items to free seats per harness rotation policy (docs/autonomy-policy.md). Update this file as items complete. Rule: a worker is never without a spec; the backlog is never empty while milestones remain.
 
+## P0 (architecture-changing research gate)
+
+0. **sanotts-decoder-representation-probe** — Evidence/spec seed: docs/research/2026-12-24-sanotts-learnings.md. P0 because decoder representation can change the shipping architecture before more width/decoder investment hardens. First deliverable is a clean-room design note plus half-day floor-probe plan comparing the current xs neural iSTFT decoder path against a parameter-light acoustic-control/DSP renderer path; do not copy sanoTTS training, runtime, DSP or frontend code, and do not admit GPL/NC/SA assets. Gates to design for: streaming parity across chunk sizes, packed byte budget including codec tables/frontend/runtime, ASR transparency, artifact detectors, multilingual voice conditioning, and CPU/WASM cost. Design first, no venue GPU until the design is reviewed.
+
 ## NOW (in flight — do not redispatch)
 
 1. **first-shard-training-es** — RUNNING on Kaggle GPU (v2, all three cwd-family bugs fixed: align cwd, transcode opus→flac, config anchoring). v1 execution-proved shard build + transcode 320/320 + Spanish alignment (130s GPU) before dying at train init; v2 past those by construction. Transition watcher job 442, harvester job 437 armed. Post-train eval is one command: ops/evaluate_es_train.sh.
