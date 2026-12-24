@@ -83,3 +83,10 @@ batch-2 for both dtypes on MPS; accumulation absorbs the difference since
 the effective batch is invariant under backend-as-config. The playbook
 recommendation is corrected where it is load-bearing: training/runconfig.py
 BATCH_CEILINGS now encodes 2 for mps/fp32 and mps/bf16.
+
+## Measured corrections (2026-12-24, es proof run v3)
+
+- **fp32 batch-2 accum-32 trains at 2.17 s/step with peak 2.06 GB** — the training step itself was never the memory problem. Full 30-step proof completed end-to-end on real YODAS es data (final loss 0.648, declining).
+- **The actual memory wall is mimi latent precompute**: hardcoded encode batch 32 pads all clips in a chunk to the longest, and the longest-clips tail OOMs a pressured machine at ~28 GiB "other allocations". Patched to encode batch 2 in the fork overlay; latents checkpoint per manifest index so interrupted precomputes resume.
+- Latent files are keyed by manifest index (`latents/{mimi_hash}/{stem}_{idx:08d}.safetensors`), NOT content hash: reuse across consume re-runs is only valid when row order is byte-identical (verified by comparing paths+durations before copying).
+- bf16 batch-4 and even bf16 batch-2 OOM identically in precompute — dtype and training batch size are irrelevant to the precompute wall.
