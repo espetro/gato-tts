@@ -384,6 +384,54 @@ def lane_speaker(rows, shard_root, reports, sample_idx):
     return diversity
 
 
+
+
+# ---------------------------------------------------------------------------
+# Lane: glotlid (A5 text-side language id)
+# ---------------------------------------------------------------------------
+
+GLOTLID_URL = "https://huggingface.co/cis-lmu/glotlid/resolve/main/model_v4_small.bin"
+
+
+def ensure_glotlid():
+    dest = ADMIT_CACHE / "glotlid_v4_small.bin"
+    if not dest.exists():
+        import urllib.request
+        ADMIT_CACHE.mkdir(parents=True, exist_ok=True)
+        print("downloading glotlid v4 small...", file=sys.stderr)
+        urllib.request.urlretrieve(GLOTLID_URL, dest)
+    return dest
+
+
+def lane_glotlid(rows, reports, lang):
+    try:
+        import fasttext
+    except ImportError:
+        for rep in reports:
+            rep.lanes["glotlid"] = {"ok": False, "error": "fasttext-predict not installed"}
+        return
+    try:
+        model = fasttext.load_model(str(ensure_glotlid()))
+    except Exception as e:
+        for rep in reports:
+            rep.lanes["glotlid"] = {"ok": False, "error": str(e)[:120]}
+        return
+    for row, rep in zip(rows, reports):
+        text = (row.get("transcript") or "").replace("\n", " ").strip()
+        if len(text) < 2:
+            rep.flags.append("glotlid:empty_transcript")
+            continue
+        labels, probs = model.predict(text, k=3)
+        top = labels[0].replace("__label__", "")
+        # glotlid labels are iso639-3 possibly with script: e.g. spa_Latn
+        top_lang = top.split("_")[0]
+        iso3 = {"es": "spa", "fr": "fra", "de": "deu", "ko": "kor", "en": "eng"}.get(lang, lang)
+        ok = top_lang == iso3
+        rep.lanes["glotlid"] = {"label": top, "confidence": round(float(probs[0]), 3), "ok": ok}
+        if not ok:
+            rep.flags.append("glotlid:text_lang_mismatch")
+
+
 # ---------------------------------------------------------------------------
 # Composite (A11) + decision (A12)
 # ---------------------------------------------------------------------------
@@ -394,7 +442,7 @@ def composite_decision(reports) -> dict:
     drops the bottom slice. Simple conservative v1: any hard flag rejects,
     review flags annotate."""
     hard = {"structure:missing_file", "structure:undecodable", "whisper:cer_hard_reject",
-            "whisper:lid_mismatch_or_lowconf"}
+            "whisper:lid_mismatch_or_lowconf", "glotlid:text_lang_mismatch"}
     decisions = {"admit": 0, "review": 0, "reject": 0}
     for rep in reports:
         if not rep.lanes:
@@ -415,7 +463,7 @@ def main():
     ap.add_argument("--lang", default=None)
     ap.add_argument("--sample", type=int, default=0,
                     help="model lanes run on a deterministic sample of this many clips (0 = all structural only)")
-    ap.add_argument("--lanes", default="structure,rate,whisper,dnsmos,speaker")
+    ap.add_argument("--lanes", default="structure,rate,whisper,dnsmos,speaker,glotlid")
     ap.add_argument("--out", default=None, help="write full JSON report here")
     args = ap.parse_args()
 
@@ -456,6 +504,8 @@ def main():
             div = lane_speaker(rows, shard_root, reports, sample_idx)
             if div:
                 extra["speaker_diversity"] = div
+    if "glotlid" in lanes:
+        lane_glotlid(rows, reports, lang)
 
     decisions = composite_decision(reports)
     summary = {
