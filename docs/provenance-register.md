@@ -53,6 +53,17 @@ Policy, resolved 2026-12-22 by user directive: anything released must be Apache-
 | stabilityai/stable-codec-speech-16k | `license: other` (Stability AI), gated; repo code MIT | rejected | weights license text not read; 16 kHz |
 | microsoft/wavlm-large (WavLM teacher used in Mimi and Qwen tokenizer recipes) | HF card has no license field; microsoft/unilm repo LICENSE is MIT | candidate, license not verified | only relevant if we train a codec or VAE ourselves; weight license and its training-data chain still to be read. docs/research/2026-12-22-codec-license-audit.md |
 
+
+## Admission lattice instruments (lattice A, added 2026-12-24)
+
+| Instrument | License | Status | Notes |
+|---|---|---|---|
+| DNSMOS P.835 ONNX models (`sig_bak_ovr.onnx`, `model_v8.onnx`, microsoft/DNS-Challenge) | MIT (repo LICENSE) | accepted as admission filter | perceptual quality scoring for corpus admission (lane A7); trained on denoised speech so insensitive to generative artifacts — used only for noise/recording quality, never as a solo gate; composite-scored per lattice doc. License claim per docs/research/2026-12-23-validation-metrics-landscape.md primary-source read 2026-12-23 |
+| SigMOS ONNX (microsoft/SIG-Challenge) | MIT | candidate, not yet integrated | P.804 dimension scoring cross-check (A8); weakest predictor per EMNLP 2026 meta-eval, cross-check only |
+| ECAPA-TDNN speaker embeddings (`speechbrain/spkrec-ecapa-voxceleb`) | Apache-2.0 (SpeechBrain) | accepted as admission filter | speaker dedup cosine (A9) and diversity report (A10); dedup threshold must be re-derived on labeled pairs, never copied from other embeddings' papers |
+| GlotLID v4 (`cis-lmu/glotlid`) | Apache-2.0 + notices | candidate, not yet integrated | text-side language id (A5), replacing fastText lid.176 which is CC BY-SA 3.0 (rejected under SA rule) |
+| faster-whisper small (Systran) | MIT code, whisper weights Apache-2.0 | accepted (already in register) | audio-side LID (A4) + back-transcription agreement (A6) admission lane |
+
 ## ASR and evaluation models
 
 | Model | License | Status | Notes |
