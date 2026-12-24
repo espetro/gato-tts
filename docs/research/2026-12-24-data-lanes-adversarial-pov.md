@@ -72,12 +72,22 @@ languages, and the legal structure explains why.
    modern conversational TTS, and exactly the class the es conditioning
    incident showed narrows the output distribution.
 
-### 1.3 Verdict
+### 1.3 Verdict (revised 2026-12-24, see §16)
 
-**REJECTED for training.** No bounded probe is justified beyond a metadata-only
-search for `"spanish version"`/`"french version"` titled items in
-`feature_films` (one hour, no downloads). Do not spend STT budget here. The
-lane stays closed unless a specific PD-titled item appears.
+**REJECTED for training under the pre-amendment license gate.** No bounded
+probe is justified beyond a metadata-only search for `"spanish version"`/
+`"french version"` titled items in `feature_films` (one hour, no downloads).
+Do not spend STT budget here. The lane stays closed unless a specific
+PD-titled item appears.
+
+**Revised by the 2026-12-24 user directive (§16):** unlicensed archive.org
+items are now admitted as the `unlicensed` carve-out tier, so this lane
+reopens as a probe: the 563 unlicensed es/fr/de `feature_films` items and the
+opensource_movies NONE-license dialogue trickle become candidates pending
+per-item content verification (dialogue speech, not silent/intertitle). The
+legal analysis in §1.2 still stands as risk documentation for the carve-out:
+foreign dubs remain derivative works, and URAA restoration means "unlicensed"
+here means "no license tag", not "public domain".
 
 ## 2. USAGM broadcasters (VOA, RFA) — ko candidate, es/fr dead, de nothing
 
@@ -446,3 +456,34 @@ register policy requires.
   (one-hour metadata search, no downloads).
 - Lingua Libre / Spoken Wiki / Tatoeba audio license texts (only if a named
   eval gap justifies the read).
+
+## 16. Policy amendment 2026-12-24 (user directive): archive.org unlicensed tier
+
+After this note was written, the user directed: archive.org data may be used
+unless it is licensed AGAINST the project; unlicensed items are used now,
+labeled `unlicensed`, and carved out later if needed. Recorded in
+docs/decisions.md (2026-12-24 entry) and docs/provenance-register.md (status
+value + policy amendment 5).
+
+Interpretation taken: licenses that prohibit our use (NC/ND/SA/GPL — the
+"licensed against" class) remain excluded; only items with NO license tag
+change status, from unusable to admitted-as-unlicensed. archiveteam_videobot
+rows are explicitly NOT unlicensed: their `licenseurl` is a broadcaster
+impressum page, and the underlying streams are broadcaster-copyrighted, so
+they are treated as licensed-against by default.
+
+What changes:
+
+- §1 (dubbed PD film/TV) reopens as a probe under the unlicensed tier — see
+  the revised §1.3.
+- §13 experiment list gains priority for the archive.org unlicensed probes:
+  the E2b ~20-item accept-rate probe (backlog item 18) now covers unlicensed
+  es/fr/de dialogue items, and a new unlicensed-dialogue census (metadata
+  only) should precede any STT spend.
+- The carve-out obligation is mechanical: shard manifests must carry the
+  unlicensed flag per row (provenance sidecar), so a later carve-out is a
+  filter, not a rebuild. shardprep needs an `unlicensed` provenance field
+  before any unlicensed-tier shard is built.
+- Everything else in this note is unchanged: VOA/FSI/AI Hub/People's Speech
+  verdicts stand, and the process-level POVs (§11) still bind — in particular
+  'licenseurl is not a license' and per-item content verification.
