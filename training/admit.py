@@ -432,6 +432,76 @@ def lane_glotlid(rows, reports, lang):
             rep.flags.append("glotlid:text_lang_mismatch")
 
 
+
+
+# ---------------------------------------------------------------------------
+# Lane: parakeet (second independent ASR reading — dual-ASR agreement)
+# ---------------------------------------------------------------------------
+
+# Design note (2026-12-24): the whisper lane alone makes realignment and
+# agreement circular — the same engine that placed the span then grades its
+# match. parakeet-server (local, OpenAI-compatible, tdt-0.6b-v3 multilingual)
+# is the independent second reader: errors are uncorrelated with whisper's,
+# and at ~20x realtime it is 5-10x cheaper per clip. The composite agreement
+# verdict gates on the WORSE of the two readers, per the lattice doc's
+# dual-ASR rule. parakeet's server emits segment-level timestamps only, so it
+# cannot replace whisper for realignment; the roles are fixed.
+
+PARAKEET_URL_DEFAULT = "http://127.0.0.1:8471/v1/audio/transcriptions"
+
+
+def lane_parakeet(rows, shard_root, reports, lang, sample_idx,
+                  url=PARAKEET_URL_DEFAULT):
+    import json as _json
+    import urllib.request
+    import uuid
+    for i in sample_idx:
+        rep = reports[i]
+        row = rows[i]
+        clip = shard_root / row["path"]
+        if not clip.exists():
+            continue
+        try:
+            boundary = uuid.uuid4().hex
+            # parakeet-server accepts WAV only; transcode via ffmpeg to
+            # 16 kHz mono wav bytes in memory
+            import subprocess as _sp
+            conv = _sp.run(["ffmpeg", "-v", "quiet", "-i", str(clip),
+                            "-ac", "1", "-ar", "16000", "-f", "wav", "-"],
+                           capture_output=True, timeout=60)
+            if conv.returncode != 0 or not conv.stdout:
+                rep.lanes["parakeet"] = {"ok": False, "error": "ffmpeg transcode failed"}
+                continue
+            audio_bytes = conv.stdout
+            body = (
+                f"--{boundary}\r\n"
+                f'Content-Disposition: form-data; name="file"; filename="{clip.name}"\r\n'
+                f"Content-Type: application/octet-stream\r\n\r\n"
+            ).encode() + audio_bytes + (
+                f"\r\n--{boundary}\r\n"
+                f'Content-Disposition: form-data; name="model"\r\n\r\n'
+                f"tdt-0.6b-v3\r\n--{boundary}--\r\n"
+            ).encode()
+            req = urllib.request.Request(
+                url, data=body,
+                headers={"Content-Type": f"multipart/form-data; boundary={boundary}"})
+            with urllib.request.urlopen(req, timeout=120) as resp:
+                result = _json.loads(resp.read())
+        except Exception as e:
+            rep.lanes["parakeet"] = {"ok": False, "error": str(e)[:120]}
+            continue
+        hypothesis = result.get("text", "")
+        ref = normalize_text(row.get("transcript", ""), lang)
+        hyp = normalize_text(hypothesis, lang)
+        cer, wer = cer_wer(ref, hyp)
+        entry = {"cer": round(cer, 3), "wer": round(wer, 3)}
+        if cer >= CER_HARD_REJECT:
+            rep.flags.append("parakeet:cer_hard_reject")
+        elif cer > 0.35:
+            rep.flags.append("parakeet:cer_review")
+        rep.lanes["parakeet"] = entry
+
+
 # ---------------------------------------------------------------------------
 # Composite (A11) + decision (A12)
 # ---------------------------------------------------------------------------
@@ -442,7 +512,8 @@ def composite_decision(reports) -> dict:
     drops the bottom slice. Simple conservative v1: any hard flag rejects,
     review flags annotate."""
     hard = {"structure:missing_file", "structure:undecodable", "whisper:cer_hard_reject",
-            "whisper:lid_mismatch_or_lowconf", "glotlid:text_lang_mismatch"}
+            "whisper:lid_mismatch_or_lowconf", "glotlid:text_lang_mismatch",
+            "parakeet:cer_hard_reject"}
     decisions = {"admit": 0, "review": 0, "reject": 0}
     for rep in reports:
         if not rep.lanes:
@@ -463,7 +534,7 @@ def main():
     ap.add_argument("--lang", default=None)
     ap.add_argument("--sample", type=int, default=0,
                     help="model lanes run on a deterministic sample of this many clips (0 = all structural only)")
-    ap.add_argument("--lanes", default="structure,rate,whisper,dnsmos,speaker,glotlid")
+    ap.add_argument("--lanes", default="structure,rate,whisper,dnsmos,speaker,glotlid,parakeet")
     ap.add_argument("--out", default=None, help="write full JSON report here")
     args = ap.parse_args()
 
@@ -506,6 +577,8 @@ def main():
                 extra["speaker_diversity"] = div
     if "glotlid" in lanes:
         lane_glotlid(rows, reports, lang)
+    if "parakeet" in lanes and (args.sample or True):
+        lane_parakeet(rows, shard_root, reports, lang, sample_idx)
 
     decisions = composite_decision(reports)
     summary = {
