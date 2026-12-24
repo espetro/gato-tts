@@ -149,6 +149,7 @@ class RunConfig(BaseModel):
             "--model-backend", "pocket",
             "--artifact-dir", backend.artifact_dir,
         ]
+        argv += ["--invariant-hash", self.invariant_hash()]
         if inv.sample_sentences_file:
             argv += ["--sample-sentences-file", inv.sample_sentences_file]
         if backend.max_seconds is not None:

@@ -162,6 +162,13 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help="pocket-tts fork checkout (default: $POCKET_TTS_FORK or the local cache)",
     )
     parser.add_argument("--model-width", type=int, default=None, help="tiny backend only: width")
+    parser.add_argument(
+        "--invariant-hash",
+        default=os.environ.get("RUNCONFIG_INVARIANT_HASH"),
+        help="runconfig invariant hash (training/runconfig.py): ties this artifact "
+        "to the MPS proof that validated the same training semantics. Also read "
+        "from $RUNCONFIG_INVARIANT_HASH.",
+    )
     parser.add_argument("--model-layers", type=int, default=None, help="tiny backend only: depth")
     return parser.parse_args(argv)
 
@@ -470,6 +477,7 @@ def _payload(args, backend, step: int, dtype_choice) -> dict:
         "ema": backend.ema_state_dict() if hasattr(backend, "ema_state_dict") else None,
         "config": backend.config_summary(),
         "config_hash": _config_hash(args, backend.name),
+        "invariant_hash": args.invariant_hash,
         "git_revision": git_revision(),
         "dtype": dtype_choice.name,
     }
@@ -795,6 +803,7 @@ def main(argv: list[str] | None = None) -> int:
         if budget.finalized:
             (artifact_dir / REPORT_FILE).write_text(json.dumps(
                 {"steps_completed": budget.step, "finalized": budget.finalized,
+                 "invariant_hash": args.invariant_hash,
                  "git_revision": git_revision(), "finished_at_unix": time.time(),
                  "budget_exhausted": True}, indent=2, default=str) + "\n")
         return EXIT_BUDGET
@@ -813,6 +822,7 @@ def main(argv: list[str] | None = None) -> int:
         "drill": drill,
         "train_preset": args.train_preset,
         "export": result.get("finalized"),
+        "invariant_hash": args.invariant_hash,
         "git_revision": git_revision(),
         "finished_at_unix": time.time(),
     }
