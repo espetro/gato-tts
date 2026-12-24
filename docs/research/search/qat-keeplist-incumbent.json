@@ -1,0 +1,12 @@
+{
+  "scope": "body",
+  "optimizer": "muon",
+  "quant": "int4",
+  "warmup_frac": 0.0,
+  "adaln_fix": false,
+  "steps": 40,
+  "dim": 256,
+  "depth": 4,
+  "frames": 256,
+  "_comment": "Incumbent: the spike's winning keep-list. Agent edits a copy of this file to propose candidates; searchratchet.py (frozen) scores it."
+}

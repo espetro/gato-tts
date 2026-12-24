@@ -1,0 +1,12 @@
+{
+  "scope": "all",
+  "optimizer": "muon",
+  "quant": "int4",
+  "warmup_frac": 0.0,
+  "adaln_fix": false,
+  "steps": 40,
+  "dim": 256,
+  "depth": 4,
+  "frames": 256,
+  "_comment": "Candidate: quantize the adaLN modulation path too. At the spike's full settings (400 steps, dim 512, depth 6, 3 seeds) this arm loses to body; at 40-step/1-seed smoke scale the ordering is NOT established. The ratchet judges by strict mean improvement, not by any baked-in expectation."
+}
