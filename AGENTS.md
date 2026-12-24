@@ -24,6 +24,17 @@ Never use pip directly; use uv.
 6. The Mac is orchestration-first, but trial-and-error and proof-scale training run locally on Apple Silicon MPS (user directive 2026-12-23): `python -m training.pilot --device mps` resolves the accelerator, fp32 batch-2 trains at ~1.6 s/step (M4 Air). Scale-up and venue-comparable runs still belong on Kaggle. Mind the thermal envelope: the Air has no fan, so sustained training throttles; batch and duration choices live in docs/research/2026-12-23-memory-efficient-training-playbook.md. CPU smoke tests stay tiny. Pin note (2026-12-24): `torchaudio` must match torch exactly (2.9.1 for torch 2.9.1) — uv resolves the latest torchaudio otherwise, and its abi3 binary fails to load; pin when installing speechbrain or other torchaudio dependents.
 7. **Eval independence.** `eval/ttseval` is the project-owned model-development harness. `assay` is a separate machine-wide effort; copy useful measurement discipline from it, but do not make tiny-tts evaluation depend on assay or turn `ttseval` into a general eval substrate.
 
+## QAT and quantization (measured, 2026-12-24)
+
+Evidence: `docs/research/2026-12-24-qat-from-scratch-spike-results.md`, code `training/qat_spike.py`, project note `.agents/notes/2026-12-24-qat-spike-findings.md`. Cross-project procedure: the `qat-spike` skill.
+
+- **No fp warmup phase is needed for int4 QAT.** From-scratch fake-quant matches a 20% warmup within seed noise (held-out 0.1369 +/- 0.0045 vs 0.1494 +/- 0.0041, 3 seeds). This withdraws the earlier literature-based warmup recommendation in `docs/research/2026-12-23-qat-first-training-assessment.md`.
+- **The keep-list is the load-bearing decision, not the schedule.** Protect the input projection, the final output head, and the adaLN modulation path in full precision; quantize the transformer/MLP bodies. Quantizing the modulation path as well costs ~58% more held-out loss. TerDiT's RMSNorm remedy does not rescue it and does not transfer to our flow head.
+- **Keep Muon under QAT.** Update norms are stable (2.607 fp vs 2.662 int4) and Muon beats AdamW under int4 (held-out 0.141 vs 0.232).
+- The fake-quant grid must match `training/sizecheck.py` byte-for-byte (symmetric per-output-row int4, fp16 scale). Pack parity is a blocking unit test, not a nice-to-have.
+- Scope is bounded: this was measured on the flow head alone with a synthetic teacher, so it does not establish backbone behavior, speech quality, or a size-scaling conclusion. Quality claims still come only from `eval/ttseval`.
+- **Gate 0 is still open:** no trained int4 checkpoint exists, so the actual PTQ tax is unmeasured. If int4 PTQ on a real checkpoint is near-lossless, the whole QAT question closes.
+
 ## Milestone position
 
 Current: M0 (harness and baselines). The baseline matrix (Kitten Pico/Nano, Phonon 31m, Pocket TTS, Piper) is not yet run; synthesizer adapters beyond piper are not yet written. Next planned work: piper baseline run end-to-end on one language, then Kitten and Phonon adapters, then the remote pilot in `ops/hf_jobs/pilot/`.

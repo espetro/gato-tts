@@ -126,6 +126,32 @@ is quantized by design, our model is at the size where PTQ has least redundancy 
 market reference (Kitten) ships QAT-trained, and BitTTS proves QAT works for speech generation at
 far more extreme bit-widths than int4. But the evidence supports **"PTQ gate, then QAT-after-warmup
 fine-tune"** — the from-scratch-QAT variant is unproven even in the literature and should only be
-tested as a second arm after the supported recipe demonstrates value. The single blocking
+tested a second arm after the supported recipe demonstrates value. The single blocking
 precondition is fake-quant/packer parity (§3); the single biggest unknown is Muon-under-QAT (§4.4),
 both cheap to settle before committing GPU time.
+
+## 6. SUPERSEDED 2026-12-24 — read this before acting on §4 or §5
+
+The claim that from-scratch QAT is unproven, and the resulting recommendation that it be tested only
+as a second arm after the warmup recipe, are **withdrawn by measurement**. See
+`2026-12-24-qat-from-scratch-spike-results.md` and `2026-12-23-qat-from-scratch-proof.md`.
+
+What the spike changed:
+
+- **From-scratch QAT is proven to work**, not a bet. The original wording collapsed three distinct
+  claims; only the narrow one (from-scratch vs warm-start at equal compute) was open, and it is now
+  measured.
+- **No warmup phase is needed for us.** From-scratch fake-quant matches a 20% fp warmup within seed
+  noise on the real flow head (held-out 0.1369 +/- 0.0045 vs 0.1494 +/- 0.0041, 3 seeds). Arm A and
+  Arm B in §4.3 are therefore not worth running as separate training runs; quantize from step 0.
+- **The keep-list replaced the schedule as the load-bearing decision.** Protecting the input
+  projection, final output head, and adaLN modulation path is what matters; quantizing the modulation
+  path too costs ~58% more held-out loss. The §4.2 sensitivity map is still needed, but its output
+  should be a keep-list, not a switch point.
+- **Muon-under-QAT is settled and favourable.** Update norms are stable under fake-quant, and Muon
+  beats AdamW under int4 (held-out 0.141 vs 0.232). §4.4's open question is closed; keep Muon.
+- **The §4.1 PTQ gate is still open and still first.** No trained int4 checkpoint exists yet, so the
+  PTQ tax is unmeasured. If it is near-lossless, the QAT question closes and none of the above
+  matters.
+
+The earlier literature reading was directionally right about one thing only: the PTQ gate comes first.
