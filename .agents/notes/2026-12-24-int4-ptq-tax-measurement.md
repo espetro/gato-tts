@@ -28,9 +28,30 @@ Fix, committed as `9825bfc`: the matrix runner calls
 `synth.seed_synthesis(seed, utterance_id)` before each utterance, and the
 pocket adapter derives a per-utterance seed from `(seed, utterance_id)` so
 the draw does not depend on suite order or on how many utterances ran before
-it. Verified against the real es proof checkpoint: same seed gives
-bit-identical audio (max abs diff 0.0), different seeds diverge.
-`eval/tests/test_seed_reproducibility.py` pins the property (5 tests).
+it. `eval/tests/test_seed_reproducibility.py` pins the property.
+
+## The second root cause: the decoder was racy too
+
+Seeding alone was NOT enough. Two runs at the same seed still produced
+different audio, and the difference was tiny: 8 to 105 samples out of
+150k-260k per utterance, max abs diff 3e-5, relative RMS ~1e-5. The flow_lm
+latents were bit-identical; the divergence was downstream in Mimi.
+
+Root cause: the fork's default `max_decoder_frames_per_call = 0` drains the
+latent queue with `get_nowait()`, so how many frames land in one Mimi decode
+call depends on a race against the producer thread. Same latents, different
+batching, and the convnet's float accumulation order changes, which flips the
+sign of near-zero samples.
+
+faster-whisper is deterministic on identical audio, yet that 1e-5 difference
+flipped the WER on 4 of 14 utterances between two runs that should have been
+identical. Inaudible, and enough to hide or invent a PTQ tax.
+
+Fix, committed as `2ceede1`: the adapter pins
+`max_decoder_frames_per_call = 1` (one latent frame per decode call).
+Repeated fresh-process synthesis now gives the same sha256. The decoded
+content is unchanged apart from float rounding, so measured audio is the same
+artifact.
 
 Consequence for the gate: the PTQ tax must be measured seeded and paired,
 against a seeded fp32 baseline at the same seed. `training/ptq_compare.py`
