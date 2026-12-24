@@ -82,3 +82,33 @@ YODAS/VoxPopuli core. Same lattices, no new tooling.
    VoxPopuli held-out for scale, MediaSpeech as the second independent check.
 3. Whether synthetic-data augmentation (teacher-generated speech over diverse
    text) is in scope; the corpus doc flags it as coverage-not-diversity.
+
+
+## Update 2026-12-24: Phase 0 built, Phase 1 pipeline validated, alignment finding
+
+Phase 0 is complete ahead of the rest: training/admit.py implements lattice A
+(structure, rate, whisper LID + back-transcription agreement, DNSMOS, ECAPA
+speaker dedup/diversity, glotlid text-LID), validated on a controlled shard
+where every corruption class is caught by its designed lane (commit a9924b7,
+6579e86). Provenance rows for the new instruments are in the register.
+
+training/yodasprep.py implements the YODAS v3 acquisition pipeline: metadata
+selection validated on the real es parquet (525 videos yield 5619 candidate
+clips, 8.17 h — about ten tars suffice for the 50k-clip target), streaming tar
+extraction validated live end-to-end (60 real clips cut from a 1.5 GB streamed
+slice, commit 601af7c).
+
+The first real-data admission run is the finding that shapes Phase 1: only
+2/60 raw candidates passed clean, with whisper cer_hard_reject on 35/60.
+Bisecting the failures showed the reference content IS present in the audio
+near the captioned time — YouTube caption timestamps drift by seconds, so the
+naive cut slices the wrong audio. This is the known caption-alignment problem
+and the reason the lattice doc made the forced-alignment lane (A6b,
+Qwen3-ForcedAligner-0.6B) part of the lattice. Phase 1 therefore has a
+mandatory realignment stage: cut generously, forced-align against the
+transcript, re-cut tightly, keep only clips whose alignment covers the
+transcript. The measured raw yield is a floor, not the final yield — how much
+is recoverable depends on the realignment stage, which is the next
+implementation priority. DNSMOS ovrl below floor on 46/60 raw clips is partly
+the same cutting defect (cuts include non-speech edges) and partly genuine
+in-the-wild noise; re-measure after realignment before calibrating thresholds.

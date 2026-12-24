@@ -205,8 +205,14 @@ def stream_extract(
                 stats["tar_entries"] += 1
                 if not member.isfile():
                     continue
-                # entries are named by video id with an audio extension
-                stem = member.name.rsplit("/", 1)[-1].rsplit(".", 1)[0]
+                # entries are <video_id>.<ext> pairs: a .json sidecar plus the
+                # audio container (.webm in es tar 0000). Only audio extensions
+                # are cut — the sidecar would decode to nothing and waste an
+                # ffmpeg invocation per video.
+                name = member.name.rsplit("/", 1)[-1]
+                stem, dot, ext = name.rpartition(".")
+                if not dot or ext.lower() not in ("webm", "opus", "ogg", "mp3", "m4a", "mp4", "wav", "flac"):
+                    continue
                 if stem not in wanted:
                     continue
                 fobj = tar.extractfile(member)
