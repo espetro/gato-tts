@@ -159,6 +159,28 @@ class PocketSynth:
     def voice(self) -> str:
         return self._voice
 
+    def seed_synthesis(self, seed: int, key: str) -> None:
+        """Seed the sampler deterministically per utterance.
+
+        Pocket's flow_lm samples fresh Gaussian noise per generated token
+        from torch's global RNG (flow_lm.py: `torch.nn.init.normal_`), so two
+        unseeded runs of the SAME weights produce different audio and any
+        WER delta between them mixes sampling noise with the effect under
+        test (e.g. an int4 PTQ tax).
+
+        Deriving the per-utterance seed from (seed, key) rather than seeding
+        once at construction makes the draw independent of suite order and
+        of how many utterances ran before it, so runs can be compared
+        utterance-by-utterance. The voice-prompt prefill happens once at
+        construction and does not consume this stream.
+        """
+        import hashlib
+
+        import torch
+
+        digest = hashlib.sha256(f"{seed}:{key}".encode()).digest()
+        torch.manual_seed(int.from_bytes(digest[:8], "big") % (2**31))
+
     def synth(self, text: str, lang: str, voice: str | None = None) -> SynthResult:
         if lang not in self.languages:
             raise ValueError(

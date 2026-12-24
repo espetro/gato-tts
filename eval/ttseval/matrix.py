@@ -100,6 +100,16 @@ def run_matrix(
         synthesis_failures: dict[str, str] = {}
         for utt in suite:
             try:
+                if seed is not None:
+                    # Apply the seed BEFORE synthesis. Recording a seed in the
+                    # provenance without applying it would make a run labeled
+                    # "seed: 42" irreproducible and would leave a sampled
+                    # synthesizer's output varying with suite order.
+                    # Adapters whose synthesis is deterministic have nothing
+                    # to seed and may not implement the hook.
+                    seeder = getattr(synth, "seed_synthesis", None)
+                    if seeder is not None:
+                        seeder(seed, utt.id)
                 result = synth.synth(utt.text, lang)
             except Exception as exc:
                 # Synthesis failure is measurement data, not a lane-fatal

@@ -51,5 +51,11 @@ class VerbalizedSynth:
         }
         return result
 
+    def seed_synthesis(self, seed: int, key: str) -> None:
+        """Forward the seed to the wrapped synthesizer."""
+        seeder = getattr(self.inner, "seed_synthesis", None)
+        if seeder is not None:
+            seeder(seed, key)
+
 
 __all__ = ["VerbalizedSynth", "VerbalizeError"]

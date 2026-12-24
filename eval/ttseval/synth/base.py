@@ -32,6 +32,16 @@ class Synthesizer(Protocol):
     def synth(self, text: str, lang: str, voice: str | None = None) -> SynthResult:
         ...
 
+    def seed_synthesis(self, seed: int, key: str) -> None:
+        """Make this utterance's synthesis deterministic under `seed`.
+
+        `key` identifies the utterance, so the same (seed, key) pair yields
+        the same draws regardless of suite order or how many utterances ran
+        before it. Adapters whose synthesis is deterministic ignore this;
+        adapters that sample from a global RNG implement it so a seeded run
+        is actually reproducible.
+        """
+
 
 def load_synthesizer(spec: str) -> Synthesizer:
     """Spec format: 'kind' or 'kind:arg'. Implemented adapters are added
