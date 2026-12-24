@@ -72,3 +72,14 @@ Expected result (estimate, unverified): micro-batch 4 under bf16+full checkpoint
 - FlashAttention: Dao et al., arXiv:2205.14135 — CUDA-only.
 - Unsloth: docs.unsloth.ai — fused Triton kernels + HF transformers patches; CUDA-first, Apple Silicon training unsupported (unverified for Dec 2026).
 - MPS bf16: native compute on M3+; older chips emulate (still saves memory, little speed). Verify on target chip.
+
+## Measured correction (2026-12-24): bf16 batch-4 OOMs on the 24GB Air
+
+The recommended configuration above was an estimate; the first real proof run
+measured it false: micro-batch 4 bf16 at 12s clips dies at 28.26GB allocated
+("MPS backend out of memory", other allocations dominating — fragmentation
+plus activation memory quadratic in sequence length). The proven ceiling is
+batch-2 for both dtypes on MPS; accumulation absorbs the difference since
+the effective batch is invariant under backend-as-config. The playbook
+recommendation is corrected where it is load-bearing: training/runconfig.py
+BATCH_CEILINGS now encodes 2 for mps/fp32 and mps/bf16.

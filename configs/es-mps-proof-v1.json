@@ -16,8 +16,8 @@
     "mps-proof": {
       "device": "mps",
       "dtype": "bf16",
-      "micro_batch": 4,
-      "grad_accum_steps": 16,
+      "micro_batch": 2,
+      "grad_accum_steps": 32,
       "max_seconds": 5400,
       "artifact_dir": "/Volumes/Sandisk/agents/cache/tiny-tts/runs/es-mps-proof-v1"
     }

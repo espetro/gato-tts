@@ -44,8 +44,13 @@ PresetKind = Literal["pilot", "es-finetune", "fr-finetune", "de-finetune", "ko-f
 # bf16 micro-batch 4 is the playbook's recommended ceiling point).
 # cpu entries exist only for the tiny-backend smoke, never for pocket.
 BATCH_CEILINGS: dict[tuple[DeviceKind, DtypeKind], int] = {
+    # 2026-12-24 measurement corrected the playbook's estimate: bf16 batch-4
+    # OOMs on the 24GB Air at 28.26GB allocated (12s clips, activation memory
+    # quadratic in sequence length dominates) — the ceiling is 2 for both
+    # dtypes, matching the proven fp32 batch-2 training point. The effective
+    # batch stays invariant; accumulation absorbs the difference.
     ("mps", "fp32"): 2,
-    ("mps", "bf16"): 4,
+    ("mps", "bf16"): 2,
     ("cuda", "fp32"): 8,   # T4-class measured point in pocket.py
     ("cuda", "bf16"): 16,  # L4-class; T4 bf16 is ~4x slower, policy prefers fp32 there
     ("cpu", "fp32"): 1,
