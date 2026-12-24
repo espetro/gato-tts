@@ -66,6 +66,35 @@ def ensure_artifact(scope: str) -> Path:
     return out
 
 
+def expand_scopes(requested: str) -> list[str]:
+    """Resolve a --scopes argument into the scope list to run.
+
+    The fp32 baseline is always included and always first: a tax is a
+    difference from it, so a sweep without it has nothing to compare to.
+    """
+    scopes = list(SCOPES) if requested == "all" else [
+        s for s in requested.split(",") if s
+    ]
+    unknown = [s for s in scopes if s not in SCOPES]
+    if unknown:
+        raise ValueError(
+            f"unknown scopes {unknown}; implemented: {', '.join(SCOPES)}"
+        )
+    if "fp32" not in scopes:
+        scopes = ["fp32"] + scopes
+    return scopes
+
+
+def backend_name_from_spec(spec: str) -> str:
+    """The backend NAME the run manifest stores, from the CLI's spec.
+
+    The CLI takes "faster-whisper:small"; the manifest stores
+    "faster-whisper-small". Pairing reads the manifest, so it needs the name.
+    """
+    kind, sep, arg = spec.partition(":")
+    return f"{kind}-{arg}" if sep and arg else kind
+
+
 def run_cell(scope: str, seed: int, lang: str, backend: str) -> str:
     """Run one (scope, seed) cell through the harness; return the run id."""
     artifact = ensure_artifact(scope)
@@ -101,14 +130,11 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
 
     seeds = [int(s) for s in args.seeds.split(",") if s.strip()]
-    scopes = list(SCOPES) if args.scopes == "all" else args.scopes.split(",")
-    unknown = [s for s in scopes if s not in SCOPES]
-    if unknown:
-        print(f"unknown scopes {unknown}; implemented: {', '.join(SCOPES)}", file=sys.stderr)
+    try:
+        scopes = expand_scopes(args.scopes)
+    except ValueError as exc:
+        print(exc, file=sys.stderr)
         return 2
-    if "fp32" not in scopes:
-        # The baseline is not optional: a tax is a difference from it.
-        scopes = ["fp32"] + scopes
 
     start = time.time()
     cells: dict[str, dict[int, str]] = {s: {} for s in scopes}
@@ -124,9 +150,7 @@ def main(argv: list[str] | None = None) -> int:
     summary = {"seeds": seeds, "scopes": scopes, "cells": cells, "comparisons": {}}
     # The CLI takes a spec ("faster-whisper:small"); the manifest stores the
     # backend NAME ("faster-whisper-small"). Pairing needs the name.
-    backend_name = backend.split(":", 1)[0]
-    if ":" in backend:
-        backend_name = f"{backend_name}-{backend.split(':', 1)[1]}"
+    backend_name = backend_name_from_spec(args.backend)
     for scope in scopes:
         if scope == "fp32":
             continue
