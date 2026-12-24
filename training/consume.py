@@ -214,11 +214,16 @@ def consume(candidates_dir, out_dir, coverage_min: float = 0.7,
 
     stats = {"candidates": len(rows_in), "realigned": 0, "no_match": 0,
              "low_coverage": 0, "out_of_band": 0, "written": 0}
-    manifest_rows = []
-    # the consume checkpoint: rows for clips already written in a previous
-    # invocation are reused so a resume costs no re-computation
+    # Checkpoint contract: a candidate is appended to .consumed only AFTER its
+    # rows have hit the manifest, and rows append incrementally — so a crash
+    # or timeout never strands clips without rows, and a resume redoes only
+    # uncompleted candidates. (The first version of this file wrote rows at
+    # the end from memory; the es-0000 timeout at 75% proved that design
+    # loses every row.)
     done_file = out_dir / ".consumed"
     done = set(done_file.read_text().split()) if done_file.exists() else set()
+    manifest_path = out_dir / "shard_manifest.jsonl"
+    manifest_fh = open(manifest_path, "a", buffering=1)
 
     with UltraEngine() as engine:
         engine.transcribe_words(np.zeros(16000, dtype=np.float32))  # warm the metal compile
@@ -229,17 +234,25 @@ def consume(candidates_dir, out_dir, coverage_min: float = 0.7,
             pcm = decode_pcm(candidates_dir / clip_rel)
             if pcm.size == 0:
                 stats["no_match"] += 1
+                with open(done_file, "a") as df:
+                    df.write(clip_rel + "\n")
                 continue
             res = realign_window(pcm, row["transcript"], engine)
             if res is None:
                 stats["no_match"] += 1
+                with open(done_file, "a") as df:
+                    df.write(clip_rel + "\n")
                 continue
             if res.coverage < coverage_min:
                 stats["low_coverage"] += 1
+                with open(done_file, "a") as df:
+                    df.write(clip_rel + "\n")
                 continue
             tight = res.end - res.start
             if tight < min_tight_sec:
                 stats["out_of_band"] += 1
+                with open(done_file, "a") as df:
+                    df.write(clip_rel + "\n")
                 continue
             stats["realigned"] += 1
             pieces = split_at_pauses(res, row["transcript"], max_sec=max_tight_sec,
@@ -263,7 +276,7 @@ def consume(candidates_dir, out_dir, coverage_min: float = 0.7,
                 # resolve when cwd happens to be the shard root. pathlib consumers
                 # (admit: shard_root / row["path"]) handle absolute operands
                 # correctly, so absolute is strictly safer.
-                manifest_rows.append({
+                manifest_fh.write(json.dumps({
                     "path": str(out_clip.resolve()),
                     "duration": round(dur, 2),
                     "transcript": p_text,
@@ -272,7 +285,7 @@ def consume(candidates_dir, out_dir, coverage_min: float = 0.7,
                     "realign_start_in_window": round(p_start, 3),
                     "realign_end_in_window": round(p_end, 3),
                     "words": p_words,
-                })
+                }) + "\n")
                 stats["written"] += 1
                 wrote_any = True
             if not wrote_any:
@@ -282,11 +295,10 @@ def consume(candidates_dir, out_dir, coverage_min: float = 0.7,
             if verbose and stats["written"] % 20 == 0:
                 print(f"consumed {i + 1}/{len(rows_in)}: {stats['written']} written", flush=True)
 
-    with open(out_dir / "shard_manifest.jsonl", "w") as f:
-        for r in manifest_rows:
-            f.write(json.dumps(r) + "\n")
-    return {"stats": stats, "manifest": str(out_dir / "shard_manifest.jsonl"),
-            "rows": len(manifest_rows)}
+    manifest_fh.close()
+    rows_total = sum(1 for _ in open(manifest_path))
+    return {"stats": stats, "manifest": str(manifest_path),
+            "rows": rows_total}
 
 
 def main(argv: list[str] | None = None) -> int:
