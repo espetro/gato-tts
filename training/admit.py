@@ -212,45 +212,45 @@ def lane_rate(rows, reports):
 
 
 # ---------------------------------------------------------------------------
-# Lane: whisper (A4 audio LID + A6 back-transcription agreement)
+# Lane: asr1 (primary reading: agreement CER/WER via parakeet-ultra)
 # ---------------------------------------------------------------------------
 
-def lane_whisper(rows, shard_root, reports, lang, sample_idx):
-    from faster_whisper import WhisperModel
-    model = WhisperModel("small", device="cpu", compute_type="int8")
-    for i in sample_idx:
-        rep = reports[i]
-        row = rows[i]
-        clip = shard_root / row["path"]
-        if not clip.exists():
-            continue
-        try:
-            sr, pcm = decode_pcm(clip)
-        except RuntimeError:
-            rep.flags.append("whisper:decode_failed")
-            continue
-        segments, info = model.transcribe(pcm, beam_size=1, without_timestamps=True)
-        hypothesis = " ".join(seg.text for seg in segments).strip()
-        lid = {"language": info.language, "probability": round(info.language_probability, 3)}
-        ref = normalize_text(row.get("transcript", ""), lang)
-        hyp = normalize_text(hypothesis, lang)
-        cer, wer = cer_wer(ref, hyp)
-        entry = {
-            "lid": lid,
-            "lid_ok": lid["language"] == lang and lid["probability"] >= LID_CONFIDENCE_DEFAULT,
-            "cer": round(cer, 3),
-            "wer": round(wer, 3),
-        }
-        if not entry["lid_ok"]:
-            rep.flags.append("whisper:lid_mismatch_or_lowconf")
-        nwords = len(ref.split())
-        if cer >= CER_HARD_REJECT:
-            rep.flags.append("whisper:cer_hard_reject")
-        elif wer > WER_REVIEW and nwords >= 10:
-            rep.flags.append("whisper:wer_review")
-        elif cer > 0.35:
-            rep.flags.append("whisper:cer_review")
-        rep.lanes["whisper"] = entry
+# Engine history (2026-12-24): this lane was faster-whisper small until the
+# user directive retired whisper from the acquisition pipeline in favor of
+# sub-1B models at better RTF. parakeet-ultra q8_0 measures ~29x realtime warm
+# on the M4 Air vs whisper-small ~4x, at better es/fr quality (fleurs es
+# 3.06 / fr 4.66 q8_0), and validation on real YODAS audio shows equal or
+# better realignment coverage at 4x end-to-end speed. Dedicated audio-LID is
+# dropped with the whisper engine: language mismatches cannot produce a
+# low-CER reading against the transcript, so the dual-ASR agreement IS the
+# audio-side language evidence, with glotlid covering the text side.
+
+
+def lane_asr1(rows, shard_root, reports, lang, sample_idx):
+    from training.realign import UltraEngine
+    with UltraEngine() as engine:
+        for i in sample_idx:
+            rep = reports[i]
+            row = rows[i]
+            clip = shard_root / row["path"]
+            if not clip.exists():
+                continue
+            try:
+                sr, pcm = decode_pcm(clip)
+            except RuntimeError:
+                rep.flags.append("asr1:decode_failed")
+                continue
+            result = engine.session.run(pcm)
+            hypothesis = result.text.strip()
+            ref = normalize_text(row.get("transcript", ""), lang)
+            hyp = normalize_text(hypothesis, lang)
+            cer, wer = cer_wer(ref, hyp)
+            entry = {"cer": round(cer, 3), "wer": round(wer, 3)}
+            if cer >= CER_HARD_REJECT:
+                rep.flags.append("asr1:cer_hard_reject")
+            elif cer > 0.35:
+                rep.flags.append("asr1:cer_review")
+            rep.lanes["asr1"] = entry
 
 
 # ---------------------------------------------------------------------------
@@ -511,9 +511,8 @@ def composite_decision(reports) -> dict:
     rank-average across dnsmos ovrl, whisper agreement and structural health
     drops the bottom slice. Simple conservative v1: any hard flag rejects,
     review flags annotate."""
-    hard = {"structure:missing_file", "structure:undecodable", "whisper:cer_hard_reject",
-            "whisper:lid_mismatch_or_lowconf", "glotlid:text_lang_mismatch",
-            "parakeet:cer_hard_reject"}
+    hard = {"structure:missing_file", "structure:undecodable", "asr1:cer_hard_reject",
+            "glotlid:text_lang_mismatch", "parakeet:cer_hard_reject"}
     decisions = {"admit": 0, "review": 0, "reject": 0}
     for rep in reports:
         if not rep.lanes:
@@ -534,7 +533,7 @@ def main():
     ap.add_argument("--lang", default=None)
     ap.add_argument("--sample", type=int, default=0,
                     help="model lanes run on a deterministic sample of this many clips (0 = all structural only)")
-    ap.add_argument("--lanes", default="structure,rate,whisper,dnsmos,speaker,glotlid,parakeet")
+    ap.add_argument("--lanes", default="structure,rate,asr1,dnsmos,speaker,glotlid,parakeet")
     ap.add_argument("--out", default=None, help="write full JSON report here")
     args = ap.parse_args()
 
@@ -567,8 +566,8 @@ def main():
         lane_rate(rows, reports)
     extra = {}
     if args.sample or not args.lanes == "structure,rate":
-        if "whisper" in lanes:
-            lane_whisper(rows, shard_root, reports, lang, sample_idx)
+        if "asr1" in lanes or "whisper" in lanes:
+            lane_asr1(rows, shard_root, reports, lang, sample_idx)
         if "dnsmos" in lanes:
             lane_dnsmos(rows, shard_root, reports, sample_idx)
         if "speaker" in lanes:

@@ -61,8 +61,11 @@ Policy, resolved 2026-12-22 by user directive: anything released must be Apache-
 | DNSMOS P.835 ONNX models (`sig_bak_ovr.onnx`, `model_v8.onnx`, microsoft/DNS-Challenge) | MIT (repo LICENSE) | accepted as admission filter | perceptual quality scoring for corpus admission (lane A7); trained on denoised speech so insensitive to generative artifacts — used only for noise/recording quality, never as a solo gate; composite-scored per lattice doc. License claim per docs/research/2026-12-23-validation-metrics-landscape.md primary-source read 2026-12-23 |
 | SigMOS ONNX (microsoft/SIG-Challenge) | MIT | candidate, not yet integrated | P.804 dimension scoring cross-check (A8); weakest predictor per EMNLP 2026 meta-eval, cross-check only |
 | ECAPA-TDNN speaker embeddings (`speechbrain/spkrec-ecapa-voxceleb`) | Apache-2.0 (SpeechBrain) | accepted as admission filter | speaker dedup cosine (A9) and diversity report (A10); dedup threshold must be re-derived on labeled pairs, never copied from other embeddings' papers |
-| GlotLID v4 (`cis-lmu/glotlid`) | Apache-2.0 + notices | candidate, not yet integrated | text-side language id (A5), replacing fastText lid.176 which is CC BY-SA 3.0 (rejected under SA rule) |
-| faster-whisper small (Systran) | MIT code, whisper weights Apache-2.0 | accepted (already in register) | audio-side LID (A4) + back-transcription agreement (A6) admission lane |
+| GlotLID v4 (`cis-lmu/glotlid`) | Apache-2.0 + notices (licenses verified against upstream repo files 2026-12-23) | accepted as admission filter | text-side language id (A5), replacing fastText lid.176 which is CC BY-SA 3.0 (rejected under SA rule) |
+| faster-whisper small (Systran) | MIT code, whisper weights Apache-2.0 | accepted for evaluation, retired from the acquisition pipeline 2026-12-24 | was audio-side LID (A4) + agreement (A6); replaced by parakeet-ultra per user directive — whisper remains in eval harness roles only |
+| transcribe.cpp (`handy-computer/transcribe.cpp` v0.6.0, prebuilt Metal libtranscribe + python bindings) | MIT (upstream LICENSE verified 2026-12-24) | accepted as inference engine | ggml Metal/CUDA runtime for parakeet gguf models with token+word timestamps; the realignment and asr1-lane engine |
+| parakeet-ultra gguf (`handy-computer/parakeet-ultra-gguf`, Q8_0 705MB) | CC-BY-4.0 (HF model card, verified 2026-12-24) | accepted as admission instrument | sub-1B multilingual ASR; fleurs es WER 3.06 / fr 4.66 q8_0; measured 28.9x realtime warm on M4 Air; validated on real YODAS audio 2026-12-24: 12/12 realignments, coverage equal-or-better than whisper-small at 4x end-to-end speed. CC-BY is fine here: the model reads/filter audio but no weights or outputs enter the shipped artifact chain beyond binary accept/reject decisions and timestamps |
+| parakeet-tdt-0.6b-v3 gguf (via parakeet-server, OpenAI-compatible HTTP) | CC-BY-4.0 | accepted as admission instrument | second independent agreement reader; NOTE: same NVIDIA parakeet family as ultra — engine independence is weaker than the retired whisper pairing; a genuinely independent second reader (qwen3-asr-0.6b candidate) remains an open calibration item |
 
 ## ASR and evaluation models
 
@@ -121,7 +124,6 @@ No shipped voices are registered. Every shipped voice needs a signed or otherwis
 | fr_FR-siwis-medium (piper) | rhasspy/piper-voices v1.0.0 (63,201,294-byte onnx) | CC BY-NC-SA 4.0 per catalog metadata; acceptable for research-only eval, not shipping | research-only | ear-checked 2026-12-22, not clearly better than siwis-low, not baselined; kept on disk |
 | de_DE-mls-medium (piper) | rhasspy/piper-voices v1.0.0 (76,961,079-byte onnx) | CC-BY 4.0 (MLS) per catalog metadata | research-only | ear-checked 2026-12-22, worse than thorsten-low on test utterances, not baselined; kept on disk |
 | alba (pocket-tts predefined voice) | kyutai/pocket-tts-without-voice-cloning @ 0fc18535ef60b43603130f82832a2b6dbbe6b04b (embedding derived from kyutai/tts-voices alba-mackenna/casual.wav) | CC-BY 4.0 per model card metadata, same row as the pocket weights above | research-only | eval baseline voice for the pocket matrix rows 2026-12-22; never training or shipping |
-
 ## Decision log
 
 - 2026-12-21: register created. KSS rejected for training chain on license grounds (CC BY-NC-SA). Phonon weights downgraded to research-only pending audit.

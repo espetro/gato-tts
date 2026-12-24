@@ -50,16 +50,81 @@ def norm_word(w: str) -> str:
     return re.sub(r"[^a-z0-9ñ]", "", w)
 
 
-def realign_window(pcm, transcript: str, model) -> RealignResult | None:
-    """Locate transcript inside a pcm window (16k mono float32) using a
-    faster-whisper model instance. Returns None when the content is absent."""
-    segs, _info = model.transcribe(pcm, beam_size=1, word_timestamps=True)
-    words = []
-    for s in segs:
-        for w in (s.words or []):
-            nw = norm_word(w.word)
+
+
+# ---------------------------------------------------------------------------
+# Engines
+# ---------------------------------------------------------------------------
+
+ULTRA_MODEL_DEFAULT = "/Volumes/Sandisk/agents/cache/transcribe/parakeet-ultra-Q8_0.gguf"
+ULTRA_LIBRARY = "/Volumes/Sandisk/agents/cache/transcribe/transcribe-native-macos-arm64-metal/libtranscribe.dylib"
+
+
+class UltraEngine:
+    """parakeet-ultra through transcribe.cpp python bindings. One model load
+    serves many clips — instantiate once per batch job. User directive
+    2026-12-24: whisper is retired from the acquisition pipeline in favor of
+    sub-1B models at much better RTF; ultra measures ~29x realtime warm on
+    the M4 Air (whisper-small ~4x) at better es/fr WER (fleurs es 3.06 q8_0).
+    """
+
+    def __init__(self, model_path: str = ULTRA_MODEL_DEFAULT):
+        import os
+        os.environ.setdefault("TRANSCRIBE_LIBRARY", ULTRA_LIBRARY)
+        import transcribe_cpp
+        self._tc = transcribe_cpp
+        self.model = transcribe_cpp.Model(model_path)
+        self.session = self.model.session()
+
+    def transcribe_words(self, pcm) -> list:
+        """Returns [(normalized_word, start_s, end_s)] like the whisper path."""
+        result = self.session.run(pcm)
+        words = []
+        for w in result.words:
+            nw = norm_word(w.text)
             if nw:
-                words.append((nw, float(w.start), float(w.end)))
+                words.append((nw, w.t0_ms / 1000.0, w.t1_ms / 1000.0))
+        return words
+
+    def close(self):
+        try:
+            self.session.close()
+            self.model.close()
+        except Exception:
+            pass
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_):
+        self.close()
+
+
+class WhisperEngine:
+    """Legacy whisper-small engine, retained only for reproduction of earlier
+    measurements; not used in the pipeline per the 2026-12-24 directive."""
+
+    def __init__(self):
+        from faster_whisper import WhisperModel
+        self.model = WhisperModel("small", device="cpu", compute_type="int8")
+
+    def transcribe_words(self, pcm) -> list:
+        segs, _info = self.model.transcribe(pcm, beam_size=1, word_timestamps=True)
+        words = []
+        for s in segs:
+            for w in (s.words or []):
+                nw = norm_word(w.word)
+                if nw:
+                    words.append((nw, float(w.start), float(w.end)))
+        return words
+
+
+
+def realign_window(pcm, transcript: str, model) -> RealignResult | None:
+    """Locate transcript inside a pcm window (16k mono float32). ``model`` is
+    any engine with transcribe_words(pcm) — UltraEngine in the pipeline.
+    Returns None when the content is absent."""
+    words = model.transcribe_words(pcm)
     ref = [r for r in (norm_word(t) for t in transcript.split()) if r]
     if len(words) < 3 or len(ref) < 2:
         return None
