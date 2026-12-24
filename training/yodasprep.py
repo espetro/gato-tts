@@ -197,6 +197,8 @@ def stream_extract(
     out_dir,
     byte_budget: int = 0,
     verbose: bool = True,
+    window_pad_ms: int = 0,
+    bitrate: str = "32k",
 ) -> dict:
     """Stream a YODAS audio tar over HTTP and cut selected segments.
 
@@ -312,7 +314,8 @@ def stream_extract(
                 if fobj is None:
                     continue
                 audio_bytes = fobj.read()
-                rows.extend(_cut_video(audio_bytes, stem, wanted[stem], clips_dir))
+                rows.extend(_cut_video(audio_bytes, stem, wanted[stem], clips_dir,
+                                        window_pad_ms=window_pad_ms, bitrate=bitrate))
                 with open(done_file, "a") as df:
                     df.write(stem + "\n")
                 stats["videos_cut"] += 1
@@ -327,11 +330,20 @@ def stream_extract(
     return {"rows": rows, "stats": stats}
 
 
-def _cut_video(audio_bytes: bytes, video_id: str, specs: list[SegmentSpec], clips_dir) -> list[dict]:
+def _cut_video(audio_bytes: bytes, video_id: str, specs: list[SegmentSpec], clips_dir,
+               window_pad_ms: int = 0, bitrate: str = "32k") -> list[dict]:
     """Decode one video's audio and cut segment clips at their timestamps.
     Cuts are sample-accurate ffmpeg seeks on the decoded pcm stream, not
     container-level seeks — youtube captions drift, and the admission ASR
-    lane is the arbiter of the residue."""
+    lane is the arbiter of the residue.
+
+    ``window_pad_ms`` > 0 selects harvest mode (data logistics design
+    2026-12-24): clips are cut at caption span plus padding on both sides and
+    rows carry both caption and window spans, so realignment can run later
+    without re-downloading the source tar. The encoding is opus mono at 24
+    kHz — the transcode-at-extraction decision: the mimi path is 24 kHz mono,
+    anything beyond ~32 kbps mono is byte waste, and the corpus shrinks 4-5x
+    against the source webm."""
     import subprocess
     import tempfile
     from pathlib import Path
@@ -343,13 +355,16 @@ def _cut_video(audio_bytes: bytes, video_id: str, specs: list[SegmentSpec], clip
     try:
         for idx, spec in enumerate(specs):
             out = clips_dir / f"{video_id[:16]}_{idx:03d}.opus"
-            start_s = spec.start_ms / 1000.0
-            dur_s = spec.duration_ms / 1000.0
+            cap_start_s = spec.start_ms / 1000.0
+            cap_dur_s = spec.duration_ms / 1000.0
+            pad_s = window_pad_ms / 1000.0
+            start_s = max(0.0, cap_start_s - pad_s)
+            dur_s = cap_dur_s + 2 * pad_s
             proc = subprocess.run(
                 ["ffmpeg", "-v", "quiet", "-y",
                  "-ss", f"{start_s:.3f}", "-t", f"{dur_s:.3f}",
                  "-i", tmp_path, "-ac", "1", "-ar", "24000",
-                 "-c:a", "libopus", "-b:a", "48k", str(out)],
+                 "-c:a", "libopus", "-b:a", bitrate, str(out)],
                 capture_output=True, timeout=120,
             )
             if proc.returncode != 0 or not out.exists() or out.stat().st_size == 0:
@@ -360,6 +375,10 @@ def _cut_video(audio_bytes: bytes, video_id: str, specs: list[SegmentSpec], clip
                 "transcript": spec.text,
                 "yodas_video_id": video_id,
                 "yodas_start_ms": spec.start_ms,
+                "caption_start_ms": spec.start_ms,
+                "caption_duration_ms": spec.duration_ms,
+                "window_start_ms": int(start_s * 1000),
+                "window_duration_ms": int(dur_s * 1000),
             })
     finally:
         Path(tmp_path).unlink(missing_ok=True)
@@ -381,3 +400,62 @@ def fetch_metadata_parquet(lang: str, shard: str, cache_dir) -> "Path":
 
 def tar_url(lang: str, shard: str) -> str:
     return f"https://huggingface.co/datasets/espnet/yodas3.1/resolve/main/data/{lang}/audio/{shard}.tar"
+
+
+def main(argv: list[str] | None = None) -> int:
+    """``python -m training.yodasprep harvest --lang es --shard 0000 --out DIR``
+    fetches the metadata parquet, selects and merges segments, then streams
+    the tar cutting windowed candidates. The output is a candidate shard —
+    realignment and admission run downstream (training.realign,
+    training.admit), never here: re-tuning them must not force a re-download.
+    ``--byte-budget`` caps compressed bytes read for rehearsal runs."""
+    import argparse
+    from pathlib import Path
+
+    import pyarrow.parquet as pq
+
+    ap = argparse.ArgumentParser(prog="python -m training.yodasprep")
+    sub = ap.add_subparsers(dest="command", required=True)
+    h = sub.add_parser("harvest", help="stream-cut windowed candidates from one tar")
+    h.add_argument("--lang", required=True)
+    h.add_argument("--shard", required=True, help="tar shard number, e.g. 0000")
+    h.add_argument("--out", required=True)
+    h.add_argument("--byte-budget", type=int, default=0,
+                   help="cap compressed bytes read (0 = whole tar); rehearsal knob")
+    h.add_argument("--window-pad-ms", type=int, default=4000,
+                   help="padding each side of the caption span; must cover caption drift "
+                   "(measured multi-second) — default matches realign.WINDOW_PAD_SEC")
+    h.add_argument("--bitrate", default="32k",
+                   help="opus bitrate; the transcode-at-extraction knob "
+                   "(logistics doc open measurement 24k vs 32k)")
+    h.add_argument("--meta-cache", default="/tmp/yodas-meta-cache")
+    h.add_argument("--seed", type=int, default=1234)
+    args = ap.parse_args(argv)
+
+    if args.command == "harvest":
+        meta = fetch_metadata_parquet(args.lang, args.shard, args.meta_cache)
+        rows = pq.read_table(meta).to_pylist()
+        # select_segments already merges adjacent captions before capping
+        # (merge_first=True default — subsampling after the merge preserves
+        # adjacency, the 2026-12-24 yield-fix ordering)
+        merged = select_segments(rows, args.lang, seed=args.seed)
+        print(f"{len(merged)} merged candidate segments "
+              f"across {len({s.video_id for s in merged})} videos")
+        result = stream_extract(
+            tar_url(args.lang, args.shard), merged, args.out,
+            byte_budget=args.byte_budget, window_pad_ms=args.window_pad_ms,
+            bitrate=args.bitrate,
+        )
+        out_dir = Path(args.out)
+        manifest = out_dir / "candidates_manifest.jsonl"
+        with open(manifest, "w") as f:
+            for row in result["rows"]:
+                f.write(json.dumps(row) + "\n")
+        print(json.dumps(result["stats"], indent=2))
+        print(f"candidates manifest: {manifest} ({len(result['rows'])} rows)")
+        return 0
+    return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -86,3 +86,18 @@ Option C is the fallback if the VPS turns out unsuitable.
 4. HF egress behavior under sustained streaming from a clean IP with an
    authenticated free token — measured by the first real tar pull, trivially.
 
+
+## Rehearsal measurements (2026-12-24, es tar 0000, 200 MB slice)
+
+First harvest rehearsal validated the arithmetic:
+
+- 141 windowed candidates from 15 videos in 0.2 GB of tar stream;
+  ~705 candidates and ~4.8 windowed hours per GB of tar. One full 8.5 GB tar
+  therefore yields roughly 6000 candidates / 41 windowed hours at ~590 MB of
+  persisted storage; 30 tars project to ~18 GB of candidates — slightly better
+  than the 22 GB estimate above.
+- Persisted encoding measures exactly the 32 kbps design point: 14.4 MB/hour
+  windowed, no container waste.
+- Window padding inflates duration ~44% over tight captions (26.3 s window vs
+  18.3 s caption on the sample row) — the price of never re-downloading, and
+  the reason the realign stage is a consumption-time operation.
