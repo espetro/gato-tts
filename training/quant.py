@@ -43,9 +43,13 @@ def pack_row_int4_bytes(rows: int, cols: int) -> int:
     Each row is padded to a byte boundary independently (the odd tail nibble
     of a row is zero-filled), so the nibble bytes are rows*ceil(cols/2), NOT
     ceil(rows*cols/2). The latter under-counts whenever cols is odd, which is
-    exactly the bug the byte-for-byte parity test caught: two real fork tensors
-    (`flow_lm.conditioner.embed.weight` at 4001x1024, `flow_lm.out_eos.weight`
-    at 1x1024) have an odd dimension and were under-counted by the old formula.
+    exactly the bug the byte-for-byte parity test caught.
+
+    Note the affected quantity is the COLUMN count, not the row count. The
+    two real fork tensors with an odd dimension (`flow_lm.conditioner.embed.weight`
+    at 4001x1024 and `flow_lm.out_eos.weight` at 1x1024) have odd ROW counts
+    and even COLUMN counts, so neither was actually miscounted by the old
+    formula. The bug is real; those two tensors are not its victims.
     """
     return rows * ((cols + 1) // 2) + 2 * rows
 
