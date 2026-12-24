@@ -1,0 +1,33 @@
+{
+  "name": "es-finetune-v1",
+  "invariant": {
+    "preset": "es-finetune",
+    "steps": 1000,
+    "seed": 1234,
+    "lr": 2e-5,
+    "manifest": "shards/es-scale/manifest.jsonl",
+    "sample_sentences_file": "configs/es-sample-sentences.txt",
+    "ckpt_every": 100,
+    "keep_checkpoints": 3,
+    "effective_batch": 64,
+    "flow_batch_multiplier": 4
+  },
+  "backends": {
+    "mps-proof": {
+      "device": "mps",
+      "dtype": "bf16",
+      "micro_batch": 4,
+      "grad_accum_steps": 16,
+      "max_seconds": 14400,
+      "artifact_dir": "runs/es-finetune-v1/mps-proof"
+    },
+    "cuda-kaggle": {
+      "device": "cuda",
+      "dtype": "fp32",
+      "micro_batch": 8,
+      "grad_accum_steps": 8,
+      "max_seconds": 32400,
+      "artifact_dir": "/kaggle/working/runs/es-finetune-v1"
+    }
+  }
+}
