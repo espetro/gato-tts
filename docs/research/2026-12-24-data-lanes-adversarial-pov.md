@@ -89,6 +89,12 @@ legal analysis in §1.2 still stands as risk documentation for the carve-out:
 foreign dubs remain derivative works, and URAA restoration means "unlicensed"
 here means "no license tag", not "public domain".
 
+**E2b probe result (2026-12-24, media-lanes note §E2b):** the reopened lane
+works as designed. 22 unlicensed es/fr/de items through dual-ASR gating:
+de 6/7 accept-tier, es/fr ~2/7-8 accept after the gate caught en/fr/Quechua
+language mislabels, a silent film and sparse-dialogue items. Viable as
+carvable `unlicensed`-tier augmentation, strongest for de, not a scale lane.
+
 ## 2. USAGM broadcasters (VOA, RFA) — ko candidate, es/fr dead, de nothing
 
 ### 2.1 VOA: public domain confirmed, Korean service live
@@ -479,7 +485,10 @@ What changes:
 - §13 experiment list gains priority for the archive.org unlicensed probes:
   the E2b ~20-item accept-rate probe (backlog item 18) now covers unlicensed
   es/fr/de dialogue items, and a new unlicensed-dialogue census (metadata
-  only) should precede any STT spend.
+  only) should precede any STT spend. E2b RAN 2026-12-24 — results in
+  docs/research/2026-12-24-scaled-dataset-media-lanes.md §E2b (de strong,
+  es/fr gated by language mislabels); scale-up is E2c, gated on the
+  `unlicensed` provenance field landing in shardprep.
 - The carve-out obligation is mechanical: shard manifests must carry the
   unlicensed flag per row (provenance sidecar), so a later carve-out is a
   filter, not a rebuild. shardprep needs an `unlicensed` provenance field

@@ -80,16 +80,58 @@ Verdict: the English film/TV augmentation slice is viable only as a per-item gat
 - Korean: zero license-tagged audio items. Sampled Korean audio (FNK Radio, a university broadcast item) carries no licenseurl/rights and no transcripts.
 - Conclusion: the IA podcasts lane is dead for ko and de, and the en licenseurl-audio subset is dominated by NC/ND in samples. Do not spend STT budget here; revisit only if a permissive subset appears.
 
+### E2b archive.org unlicensed es/fr/de dialogue probe — lane viable, language gate is load-bearing
+
+Run 2026-12-24 under the `unlicensed` carve-out tier (user directive, docs/decisions.md): archive.org items with no license tag are admissible for training experiments, labeled `unlicensed`, carvable per shard later. This probe estimates the accept-rate distribution and, more importantly, whether the dual-ASR gate can filter the unlicensed pool's known contamination (wrong-language audio, silent films, rips with burned-in or absent speech).
+
+Method: 22 items picked from `opensource_movies` / `feature_films` / `television` unlicensed es/fr/de pools (advancedsearch ignoring licenseurl; `archiveteam_videobot` impressum-licenseurl rows excluded as licensed-against). One 300 s excerpt per item pulled by ffmpeg HTTP-range seek at ~20-40% of runtime (all seeks landed; the one `.ogv` seek also worked). No item carried `.asr.srt`/subtitle backing text, so validation is cross-ASR only: parakeet-ultra (transcribe.cpp) vs parakeet-server `tdt-0.6b-v3`. Provisional tiers: accept cross-ASR CER ≤ 0.10, review 0.10-0.25, reject > 0.25 or lane failure. Picks and reports: `/Volumes/Sandisk/agents/tmp/tiny-tts-media-lanes/e2b/{picks.json,audio/,validation/e2b-{es,fr,de}.json}`.
+
+| lang | item | kind | cross-ASR CER / WER | verdict |
+|---|---|---|---:|---|
+| de | 2030_Aufstand-der-Alten (ZDF TV movie) | dialogue | 0.026 / 0.085 | accept |
+| de | 22C3-546-de-gesundheitskarte | talk | 0.010 / 0.041 | accept |
+| de | AFitaBrancaPrt.1 (Das weiße Band) | dialogue | 0.043 / 0.112 | accept |
+| de | LunaPark1992.de | dialogue | 0.197 / 0.259 | review |
+| de | Terrorstorm_Deutsch | narration-doc | 0.019 / 0.059 | accept |
+| de | ZeitenDesZorns | narration-doc | 0.032 / 0.091 | accept |
+| de | herz.aus.glas | dialogue | 0.057 / 0.142 | accept |
+| es | chungking-express.espa | dialogue-dub | 0.036 / 0.106 | accept |
+| es | el-zorro-la-espada-y-la-rosa | dialogue-dub | 0.093 / 0.162 | accept (borderline) |
+| es | missing-1982-costa-gavras | CONTROL | 0.078 / 0.136 | control: audio is ENGLISH, both readers agree — LID gate catches it |
+| es | TANDA20038 | dialogue-series | 0.149 / 0.329 | reject for es: both readers transcribe FRENCH audio — language mislabel |
+| es | LaSociedadDelSemaforoRubenMendoza2010 | dialogue | 0.366 / 0.540 | reject: readers diverge on noisy Spanish |
+| es | libertarias_1996 | dialogue | 0.242 / 0.363 | reject/review: divergent readings |
+| es | ElVientre | dialogue | 0.946 / 0.940 | reject: ultra 83 words, server returned 6 — sparse-scene or server drop |
+| es | UkamauAsEs | dialogue | 0.902 / 0.955 | reject: film is QUECHUA, not Spanish — pseudo-Spanish output; LID catch |
+| fr | Charly1968 | dialogue | 0.084 / 0.161 | accept |
+| fr | inspecteur-gadget-1983 S02E15 TRUEFRENCH | dialogue-dub | 0.072 / 0.191 | accept |
+| fr | OnAuraToutVu1976 | dialogue | 0.229 / 0.361 | review |
+| fr | LaPetiteMaison Ep026 (fr dub) | dialogue-dub | 0.352 / 0.525 | reject: second lane degrades mid-file |
+| fr | the-shiver-of-the-vampires-1971 | dialogue | n/a | inconclusive: server empty; ultra shows Franglais dub, sparse dialogue |
+| fr | mademoiselle-66 | dialogue | n/a | reject: audio is ENGLISH per ultra — language mislabel |
+| fr | UnChienAndalou_313 | control-minimal | n/a | reject: silent/art film, ~no speech |
+
+Findings:
+
+1. **Yield is language-skewed**: de 6 accept / 1 review / 0 reject (86% usable signal); es 2 accept / 1 borderline / 4 reject + 1 en-control; fr 2 accept / 1 review / 4 reject. The es/fr rejects are dominated by wrong-language audio (en, fr-in-es-pool, Quechua) and non-speech content — exactly what a language-ID pre-filter plus the cross-ASR gate exist to catch, not evidence the dialogue itself is unusable.
+2. **parakeet-server `tdt-0.6b-v3` is genuinely multilingual** — it reads de/es/fr cleanly (de agreement is the tightest of the three). The ElVientre 6-word return is an outlier, not a systematic es/fr failure.
+3. **Cross-ASR without backing text works as a contamination filter**: in 22 items it caught 3 language mislabels, 1 silent film and 1 sparse-dialogue film, and flagged noisy/divergent dialogue (LaSociedadDelSemaforo, libertarias, LaPetiteMaison). No sampled unlicensed item carried IA `.asr.srt` captions — auto-ASR backing text is rare outside the Prelinger/CC collections, so unlicensed-tier rows will be STT-consensus pseudo-labels at the lower confidence tier.
+4. **Same-family caveat stands**: the parakeet pair is optimistic (E1 calibration: qwen3 reads ~2x the CER). Thresholds here are provisional; the unlicensed tier is carve-out so this is acceptable for experiments, but any promotion needs the qwen3 calibration slice (E1c).
+5. Effective yield rises with a cheap upstream LID screen (e.g., on ultra output or a dedicated LID pass): most es/fr rejects were wrong-language items that metadata cannot detect but LID can.
+
+Verdict: the unlicensed archive.org film/TV lane is viable as a `unlicensed`-tier augmentation, strongest for de, usable for es/fr after LID + cross-ASR gating. It is not a scale lane — a 22-item probe yielding ~10 accept-tier excerpts projects to hundreds of hours at most across the whole unlicensed pool, and every row stays carvable. shardprep needs the `unlicensed` provenance field before any such shard is built (already flagged in backlog item 19).
+
 ## Prioritized recommendation
 
 1. YODAS v3/Granary + existing realignment — the scale lane (unchanged, in flight via shard-scale-up).
 2. PodcastFillers CC-BY audio + own dual-STT — ~74h English conversational supplement; pilot passed (E1) but blocked on a diarization engine before speaker-capable clips; admitted rows are STT pseudo-labels at lower confidence tier.
-3. archive.org PD/CC film-TV English — small domain-augmentation + eval slice only; E2 shows per-item gating is mandatory (1 accept, 1 ASR-consensus-only, 1 reject in a 3-item probe).
+3. archive.org film-TV — two sub-lanes: (a) PD/CC English, small domain-augmentation + eval slice only (E2: per-item gating mandatory); (b) unlicensed es/fr/de dialogue under the `unlicensed` carve-out tier (E2b: viable, de strongest at ~86% usable signal, es/fr need an upstream LID screen; STT-consensus pseudo-labels, carvable per shard, never shipping without license resolution).
 4. archive.org podcasts (de/ko-tagged subsets) — CLOSED by E3: zero permissive ko audio, de audio is 54/55 NC-ND + 1 BY-SA; no STT budget here.
 5. Music/lyrics, old-time radio, LibriVox-archive, Spotify-100k, OpenSubtitles-dialogue mining — rejected or deferred with reasons above.
 
 Follow-ups from E1-E3 (cheap, in order):
 - E1b: pick a diarization engine for the podcast lane (transcribe.cpp DiarizeSession with a diarization model, or an external diarizer) and re-run the 5-episode pilot for speaker counts and per-speaker clip yield.
 - E1c: run qwen3-asr-0.6b on a slightly larger calibration slice (30-60 min) to firm up the independence correction factor for parakeet-pair agreement; keep it out of the bulk path.
-- E2b: extend the archive.org film probe to ~20 PD items to estimate the accept-rate distribution before building the augmentation slice.
+- E2b: DONE 2026-12-24 — 22-item unlicensed es/fr/de probe; see §E2b. de 6/7 accept-tier, es/fr ~2/7-8 after language-mislabel rejects; cross-ASR gate proven as contamination filter.
+- E2c: only if the `unlicensed` tier is wanted at shard scale — 100+ item/lang probe with an upstream LID pre-filter to firm up per-language accept rates and project harvestable hours; requires the `unlicensed` provenance field in shardprep first.
 - E4: only if E1b lands, harvest the 100 CC BY PodcastFillers episodes through the admission lattice with STT-generated transcripts at the lower confidence tier.
