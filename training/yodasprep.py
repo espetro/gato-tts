@@ -95,6 +95,7 @@ def select_segments(
     lang: str,
     max_per_video: int = MAX_CLIPS_PER_VIDEO,
     seed: int = 20261224,
+    merge_first: bool = True,
 ) -> list[SegmentSpec]:
     """Filter and subsample candidate segments across all metadata rows.
 
@@ -127,10 +128,50 @@ def select_segments(
             by_video.setdefault(spec.video_id, []).append(spec)
     selected = []
     for video_id, specs in sorted(by_video.items()):
-        if len(specs) > max_per_video:
-            specs = rng.sample(specs, max_per_video)
-        selected.extend(specs)
+        merged_specs = merge_adjacent_segments(specs) if merge_first else specs
+        if len(merged_specs) > max_per_video:
+            merged_specs = rng.sample(merged_specs, max_per_video)
+        selected.extend(merged_specs)
     return selected
+
+
+def merge_adjacent_segments(specs: list[SegmentSpec], max_gap_ms: int = 1500,
+                            max_merged_ms: int = 20000) -> list[SegmentSpec]:
+    """Merge consecutive same-video captions into longer speech segments.
+
+    Validated need (2026-12-24 yield measurement): realigned tight spans are
+    2-3.5 s where the lattice floor is 3 s, because youtube captions fragment
+    continuous speech. Adjacent captions in the same video with small gaps
+    are almost always continuous speech by the same speaker; merging them
+    before cutting yields clips in the lattice's target length band and
+    improves DNSMOS measurement quality (less zero-padding distortion).
+    Merging happens on caption boundaries; the realignment stage still
+    decides the true tight span, so a wrong merge costs nothing but one
+    no-match.
+    """
+    by_video: dict[str, list[SegmentSpec]] = {}
+    for s in specs:
+        by_video.setdefault(s.video_id, []).append(s)
+    merged: list[SegmentSpec] = []
+    for video_id, segs in by_video.items():
+        segs = sorted(segs, key=lambda s: s.start_ms)
+        cur = None
+        for s in segs:
+            if cur is None:
+                cur = SegmentSpec(s.video_id, s.shard, s.start_ms, s.duration_ms, s.text)
+                continue
+            cur_end = cur.start_ms + cur.duration_ms
+            gap = s.start_ms - cur_end
+            new_dur = (s.start_ms + s.duration_ms) - cur.start_ms
+            if gap <= max_gap_ms and new_dur <= max_merged_ms:
+                cur.duration_ms = new_dur
+                cur.text = cur.text.rstrip() + " " + s.text.lstrip()
+            else:
+                merged.append(cur)
+                cur = SegmentSpec(s.video_id, s.shard, s.start_ms, s.duration_ms, s.text)
+        if cur is not None:
+            merged.append(cur)
+    return merged
 
 
 def metadata_stats(rows: list[dict], lang: str) -> dict:

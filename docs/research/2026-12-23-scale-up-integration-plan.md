@@ -112,3 +112,40 @@ is recoverable depends on the realignment stage, which is the next
 implementation priority. DNSMOS ovrl below floor on 46/60 raw clips is partly
 the same cutting defect (cuts include non-speech edges) and partly genuine
 in-the-wild noise; re-measure after realignment before calibrating thresholds.
+
+
+## Update 2, 2026-12-24 late: realignment pipeline validated — yield economics transformed
+
+The full chain (merge captions -> generous cut -> whisper word-timestamp
+realignment -> tight re-cut -> admission lattice) is validated end-to-end on
+real YODAS video audio (training/realign.py, merge in training/yodasprep.py):
+
+| pipeline stage | clean admit | review | reject |
+|---|---|---|---|
+| naive caption cut | 2/60 (3%) | 20/60 | 38/60 |
+| merged + realigned | 4/12 (33%) | 8/12 | 0/12 |
+
+Mechanism chain that got here, in order: (1) youtube caption timestamps drift
+seconds in both offset AND duration — naive cuts slice wrong audio, whisper
+cer_hard_reject 58%; (2) word-timestamp realignment recovers the true span —
+hard rejects fall to 11%; (3) tight spans were 2-3.5 s because captions
+fragment continuous speech — merging adjacent captions BEFORE the per-video
+subsampling cap (order matters: random subsampling destroys adjacency)
+restores 5-18 s continuous-speech clips at coverage 0.75-0.89, zero no-match.
+
+The remaining whisper:wer_review flags are genuine youtube-caption transcript
+imperfection (auto-captions paraphrase), not alignment failure — the
+admit-vs-review calibration decision is a yield/quality tradeoff for the
+composite gate, to be calibrated on a labeled slice per the lattice doc. At
+strict yield 33% of candidates, one tar-metadata pair (8.17 candidate-hours)
+yields ~2.7 admitted hours: the 50-80 h es target needs of order 20-30 tars
+streamed, a feasible venue job. DNSMOS ovrl flags nearly vanished on
+proper-length clips, confirming the earlier padding-distortion suspicion.
+
+Open calibration items carried into the venue job design: per-language LID
+thresholds, the admit+review vs admit-only composite decision, DNSMOS floor
+for in-the-wild audio (3.0 vs relaxed 2.4 with documented reason), and the
+forced-aligner comparison (Qwen3-ForcedAligner standalone API validated as
+functional but its unconstrained-window timings looked unreliable vs the
+whisper-matching approach, which additionally unifies realignment with the
+agreement gate — whisper realignment is the chosen lane).
