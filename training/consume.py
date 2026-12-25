@@ -225,12 +225,21 @@ def consume(candidates_dir, out_dir, coverage_min: float = 0.7,
     manifest_path = out_dir / "shard_manifest.jsonl"
     manifest_fh = open(manifest_path, "a", buffering=1)
 
+    RECYCLE_EVERY = 150  # candidates per engine lifetime; see note above
     with UltraEngine() as engine:
         engine.transcribe_words(np.zeros(16000, dtype=np.float32))  # warm the metal compile
+        since_recycle = 0
         for i, row in enumerate(rows_in):
             clip_rel = row["path"]
             if clip_rel in done:
                 continue
+            if since_recycle >= RECYCLE_EVERY:
+                engine.close()
+                engine = UltraEngine()
+                engine.__enter__()
+                engine.transcribe_words(np.zeros(16000, dtype=np.float32))
+                since_recycle = 0
+            since_recycle += 1
             pcm = decode_pcm(candidates_dir / clip_rel)
             if pcm.size == 0:
                 stats["no_match"] += 1
