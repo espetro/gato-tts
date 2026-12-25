@@ -745,8 +745,54 @@ class PocketBackend:
 
 def precompute_latents(modules: SimpleNamespace, train_args: object,
                        mimi: object, device: object) -> str:
-    """Run upstream latent precompute (Mimi encoding) and return the latents manifest path."""
-    modules.train_utils.ensure_train_latents(train_args, mimi, device, 0, 1)
+    """Run upstream latent precompute (Mimi encoding) and return the latents manifest path.
+
+    Reimplements upstream ensure_train_latents' freshness check so the encode
+    batch size can be 1 instead of upstream's hardcoded 2: the encoder's
+    full-rate conv activations are the memory spike (hundreds of MB per clip
+    per layer at 24 kHz), and batch-2 encoding OOMed the first scale-up run
+    (job 644, 2026-12-25: 10 GiB MPS-allocated against 20 GiB of foreign
+    unified-memory pressure). Halving the encode batch halves the spike at a
+    small throughput cost; chunk-level skip semantics in precompute_manifest
+    mean already-encoded files are never redone either way."""
+    import json as _json
+    from pathlib import Path as _Path
+
+    train_path = _Path(train_args.data.train_jsonl)
+    audio_manifest = train_path
+    if train_path.stem.endswith("_latents"):
+        audio_manifest = train_path.with_name(
+            train_path.stem.removesuffix("_latents") + train_path.suffix
+        )
+    latents_manifest = audio_manifest.with_name(audio_manifest.stem + "_latents.jsonl")
+    meta_path = latents_manifest.with_suffix(".meta.json")
+    from training.scripts.precompute_latents import mimi_encode_hash, precompute_manifest
+    from training.modules.builders import load_model_config
+
+    current = mimi_encode_hash(mimi)
+
+    def is_fresh() -> bool:
+        if not meta_path.exists():
+            return False
+        if _json.loads(meta_path.read_text()).get("mimi_hash") != current:
+            return False
+        with latents_manifest.open() as f:
+            first = f.readline()
+        return bool(first) and "latents_file" in _json.loads(first)
+
+    if not is_fresh():
+        config = load_model_config(train_args.model_config, train_args.model_overrides)
+        precompute_manifest(
+            audio_manifest,
+            mimi,
+            device,
+            1,  # encode batch: upstream passes 2 — see docstring
+            0,
+            str(config.weights_path),
+            worker=0,
+            num_workers=1,
+        )
+    train_args.data.train_jsonl = str(latents_manifest)
     return train_args.data.train_jsonl
 
 
