@@ -90,3 +90,7 @@ BATCH_CEILINGS now encodes 2 for mps/fp32 and mps/bf16.
 - **The actual memory wall is mimi latent precompute**: hardcoded encode batch 32 pads all clips in a chunk to the longest, and the longest-clips tail OOMs a pressured machine at ~28 GiB "other allocations". Patched to encode batch 2 in the fork overlay; latents checkpoint per manifest index so interrupted precomputes resume.
 - Latent files are keyed by manifest index (`latents/{mimi_hash}/{stem}_{idx:08d}.safetensors`), NOT content hash: reuse across consume re-runs is only valid when row order is byte-identical (verified by comparing paths+durations before copying).
 - bf16 batch-4 and even bf16 batch-2 OOM identically in precompute — dtype and training batch size are irrelevant to the precompute wall.
+
+## bf16 on MPS: measured dead end (2026-12-25)
+
+es-mps-bf16probe vs es-mps-proof-v3 (identical 30-step config, seed 1234): final loss 0.6545 vs 0.648 — bf16 is numerically fine on this stack. But median step time 5.75 s vs 2.17 s fp32 — bf16 is 2.7x SLOWER on the M4 Air's MPS (bf16 emulation penalty), while the memory ceiling is unchanged (micro-batch 2 either way, since activation memory at 12 s clips dominates and even bf16 batch-4 OOMs). No upside remains: fp32 is the training dtype on MPS, full stop. bf16 stays a CUDA-tier knob.
