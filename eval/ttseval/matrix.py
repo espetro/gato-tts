@@ -43,7 +43,9 @@ def run_matrix(
     out_dir: Path | None = None,
     run_id: str | None = None,
     normalization_version: str | None = None,
+    suite_name: str = "hardtext",
 ) -> dict:
+    suite_kw = {} if suite_name == "hardtext" else {"suite": suite_name}
     norm_version = normalization_version or NORMALIZATION_VERSION
     backends = [load_backend(n) for n in asr_names]
     config = {
@@ -57,7 +59,8 @@ def run_matrix(
         "seed": seed,
         "max_utterances": max_utterances,
         "normalization_version": norm_version,
-        "suite_hashes": {lang: suite_hash(lang) for lang in langs},
+        "suite_hashes": {lang: suite_hash(lang, **suite_kw) for lang in langs},
+        **suite_kw,  # absent for hardtext, so existing config hashes stay valid
     }
     config_hash = hash_json(config)
     if run_id is None:
@@ -85,7 +88,7 @@ def run_matrix(
 
     languages: dict = {}
     for lang in langs:
-        suite = load_suite(lang)
+        suite = load_suite(lang, **suite_kw)
         if max_utterances:
             suite = suite[:max_utterances]
         values: dict[str, list[float]] = {}

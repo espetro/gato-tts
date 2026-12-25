@@ -7,6 +7,11 @@ Categories are deliberate adversarial classes: numbers, dates, currency,
 ordinals, urls, emails, phones, abbreviations, homographs, names, longform,
 punctuation, codemix. A regression in any single category blocks shipping,
 whatever the average says.
+
+The hard-text suite is the default and the only one the shipping gate reads.
+Other suites live beside it as <suite>-<lang>.jsonl; `plain` is ordinary prose
+without digits or symbols, to tell whether a model speaks intelligibly at all
+before text normalization enters the picture.
 """
 
 from __future__ import annotations
@@ -32,6 +37,7 @@ CATEGORIES = (
     "longform",
     "punctuation",
     "codemix",
+    "prose",
 )
 
 
@@ -43,19 +49,21 @@ class Utterance:
     text: str
 
 
-def suite_path(lang: str, suites_dir: Path = SUITES_DIR) -> Path:
-    return suites_dir / f"hardtext-{lang}.jsonl"
+def suite_path(lang: str, suites_dir: Path = SUITES_DIR, suite: str = "hardtext") -> Path:
+    return suites_dir / f"{suite}-{lang}.jsonl"
 
 
-def suite_hash(lang: str, suites_dir: Path = SUITES_DIR) -> str:
-    path = suite_path(lang, suites_dir)
+def suite_hash(lang: str, suites_dir: Path = SUITES_DIR, suite: str = "hardtext") -> str:
+    path = suite_path(lang, suites_dir, suite)
     if not path.exists():
         raise FileNotFoundError(f"no suite for language {lang!r}: {path}")
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def load_suite(lang: str, suites_dir: Path = SUITES_DIR) -> list[Utterance]:
-    path = suite_path(lang, suites_dir)
+def load_suite(
+    lang: str, suites_dir: Path = SUITES_DIR, suite: str = "hardtext"
+) -> list[Utterance]:
+    path = suite_path(lang, suites_dir, suite)
     if not path.exists():
         raise FileNotFoundError(f"no suite for language {lang!r}: {path}")
     out = []

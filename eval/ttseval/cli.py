@@ -34,6 +34,7 @@ def main(argv: list[str] | None = None) -> int:
     p_matrix.add_argument("--synth", required=True, help="synthesizer spec, e.g. piper:/path/model.onnx")
     p_matrix.add_argument("--lang", action="append", required=True)
     p_matrix.add_argument("--asr", action="append", help="ASR backend; repeatable, default whisper")
+    p_matrix.add_argument("--suite", default="hardtext", help="suite name: hardtext (default, the shipping gate) or plain")
     p_matrix.add_argument("--runtime", required=True)
     p_matrix.add_argument("--hardware", required=True)
     p_matrix.add_argument("--checkpoint")
@@ -121,6 +122,7 @@ def main(argv: list[str] | None = None) -> int:
             out_dir=out_dir,
             run_id=run_id,
             normalization_version=args.normalization_version,
+            suite_name=args.suite,
         )
         print(f"run_id: {summary['run_id']}")
         for lang, lang_summary in summary["languages"].items():
