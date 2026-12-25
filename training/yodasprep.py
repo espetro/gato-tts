@@ -34,6 +34,7 @@ the full extraction run is a venue job.
 from __future__ import annotations
 
 import json
+import os
 import random
 import re
 from dataclasses import dataclass
@@ -195,6 +196,8 @@ def stream_extract(
     tar_url: str,
     specs: list[SegmentSpec],
     out_dir,
+    tar_file: str | None = None,
+    hf_token: str | None = None,
     byte_budget: int = 0,
     verbose: bool = True,
     window_pad_ms: int = 0,
@@ -272,8 +275,14 @@ def stream_extract(
             _time.sleep(backoff)
             stats["retries"] += 1
         try:
-            req = urllib.request.Request(tar_url, headers={"User-Agent": "tiny-tts-yodasprep"})
-            resp = urllib.request.urlopen(req, timeout=120)
+            if tar_file:
+                resp = open(tar_file, "rb")
+            else:
+                headers = {"User-Agent": "tiny-tts-yodasprep"}
+                if hf_token:
+                    headers["Authorization"] = f"Bearer {hf_token}"
+                req = urllib.request.Request(tar_url, headers=headers)
+                resp = urllib.request.urlopen(req, timeout=120)
             break
         except Exception as e:
             print(f"open failed: {e}", flush=True)
@@ -437,6 +446,13 @@ def main(argv: list[str] | None = None) -> int:
                    help="opus bitrate; the transcode-at-extraction knob "
                    "(logistics doc open measurement 24k vs 32k)")
     h.add_argument("--meta-cache", default="/tmp/yodas-meta-cache")
+    h.add_argument("--tar-file", default=None,
+                   help="local tar path; skips streaming entirely (the "
+                        "download-resume venue pattern: hf_hub_download "
+                        "resumes at byte level, processing is then local)")
+    h.add_argument("--hf-token", default=None,
+                   help="HF token for authenticated streaming; falls back to "
+                        "the HF_TOKEN env var, then anonymous")
     h.add_argument("--seed", type=int, default=1234)
     args = ap.parse_args(argv)
 
@@ -452,7 +468,8 @@ def main(argv: list[str] | None = None) -> int:
         result = stream_extract(
             tar_url(args.lang, args.shard), merged, args.out,
             byte_budget=args.byte_budget, window_pad_ms=args.window_pad_ms,
-            bitrate=args.bitrate,
+            bitrate=args.bitrate, tar_file=args.tar_file,
+            hf_token=args.hf_token or os.environ.get("HF_TOKEN"),
         )
         out_dir = Path(args.out)
         manifest = out_dir / "candidates_manifest.jsonl"
