@@ -101,3 +101,11 @@ Seed: `w512` (29.5M flow LM, 6 layers) cut along the principal components of the
 One seed and 40 steps, so this picks a starting point and says nothing about final quality.
 
 Promotion gates, in order: held-out error and `text_ratio` from `PocketBackend.validate`, then `eval/ttseval` on the `plain` suite (stock Spanish with the same wav voice: WER 0.020, faster-whisper small, 40 sentences) and the hard-text suite, against stock Spanish and Kitten nano. fr and de follow with the same command once es passes.
+
+## 2026-12-25: phoneme input is tested on the student only, with our own converter
+
+A distilled student can read phonemes while its teacher keeps reading spelling, because the loss compares the two per audio frame and never per text token. `--student-text ipa-es` turns the teacher's tokens back into text (lossless on all 13,561 Spanish transcripts), converts them with `training/ipa.py`, and starts each phoneme from the embedding of the letter that usually spells it. The export records the choice in its overrides file, and the eval adapter applies the same converter.
+
+The converter is ours and rule based, so nothing GPL ships. espeak-ng was used once as an offline check: 99.4% phoneme agreement over 25,272 distinct corpus words weighted by frequency, and 0.27% stress mismatches. What is left is mostly nasal assimilation and English loanwords.
+
+The test is 1,000 steps with the same data, seed, batch and learning-rate schedule as `es-distill-w512-v1`, whose step 1,000 scored held-out error 0.298, `text_ratio` 0.529 and plain-suite WER 0.373. Spanish spelling is already close to phonemic, so a tie here means the method works. Whether it saves data has to be shown on English or French, which need a converter with a licence we can ship.

@@ -434,6 +434,64 @@ def build_lang_distill_args(
     )
 
 
+def text_frontend(student_text: str):
+    """The text -> ids function behind a --student-text value such as "ipa-es"."""
+    from training.ipa import FRONTENDS
+
+    return FRONTENDS[student_text.removeprefix("ipa-")]
+
+
+def student_tokens(flow_lm: object, student_text: str, text_tokens: list) -> list:
+    """The loader's (teacher) tokens, turned back into text and phonemised. The
+    released tokenizers decode losslessly (checked on 13,561 es transcripts)."""
+    import torch
+
+    encode, decode = text_frontend(student_text), flow_lm.conditioner.tokenizer.decode
+    return [torch.tensor(encode(decode(t.tolist())), dtype=torch.long) for t in text_tokens]
+
+
+def install_student_text(model: object, student_text: str) -> None:
+    """Feed the student phonemes while the teacher keeps reading spelling.
+
+    Possible because the loss compares the two per audio frame, never per text
+    token. Every student pass (step, z fit, validation) goes through backbone_z.
+    """
+    text_frontend(student_text)  # fail now, not at the first step
+    stock = model.backbone_z
+
+    def backbone_z(module, normalized_latents, text_tokens, *args, **kwargs):
+        if module is model.flow_lm:
+            text_tokens = student_tokens(module, student_text, text_tokens)
+        return stock(module, normalized_latents, text_tokens, *args, **kwargs)
+
+    model.backbone_z = backbone_z
+
+
+def seed_phoneme_embeddings(flow_lm: object) -> None:
+    """Start each phoneme's row from the released model's embedding of the letter
+    that usually spells it. Phoneme ids reuse the first rows of the text table."""
+    import torch
+    from training.ipa import SEED_SPELLING, SYMBOLS
+
+    tokenizer = flow_lm.conditioner.tokenizer
+    table = flow_lm.conditioner.embed.weight
+    rows = []
+    for symbol in SYMBOLS:
+        spelling = SEED_SPELLING.get(symbol, symbol)
+        inner = tokenizer.tokenizer.token_to_id(spelling)  # mid-word piece, no space marker
+        rows.append(tokenizer.encode(spelling)[-1] if inner is None else inner)
+    with torch.no_grad():
+        table[: len(rows)] = table[rows].clone()
+
+
+def write_overrides(weights: str | Path, overrides: dict, student_text: str | None) -> None:
+    """Sidecar the eval adapter reads: the architecture is not the stock config's,
+    and "student_text" names the frontend the model was trained with."""
+    extra = {} if student_text is None else {"student_text": student_text}
+    Path(weights).with_suffix(".overrides.json").write_text(
+        json.dumps({**overrides, **extra}, indent=2) + "\n")
+
+
 def restore_teacher_heads(model: object) -> None:
     """Copy the teacher's flow and EOS heads into a narrow student verbatim.
 
@@ -608,6 +666,7 @@ class PocketBackend:
     steps_done: int = 0
     nonfinite_streak: int = 0
     last_metrics: dict = field(default_factory=dict)
+    student_text: str | None = None  # "ipa-<lang>": the student reads phonemes
 
     name = "pocket"
 
@@ -618,6 +677,7 @@ class PocketBackend:
         train_args: object,
         device: object,
         dtype_choice: object,
+        student_text: str | None = None,
     ) -> "PocketBackend":
         import torch
 
@@ -630,6 +690,8 @@ class PocketBackend:
                 "mimi encoder repaired at load: %s", encoder_state)
         if model.distill_teacher is not None:
             restore_teacher_heads(model)
+        if student_text is not None:
+            install_student_text(model, student_text)
         optimizer = modules.train_utils.build_optimizer(model, train_args, device, 0)
         mimi.to(device)
         model.to(device)
@@ -680,6 +742,7 @@ class PocketBackend:
             config=config,
             modules=modules,
             ema=ema,
+            student_text=student_text,
         )
 
     def reset_loader(self, modules: SimpleNamespace, jsonl: str) -> None:
@@ -852,6 +915,8 @@ class PocketBackend:
         if unseeded or result.unexpected_keys:
             raise RuntimeError(f"PCA seed left tensors unseeded: {unseeded}, "
                                f"unexpected: {result.unexpected_keys}")
+        if self.student_text is not None:
+            seed_phoneme_embeddings(fl)
         return self.fit_z_proj(fit_batches)
 
     def fit_z_proj(self, batches: int = 24, ridge: float = 1e-3) -> float:
@@ -880,7 +945,10 @@ class PocketBackend:
                 captured.clear()
                 self.model.backbone_z(fl, x, batch.text_tokens, voice, nvf, cfg_dropout=False)
                 # the hook sees [prefix + audio]; align on the audio positions
-                prefix = [1 + int(n) + len(t) for n, t in zip(nvf, batch.text_tokens)]
+                text = batch.text_tokens
+                if self.student_text is not None:
+                    text = student_tokens(fl, self.student_text, text)
+                prefix = [1 + int(n) + len(t) for n, t in zip(nvf, text)]
                 t_len = latents.shape[1]
                 h = torch.stack([captured[0][b, p:p + t_len] for b, p in enumerate(prefix)])
                 h, z = h[mask].cpu().double(), z[mask].cpu().double()  # MPS has no float64
@@ -977,10 +1045,7 @@ class PocketBackend:
 
         export_pocket_safetensors(Path(path), self.model.flow_lm, self.mimi, self.ema)
         if self.args.model_overrides:
-            # The architecture is not the stock config's; the eval adapter
-            # reads this sidecar to build the matching model.
-            Path(path).with_suffix(".overrides.json").write_text(
-                json.dumps(self.args.model_overrides, indent=2) + "\n")
+            write_overrides(path, self.args.model_overrides, self.student_text)
 
     def synthesize_samples(self, out_dir: str | Path, step: int) -> list[str]:
         """In-run ear check: upstream write_samples (train_utils.py:109-140)
@@ -1004,7 +1069,8 @@ class PocketBackend:
         write_samples(
             self.model,
             self.mimi,
-            self.model.flow_lm.conditioner.tokenizer.encode,
+            (self.model.flow_lm.conditioner.tokenizer.encode if self.student_text is None
+             else text_frontend(self.student_text)),
             self.args,
             out_dir,
             step,

@@ -129,6 +129,9 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument("--student-shape", default=None,
                         help="<lang>-distill only: key of training.pocket.STUDENT_SHAPES")
+    parser.add_argument("--student-text", default=None, choices=["ipa-es"],
+                        help="<lang>-distill only: the student reads phonemes "
+                        "(training/ipa.py) while the teacher reads spelling")
     parser.add_argument("--stop-step", type=int, default=None,
                         help="finish early at this step, keeping the --steps learning-rate "
                         "schedule; rerun without it to continue")
@@ -452,7 +455,7 @@ def resolve_backend(
         except (TypeError, AttributeError):
             object.__setattr__(train_args, "model_config", str(Path(fork) / str(mc)))
     backend = fork_glue.PocketBackend.create(
-        modules, train_args, device, dtype_choice)
+        modules, train_args, device, dtype_choice, student_text=args.student_text)
     if not resume:
         # First leg: Mimi-encode the shard into upstream latent format, then
         # point the loader at the latent manifest. CC-BY research-only codec,
@@ -515,6 +518,7 @@ def _config_hash(args, backend_name: str) -> str:
          "lr": args.lr, "backend": backend_name,
          "train_preset": args.train_preset,
          **({"student_shape": args.student_shape} if args.student_shape else {}),
+         **({"student_text": args.student_text} if args.student_text else {}),
          "grad_accum_steps": args.grad_accum_steps}
     )
 

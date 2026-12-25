@@ -27,6 +27,7 @@ def main() -> None:
     ap.add_argument("--data-dir", type=Path, default=None,
                     help="directory with split_train.jsonl; default the scale-up run's")
     ap.add_argument("--run-name", default=None)
+    ap.add_argument("--student-text", default=None, help="e.g. ipa-es, see training/ipa.py")
     ap.add_argument("--stop-step", type=int, default=None)
     ap.add_argument("--restart-gb", type=float, default=12.0,
                     help="restart from a checkpoint when the Metal driver holds this much")
@@ -37,7 +38,7 @@ def main() -> None:
     run.mkdir(parents=True, exist_ok=True)
     for f in (REPO / "training").glob("*.py"):  # the fork owns the package at runtime
         dst = FORK / "training" / f.name
-        if dst.exists() and dst.read_bytes() != f.read_bytes():
+        if f.name == "ipa.py" or dst.exists() and dst.read_bytes() != f.read_bytes():
             shutil.copy2(f, dst)
     python = str(REPO / ".venv/bin/python")
     os.chdir(FORK)
@@ -52,6 +53,7 @@ def main() -> None:
         "--ckpt-every", str(args.ckpt_every), "--keep", "8",
         "--mps-restart-gb", str(args.restart_gb),
         "--artifact-dir", str(run),
+        *(["--student-text", args.student_text] if args.student_text else []),
         *(["--stop-step", str(args.stop_step)] if args.stop_step else []),
     ])
 

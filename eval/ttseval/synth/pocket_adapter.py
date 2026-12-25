@@ -123,6 +123,7 @@ def _derived_config(language: str, weights: str, tokenizer: str | None = None) -
 
         raw = yaml.safe_load("\n".join(lines))
         edits = json.loads(sidecar.read_text())
+        edits.pop("student_text", None)  # not architecture, see _student_frontend
         for dotted, value in edits.items():
             *parents, leaf = dotted.split(".")
             node = raw
@@ -139,6 +140,24 @@ def _derived_config(language: str, weights: str, tokenizer: str | None = None) -
     out = outdir / f"{language}.yaml"
     out.write_text("\n".join(lines) + "\n")
     return str(out)
+
+
+def _student_frontend(weights: str):
+    """The text -> ids function of a student trained on phonemes, else None.
+    Loaded by path: the project's `training` package is not importable here
+    (the fork has one of the same name)."""
+    import importlib.util
+    import json
+
+    sidecar = Path(weights).expanduser().with_suffix(".overrides.json")
+    name = json.loads(sidecar.read_text()).get("student_text") if sidecar.exists() else None
+    if name is None:
+        return None
+    path = Path(__file__).resolve().parents[3] / "training" / "ipa.py"
+    spec = importlib.util.spec_from_file_location("tiny_tts_ipa", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.FRONTENDS[name.removeprefix("ipa-")]
 
 
 _LANG_TO_POCKET = {"en": "english", "es": "spanish", "fr": "french", "de": "german"}
@@ -164,6 +183,14 @@ class PocketSynth:
             # fine-tunes. download_if_necessary passes plain paths through.
             self._config_path = _derived_config(language, weights, tokenizer)
             self._model = TTSModel.load_model(config=self._config_path)
+            frontend = _student_frontend(weights)
+            if frontend is not None:
+                # Only the ids the model reads change; long texts are still
+                # split with the stock tokenizer, as for a spelling student.
+                import torch
+
+                self._model.flow_lm.conditioner.prepare = (
+                    lambda text: torch.tensor([frontend(text)]))
         else:
             if tokenizer is not None or langs is not None:
                 raise ValueError(

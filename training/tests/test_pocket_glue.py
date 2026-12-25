@@ -477,3 +477,34 @@ def test_restore_teacher_heads_overwrites_random_heads():
     for head in ("flow_net", "out_eos"):
         want = getattr(model.distill_teacher, head).weight
         assert torch.equal(getattr(model.flow_lm, head).weight, want)
+
+
+def test_phoneme_student_and_spelling_teacher_read_the_same_text():
+    """Only the student's tokens are phonemised, and its z fit must see them too."""
+    from types import SimpleNamespace
+
+    import torch
+
+    from training.ipa import encode_spanish
+
+    ids = [ord(c) for c in "la casa"]
+    tokenizer = SimpleNamespace(decode=lambda t: "".join(map(chr, t)))
+    student = SimpleNamespace(conditioner=SimpleNamespace(tokenizer=tokenizer))
+    seen = []
+    model = SimpleNamespace(
+        flow_lm=student,
+        backbone_z=lambda module, x, text, *a, **k: seen.append(text[0].tolist()))
+    pocket.install_student_text(model, "ipa-es")
+    model.backbone_z(student, None, [torch.tensor(ids)])
+    model.backbone_z("teacher", None, [torch.tensor(ids)])
+    assert seen == [encode_spanish("la casa"), ids]
+    with pytest.raises(KeyError):
+        pocket.install_student_text(model, "ipa-xx")
+
+
+def test_overrides_sidecar_names_the_text_frontend(tmp_path):
+    import json
+
+    for name, expected in ((None, {"a": 1}), ("ipa-es", {"a": 1, "student_text": "ipa-es"})):
+        pocket.write_overrides(tmp_path / "m.safetensors", {"a": 1}, name)
+        assert json.loads((tmp_path / "m.overrides.json").read_text()) == expected

@@ -30,6 +30,7 @@ def main():
     ap.add_argument("--lang", default="es")
     ap.add_argument("--shape", choices=sorted(glue.STUDENT_SHAPES),
                     help="student shape, for a checkpoint of an ops/distill_mps.py run")
+    ap.add_argument("--student-text", help="the run's --student-text, e.g. ipa-es")
     ap.add_argument("--fork", default=str(glue.resolve_fork(None)))
     args = ap.parse_args()
 
@@ -64,9 +65,7 @@ def main():
     from training.checkpointing import export_pocket_safetensors
     export_pocket_safetensors(Path(args.out), model.flow_lm, mimi, ema)
     if args.shape:  # the eval adapter rebuilds the architecture from this
-        import json
-        Path(args.out).with_suffix(".overrides.json").write_text(
-            json.dumps(glue.student_overrides(args.shape), indent=2) + "\n")
+        glue.write_overrides(args.out, glue.student_overrides(args.shape), args.student_text)
     print(f"exported {args.ckpt} (step {payload.get('step', '?')}) -> {args.out}")
     return 0
 
