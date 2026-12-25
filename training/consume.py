@@ -88,6 +88,13 @@ def split_at_pauses(res, transcript: str, max_sec: float = 12.0, min_sec: float 
                 gap = words[j][1] - words[j - 1][2]
                 if gap >= best_gap:
                     best_gap, best_at = gap, j
+            # progress guard: when the piece holds a single word (scan range
+            # empty) best_at stays i - 1 == cur_piece_first, and the loop
+            # oscillates forever (the es-0000/fr-0000 "Metal stalls" of
+            # 2026-12-25 were this loop, not the decoder — long sparse windows
+            # hit it deterministically). A lone overshooting word cannot be
+            # split; accept the overshoot and force the piece boundary forward.
+            best_at = max(best_at, cur_piece_first + 1)
             splits.append(best_at)
             piece_start_t = words[best_at - 1][2]
             cur_piece_first = best_at
