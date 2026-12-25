@@ -117,3 +117,12 @@ Measured per-tar footprint on the full es-0000 consume: input ~425 MB windowed o
 2. Process serially: consume one tar, train on it, then delete its flac + latents before the next tar's consume. Never hold more than one tar's flac at a time.
 3. sphn opus support re-verified absent in moshi 0.2.13 ("unsupported codec" on read) — the flac training form stands. If a future moshi build enables symphonia's opus feature, the 6x expansion vanishes and this policy can be revisited.
 4. Long-term persistence target remains an HF dataset home (design above); VPS disk (30 GB) covers the harvest queue in the meantime.
+
+## Addendum 2026-12-25: second volume relaxes the serial lifecycle
+
+KeVagiBe (119 GB, HFS+) mounted and designated for pipeline staging: all
+harvest shards rsync there (harvest-<lang>-<tar>-full/), and consume outputs
+for new shards should target it as well. The train-then-delete discipline is
+no longer capacity-forced, but opus remains the canonical stored form and
+flac/latents regenerable intermediates — that part of the policy is cost
+hygiene, not just capacity.
