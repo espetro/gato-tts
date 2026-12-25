@@ -109,3 +109,20 @@ A distilled student can read phonemes while its teacher keeps reading spelling, 
 The converter is ours and rule based, so nothing GPL ships. espeak-ng was used once as an offline check: 99.4% phoneme agreement over 25,272 distinct corpus words weighted by frequency, and 0.27% stress mismatches. What is left is mostly nasal assimilation and English loanwords.
 
 The test is 1,000 steps with the same data, seed, batch and learning-rate schedule as `es-distill-w512-v1`, whose step 1,000 scored held-out error 0.298, `text_ratio` 0.529 and plain-suite WER 0.373. Spanish spelling is already close to phonemic, so a tie here means the method works. Whether it saves data has to be shown on English or French, which need a converter with a licence we can ship.
+
+## 2026-12-26: Catalan needs training, and FestCat stays out of shipped models
+
+`training/ipa_ca.py` turns Central Catalan text into IPA with our own rules. On 20,036 held-out WikiPron words, scored once, 93.4% match exactly and 96.5% match when open and closed e/o count as the same. Phone error is 0.95%. The scorer ignores notation differences, and WikiPron has no stress marks, so stress is unmeasured.
+
+Kitten TTS 2 Pico Spanish (int4, voice sofia) then read 40 held-out FestCat sentences without any training. WER is from faster-whisper small, seed 1, with 95% bootstrap ranges:
+
+| Input | WER | Range |
+|---|---|---|
+| Real FestCat recordings | 0.114 | 0.072 to 0.160 |
+| Catalan text read with Spanish rules | 0.299 | 0.232 to 0.364 |
+| Catalan phonemes moved to the nearest Spanish sound | 0.323 | 0.249 to 0.401 |
+| Catalan phonemes as they are | 0.557 | 0.481 to 0.633 |
+
+The Spanish weights cannot say the sounds that only Catalan has: passing them as they are nearly doubles the errors. The two Spanish-sound rows are tied, so better phonemes gain nothing until the model is trained. WER also hides the Spanish accent, and nobody has listened yet.
+
+FestCat is ShareAlike, which this project does not ship, so it is research-only. Common Voice Catalan is CC0 and large enough, and is the preferred source for a model we release. Fine-tuning Pico still needs phone timings for real recordings, which Kitten does not publish a tool for.
