@@ -127,14 +127,16 @@ def test_pocket_backend_position_roundtrip_with_fake_loader():
         scaler=None, args=None, config=None,
     )
     backend.batches_consumed = 3
-    assert backend.position() == {"batches_consumed": 3}
+    backend.steps_done = 1
+    assert backend.position() == {"batches_consumed": 3, "steps_done": 1}
     fresh = pocket.PocketBackend(
         model=None, mimi=None, optimizer=None,
         loader_iter=iter(range(100)), device=None, dtype_choice=None,
         scaler=None, args=None, config=None,
     )
-    fresh.restore_position({"batches_consumed": 3})
+    fresh.restore_position({"batches_consumed": 3, "steps_done": 1})
     assert fresh.batches_consumed == 3
+    assert fresh.steps_done == 1, "the LR schedule must resume, not restart warmup"
     assert next(fresh.loader_iter) == 3, "replay must continue the exact stream"
 
 
@@ -377,3 +379,101 @@ def test_synthesize_samples_creates_nested_output_dir():
     mkdir_pos = synth.index("out_dir.mkdir(parents=True, exist_ok=True)")
     write_pos = synth.index("write_samples(")
     assert mkdir_pos < write_pos, "parent creation must precede the write_samples call"
+
+
+# --- optimizer contract (docs/research/2026-12-25-optimizer-contract-incident.md) ---
+
+
+class _ScalarModel:
+    """Loss = w * batch value, so the gradient is the batch value itself."""
+
+    def __new__(cls):
+        import torch
+
+        class M(torch.nn.Module):
+            def __init__(self):
+                super().__init__()
+                self.w = torch.nn.Parameter(torch.tensor(1.0))
+
+            def forward(self, latents, *_a, **_k):
+                return self.w * latents, {}
+
+        return M()
+
+
+def _step_backend(monkeypatch, values, accum, warmup=0, max_norm=1e9):
+    """PocketBackend over a scalar model, with the upstream lr_at semantics
+    and param groups shaped like upstream's: lr_scale set, lr a wrong default."""
+    from types import SimpleNamespace as NS
+
+    import torch
+
+    model = _ScalarModel()
+    opt = torch.optim.SGD([{"params": [model.w], "lr_scale": 25.0}], lr=0.02)
+
+    def lr_at(step, args):
+        if step < args.optim.warmup_steps:
+            return args.optim.lr * (step + 1) / args.optim.warmup_steps
+        return args.optim.lr
+
+    backend = pocket.PocketBackend(
+        model=model, mimi=None, optimizer=opt,
+        loader_iter=iter([NS(value=torch.tensor(float(v)), text_tokens=[]) for v in values]),
+        device=torch.device("cpu"), dtype_choice=NS(name="fp32", torch_dtype="float32"),
+        scaler=None, config=None, modules=NS(train_utils=NS(lr_at=lr_at)),
+        args=NS(grad_accum_steps=accum, batch_size=2, stats_ema_steps=0,
+                optim=NS(lr=2e-5, warmup_steps=warmup, max_norm=max_norm)),
+    )
+    monkeypatch.setattr(pocket.PocketBackend, "modules_encode",
+                        lambda self, b: (b.value, None, None, None))
+    return backend
+
+
+def test_step_writes_scheduled_lr_into_every_group(monkeypatch):
+    backend = _step_backend(monkeypatch, [1, 1, 1], accum=1, warmup=2)
+    seen = []
+    for _ in range(3):
+        backend.step()
+        seen.append(backend.optimizer.param_groups[0]["lr"])
+    assert seen == pytest.approx([2.5e-4, 5e-4, 5e-4]), "warmup, then lr * lr_scale"
+
+
+def test_step_accumulates_the_mean_gradient(monkeypatch):
+    backend = _step_backend(monkeypatch, [1, 2, 3, 6], accum=4)
+    loss, rows = backend.step()
+    assert backend.batches_consumed == 4 and backend.steps_done == 1
+    assert rows == 8, "rows = micro-batch x accumulation"
+    assert loss == pytest.approx(3.0)
+    assert backend.last_metrics["grad_norm"] == pytest.approx(3.0)
+    assert backend.model.w.item() == pytest.approx(1.0 - 5e-4 * 3.0)
+
+
+def test_step_refuses_nonfinite_gradient(monkeypatch):
+    backend = _step_backend(monkeypatch, [float("nan")], accum=1)
+    with pytest.raises(RuntimeError, match="non-finite"):
+        backend.step()
+    assert backend.model.w.item() == 1.0, "weights untouched"
+
+
+def test_student_overrides_keep_the_teacher_interface():
+    for shape in pocket.STUDENT_SHAPES:
+        o = pocket.student_overrides(shape)
+        d = o["flow_lm.transformer.d_model"]
+        attn = o.get("flow_lm.transformer.attn_dim", d)
+        assert attn // o["flow_lm.transformer.num_heads"] == 64, "teacher head width"
+        assert o.get("flow_lm.z_dim", d) == 1024, "frozen heads read the teacher's z"
+
+
+def test_restore_teacher_heads_overwrites_random_heads():
+    from types import SimpleNamespace as NS
+
+    import torch
+
+    def lm():
+        return NS(flow_net=torch.nn.Linear(4, 4), out_eos=torch.nn.Linear(4, 1))
+
+    model = NS(distill_teacher=lm(), flow_lm=lm())
+    pocket.restore_teacher_heads(model)
+    for head in ("flow_net", "out_eos"):
+        want = getattr(model.distill_teacher, head).weight
+        assert torch.equal(getattr(model.flow_lm, head).weight, want)

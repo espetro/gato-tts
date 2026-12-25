@@ -40,3 +40,10 @@ Evidence: `docs/research/2026-12-24-qat-from-scratch-spike-results.md`, code `tr
 Current: M0 (harness and baselines). The baseline matrix (Kitten Pico/Nano, Phonon 31m, Pocket TTS, Piper) is not yet run; synthesizer adapters beyond piper are not yet written. Next planned work: piper baseline run end-to-end on one language, then Kitten and Phonon adapters, then the remote pilot in `ops/hf_jobs/pilot/`.
 
 M1 first slice landed 2026-12-22: `runtime/` holds the WASM worker runtime (pnpm, onnxruntime-web), C ABI scaffold and parity tooling; results and blockers in `docs/research/2026-12-22-m1-runtime-slice.md`. Browser G2P prototype (text input in the worker, 90% exact on hardtext-en, no BART): `docs/research/2026-12-22-m1-g2p.md`. Runtime tests: `cd runtime/web && pnpm test` and `.venv/bin/pytest eval/tests/test_runtime_m1.py`.
+
+## Training glue
+
+- When our code replaces a loop from the pinned fork, diff it against upstream's loop line by line. Upstream splits responsibilities between objects and the loop (the optimizer has no lr until the loop writes it).
+- If two runs with different settings give identical results, assume the setting is not connected and read it back from the checkpoint before drawing a conclusion.
+- No long run starts without `val_rel_err` or the conditioning probe logged from step 0, and without checking the lr in the first log line.
+- Metal driver memory grows during training and `torch.mps.empty_cache()` does not return it (30 GiB after 1081 steps with 5.4 GiB live, on a 24 GB Mac). Watch `driver_gb` in the step log, not `peak_vram_mb`, and keep `--mps-restart-gb` set on any MPS run longer than a few hundred steps.

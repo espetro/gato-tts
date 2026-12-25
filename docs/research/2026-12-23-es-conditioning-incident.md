@@ -1,5 +1,7 @@
 # es v3 conditioning-destruction incident: root cause and fix
 
+> **Superseded in part, 2026-12-25.** The learning rate never reached the optimizer on our step path, so the lr A/B below compared two identical runs at Muon 0.02. "lr does not matter" and "corpus scale is the binding constraint" do not follow from it. See `2026-12-25-optimizer-contract-incident.md`.
+
 2026-12-23. The first valid es training run (v3, 320-clip shard, 3000 steps, Kaggle T4)
 produced fluent Spanish phonotactics with wrong content even on plain prose
 (readout matrix v5: trained raw 0.968, stock 0.483, kitten-nano 0.105 WER).

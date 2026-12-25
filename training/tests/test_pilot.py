@@ -314,3 +314,17 @@ def test_wall_clock_budget_exit_code(tmp_path):
     ])
     assert proc.returncode == pilot.EXIT_BUDGET
     assert ckpt.latest_checkpoint(artifact / "checkpoints") is not None
+
+
+def test_memory_restart_only_when_the_metal_driver_is_over_the_limit(monkeypatch):
+    from types import SimpleNamespace
+
+    from training import pilot
+
+    mps, cpu = SimpleNamespace(type="mps"), SimpleNamespace(type="cpu")
+    monkeypatch.setattr(pilot, "_mps_driver_gb", lambda: 13.0)
+    assert pilot._memory_restart_due(12.0, mps, 100)
+    assert not pilot._memory_restart_due(14.0, mps, 100)
+    assert not pilot._memory_restart_due(None, mps, 100)
+    assert not pilot._memory_restart_due(12.0, cpu, 100)
+    assert not pilot._memory_restart_due(12.0, mps, 5)  # never a restart loop

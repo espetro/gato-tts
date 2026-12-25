@@ -117,14 +117,27 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--train-preset",
         choices=["pilot", "es-finetune", "fr-finetune", "de-finetune",
-                 "ko-finetune"],
+                 "ko-finetune", "es-distill", "fr-distill", "de-distill"],
         default="pilot",
         help="pilot: venue measurement args (training/pocket.py build_train_args). "
         "es-finetune: first-shard es fine-tune (build_es_finetune_args); --lr is "
         "ignored, the preset fixes lr 2e-5 / muon 5e-4. ko-finetune: "
         "cross-language ko fine-tune off the english.yaml donor with the "
-        "embedded ko tokenizer (build_ko_finetune_args)",
+        "embedded ko tokenizer (build_ko_finetune_args). <lang>-distill: narrow "
+        "student of the released model (build_lang_distill_args); needs "
+        "--student-shape, --lr is ignored",
     )
+    parser.add_argument("--student-shape", default=None,
+                        help="<lang>-distill only: key of training.pocket.STUDENT_SHAPES")
+    parser.add_argument("--stop-step", type=int, default=None,
+                        help="finish early at this step, keeping the --steps learning-rate "
+                        "schedule; rerun without it to continue")
+    parser.add_argument("--mps-restart-gb", type=float, default=None,
+                        help="mps only: checkpoint and re-exec this process once the Metal "
+                             "driver holds more than this many GiB (it grows without bound)")
+    parser.add_argument("--valid-manifest", default=None,
+                        help="<lang>-distill only: held-out latents manifest, scored at "
+                        "every checkpoint")
     parser.add_argument(
         "--sample-sentences-file",
         default=None,
@@ -381,6 +394,25 @@ def resolve_backend(
             grad_accum_steps=args.grad_accum_steps,
             seed=args.seed,
         )
+    elif args.train_preset.endswith("-distill"):
+        if args.student_shape not in fork_glue.STUDENT_SHAPES:
+            raise RuntimeError(
+                f"{args.train_preset} needs --student-shape, one of "
+                f"{sorted(fork_glue.STUDENT_SHAPES)}")
+        train_args = fork_glue.build_lang_distill_args(
+            args.train_preset[: -len("-distill")],
+            args.student_shape,
+            modules,
+            fork,
+            args.manifest,
+            sample_sentences=(_sample_sentences(args.sample_sentences_file)
+                              if args.sample_sentences_file else []),
+            run_dir=Path(args.artifact_dir) / "run",
+            steps=args.steps,
+            batch_size=args.batch_size,
+            grad_accum_steps=args.grad_accum_steps,
+            seed=args.seed,
+        )
     elif args.train_preset.endswith("-finetune"):
         finetune_lang = args.train_preset[: -len("-finetune")]
         if finetune_lang not in fork_glue.FINETUNE_LANG_CONFIGS:
@@ -419,7 +451,8 @@ def resolve_backend(
             train_args.model_config = str(Path(fork) / str(mc))
         except (TypeError, AttributeError):
             object.__setattr__(train_args, "model_config", str(Path(fork) / str(mc)))
-    backend = fork_glue.PocketBackend.create(modules, train_args, device, dtype_choice)
+    backend = fork_glue.PocketBackend.create(
+        modules, train_args, device, dtype_choice)
     if not resume:
         # First leg: Mimi-encode the shard into upstream latent format, then
         # point the loader at the latent manifest. CC-BY research-only codec,
@@ -457,11 +490,31 @@ def _latents_manifest_path(manifest: str) -> str:
 # --- training segments ---
 
 
+def _mps_driver_gb() -> float:
+    return torch.mps.driver_allocated_memory() / 2**30
+
+
+def _memory_restart_due(limit_gb: float | None, device, steps_this_process: int) -> bool:
+    """The Metal driver keeps memory torch.mps.empty_cache() cannot release; the
+    2026-12-25 distillation died at 30 GiB after 1081 steps with 5.4 GiB in use.
+    The step floor keeps a limit set below the working set from looping."""
+    if limit_gb is None or device.type != "mps" or steps_this_process < 25:
+        return False
+    return _mps_driver_gb() > limit_gb
+
+
+def _reexec() -> None:
+    sys.stdout.flush()
+    sys.stderr.flush()
+    os.execv(sys.executable, [sys.executable, "-m", "training.pilot", *sys.argv[1:]])
+
+
 def _config_hash(args, backend_name: str) -> str:
     return config_hash(
         {"steps": args.steps, "seed": args.seed, "batch_size": args.batch_size,
          "lr": args.lr, "backend": backend_name,
          "train_preset": args.train_preset,
+         **({"student_shape": args.student_shape} if args.student_shape else {}),
          "grad_accum_steps": args.grad_accum_steps}
     )
 
@@ -591,6 +644,14 @@ def _train_segment(
                              "checkpoint": str(resume_path),
                              "continuity": continuity})
 
+    distilling = args.train_preset.endswith("-distill") and backend.name == "pocket"
+    if distilling and resume_path is None:
+        _log_line(log_path, {"event": "seed_student", "z_fit_residual": round(backend.seed_student(), 4)})
+        if args.valid_manifest:
+            _log_line(log_path, {"event": "valid", "step": 0,
+                                 **backend.validate(args.valid_manifest)})
+
+    last_step = min(args.steps, args.stop_step or args.steps)
     step_times: list[float] = []
     step_rows: list[int] = []
     peak_vram_mb = 0.0
@@ -598,7 +659,7 @@ def _train_segment(
     segment_start = time.perf_counter()
     loss = None
 
-    for step in range(resumed_from_step + 1, args.steps + 1):
+    for step in range(resumed_from_step + 1, last_step + 1):
         step_start = time.perf_counter()
         loss, rows = backend.step()
         step_s = time.perf_counter() - step_start
@@ -613,6 +674,8 @@ def _train_segment(
             "event": "step", "step": step, "loss": round(loss, 6),
             "s_per_step": round(step_s, 4), "peak_vram_mb": round(peak_vram_mb, 1),
             "rows_per_s": round(rows / step_s, 1),
+            **({"driver_gb": round(_mps_driver_gb(), 2)} if device.type == "mps" else {}),
+            **getattr(backend, "last_metrics", {}),
         })
 
         if kill_step is not None and step == kill_step:
@@ -632,16 +695,19 @@ def _train_segment(
                 "resumed_from_step": resumed_from_step,
             }
 
-        if step % args.ckpt_every == 0 or step == args.steps:
+        if step % args.ckpt_every == 0 or step == last_step:
             payload = _payload(args, backend, step, dtype_choice)
             path, write_s = save_checkpoint(ckpt_dir, step, payload, keep=args.keep)
             checkpoint_writes.append({"step": step, "write_s": write_s, "path": str(path)})
             _log_line(log_path, {"event": "checkpoint", "step": step, "path": str(path),
                                  "write_s": round(write_s, 4), "reason": "cadence"})
+            if distilling and args.valid_manifest:
+                _log_line(log_path, {"event": "valid", "step": step,
+                                     **backend.validate(args.valid_manifest)})
             if (
                 args.sample_sentences_file
                 and hasattr(backend, "synthesize_samples")
-                and step != args.steps
+                and step != last_step
             ):
                 # In-run ear check at each checkpoint cadence (the final step's
                 # synthesis happens in the finalize pass below). Synthesis
@@ -652,6 +718,18 @@ def _train_segment(
                 wavs = backend.synthesize_samples(sample_dir, step)
                 _log_line(log_path, {"event": "samples", "step": step,
                                      "dir": str(sample_dir), "wavs": wavs})
+
+        if (
+            step < last_step
+            and _memory_restart_due(args.mps_restart_gb, device, step - resumed_from_step)
+        ):
+            held = _mps_driver_gb()
+            if step % args.ckpt_every != 0:  # else the cadence block just wrote it
+                save_checkpoint(ckpt_dir, step, _payload(args, backend, step, dtype_choice),
+                                keep=args.keep)
+            _log_line(log_path, {"event": "memory_restart", "step": step,
+                                 "driver_gb": round(held, 2)})
+            _reexec()
 
         if args.max_seconds is not None and time.perf_counter() - segment_start > args.max_seconds:
             payload = _payload(args, backend, step, dtype_choice)
@@ -664,11 +742,11 @@ def _train_segment(
 
     finalized = None
     if finalize:
-        finalized = _finalize_run(args, artifact_dir, backend, args.steps)
-        _log_line(log_path, {"event": "finalize", "step": args.steps, **(finalized or {})})
+        finalized = _finalize_run(args, artifact_dir, backend, last_step)
+        _log_line(log_path, {"event": "finalize", "step": last_step, **(finalized or {})})
     return {
         "outcome": "completed",
-        "step": args.steps,
+        "step": last_step,
         "loss": loss,
         "peak_vram_mb": peak_vram_mb,
         "step_times": step_times,

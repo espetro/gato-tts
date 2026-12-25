@@ -76,3 +76,28 @@ Scope of the decision: measured on the flow head only, with a synthetic teacher,
 User directive 2026-12-24: archive.org data may be used unless it is licensed AGAINST the project; unlicensed items are admitted now, labeled 'unlicensed' in the provenance register, and carved out later if needed. Interpretation recorded: licenses that prohibit our use per the standing policy (NC, ND, SA, GPL — the "licensed against" class) remain excluded; only items with NO license tag (or a public-domain mark) change status, from unusable to admitted-as-unlicensed. This supersedes the license-gate-first reading for the unlicensed class only; every other corpus family (HF, OpenSLR, mirrors) keeps the existing gate.
 
 Consequences: (1) the provenance register gains an 'unlicensed' status value for archive.org items; such rows never enter a shipping chain without a later license resolution or carve-out, and any shipped model trained on them carries the carve-out obligation; (2) the dubbed-PD-film/TV lane verdict in docs/research/2026-12-24-data-lanes-adversarial-pov.md §1 is revised from CLOSED to probe-open: the 563 unlicensed es/fr/de feature_films items, the opensource_movies NONE-license dialogue trickle, and unlicensed classic_tv/oldtimeradio items become candidates under the unlicensed tier, with per-item content verification (dialogue speech, not silent/intertitle) still required; (3) the E2b ~20-item archive.org accept-rate probe (backlog item 18) rises in priority and now covers unlicensed es/fr/de dialogue items, not only English; (4) the 'licenseurl is not a license' POV still binds: archiveteam_videobot impressum URLs are not content licenses, so those items stay excluded even under the unlicensed tier (they carry a non-license field, and the underlying streams are broadcaster-copyrighted — treat as licensed-against by default); (5) unlicensed-tier rows must be isolable per shard so a later carve-out is a filter, not a rebuild — shard manifests already carry provenance sidecars, and the unlicensed flag must be added to them.
+
+## 2026-12-25: optimizer contract bug found; every fine-tune so far is invalid as evidence
+
+`PocketBackend.step()` never wrote a learning rate into the optimizer and never accumulated gradients. Saved checkpoints of es-mps-proof-v3 and es-mps-scaleup-v1 show Muon at 0.02 and AdamW at 2e-4, 40x and 10x the intended rates, with an effective batch of 2 instead of 64. At step 4000 the scale-up transformer had drifted 1.83x its own norm from the released weights. The run was stopped. Details: `docs/research/2026-12-25-optimizer-contract-incident.md`.
+
+An earlier draft of this entry blamed the babble on ear-checks sampled at cfg 1.0. That was wrong: the released model is guidance-distilled and is meant to be sampled at cfg 1.
+
+Consequences: (1) the "lr does not matter" conclusion in the 2026-12-23 conditioning incident is withdrawn, because the lr setting under test never reached the optimizer; (2) es-mps-proof-v3's exported EMA is within 0.2% of the stock weights, so its eval rows and the int4 PTQ tax measured on it describe the stock model; (3) Kaggle timings quoted as "batch 8 x accum 8" are batch 8 timings.
+
+## 2026-12-25: first own checkpoint comes from width distillation, not fine-tuning
+
+The released Spanish model is already a guidance-distilled 6-layer student, so fine-tuning it with the unguided flow loss works against what it was trained for, and at best returns the same 100M model. Kyutai has small students for English only. A small Spanish student distilled from the released Spanish model is therefore the first artifact that is both reachable with the data in hand (31.7 h) and not already available upstream. The target is the teacher's backbone output, so transcript noise in the harvested corpus does not become label noise.
+
+Seed: `w512` (29.5M flow LM, 6 layers) cut along the principal components of the teacher's residual stream, then a least-squares fit of the z projection. Four seeds were compared on 3 held-out batches after 40 steps:
+
+| seed | params | held-out error | text_ratio |
+|---|---|---|---|
+| d512, principal components | 29.5M | 0.619 | 0.077 |
+| d512, largest channels (upstream default) | 29.5M | 0.658 | 0.008 |
+| d1024, 16 heads, ffn 1024 | 47.9M | 0.737 | 0.023 |
+| d1024, 8 heads, ffn 1024 | 35.3M | 0.854 | 0.005 |
+
+One seed and 40 steps, so this picks a starting point and says nothing about final quality.
+
+Promotion gates, in order: held-out error and `text_ratio` from `PocketBackend.validate`, then `eval/ttseval` on the `plain` suite (stock Spanish with the same wav voice: WER 0.020, faster-whisper small, 40 sentences) and the hard-text suite, against stock Spanish and Kitten nano. fr and de follow with the same command once es passes.

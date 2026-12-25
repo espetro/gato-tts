@@ -33,17 +33,20 @@ measurement shape (no EMA, no export).
 from __future__ import annotations
 
 import contextlib
+import json
 import math
 import os
 import shutil
 import subprocess
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from types import ModuleType, SimpleNamespace
 
 FORK_REPO = "https://github.com/kyutai-labs/pocket-tts"
 FORK_PIN = "796abfa0037a4172e9334566b3cfbf6df8eec240"
+# Consecutive GradScaler-skipped steps before a run is declared divergent.
+MAX_NONFINITE_STREAK = 10
 MIT_LICENSE_MARKER = "Permission is hereby granted, free of charge, to any"
 
 # The measurement shape is the released 6-layer d1024 English architecture
@@ -348,6 +351,103 @@ def build_lang_finetune_args(
     )
 
 
+# Narrow students distilled from the released same-language model. d_model is
+# the only thing cut on the backbone interface; head dim stays 64 as in the
+# teacher (shrink_width requires it) and z stays 1024 so the teacher's flow and
+# EOS heads read the student unchanged.
+STUDENT_SHAPES = {
+    "w512": {"d_model": 512, "hidden_scale": 4},   # 29.5M flow LM
+    "w512s": {"d_model": 512, "hidden_scale": 2},  # 23.2M
+    "w384": {"d_model": 384, "hidden_scale": 4},   # 21.1M
+    "w256": {"d_model": 256, "hidden_scale": 4},   # 15.0M (9.8M of it the flow head)
+}
+
+
+def student_overrides(shape: str) -> dict:
+    dims = STUDENT_SHAPES[shape]
+    d = dims["d_model"]
+    return {
+        "flow_lm.transformer.d_model": d,
+        "flow_lm.transformer.num_heads": d // 64,
+        "flow_lm.transformer.hidden_scale": dims["hidden_scale"],
+        "flow_lm.lookup_table.dim": d,
+        "flow_lm.lookup_table.rank": 64,
+        "flow_lm.z_dim": 1024,
+    }
+
+
+def build_lang_distill_args(
+    lang: str,
+    shape: str,
+    modules: SimpleNamespace,
+    fork: str | Path,
+    manifest: str,
+    sample_sentences: list[str],
+    run_dir: str | Path,
+    steps: int,
+    batch_size: int,
+    grad_accum_steps: int,
+    seed: int = 0,
+) -> object:
+    """TrainArgs for width distillation of a released model (upstream
+    training/configs/depth_distill.yaml, with the released 6-layer model of the
+    same language as teacher instead of a 24-layer one).
+
+    The released model already has guidance baked in, so distill_cfg_coef is
+    1.0 (one teacher pass, no null branch) and the student samples at cfg 1.
+    The loss regresses the backbone output onto the teacher's; audio is only
+    the context both models see, so transcript noise in the harvested corpus
+    does not become label noise.
+    """
+    fork_args = modules.args
+    config = str(Path(fork) / FINETUNE_LANG_CONFIGS[lang])
+    weights = str(modules.builders.load_model_config(config, {}).weights_path)
+    return fork_args.TrainArgs(
+        data=fork_args.DataArgs(
+            train_jsonl=manifest, valid_jsonl=manifest,
+            max_duration_sec=12.0, max_voice_prompt_sec=5.0, precompute=True,
+        ),
+        flow=fork_args.FlowArgs(type="lsd", kwargs={}),
+        optim=fork_args.OptimArgs(
+            lr=4e-4,  # depth_distill.yaml; muon_lr keeps the upstream default
+            schedule="cosine",
+            warmup_steps=min(1000, max(1, steps // 20)),
+        ),
+        model_config=config,
+        model_overrides=student_overrides(shape),
+        start_from_pretrained=False,
+        distill_cfg_coef=1.0,
+        distill_teacher_config=config,
+        distill_teacher_weights=weights,
+        batch_size=batch_size,
+        grad_accum_steps=grad_accum_steps,
+        max_steps=steps,
+        seed=seed,
+        text_dropout=0.0,
+        voice_dropout=0.0,
+        stats_ema_steps=0,
+        ema_decay=0.999,
+        compile=False,
+        sample_sentences=list(sample_sentences),
+        sample_cfg_coef=1.0,
+        run_dir=Path(run_dir),
+    )
+
+
+def restore_teacher_heads(model: object) -> None:
+    """Copy the teacher's flow and EOS heads into a narrow student verbatim.
+
+    Upstream's shrink_width treats the inputs of both heads as d_model axes
+    when the teacher has no z bottleneck, narrows them, then drops them on the
+    shape mismatch with the student's 1024-wide z. attach_distillation freezes
+    whatever is there, i.e. a random projection into the flow head: loss falls
+    and the audio can never become speech.
+    """
+    teacher, student = model.distill_teacher, model.flow_lm
+    student.flow_net.load_state_dict(teacher.flow_net.state_dict(), strict=True)
+    student.out_eos.load_state_dict(teacher.out_eos.state_dict(), strict=True)
+
+
 def build_es_finetune_args(
     modules: SimpleNamespace,
     manifest: str,
@@ -506,6 +606,8 @@ class PocketBackend:
     ema: object | None = None  # fork training.checkpointing.EMA, args.ema_decay > 0
     batches_consumed: int = 0
     steps_done: int = 0
+    nonfinite_streak: int = 0
+    last_metrics: dict = field(default_factory=dict)
 
     name = "pocket"
 
@@ -526,6 +628,8 @@ class PocketBackend:
 
             logging.getLogger(__name__).warning(
                 "mimi encoder repaired at load: %s", encoder_state)
+        if model.distill_teacher is not None:
+            restore_teacher_heads(model)
         optimizer = modules.train_utils.build_optimizer(model, train_args, device, 0)
         mimi.to(device)
         model.to(device)
@@ -606,16 +710,25 @@ class PocketBackend:
         self.batches_consumed = 0
 
     def step(self) -> tuple[float, int]:
-        """One optimizer step: real batch, real flow loss. Returns (loss, rows)."""
+        """One optimizer step over ``grad_accum_steps`` micro-batches.
+
+        Mirrors the upstream loop (fork training/train.py) rather than a
+        simplification of it. Upstream's optimizer groups carry only
+        ``lr_scale``; the learning rate itself is written into the groups by
+        the training loop on every step. Until 2026-12-25 this method did
+        neither that nor accumulation, so every run trained at the Muon class
+        default (0.02, 40x the intended rate) on a single micro-batch
+        (docs/research/2026-12-25-optimizer-contract-incident.md).
+
+        Returns (mean micro-batch loss, rows consumed).
+        """
         import torch
 
-        batch = next(self.loader_iter)
-        self.batches_consumed += 1
-        # encode_batch (fork training/dataloader/encode.py:20-43) returns
-        # (latents, mask, voice_prompt_latents, num_voice_prompt_frames);
-        # text tokens ride on the batch, as upstream train.py unpacks it.
-        latents, mask, voice_prompt_latents, num_frames = self.modules_encode(batch)
-        text_tokens = batch.text_tokens
+        accum = self.args.grad_accum_steps
+        lr = self.modules.train_utils.lr_at(self.steps_done, self.args)
+        for group in self.optimizer.param_groups:
+            group["lr"] = lr * group.get("lr_scale", 1.0)
+
         # Autocast is enabled whenever the dtype policy picked a half
         # precision on an accelerator: CUDA bf16/fp16 (the venue path,
         # unchanged) and MPS bf16/fp16 (opt-in experiment via --dtype).
@@ -625,39 +738,209 @@ class PocketBackend:
         use_autocast = (
             self.device.type in ("cuda", "mps") and self.dtype_choice.name != "fp32"
         )
-        if use_autocast:
-            autocast_ctx = torch.autocast(
-                device_type=self.device.type,
-                dtype=getattr(torch, self.dtype_choice.torch_dtype),
-                enabled=True,
-            )
-        else:
-            autocast_ctx = contextlib.nullcontext()
         self.optimizer.zero_grad(set_to_none=True)
-        with autocast_ctx:
-            loss, _metrics = self.model(
-                latents,
-                mask,
-                text_tokens,
-                voice_prompt_latents,
-                update_stats=self.steps_done < self.args.stats_ema_steps,
-                num_voice_prompt_frames=num_frames,
+        total = 0.0
+        for _ in range(accum):
+            batch = next(self.loader_iter)
+            self.batches_consumed += 1
+            # encode_batch (fork training/dataloader/encode.py:20-43) returns
+            # (latents, mask, voice_prompt_latents, num_voice_prompt_frames);
+            # text tokens ride on the batch, as upstream train.py unpacks it.
+            latents, mask, voice_prompt_latents, num_frames = self.modules_encode(batch)
+            autocast_ctx = (
+                torch.autocast(
+                    device_type=self.device.type,
+                    dtype=getattr(torch, self.dtype_choice.torch_dtype),
+                    enabled=True,
+                )
+                if use_autocast
+                else contextlib.nullcontext()
             )
+            with autocast_ctx:
+                loss, _metrics = self.model(
+                    latents,
+                    mask,
+                    batch.text_tokens,
+                    voice_prompt_latents,
+                    update_stats=self.steps_done < self.args.stats_ema_steps,
+                    num_voice_prompt_frames=num_frames,
+                )
+            scaled = loss / accum
+            if self.scaler is not None:
+                scaled = self.scaler.scale(scaled)
+            scaled.backward()
+            total += loss.item()
+
         if self.scaler is not None:
-            self.scaler.scale(loss).backward()
             self.scaler.unscale_(self.optimizer)
-        else:
-            loss.backward()
-        torch.nn.utils.clip_grad_norm_(self.model.parameters(), self.args.optim.max_norm)
+        grad_norm = float(torch.nn.utils.clip_grad_norm_(
+            self.model.parameters(), self.args.optim.max_norm))
+        applied = math.isfinite(grad_norm)
         if self.scaler is not None:
+            # An occasional overflow is how GradScaler finds its scale: it
+            # skips the update and backs off. A run of them is divergence.
             self.scaler.step(self.optimizer)
             self.scaler.update()
-        else:
+        elif applied:
             self.optimizer.step()
-        if self.ema is not None:
+        self.nonfinite_streak = 0 if applied else self.nonfinite_streak + 1
+        limit = MAX_NONFINITE_STREAK if self.scaler is not None else 1
+        if self.nonfinite_streak >= limit:
+            raise RuntimeError(
+                f"non-finite gradient norm for {self.nonfinite_streak} step(s) "
+                f"at step {self.steps_done + 1}; loss={total / accum}")
+        if applied and self.ema is not None:
             self.ema.update(self.model)
         self.steps_done += 1
-        return loss.item(), self.args.batch_size
+        self.last_metrics = {
+            "lr": lr,
+            "lr_max": max(g["lr"] for g in self.optimizer.param_groups),
+            "grad_norm": grad_norm if applied else None,
+            "micro_batches": accum,
+        }
+        return total / accum, self.args.batch_size * accum
+
+    def seed_student(self, cov_batches: int = 8, fit_batches: int = 24) -> float:
+        """Seed a narrow student along the principal components of the teacher's
+        residual stream (upstream's pca_channels), then fit its z projection.
+
+        build_models seeds by keeping the d_model channels with the largest norm
+        gains; at half width that starts worse and was not picking up the text
+        after 40 steps, while the PCA seed was (docs/decisions.md, 2026-12-25).
+        Returns fit_z_proj's unexplained variance fraction.
+        """
+        import torch
+        from training.scripts.shrink_checkpoint import layer_prefixes, shrink_width
+
+        fl, teacher = self.model.flow_lm, self.model.distill_teacher
+        teacher.to(self.device)
+        modules = dict(teacher.named_modules())
+        norms = [f"{layer}.{n}" for layer in layer_prefixes(teacher.state_dict())
+                 for n in ("norm1", "norm2")] + ["out_norm"]
+        cov, rows = {}, {}
+
+        def hook(name):
+            def capture(_module, inputs):
+                x = inputs[0].detach().float()
+                x = x.reshape(-1, x.shape[-1])
+                x = x - x.mean(-1, keepdim=True)
+                x = x / x.square().mean(-1, keepdim=True).clamp(min=1e-12).sqrt()
+                cov[name] = cov.get(name, 0) + (x.T @ x).cpu().double()
+                rows[name] = rows.get(name, 0) + x.shape[0]
+            return capture
+
+        handles = [modules[n].register_forward_pre_hook(hook(n)) for n in norms]
+        try:
+            with torch.no_grad():
+                for _ in range(cov_batches):
+                    batch = next(self.loader_iter)
+                    self.batches_consumed += 1
+                    latents, _mask, voice, nvf = self.modules_encode(batch)
+                    x = (latents - fl.emb_mean) / fl.emb_std
+                    self.model.teacher_z(x, batch.text_tokens, voice, nvf)
+        finally:
+            for handle in handles:
+                handle.remove()
+        cov = {n: cov[n] / rows[n] for n in norms}
+        heads = ("flow_net.", "out_eos.")  # already the teacher's, see restore_teacher_heads
+        seeded = shrink_width(
+            {k: v.cpu() for k, v in teacher.state_dict().items()},
+            {k: v.cpu() for k, v in fl.state_dict().items()}, 64, cov)
+        result = fl.load_state_dict(
+            {k: v for k, v in seeded.items() if not k.startswith(heads)}, strict=False)
+        unseeded = [k for k in result.missing_keys if not k.startswith((*heads, "z_proj."))]
+        if unseeded or result.unexpected_keys:
+            raise RuntimeError(f"PCA seed left tensors unseeded: {unseeded}, "
+                               f"unexpected: {result.unexpected_keys}")
+        return self.fit_z_proj(fit_batches)
+
+    def fit_z_proj(self, batches: int = 24, ridge: float = 1e-3) -> float:
+        """Initialise the student's z projection by ridge regression onto the
+        teacher's z (it has no counterpart in the teacher, so it starts random).
+        Returns the unexplained variance fraction of the fit."""
+        import torch
+
+        fl, teacher = self.model.flow_lm, self.model.distill_teacher
+        teacher.to(self.device)
+        captured = []
+        handle = fl.z_proj.register_forward_pre_hook(
+            lambda _m, inputs: captured.append(inputs[0].detach()))
+        d, zdim = fl.z_proj.in_features, fl.z_proj.out_features
+        hh = torch.zeros(d, d, dtype=torch.float64)
+        hz = torch.zeros(d, zdim, dtype=torch.float64)
+        zz = 0.0
+        self.model.eval()
+        with torch.no_grad():
+            for _ in range(batches):
+                batch = next(self.loader_iter)
+                self.batches_consumed += 1
+                latents, mask, voice, nvf = self.modules_encode(batch)
+                x = (latents - fl.emb_mean) / fl.emb_std
+                z = self.model.teacher_z(x, batch.text_tokens, voice, nvf)
+                captured.clear()
+                self.model.backbone_z(fl, x, batch.text_tokens, voice, nvf, cfg_dropout=False)
+                # the hook sees [prefix + audio]; align on the audio positions
+                prefix = [1 + int(n) + len(t) for n, t in zip(nvf, batch.text_tokens)]
+                t_len = latents.shape[1]
+                h = torch.stack([captured[0][b, p:p + t_len] for b, p in enumerate(prefix)])
+                h, z = h[mask].cpu().double(), z[mask].cpu().double()  # MPS has no float64
+                hh += h.T @ h
+                hz += h.T @ z
+                zz += float(z.square().sum())
+        handle.remove()
+        hh += ridge * hh.diagonal().mean() * torch.eye(d, dtype=torch.float64)
+        w = torch.linalg.solve(hh, hz)
+        residual = zz - 2 * float((w * hz).sum()) + float((w * (hh @ w)).sum())
+        with torch.no_grad():
+            fl.z_proj.weight.copy_(w.T.to(fl.z_proj.weight.dtype))
+        if self.ema is not None:
+            from training.checkpointing import EMA
+
+            self.ema = EMA(self.model, self.args.ema_decay)
+        self.model.train()
+        return residual / zz
+
+    def validate(self, manifest: str, batches: int = 8) -> dict:
+        """Held-out check of a distilled student, on fixed batches.
+
+        val_rel_err: squared error against the teacher's z over its variance
+        (0 = teacher, 1 = predicting the mean). text_ratio: how far the
+        student's z moves when the text is permuted across the batch, relative
+        to how far the teacher's moves (0 = ignores text, 1 = teacher-like).
+        Measured on the raw weights and leaves the training stream untouched.
+        """
+        import torch
+
+        stream, consumed = self.loader_iter, self.batches_consumed
+        train_jsonl = self.args.data.train_jsonl
+        rng = torch.get_rng_state()
+        self.reset_loader(self.modules, manifest)
+        fl, model = self.model.flow_lm, self.model
+        err = var = moved = teacher_moved = 0.0
+        model.eval()
+        try:
+            with torch.no_grad():
+                for _ in range(batches):
+                    batch = next(self.loader_iter)
+                    latents, mask, voice, nvf = self.modules_encode(batch)
+                    x = (latents - fl.emb_mean) / fl.emb_std
+                    text = list(batch.text_tokens)
+                    wrong = text[1:] + text[:1]
+                    z_t = model.teacher_z(x, text, voice, nvf)[mask]
+                    z_tw = model.teacher_z(x, wrong, voice, nvf)[mask]
+                    z_s = model.backbone_z(fl, x, text, voice, nvf, cfg_dropout=False)[mask]
+                    z_sw = model.backbone_z(fl, x, wrong, voice, nvf, cfg_dropout=False)[mask]
+                    err += float((z_s - z_t).square().sum())
+                    var += float((z_t - z_t.mean(0)).square().sum())
+                    moved += float((z_s - z_sw).square().sum())
+                    teacher_moved += float((z_t - z_tw).square().sum())
+        finally:
+            model.train()
+            self.loader_iter, self.batches_consumed = stream, consumed
+            self.args.data.train_jsonl = train_jsonl
+            torch.set_rng_state(rng)
+        return {"val_rel_err": round(err / var, 4),
+                "text_ratio": round(moved / teacher_moved, 4)}
 
     def modules_encode(self, batch):
         from training.dataloader import encode_batch  # fork's, overlaid package
@@ -665,7 +948,7 @@ class PocketBackend:
         return encode_batch(self.mimi, batch, self.device)
 
     def position(self) -> dict:
-        return {"batches_consumed": self.batches_consumed}
+        return {"batches_consumed": self.batches_consumed, "steps_done": self.steps_done}
 
     def config_summary(self) -> dict:
         # pydantic mode="json" keeps the checkpoint payload json-serializable
@@ -693,6 +976,11 @@ class PocketBackend:
         from training.checkpointing import export_pocket_safetensors
 
         export_pocket_safetensors(Path(path), self.model.flow_lm, self.mimi, self.ema)
+        if self.args.model_overrides:
+            # The architecture is not the stock config's; the eval adapter
+            # reads this sidecar to build the matching model.
+            Path(path).with_suffix(".overrides.json").write_text(
+                json.dumps(self.args.model_overrides, indent=2) + "\n")
 
     def synthesize_samples(self, out_dir: str | Path, step: int) -> list[str]:
         """In-run ear check: upstream write_samples (train_utils.py:109-140)
@@ -737,6 +1025,9 @@ class PocketBackend:
         while self.batches_consumed < target:
             next(self.loader_iter)
             self.batches_consumed += 1
+        # The LR schedule reads steps_done. Checkpoints from before 2026-12-25
+        # lack it; they consumed exactly one batch per step.
+        self.steps_done = position.get("steps_done", target)
 
     def fingerprint(self) -> str:
         from training.tinymodel import param_sha256

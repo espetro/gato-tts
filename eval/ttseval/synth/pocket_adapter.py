@@ -75,9 +75,11 @@ def _artifact_bytes(model, pocket_utils, language: str, voice: str) -> int | Non
         tokenizer_spec = getattr(cfg.flow_lm, "tokenizer_path", None)
         if tokenizer_spec:
             paths.append(pocket_utils.download_if_necessary(tokenizer_spec))
-        paths.append(
-            pocket_utils.download_if_necessary(pocket_utils.get_predefined_voice(language, voice))
-        )
+        # A wav voice prompt is an input, not part of the shipped artifact.
+        if not Path(voice).is_file():
+            paths.append(
+                pocket_utils.download_if_necessary(pocket_utils.get_predefined_voice(language, voice))
+            )
         return sum(p.stat().st_size for p in paths)
     except Exception:
         return None
@@ -111,6 +113,23 @@ def _derived_config(language: str, weights: str, tokenizer: str | None = None) -
             lines.append(f"{indent}tokenizer_path: {tokenizer_abs}")
         else:
             lines.append(line)
+    # A distilled student has another architecture; its export carries the
+    # config edits (training/pocket.py export_safetensors).
+    sidecar = Path(weights_abs).with_suffix(".overrides.json")
+    if sidecar.exists():
+        import json
+
+        import yaml
+
+        raw = yaml.safe_load("\n".join(lines))
+        edits = json.loads(sidecar.read_text())
+        for dotted, value in edits.items():
+            *parents, leaf = dotted.split(".")
+            node = raw
+            for key in parents:
+                node = node[key]
+            node[leaf] = value
+        lines = [yaml.safe_dump(raw, allow_unicode=True, sort_keys=False)]
     # Predefined voices resolve by the config file's stem (tts_model.py:1116)
     # and require the config under CONFIGS_DIR, so the derived YAML lives at
     # <configs>/ttseval-finetuned/<language>.yaml — stem stays the language.
