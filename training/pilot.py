@@ -829,7 +829,8 @@ def main(argv: list[str] | None = None) -> int:
     (artifact_dir / REPORT_FILE).write_text(json.dumps(report, indent=2, default=str) + "\n")
     _log_line(log_path, {"event": "finish", "steps": result["step"],
                          "final_loss": result["loss"]})
-    print(f"pilot done: {result['step']} steps, final loss {result['loss']:.4f}, "
+    loss_str = f"{result['loss']:.4f}" if result['loss'] is not None else "n/a"
+    print(f"pilot done: {result['step']} steps, final loss {loss_str}, "
           f"report at {artifact_dir / REPORT_FILE}")
     return EXIT_OK
 

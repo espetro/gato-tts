@@ -1,0 +1,19 @@
+{
+  "spec": "mls-de",
+  "license": "CC-BY-4.0",
+  "builder": "reservoir",
+  "clips": 320,
+  "seed": 0,
+  "min_duration": 10.01,
+  "max_duration": 12.0,
+  "valid_count": 90144,
+  "sample_transcripts": [
+    "ja und nein erwiderte fix ohne eine miene zu verziehen es giebt gute und schlech",
+    "ein schrei des entsetzens ward vernommen und die gesammte menge warf sich in bes",
+    "ich bin ja damals weggefahren weil ich zu der überzeugung gelangt war daß diese ",
+    "war ist beschlagen worden aber er hinkt immer sagte er was befehlen sie soll ges",
+    "im weiteren verlaufe der pause entspann sich zwischen ljewin und peszow ein stre"
+  ],
+  "manifest": "/kaggle/working/shard/shard_manifest.jsonl",
+  "provenance": "/kaggle/working/shard/shard_manifest.provenance.json"
+}

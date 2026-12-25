@@ -1,0 +1,8 @@
+{
+  "corpus": "Zeroth-Korean (OpenSLR-40, 51.6 h train + 1.2 h test)",
+  "license": "CC-BY-4.0",
+  "seed": 0,
+  "clips": 320,
+  "release": "OpenSLR-40 (2018-07-16 content, zeroth_project GCS bucket)",
+  "url": "https://openslr.org/resources/40/zeroth_korean.tar.gz"
+}

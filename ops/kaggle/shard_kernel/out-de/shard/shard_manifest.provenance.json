@@ -1,0 +1,16 @@
+{
+  "corpus": "Multilingual LibriSpeech (german, opus)",
+  "license": "CC-BY-4.0",
+  "seed": 0,
+  "clips": 320,
+  "release": "OpenSLR-94 (2020-12, post-paper update)",
+  "url": "https://dl.fbaipublicfiles.com/mls/mls_german_opus.tar.gz",
+  "approx_hours": "~2.0k",
+  "builder": "reservoir",
+  "selection_count": 320,
+  "valid_count": 90144,
+  "requested_count": 320,
+  "audio_members": 476805,
+  "transcript_members": 3,
+  "stream_url": "https://dl.fbaipublicfiles.com/mls/mls_german_opus.tar.gz"
+}

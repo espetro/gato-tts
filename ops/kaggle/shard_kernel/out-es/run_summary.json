@@ -1,0 +1,17 @@
+{
+  "spec": "mls-es",
+  "license": "CC-BY-4.0",
+  "clips": 320,
+  "seed": 0,
+  "min_duration": 10.0,
+  "max_duration": 12.0,
+  "sample_transcripts": [
+    "el labrador estaba admirado oyendo aquellos disparates y quitándole la visera qu",
+    "un articulo concerniente á una sentencia que habia dado el cual articulo le reco",
+    "pero de qué servían aquellas provisiones en medio del vasto océano en donde quiz",
+    "llegado cerca de mi me hizo ver que habia ido hasta la habitacion á buscar una d",
+    "cantad alabanzas alegraos juntamente soledades de jerusalem porque jehová ha con"
+  ],
+  "manifest": "/kaggle/working/shard/shard_manifest.jsonl",
+  "provenance": "/kaggle/working/shard/shard_manifest.provenance.json"
+}

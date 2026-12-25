@@ -53,6 +53,12 @@ Repeated fresh-process synthesis now gives the same sha256. The decoded
 content is unchanged apart from float rounding, so measured audio is the same
 artifact.
 
+Verification: a fresh-process synthesis at seed 42 matches the sweep run's
+stored WAV exactly under the harness's int16 transform
+`(clip(pcm,-1,1)*32767).astype(int16)` — 0 differing samples out of 151680.
+(An earlier float comparison looked like a 4e-5 residual; that was just the
+int16 quantization step, not divergence.)
+
 Consequence for the gate: the PTQ tax must be measured seeded and paired,
 against a seeded fp32 baseline at the same seed. `training/ptq_compare.py`
 does the pairing and flags non-comparable runs (suite hash, normalization
