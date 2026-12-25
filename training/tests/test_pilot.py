@@ -91,11 +91,14 @@ def test_dtype_override_bf16_on_mps():
     assert not choice.use_grad_scaler  # bf16 never scales
 
 
-def test_dtype_override_fp16_scales_only_on_cuda():
+def test_dtype_override_fp16_scales_on_cuda_and_mps():
     from training.dtypesel import dtype_override
 
+    # torch.amp.GradScaler is device-generic since torch 2.3; verified working
+    # end-to-end on MPS in torch 2.9.1 (scale/unscale/step cycle, 2026-12-25).
+    # fp16 without a scaler risks gradient underflow, so both accelerators scale.
     assert dtype_override("cuda", "fp16").use_grad_scaler
-    assert not dtype_override("mps", "fp16").use_grad_scaler
+    assert dtype_override("mps", "fp16").use_grad_scaler
     assert not dtype_override("cpu", "fp16").use_grad_scaler
 
 

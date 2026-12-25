@@ -545,9 +545,13 @@ class PocketBackend:
             prompt_trim_max_sec=train_args.data.prompt_trim_max_sec,
             final_punct_dropout=train_args.data.final_punct_dropout,
         )
+        # GradScaler on whichever device the dtype policy says needs one:
+        # CUDA fp16 (venue path) and MPS fp16 (2026-12-25: torch.amp.GradScaler
+        # verified working end-to-end on MPS in torch 2.9.1 — scale/unscale/
+        # step cycle completes and autocast emits fp32-reduced losses).
         scaler = (
-            torch.cuda.amp.GradScaler()
-            if device.type == "cuda" and dtype_choice.use_grad_scaler
+            torch.amp.GradScaler(device.type)
+            if device.type in ("cuda", "mps") and dtype_choice.use_grad_scaler
             else None
         )
         ema = None

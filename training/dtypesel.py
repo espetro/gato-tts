@@ -110,14 +110,15 @@ def dtype_override(device_type: str, name: str) -> DTypeChoice:
     """Explicit experimental dtype override (--dtype flag).
 
     Bypasses the device policy table; the caller owns the numerics risk.
-    bf16 never uses a scaler; fp16 uses one on cuda only (GradScaler is
-    CUDA-only in torch). fp32 never scales.
+    bf16 never uses a scaler; fp16 scales on cuda and mps (torch.amp.GradScaler
+    is device-generic since torch 2.3 — verified end-to-end on MPS in torch
+    2.9.1, 2026-12-25). fp32 never scales.
     """
     if device_type not in DEVICE_TYPES:
         raise ValueError(f"unknown device type: {device_type!r}")
     table = {
         "fp32": ("float32", False),
-        "fp16": ("float16", device_type == "cuda"),
+        "fp16": ("float16", device_type in ("cuda", "mps")),
         "bf16": ("bfloat16", False),
     }
     if name not in table:
