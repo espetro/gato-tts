@@ -111,9 +111,9 @@ def copy_finished(out: Path, dst: Path) -> None:
         part.replace(to)
 
 
-def train(drive: Path, dtype: str, stop: int, max_seconds: float) -> None:
+def train(drive: Path, arms: list[str], dtype: str, stop: int, max_seconds: float) -> None:
     deadline = time.time() + max_seconds
-    for arm in ARMS:
+    for arm in arms:
         out, dst = ROOT / "runs" / arm, drive / "runs" / arm
         if dst.exists() and not out.exists():
             shutil.copytree(dst, out, ignore=shutil.ignore_patterns("*.part"))
@@ -154,6 +154,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("action", choices=["time", "train"])
     ap.add_argument("--drive", type=Path, required=True)
+    ap.add_argument("--arm", choices=list(ARMS), help="train only this arm (default: both)")
     ap.add_argument("--dtype", default="fp32", choices=["fp32", "fp16"])
     ap.add_argument("--stop-step", type=int, default=1000)
     ap.add_argument("--max-seconds", type=float, default=6000)
@@ -164,7 +165,7 @@ def main() -> None:
     if args.action == "time":
         time_arms(args.drive)
     else:
-        train(args.drive, args.dtype, args.stop_step, args.max_seconds)
+        train(args.drive, [args.arm] if args.arm else list(ARMS), args.dtype, args.stop_step, args.max_seconds)
 
 
 if __name__ == "__main__":
