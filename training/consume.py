@@ -196,7 +196,8 @@ def split_at_pauses(res, transcript: str, max_sec: float = 12.0, min_sec: float 
 
 def consume(candidates_dir, out_dir, coverage_min: float = 0.7,
             min_tight_sec: float = 3.0, max_tight_sec: float = 12.0,
-            bitrate: str = "32k", verbose: bool = True) -> dict:
+            bitrate: str = "32k", verbose: bool = True,
+            max_candidates: int = 0) -> dict:
     """Realign every candidate and write the tight-clip shard.
 
     ``coverage_min`` — fraction of normalized transcript words that must be
@@ -229,10 +230,18 @@ def consume(candidates_dir, out_dir, coverage_min: float = 0.7,
     with UltraEngine() as engine:
         engine.transcribe_words(np.zeros(16000, dtype=np.float32))  # warm the metal compile
         since_recycle = 0
+        completed_this_run = 0
+        done_at_start = len(done)
         for i, row in enumerate(rows_in):
             clip_rel = row["path"]
             if clip_rel in done:
                 continue
+            if max_candidates:
+                completed_this_run = (sum(1 for _ in open(done_file)) if done_file.exists() else 0) - done_at_start
+                if completed_this_run >= max_candidates:
+                    if verbose:
+                        print(f"max-candidates {max_candidates} reached; exiting for process recycle", flush=True)
+                    break
             if since_recycle >= RECYCLE_EVERY:
                 engine.close()
                 engine = UltraEngine()
@@ -316,8 +325,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("candidates_dir")
     ap.add_argument("--out", required=True)
     ap.add_argument("--coverage-min", type=float, default=0.7)
+    ap.add_argument("--max-candidates", type=int, default=0,
+                    help="exit cleanly after this many completions (process recycling)")
     args = ap.parse_args(argv)
-    result = consume(args.candidates_dir, args.out, coverage_min=args.coverage_min)
+    result = consume(args.candidates_dir, args.out, coverage_min=args.coverage_min,
+                     max_candidates=args.max_candidates)
     print(json.dumps(result["stats"], indent=2))
     print(f"shard manifest: {result['manifest']} ({result['rows']} rows)")
     return 0
