@@ -83,6 +83,20 @@ def main():
             )
         },
     )
+    # Sync the training-chain overlay into the fork: the fork owns the
+    # `training` package name at runtime (cwd), and its copies go stale
+    # silently — job 673 launched fp16 without the GradScaler because the
+    # fork's dtypesel.py predated the scaler wiring. Copy every training/*.py
+    # that already exists in the fork (the training-chain surface).
+    import shutil
+    synced = 0
+    for f in (REPO / "training").glob("*.py"):
+        dst = FORK / "training" / f.name
+        if dst.exists() and dst.read_bytes() != f.read_bytes():
+            shutil.copy2(f, dst)
+            synced += 1
+    print(f"overlay sync: {synced} files updated in fork", flush=True)
+
     cfg.to_json(str(run_dir / "runconfig.json"))
     argv = cfg.to_pilot_argv("mps")
     print(f"invariant hash {cfg.invariant_hash()}; exec pilot in {FORK}", flush=True)
