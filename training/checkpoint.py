@@ -85,6 +85,17 @@ def load_checkpoint(path: os.PathLike | str) -> dict[str, Any]:
     return payload
 
 
+def drop_restart_checkpoints(checkpoint_dir: Path, every: int, newest: int) -> None:
+    """Delete superseded off-cadence checkpoints. A memory restart writes one
+    about every 100 steps; counted against ``keep`` they push out the regular
+    checkpoints that evaluation picks from."""
+    for path in checkpoint_dir.glob(f"{CHECKPOINT_PREFIX}*{CHECKPOINT_SUFFIX}"):
+        step = int(path.name[len(CHECKPOINT_PREFIX) : -len(CHECKPOINT_SUFFIX)])
+        if step % every and step < newest:
+            path.unlink()
+            path.with_name(f"{path.name}{META_SUFFIX}").unlink(missing_ok=True)
+
+
 def _prune(checkpoint_dir: Path, keep: int) -> None:
     checkpoints = sorted(checkpoint_dir.glob(f"{CHECKPOINT_PREFIX}*{CHECKPOINT_SUFFIX}"))
     for stale in checkpoints[:-keep] if keep > 0 else checkpoints:

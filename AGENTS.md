@@ -47,3 +47,4 @@ M1 first slice landed 2026-12-22: `runtime/` holds the WASM worker runtime (pnpm
 - If two runs with different settings give identical results, assume the setting is not connected and read it back from the checkpoint before drawing a conclusion.
 - No long run starts without `val_rel_err` or the conditioning probe logged from step 0, and without checking the lr in the first log line.
 - Metal driver memory grows during training and `torch.mps.empty_cache()` does not return it (30 GiB after 1081 steps with 5.4 GiB live, on a 24 GB Mac). Watch `driver_gb` in the step log, not `peak_vram_mb`, and keep `--mps-restart-gb` set on any MPS run longer than a few hundred steps.
+- Resuming must cost the same at step 9,000 as at step 100. Time a resume late in the run before starting anything that restarts itself, and check that the resumed batches equal the uninterrupted ones (`training/tests/test_loader_resume.py`).

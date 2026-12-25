@@ -43,6 +43,7 @@ EMBEDDED_MODULES = [
     "__init__.py",
     "pilot.py",
     "pocket.py",
+    "resumable.py",
     "dtypesel.py",
     "checkpoint.py",
     "tinymodel.py",

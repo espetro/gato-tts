@@ -44,6 +44,7 @@ import torch
 
 from training.checkpoint import (
     config_hash,
+    drop_restart_checkpoints,
     latest_checkpoint,
     load_checkpoint,
     save_checkpoint,
@@ -729,8 +730,10 @@ def _train_segment(
         ):
             held = _mps_driver_gb()
             if step % args.ckpt_every != 0:  # else the cadence block just wrote it
+                # +1: this one is temporary and must not cost a regular checkpoint
                 save_checkpoint(ckpt_dir, step, _payload(args, backend, step, dtype_choice),
-                                keep=args.keep)
+                                keep=args.keep + 1)
+            drop_restart_checkpoints(ckpt_dir, args.ckpt_every, step)
             _log_line(log_path, {"event": "memory_restart", "step": step,
                                  "driver_gb": round(held, 2)})
             _reexec()

@@ -38,7 +38,7 @@ def main() -> None:
     run.mkdir(parents=True, exist_ok=True)
     for f in (REPO / "training").glob("*.py"):  # the fork owns the package at runtime
         dst = FORK / "training" / f.name
-        if f.name == "ipa.py" or dst.exists() and dst.read_bytes() != f.read_bytes():
+        if f.name in ("ipa.py", "resumable.py") or dst.exists() and dst.read_bytes() != f.read_bytes():
             shutil.copy2(f, dst)
     python = str(REPO / ".venv/bin/python")
     os.chdir(FORK)

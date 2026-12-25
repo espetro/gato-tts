@@ -217,14 +217,17 @@ def load_fork_modules(path: Path) -> SimpleNamespace:
 
 
 def _loader_cls(modules):
-    """DataLoader class for backend construction. Cross-utterance voice
-    prompts (training/xutt.py) are opt-in via env TINY_TTS_XUTT=1 while the
-    A/B validation runs; the default stays upstream byte-identical."""
+    """DataLoader class for backend construction: upstream's, made resumable
+    (training/resumable.py). Cross-utterance voice prompts (training/xutt.py)
+    are opt-in via env TINY_TTS_XUTT=1 while the A/B validation runs."""
+    from training.resumable import make_resumable_loader_cls
+
+    base = make_resumable_loader_cls(modules.dataloader.DataLoader)
     if os.environ.get("TINY_TTS_XUTT") == "1":
         from training.xutt import make_cross_utterance_loader_cls
 
-        return make_cross_utterance_loader_cls(modules.dataloader.DataLoader)
-    return modules.dataloader.DataLoader
+        return make_cross_utterance_loader_cls(base)
+    return base
 
 
 def build_train_args(
@@ -666,6 +669,7 @@ class PocketBackend:
     steps_done: int = 0
     nonfinite_streak: int = 0
     last_metrics: dict = field(default_factory=dict)
+    loader: object | None = None  # what loader_iter iterates; restore_position seeks it
     student_text: str | None = None  # "ipa-<lang>": the student reads phonemes
 
     name = "pocket"
@@ -735,6 +739,7 @@ class PocketBackend:
             mimi=mimi,
             optimizer=optimizer,
             loader_iter=iter(loader),
+            loader=loader,
             device=device,
             dtype_choice=dtype_choice,
             scaler=scaler,
@@ -769,6 +774,7 @@ class PocketBackend:
             prompt_trim_max_sec=self.args.data.prompt_trim_max_sec,
             final_punct_dropout=self.args.data.final_punct_dropout,
         )
+        self.loader = loader
         self.loader_iter = iter(loader)
         self.batches_consumed = 0
 
@@ -980,6 +986,7 @@ class PocketBackend:
         import torch
 
         stream, consumed = self.loader_iter, self.batches_consumed
+        loader = self.loader
         train_jsonl = self.args.data.train_jsonl
         rng = torch.get_rng_state()
         self.reset_loader(self.modules, manifest)
@@ -1005,6 +1012,7 @@ class PocketBackend:
         finally:
             model.train()
             self.loader_iter, self.batches_consumed = stream, consumed
+            self.loader = loader
             self.args.data.train_jsonl = train_jsonl
             torch.set_rng_state(rng)
         return {"val_rel_err": round(err / var, 4),
@@ -1081,13 +1089,12 @@ class PocketBackend:
 
 
     def restore_position(self, position: dict) -> None:
-        """Re-advance the loader to a checkpointed batch count.
-
-        The loader's shuffle is seeded, so replaying consumed batches
-        reproduces the stream exactly (stricter than upstream, which only
-        resumes at epoch granularity).
-        """
+        """Move the loader to a checkpointed batch count: a jump for our own
+        loader (training/resumable.py), a replay for anything else."""
         target = position["batches_consumed"]
+        if hasattr(self.loader, "seek"):
+            self.loader_iter = iter(self.loader.seek(target))
+            self.batches_consumed = target
         while self.batches_consumed < target:
             next(self.loader_iter)
             self.batches_consumed += 1
