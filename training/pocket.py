@@ -340,6 +340,7 @@ def build_lang_finetune_args(
         ema_decay=0.999,  # args.py:207; finetune.yaml:33
         compile=False,  # args.py:190; design doc: off on this first run
         sample_sentences=list(sample_sentences),
+        sample_cfg_coef=2.0,  # finetune_language.yaml:43; default 1.0 is unguided and produces degenerate babble ear-checks even in healthy runs (es-mps-scaleup-v1 evidence 2026-12-25)
         sample_freq=500,  # fires at each 500-step checkpoint (see above)
         ckpt_freq=500,  # design doc section 7 (glue loop uses --ckpt-every)
         num_ckpt_keep=3,  # design doc section 7 (glue loop uses --keep)
