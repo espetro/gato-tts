@@ -28,6 +28,7 @@ steps/s and VRAM; ``tiny`` is the local stand-in for CPU smoke tests;
 from __future__ import annotations
 
 import argparse
+import contextlib
 import gc
 import json
 import os
@@ -510,6 +511,11 @@ def _memory_restart_due(limit_gb: float | None, device, steps_this_process: int)
 def _reexec() -> None:
     sys.stdout.flush()
     sys.stderr.flush()
+    # Metal opens its shader caches without close-on-exec, about six files per restart.
+    for fd in map(int, os.listdir("/dev/fd")):
+        if fd > 2:
+            with contextlib.suppress(OSError):  # the listing's own descriptor is gone
+                os.set_inheritable(fd, False)
     os.execv(sys.executable, [sys.executable, "-m", "training.pilot", *sys.argv[1:]])
 
 

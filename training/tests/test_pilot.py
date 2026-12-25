@@ -328,3 +328,28 @@ def test_memory_restart_only_when_the_metal_driver_is_over_the_limit(monkeypatch
     assert not pilot._memory_restart_due(None, mps, 100)
     assert not pilot._memory_restart_due(12.0, cpu, 100)
     assert not pilot._memory_restart_due(12.0, mps, 5)  # never a restart loop
+
+
+def test_reexec_does_not_leak_open_files(tmp_path):
+    """Metal opens its caches without close-on-exec. Job 701 died on 2026-12-26
+    after 41 restarts, when the leftovers reached the 256 open-file limit."""
+    import subprocess
+    import sys
+    from pathlib import Path
+
+    script = tmp_path / "leak.py"
+    script.write_text(
+        "import os, sys\n"
+        "from training import pilot\n"
+        "fd = os.open(os.devnull, os.O_RDONLY)\n"
+        "os.set_inheritable(fd, True)\n"
+        "check = f'import os\\ntry:\\n os.fstat({fd}); print(\"leaked\")\\n'\n"
+        "check += 'except OSError:\\n print(\"closed\")\\n'\n"
+        "real = os.execv\n"
+        "os.execv = lambda exe, argv: real(exe, [exe, '-c', check])\n"
+        "pilot._reexec()\n"
+    )
+    repo = Path(__file__).resolve().parents[2]
+    out = subprocess.run([sys.executable, str(script)], capture_output=True, text=True,
+                         env={"PYTHONPATH": str(repo), "PATH": "/usr/bin:/bin"}, timeout=120)
+    assert out.stdout.strip() == "closed", out.stdout + out.stderr
