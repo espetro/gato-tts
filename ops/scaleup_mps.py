@@ -40,7 +40,7 @@ def merge_manifests(lang: str, out: Path) -> int:
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("lang", choices=["es", "fr", "de"])
-    ap.add_argument("--dtype", default="fp32", choices=["fp32", "bf16"])
+    ap.add_argument("--dtype", default="fp32", choices=["fp32", "bf16", "fp16"])
     ap.add_argument("--steps", type=int, default=10000)
     ap.add_argument("--run-name", default=None)
     args = ap.parse_args()

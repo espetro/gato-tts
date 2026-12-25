@@ -51,14 +51,23 @@ BATCH_CEILINGS: dict[tuple[DeviceKind, DtypeKind], int] = {
     # batch stays invariant; accumulation absorbs the difference.
     ("mps", "fp32"): 2,
     ("mps", "bf16"): 2,
+    ("mps", "fp16"): 2,
     ("cuda", "fp32"): 8,   # T4-class measured point in pocket.py
     ("cuda", "bf16"): 16,  # L4-class; T4 bf16 is ~4x slower, policy prefers fp32 there
     ("cpu", "fp32"): 1,
 }
 
-# fp16 is rejected project-wide (playbook row 14: underflow risk, bf16 strictly better)
+# fp16 was rejected project-wide (playbook row 14: underflow risk, bf16 strictly
+# better). Revised 2026-12-25: the rejection predates the GradScaler wiring
+# (commit 9106beb), which is exactly the underflow mitigation, and fp32 batch-2
+# is measured OOM on real-scale data (13.2 GiB in attention activations, run
+# es-mps-scaleup-v1 attempt 658). Half-precision activations are the only
+# in-stack lever that lifts the memory ceiling; bf16 is numerically fine but
+# measured 2.7x slower steps on MPS (fallback ops), so fp16+GradScaler is the
+# allowed half-precision path. fp16 on cuda stays rejected: bf16 is strictly
+# better there (Ampere+ has native bf16, no scaler needed).
 ALLOWED_DTYPES: dict[DeviceKind, tuple[DtypeKind, ...]] = {
-    "mps": ("fp32", "bf16"),
+    "mps": ("fp32", "bf16", "fp16"),
     "cuda": ("fp32", "bf16"),
     "cpu": ("fp32",),
 }
