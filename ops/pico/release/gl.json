@@ -1,0 +1,39 @@
+{
+  "lang": "gl",
+  "name": "Galician",
+  "step": 5000,
+  "datasets": [],
+  "intro": "An early Galician checkpoint, made by fine-tuning the Spanish Kitten TTS 2 Pico. It is a reference to improve on, not a finished product.",
+  "voices": "The female voice is an average of two speakers. The male voice comes from a single speaker, Iago, of the corpus named below.",
+  "examples": [
+    "Bos días, como estás?",
+    "Hoxe vai moi bo tempo e imos pasear pola praia.",
+    "Santiago é unha cidade moi antiga."
+  ],
+  "score_header": [
+    "100 Galician sentences",
+    "word error rate"
+  ],
+  "scores": [
+    [
+      "Human recordings",
+      "PENDING"
+    ],
+    [
+      "This model, `female`",
+      "PENDING"
+    ],
+    [
+      "This model, `male`",
+      "PENDING"
+    ]
+  ],
+  "score_note": "The human recordings are by the same speakers the model learned from, but these sentences were kept out of training. The recogniser is Whisper large-v3-turbo. This measures whether words can be understood, not whether the voice sounds natural. No listeners have rated it yet.",
+  "limits": [
+    "Digits are skipped, so write numbers as words.",
+    "Foreign names and words are read as if they were Galician.",
+    "The male voice had about one hour of speech to learn from."
+  ],
+  "made": "Fine-tuned for 5,000 steps on 16.2 hours of the CRPIH_UVigo-GL-Voices corpus (11,979 clips, 3 speakers, CC BY 4.0), mixed with synthetic Spanish from the base model. Text becomes phonemes through our own rules. The sound-producing part is stored in 8 bits and the rest is packed smaller.",
+  "notice": "Galician text to speech\n\nThis model is a modified version of KittenML/kitten-tts-2-pico\n(revision a5632deac7d92f6178db814d933eba746a97f2dc), Apache License 2.0.\nChanges: the Spanish weights were fine-tuned on Galician speech, new voices were\nadded, and the model was exported again with smaller weights.\n\nTraining speech:\nCRPIH_UVigo-GL-Voices, by CRPIH and the GTM group at atlanTTic, University of\nVigo, CC BY 4.0, https://doi.org/10.5281/zenodo.8027725. The speakers Sabela,\nIcía and Iago were used, resampled to 24 kHz and cut into sentences."
+}

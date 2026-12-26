@@ -1,10 +1,34 @@
 {
-  "lang": "ca", "name": "Catalan", "step": 9000,
-  "datasets": ["xaviviro/common_voice_16_1_ca_up_5"],
+  "lang": "ca",
+  "name": "Catalan",
+  "step": 9000,
+  "datasets": [
+    "xaviviro/common_voice_16_1_ca_up_5"
+  ],
   "intro": "An early Catalan (Central accent) checkpoint, made by fine-tuning the Spanish Kitten TTS 2 Pico. It is a reference to improve on, not a finished product.",
-  "examples": ["Bon dia, com estàs?", "Avui fa molt bon temps i anirem a passejar per la platja.", "La ciutat de Girona té un barri antic molt bonic."],
-  "score_header": ["100 Catalan sentences", "word error rate"],
-  "scores": [["Human recordings", "17.3%"], ["This model, `female`", "18.2%"], ["This model, `male`", "20.0%"]],
+  "examples": [
+    "Bon dia, com estàs?",
+    "Avui fa molt bon temps i anirem a passejar per la platja.",
+    "La ciutat de Girona té un barri antic molt bonic."
+  ],
+  "score_header": [
+    "100 Catalan sentences",
+    "word error rate"
+  ],
+  "scores": [
+    [
+      "Human recordings",
+      "17.3%"
+    ],
+    [
+      "This model, `female`",
+      "18.2%"
+    ],
+    [
+      "This model, `male`",
+      "20.0%"
+    ]
+  ],
   "score_note": "Sentences are Common Voice test sentences kept out of training. The recogniser is Whisper large-v3-turbo. This measures whether words can be understood, not whether the voice sounds natural. No listeners have rated it yet.",
   "limits": [
     "Digits are skipped, so write numbers as words. Abbreviations such as `Sr.` or `c/` are not expanded.",
@@ -14,5 +38,6 @@
     "The training recordings come from volunteers' own microphones, so some room noise may carry over."
   ],
   "made": "Fine-tuned for 9,000 steps on 23.6 hours of Common Voice 16.1 Catalan (19,524 clips, 18 speakers, CC0), mixed with synthetic Spanish from the base model. Text becomes phonemes through our own rules. The sound-producing part is stored in 8 bits and the rest is packed smaller.",
-  "notice": "Catalan text to speech\n\nThis model is a modified version of KittenML/kitten-tts-2-pico\n(revision a5632deac7d92f6178db814d933eba746a97f2dc), Apache License 2.0.\nChanges: the Spanish weights were fine-tuned on Catalan speech, new voices were\nadded, and the model was exported again with smaller weights.\n\nTraining speech: Common Voice 16.1 Catalan, CC0 1.0, from\nxaviviro/common_voice_16_1_ca_up_5\n(revision 3dd67d5c2cf0a62f05138bae8a1f06c818a30d0e)."
+  "notice": "Catalan text to speech\n\nThis model is a modified version of KittenML/kitten-tts-2-pico\n(revision a5632deac7d92f6178db814d933eba746a97f2dc), Apache License 2.0.\nChanges: the Spanish weights were fine-tuned on Catalan speech, new voices were\nadded, and the model was exported again with smaller weights.\n\nTraining speech: Common Voice 16.1 Catalan, CC0 1.0, from\nxaviviro/common_voice_16_1_ca_up_5\n(revision 3dd67d5c2cf0a62f05138bae8a1f06c818a30d0e).",
+  "voices": "Each voice is an average of several volunteers and copies nobody in particular."
 }

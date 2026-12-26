@@ -41,7 +41,7 @@ tags: [text-to-speech, onnx, on-device]
 
 {c['intro']}
 
-Two voices, `female` and `male`, 24 kHz, runs on CPU. Each voice is an average of several volunteers and copies nobody in particular.
+Two voices, `female` and `male`, 24 kHz, runs on CPU. {c['voices']}
 
 ## Use
 
@@ -86,6 +86,8 @@ def main():
     facts, model, out = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3])
     c = json.loads(facts.read_text(encoding="utf-8"))
     lang = c["lang"]
+    if "PENDING" in facts.read_text(encoding="utf-8"):
+        raise SystemExit("the card still has PENDING entries")
     if out.exists():
         raise SystemExit(f"{out} exists")
     (out / "g2p").mkdir(parents=True)
