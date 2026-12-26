@@ -1,0 +1,28 @@
+{
+ "item": "logiatisploris_2401_librivox",
+ "text": "31865.txt",
+ "text_url": "https://www.gutenberg.org/ebooks/31865",
+ "text_sha256": "4de8f1f900c51ed7d949d2a3a4a86e51db8d5c6d1540b850e32a9af2e664c57c",
+ "speaker": "penelopef",
+ "chapters": [
+  ["logiatisploris_01_karkavitsas_128kb.mp3", 107, 837],
+  ["logiatisploris_02_karkavitsas_128kb.mp3", 839, 1097],
+  ["logiatisploris_05_karkavitsas_128kb.mp3", 2088, 2259],
+  ["logiatisploris_06_karkavitsas_128kb.mp3", 2261, 2577],
+  ["logiatisploris_07_karkavitsas_128kb.mp3", 2579, 2716],
+  ["logiatisploris_08_karkavitsas_128kb.mp3", 2718, 3315],
+  ["logiatisploris_09_karkavitsas_128kb.mp3", 3317, 3609],
+  ["logiatisploris_10_karkavitsas_128kb.mp3", 3611, 3980],
+  ["logiatisploris_11_karkavitsas_128kb.mp3", 3982, 4252],
+  ["logiatisploris_12_karkavitsas_128kb.mp3", 4254, 4788],
+  ["logiatisploris_13_karkavitsas_128kb.mp3", 4790, 5080],
+  ["logiatisploris_14_karkavitsas_128kb.mp3", 5082, 5464],
+  ["logiatisploris_15_karkavitsas_128kb.mp3", 5466, 5673],
+  ["logiatisploris_16_karkavitsas_128kb.mp3", 5675, 6250],
+  ["logiatisploris_17_karkavitsas_128kb.mp3", 6252, 6425],
+  ["logiatisploris_18_karkavitsas_128kb.mp3", 6427, 6604],
+  ["logiatisploris_19_karkavitsas_128kb.mp3", 6606, 6817],
+  ["logiatisploris_20_karkavitsas_128kb.mp3", 6819, 7142],
+  ["logiatisploris_21_karkavitsas_128kb.mp3", 7144, 7562]
+ ]
+}
