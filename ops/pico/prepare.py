@@ -6,6 +6,7 @@
 OUT/audio.i16  mono 24 kHz int16, clips back to back, each at one speech level
 OUT/f0.f16     pitch in Hz every 300 samples, 0 where unvoiced (WORLD harvest)
 OUT/rows.jsonl off/n (samples), f0/nf (frames), spk, text, ipa, tok, split
+Run it again with the same options to continue after an interruption.
 """
 import argparse
 import io
@@ -45,6 +46,26 @@ def extract(job):
             f0, _ = pyworld.harvest(x.astype("float64"), SR, f0_floor=60, f0_ceil=500, frame_period=12.5)
             out.append((r, (x * 32767).astype("<i2"), f0[: len(x) // HOP].astype("<f2")))
     return out
+
+
+def resume(out, rows):
+    """Cut the three files back to the last whole group of 50 clips. -> groups done, samples, pitch frames"""
+    f = out / "rows.jsonl"
+    if not f.exists():
+        return 0, 0, 0
+    done = []
+    for line in f.read_text(encoding="utf-8").split("\n")[:-1]:  # the last piece is empty or half a line
+        done.append(json.loads(line))
+    have = [(out / n).stat().st_size // 2 for n in ("audio.i16", "f0.f16")]
+    while done and (done[-1]["off"] + done[-1]["n"] > have[0] or done[-1]["f0"] + done[-1]["nf"] > have[1]):
+        done.pop()
+    done = done[: len(done) // 50 * 50]
+    if [(r["spk"], r["text"]) for r in done] != [(r["spk"], r["text"]) for r in rows[: len(done)]]:
+        raise SystemExit(f"{out} was made from other clips or options; use another folder")
+    na, nf = (done[-1]["off"] + done[-1]["n"], done[-1]["f0"] + done[-1]["nf"]) if done else (0, 0)
+    os.truncate(out / "audio.i16", na * 2), os.truncate(out / "f0.f16", nf * 2)
+    f.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in done), encoding="utf-8")
+    return len(done) // 50, na, nf
 
 
 def main():
@@ -94,10 +115,11 @@ def main():
     valid = {r["text"] for r in rows[: a.valid]}
     print("kept", len(rows), "dropped", dict(why), {k: min(len(v), a.per_speaker) for k, v in sorted(by.items())}, flush=True)
     parts = [(str(a.cv / "clips.bin"), rows[k:k + 50]) for k in range(0, len(rows), 50)]
-    na = nf = 0
-    with (a.out / "audio.i16").open("wb") as fa, (a.out / "f0.f16").open("wb") as ff, \
-            (a.out / "rows.jsonl").open("w", encoding="utf-8") as fr, ProcessPoolExecutor(a.workers) as ex:
-        for k, part in enumerate(ex.map(extract, parts)):
+    start, na, nf = resume(a.out, rows)
+    print("starting at group", start, flush=True)
+    with (a.out / "audio.i16").open("ab") as fa, (a.out / "f0.f16").open("ab") as ff, \
+            (a.out / "rows.jsonl").open("a", encoding="utf-8") as fr, ProcessPoolExecutor(a.workers) as ex:
+        for k, part in enumerate(ex.map(extract, parts[start:]), start):
             for r, x, f0 in part:
                 fa.write(x.tobytes()), ff.write(f0.tobytes())
                 fr.write(json.dumps({"off": na, "n": len(x), "f0": nf, "nf": len(f0), "spk": r["spk"], "text": r["text"],
