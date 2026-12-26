@@ -55,6 +55,7 @@ def main():
     ap.add_argument("--vocab", type=Path, required=True)
     ap.add_argument("--exclude", type=Path, help="JSONL with held-out 'text' values, whoever reads them")
     ap.add_argument("--per-speaker", type=int, default=1500)
+    ap.add_argument("--min-snr", type=float, default=35, help="loud speech over the noise floor, dB")
     ap.add_argument("--valid", type=int, default=200)
     ap.add_argument("--workers", type=int, default=5)
     a = ap.parse_args()
@@ -78,7 +79,7 @@ def main():
             why["held out"] += 1
         elif not 1.2 <= sec <= 10:
             why["length"] += 1
-        elif r["snr"] < 35 or r["clip"] > 1e-3:
+        elif r["snr"] < a.min_snr or r["clip"] > 1e-3:
             why["noise"] += 1
         elif not 6 <= n / sec <= 32:  # text and audio cannot match
             why["speaking rate"] += 1
