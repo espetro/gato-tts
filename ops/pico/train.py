@@ -195,26 +195,18 @@ class Trainer:
         lr = min(1, (self.step + 1) / 200) * (1 if self.step < self.a.steps * 0.6 else 0.1 ** ((self.step / self.a.steps - 0.6) / 0.4))
         for g, x in zip(self.og.param_groups, self.base):
             g["lr"] = x * lr
-        w, L = self.forward(rows, b)
-        L["mel"] = self.melloss(w, b["wav"])
-        ld, g = torch.zeros(()), 0.0
+        n, m = len(rows), self.a.piece or len(rows)
+        order = [i for k in range(n // m) for i in range(k, n, n // m)]  # every piece gets its share of Spanish
         q = random.Random(self.step).randint(0, SEG // 2) * pico.FRAME
         heard = (slice(self.step % 2, None, 2), slice(q, q + SEG // 2 * pico.FRAME))  # critics: every other row, 0.8 s
-        if self.step >= self.a.critic_warmup - 500:
-            dr, df = self.critics(b["wav"][heard]), self.critics(w[heard].detach())
-            ld = sum(((r - 1) ** 2).mean() + (f ** 2).mean() for (r, _), (f, _) in zip(dr, df)) / len(dr)
-            self.od.zero_grad(), ld.backward()
-            torch.nn.utils.clip_grad_norm_(self.critics.parameters(), 5.0)
-            self.od.step()
-        if self.step >= self.a.critic_warmup:
-            with torch.no_grad():
-                dr = self.critics(b["wav"][heard])
-            dg = self.critics(w[heard])
-            L["adv"] = sum(((f - 1) ** 2).mean() for f, _ in dg) / len(dg)
-            L["match"] = sum((x - y).abs().mean() for (_, p), (_, q) in zip(dr, dg) for x, y in zip(p, q)) / len(dg)
-            g = L["adv"] + 2 * L["match"]
-        loss = 5 * L["mel"] + g + 0.5 * L["dur"] + 5 * L["bins"] + L["f0"] + 0.5 * L["loud"]
-        self.og.zero_grad(), self.critics.zero_grad(), loss.backward()
+        self.og.zero_grad(), self.od.zero_grad()
+        out = {}
+        for k in range(0, n, m):
+            i = order[k:k + m]
+            part = b if m == n else {x: y[torch.tensor(i, device=y.device)] for x, y in b.items()}
+            L = self.piece_step([rows[j] for j in i], part, heard, m / n, last=k + m >= n)
+            for x, y in L.items():
+                out[x] = out.get(x, 0) + y.detach() * m / n
         gn = torch.nn.utils.clip_grad_norm_([p for q in self.og.param_groups for p in q["params"]], 5.0)
         if not torch.isfinite(gn):
             self.bad = getattr(self, "bad", 0) + 1
@@ -227,7 +219,31 @@ class Trainer:
         with torch.no_grad():
             for n, v in self.state().items():
                 self.ema[n].lerp_(v, 1 - k) if v.is_floating_point() else self.ema[n].copy_(v)
-        return {**L, "critic": ld, "grad": gn}
+        return {**out, "grad": gn}
+
+    def piece_step(self, rows, b, heard, share, last):
+        """Add the gradients of one piece of the batch. The critics learn from all pieces and
+        update before the last one is judged, so a batch in one piece is judged by updated critics."""
+        w, L = self.forward(rows, b)
+        L["mel"] = self.melloss(w, b["wav"])
+        ld, g = torch.zeros(()), 0.0
+        if self.step >= self.a.critic_warmup - 500:
+            dr, df = self.critics(b["wav"][heard]), self.critics(w[heard].detach())
+            ld = sum(((r - 1) ** 2).mean() + (f ** 2).mean() for (r, _), (f, _) in zip(dr, df)) / len(dr)
+            (ld * share).backward()
+            if last:
+                torch.nn.utils.clip_grad_norm_(self.critics.parameters(), 5.0)
+                self.od.step()
+        if self.step >= self.a.critic_warmup:
+            self.critics.requires_grad_(False)  # they only judge here
+            dr, dg = self.critics(b["wav"][heard]), self.critics(w[heard])
+            L["adv"] = sum(((f - 1) ** 2).mean() for f, _ in dg) / len(dg)
+            L["match"] = sum((x - y).abs().mean() for (_, p), (_, q) in zip(dr, dg) for x, y in zip(p, q)) / len(dg)
+            g = L["adv"] + 2 * L["match"]
+        loss = 5 * L["mel"] + g + 0.5 * L["dur"] + 5 * L["bins"] + L["f0"] + 0.5 * L["loud"]
+        (loss * share).backward()
+        self.critics.requires_grad_(True)
+        return {**L, "critic": ld}
 
     def batch(self, rows, seed):
         return rows, collate(rows, self.sets, self.mel, self.loud, random.Random(seed))
@@ -255,8 +271,9 @@ class Trainer:
         out = {}
         for name, rows in (("new", self.vreal[:96]), ("spanish", self.vsyn[:48])):
             acc = []
-            for k in range(0, len(rows), 16):
-                r, b = self.batch(rows[k:k + 16], k)
+            m = self.a.piece or 16
+            for k in range(0, len(rows), m):
+                r, b = self.batch(rows[k:k + m], k)
                 w, L = self.forward(r, self.to(b))
                 L["mel"] = self.melloss(w, b["wav"].to(self.dev))
                 acc.append({x: float(y) for x, y in L.items()})
@@ -299,6 +316,9 @@ def main():
     ap.add_argument("--stop-step", type=int, default=None)
     ap.add_argument("--batch", type=int, default=16)
     ap.add_argument("--rehearse", type=int, default=4, help="Spanish rows per batch")
+    ap.add_argument("--piece", type=int, default=0,
+                    help="split each batch into pieces of this many rows to save memory; 4 fits in 3 GB of GPU memory, 0 = whole batch")
+    ap.add_argument("--max-gb", type=float, default=0, help="stop with an error rather than use more GPU memory than this")
     ap.add_argument("--lr", type=float, default=1e-4)
     ap.add_argument("--critic-warmup", type=int, default=4000,
                     help="step at which the critics start to steer the sound; they train alone for 500 steps before")
@@ -306,6 +326,10 @@ def main():
     ap.add_argument("--keep-every", type=int, default=5000)
     ap.add_argument("--device", default="mps" if torch.backends.mps.is_available() else "cuda" if torch.cuda.is_available() else "cpu")
     a = ap.parse_args()
+    if a.piece and (a.piece < 2 or a.batch % a.piece):
+        ap.error("--piece must be at least 2 and divide --batch")
+    if a.max_gb and a.device == "mps":
+        torch.mps.set_per_process_memory_fraction(a.max_gb * 1e9 / torch.mps.recommended_max_memory())
     a.run.mkdir(parents=True, exist_ok=True)
     torch.manual_seed(0)
     t = Trainer(a)
