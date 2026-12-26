@@ -1,0 +1,46 @@
+{
+  "lang": "id",
+  "name": "Indonesian",
+  "step": 5000,
+  "datasets": [
+    "fsicoli/common_voice_17_0"
+  ],
+  "intro": "An early Indonesian checkpoint, made by fine-tuning the Spanish Kitten TTS 2 Pico. It is a reference to improve on, not a finished product.",
+  "voices": "Each voice is an average of several volunteers and copies nobody in particular.",
+  "examples": [
+    "Selamat pagi, apa kabar?",
+    "Hari ini cuacanya cerah, jadi kami berjalan-jalan di taman.",
+    "Jakarta adalah kota yang sangat besar."
+  ],
+  "score_header": [
+    "100 Indonesian sentences",
+    "word error rate"
+  ],
+  "scores": [
+    [
+      "Human recordings",
+      "PENDING"
+    ],
+    [
+      "This model, `female`",
+      "PENDING"
+    ],
+    [
+      "This model, `male`",
+      "PENDING"
+    ],
+    [
+      "Spanish base model reading Indonesian",
+      "PENDING"
+    ]
+  ],
+  "score_note": "Sentences are Common Voice sentences read by people whose recordings were kept out of training. The recogniser is Whisper large-v3-turbo. This measures whether words can be understood, not whether the voice sounds natural. No listeners have rated it yet.",
+  "limits": [
+    "Digits are skipped, so write numbers as words.",
+    "Foreign names and words are often read as if they were Indonesian.",
+    "Most of the training sentences were never checked by Common Voice volunteers, so some recordings may not match their text.",
+    "The training recordings come from volunteers' own microphones, so some room noise may carry over."
+  ],
+  "made": "Fine-tuned for 5,000 steps on 24.3 hours of Indonesian from Common Voice 17.0 (19 speakers, CC0), mixed with synthetic Spanish from the base model. Text becomes phonemes through our own rules. The sound-producing part is stored in 8 bits and the rest is packed smaller.",
+  "notice": "Indonesian text to speech\n\nThis model is a modified version of KittenML/kitten-tts-2-pico\n(revision a5632deac7d92f6178db814d933eba746a97f2dc), Apache License 2.0.\nChanges: the Spanish weights were fine-tuned on Indonesian speech, new voices were\nadded, and the model was exported again with smaller weights.\n\nTraining speech:\nCommon Voice 17.0 Indonesian, CC0 1.0, from fsicoli/common_voice_17_0\n(revision 8262c16bf297c87a9cd88c51997c4758ed7a8ba2)."
+}
