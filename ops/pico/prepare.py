@@ -53,12 +53,15 @@ def main():
     ap.add_argument("cv", type=Path)
     ap.add_argument("out", type=Path)
     ap.add_argument("--vocab", type=Path, required=True)
+    ap.add_argument("--exclude", type=Path, help="JSONL with held-out 'text' values, whoever reads them")
     ap.add_argument("--per-speaker", type=int, default=1500)
     ap.add_argument("--valid", type=int, default=200)
     ap.add_argument("--workers", type=int, default=5)
     a = ap.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
     vocab, why, by = json.loads(a.vocab.read_text()), Counter(), defaultdict(list)
+    norm = lambda t: " ".join(re.findall(r"\w+", t.lower()))  # noqa: E731
+    held = {norm(json.loads(x)["text"]) for x in a.exclude.open()} if a.exclude else set()
     idx = [json.loads(x) for x in (a.cv / "index.jsonl").open()]
     for line in (a.cv / "stats.jsonl").open():
         s = json.loads(line)
@@ -71,6 +74,8 @@ def main():
         n = len(phonemes.tokens(ipa, vocab))
         if re.search(r"\d", r["text"]) or phonemes.unknown(ipa, vocab):
             why["digits or unknown symbols"] += 1
+        elif norm(r["text"]) in held:
+            why["held out"] += 1
         elif not 1.2 <= sec <= 10:
             why["length"] += 1
         elif r["snr"] < 35 or r["clip"] > 1e-3:

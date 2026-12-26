@@ -40,9 +40,14 @@ def catalan(text):
     return _soften(_diphthongs(re.sub("[¿¡]", "", _load("ipa_ca").catalan_to_ipa(text))), "mnŋ")
 
 
-LANGS = {"es": spanish, "ca": catalan}
+def galician(text):
+    return _soften(_diphthongs(re.sub("[¿¡]", "", _load("ipa_gl").galician_to_ipa(text))), "mnŋ")
+
+
+LANGS = {"es": spanish, "ca": catalan, "gl": galician}
 # Sounds the Spanish weights never learned, and the Spanish sound each one starts from.
-START_FROM = {"ca": {"ə": "a", "ɔ": "o", "z": "s", "ʣ": "ʦ", "ʤ": "ʧ", "ʒ": "ʝ", "ʃ": "ʧ"}}
+START_FROM = {"ca": {"ə": "a", "ɔ": "o", "z": "s", "ʣ": "ʦ", "ʤ": "ʧ", "ʒ": "ʝ", "ʃ": "ʧ"},
+              "gl": {"ɔ": "o", "ʃ": "ʧ"}}
 
 
 def tokens(ipa, vocab):
