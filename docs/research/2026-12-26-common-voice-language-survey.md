@@ -20,7 +20,7 @@ This copy has no Malay, Tagalog/Filipino or Sicilian. Mandarin is there but was 
 ## Order
 
 1. Indonesian: enough speech from both women and men, and the spelling gives every sound except the two values of e. Started, see `training/ipa_id.py`.
-2. Greek: regular spelling with written stress, but only 1.1 hours are marked as female, so a female voice needs a second source.
+2. Greek: regular spelling with written stress, but only 1.1 hours are marked as female, so a female voice needs a second source. LibriVox has two female readers of modern Greek with about 57 hours between them (see the provenance register).
 3. Urdu and Arabic have the speech, but their spelling leaves out short vowels. They need a vowel restorer first.
 4. Thai and Vietnamese are tonal, and the Spanish model we start from has no tones. Whether fine-tuning can add them is untested.
 5. Malayalam and Hebrew are too small here on their own.
