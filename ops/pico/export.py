@@ -146,6 +146,11 @@ def export(weights, out, graph=None, base=None, int8=("decoder.",)):
         else:
             t.CopyFrom(numpy_helper.from_array(v.astype(numpy_helper.to_array(t).dtype), name))
     onnx.save(m, str(out))
+    own = Path(weights).with_suffix(".voices.npz")
+    if own.exists():  # speaker names end in f or m: ship the average woman and the average man, not a person
+        z = {k: v for k, v in np.load(own).items() if not k.startswith("mix")}
+        z.update({f"mix{s}": np.mean([v for k, v in z.items() if k.endswith(s)], 0) for s in "fm" if any(k.endswith(s) for k in z)})
+        np.savez(Path(out).with_suffix(".voices.npz"), **z)
     return {"paired": len(pairs), "worst_pair": round(float(max(c for _, _, c in pairs.values())), 3), "bytes": Path(out).stat().st_size}
 
 
