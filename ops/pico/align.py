@@ -7,12 +7,11 @@ RAD-TTS). Sentences spoken by Pico have exact durations, and add a direct loss
 that teaches Kitten's timing habits. One Pico voice is never trained on and
 measures the boundary error.
 
-    python ops/pico/align.py SET REPLAY [--steps 3000]
+    python ops/pico/align.py SET REPLAY [--steps 1200]
 Writes SET/dur.jsonl (one list of 25 ms frame counts per row) and SET/aligner.pt.
 """
 import argparse
 import json
-import math
 import random
 import sys
 import time
@@ -24,6 +23,7 @@ import numpy as np  # noqa: E402
 import pico  # noqa: E402
 import torch  # noqa: E402
 import torch.nn.functional as F  # noqa: E402
+from scipy.special import gammaln as lg  # noqa: E402
 
 HELD_OUT_VOICE = "mateo"
 
@@ -44,7 +44,7 @@ class Aligner(torch.nn.Module):
         self.t = torch.nn.ModuleList(Conv(c, 5) for _ in range(3))
         self.i = torch.nn.Conv1d(160, c, 1)
         self.a = torch.nn.ModuleList(Conv(c, 5, d) for d in (1, 2, 1, 1))
-        self.to, self.ao = torch.nn.Conv1d(c, 96, 1), torch.nn.Conv1d(c, 96, 1)
+        self.t_out, self.a_out = torch.nn.Conv1d(c, 96, 1), torch.nn.Conv1d(c, 96, 1)
 
     def forward(self, tok, tl, mel, ml):
         """-> log p(token | frame), [B, F, T]"""
@@ -54,8 +54,8 @@ class Aligner(torch.nn.Module):
             t = b(t, tm)
         for b in self.a:
             x = b(x, am)
-        t, x = self.to(t), self.ao(x)
-        s = -((x[:, :, :, None] - t[:, :, None]) ** 2).mean(1) * 4
+        t, x = self.t_out(t), self.a_out(x).transpose(1, 2)
+        s = -((x ** 2).sum(2, keepdim=True) + (t ** 2).sum(1)[:, None] - 2 * x @ t) / 24
         return s.masked_fill(~tm.expand(-1, s.shape[1], -1), -1e4)
 
 
@@ -63,7 +63,6 @@ def prior(f, t, w=1.0):
     """Beta-binomial diagonal prior, [F, T]."""
     k, a = np.arange(t), w * np.arange(1, f + 1)[:, None]
     b, n = w * (f + 1 - np.arange(1, f + 1))[:, None], t - 1
-    lg = np.vectorize(math.lgamma, otypes=[float])
     return (lg(n + 1.0) - lg(k + 1.0) - lg(n - k + 1.0) + lg(k + a) + lg(n - k + b) - lg(n + a + b)
             + lg(a + b) - lg(a) - lg(b)).astype("float32")
 
@@ -97,11 +96,27 @@ def feats(rows, sets, mel):
     return tok, tl, out, ml
 
 
+def hiss(data, durs, n=400):
+    """Independent check on real speech: is the sound under "s" bright and the sound under vowels not?
+    Share of frames with most of their energy above 3 kHz. (Pitch cannot serve: the tracker calls nearly all frames voiced.)"""
+    ids = {n: {pico.VOCAB[c] for c in cs} for n, cs in (("s", "s"), ("vowels", "aeiouəɛɔ"), ("m n", "mn"))}
+    hit = {n: [] for n in ids}
+    rows = [(r, d) for r, d in zip(data.rows, durs) if d]
+    for r, d in random.Random(0).sample(rows, min(n, len(rows))):
+        x = data.wav(r)[: sum(d) * pico.FRAME].reshape(-1, pico.FRAME)
+        e = np.abs(np.fft.rfft(x * np.hanning(pico.FRAME))) ** 2
+        bright = e[:, 75:].sum(1) > e[:, 2:75].sum(1)  # 40 Hz per bin
+        tok = np.repeat(r["tok"][: len(d)], d)
+        for k, want in ids.items():
+            hit[k].append(bright[np.isin(tok, list(want))])
+    return ", ".join(f"{k} {np.concatenate(h).mean():.3f}" for k, h in hit.items())
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("set", type=Path)
     ap.add_argument("replay", type=Path)
-    ap.add_argument("--steps", type=int, default=3000)
+    ap.add_argument("--steps", type=int, default=1200)
     ap.add_argument("--batch", type=int, default=24)
     ap.add_argument("--device", default="cpu")
     a = ap.parse_args()
@@ -164,6 +179,8 @@ def main():
                 assert d.sum() == sets[0].rows[i]["fr"] and d.min() >= 1
                 out[i] = d.tolist()
     (a.set / "dur.jsonl").write_text("".join(json.dumps(x) + "\n" for x in out))
+    print("bright frames, real speech:", hiss(sets[0], out), flush=True)
+    print("bright frames, Pico exact: ", hiss(sets[1], [r["dur"] for r in sets[1].rows]), flush=True)
     print("COMPLETE", sum(x is not None for x in out), "aligned,", sum(x is None for x in out), "too fast to align", flush=True)
 
 
