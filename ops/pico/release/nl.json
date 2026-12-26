@@ -19,7 +19,7 @@
   "scores": [
     [
       "Human recordings",
-      "PENDING"
+      "4.4%"
     ],
     [
       "This model, `female`",
@@ -31,7 +31,7 @@
     ],
     [
       "Spanish base model reading Dutch",
-      "PENDING"
+      "75.6%"
     ]
   ],
   "score_note": "Sentences are Common Voice sentences read by people whose recordings were kept out of training. The recogniser is Whisper large-v3-turbo. This measures whether words can be understood, not whether the voice sounds natural. No listeners have rated it yet.",
