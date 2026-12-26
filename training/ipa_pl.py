@@ -36,9 +36,28 @@ _CLITICS = {"w", "z"}
 _UNSTRESSED = set("i a o u w z we ze na do od po za ku by się że nie mi ci go mu ją je jej ich im bo czy dla przy bez pod nad".split())
 _UNSTRESSED -= {"nie", "ich", "im", "jej"}
 _FOREIGN_I = re.compile(r"^(?:sin[ug]|zirk)")
-_R_Z = re.compile(r"(?:mar|tar)(?=z[aln])")  # marznąć, Tarzan: r and z apart
-_EARLY = re.compile(r"(?:[yi]k(?:a|i|ę|ą|o|om|ach|ami)|liśmy|łyśmy|liście|łyście|[aiy]łbym|[aiy]łabym|[aiy]łby|[aiy]łaby|[aiy]liby|[aiy]łyby)$")
-_NOT_EARLY = re.compile(r"^(?:(?:.*jęz|[^aeiouyąęó]*)[yi]k\w*|(?!.*(?:techn|kron|chan|tron|botan|pan|klin)ik).*nik\w*)$")  # języka, pracownika
+_R_Z = re.compile(r"mar(?=z(?:[łln]|a(?!nn)))|tar(?=zan)|mier(?=zł)")  # marznąć, Tarzan: r and z apart
+# Third syllable from the end: loans in -ika/-yka, conditionals, some numerals. Native words in -ik/-yk are regular.
+_IK = re.compile(r"[iy]k(?:a|i|ę|ą|o|u|om|ach|iem)$")
+_IK_NATIVE = re.compile(
+    r"(?:[cdsz]i|(?:rz|sz|cz|ż|jęz|[cłmw])y|wi|[^a]bi|(?:chom|^tom|poziom)i|(?:kró|sto|sza|choch|kie|męt)li|(?:poko|sło|napo)i"
+    r"|(?<!techn)(?<!kron)(?<!chan)(?<!tron)(?<!botan)(?<!^pan)(?<!klin)(?<!harmon)(?<!eugen)(?<!weron)(?<!^mon)(?<!organ)"
+    r"(?<!sion)(?<!fon)(?<=n)i|(?:^bo|^ba|scyzo|wyb|imb)ry|^(?:do|po|spo|za|przy|wy|u|na|s|prze|ze|nie)+ty|^(?:pa|mo)ty|^indy|czyby)"
+    r"k\w+$")
+_YCE = re.compile(r"(?:[tfdr]|(?<![rsc])z)yce$"
+                  r"|(?:publ|techn|klin|kron|botan|chan|tron|log|graf|^pan|harmon|organ|weron|^mon|bazyl)ice$")
+_THIRD = re.compile(r"(?:(?:ł[aoy]?|li|jeśli|jeżeli)by[mś]?|by(?:śmy|ście)|(?:li|ły|powinni)(?:śmy|ście)"
+                    r"|(?:siedem|osiem|dziewięć)set|czteryst[au]|(?:min|maks|opt)imum)$")
+_FOURTH = re.compile(r"(?:ły|li)by(?:śmy|ście)$")
+
+
+def _stress_from_end(w: str, syllables: int) -> int:
+    if syllables > 3 and _FOURTH.search(w):  # chcielibyśmy
+        return 4
+    if syllables > 2 and w != "żałoby" and (
+            _THIRD.search(w) or _YCE.search(w) or (_IK.search(w) and not _IK_NATIVE.search(w))):
+        return 3
+    return min(syllables, 2)
 
 
 def _normalize(word: str) -> str:
@@ -79,7 +98,8 @@ def word_to_phones(word: str) -> list[str]:
     while i < len(w):
         c = w[i]
         if c in _V:
-            if c == "u" and i and w[i - 1] in "ae" and not re.match(r"(?:na|za|nie)u", w):  # auto, Europa
+            if c == "u" and i and w[i - 1] in "ae" and not re.match(r"(?:na|za|nie|prze)u", w) \
+                    and not re.match(r"u(?:sz|m$)", w[i:]):  # auto, Europa; not nauka, Tadeusz, muzeum
                 ph.append("w")
             else:
                 ph.append(_VOWEL[c])
@@ -104,12 +124,11 @@ def word_to_phones(word: str) -> list[str]:
 
     ph = [_nasal(p, ph[k + 1] if k + 1 < len(ph) else "") if p in "ĄĘ" else p for k, p in enumerate(ph)]
     ph = [q for p in ph for q in (re.findall(r"w̃|.", p) if len(p) > 1 else [p])]
+    ph = ["ɲ" if p == "n" and ph[k + 1:k + 2] in (["ʨ"], ["ʥ"], ["ɲ"]) else p for k, p in enumerate(ph)]  # momencie
     nuclei = [k for k, p in enumerate(ph) if p in "aɛiɔuɨ"]
     if nuclei and w not in _UNSTRESSED:
-        back = 2 if len(nuclei) > 1 else 1
-        if len(nuclei) > 2 and _EARLY.search(w) and not _NOT_EARLY.match(w):  # fizyka, zrobiliśmy
-            back = 3
-        ph[nuclei[-back]] = "ˈ" + ph[nuclei[-back]]
+        k = nuclei[-_stress_from_end(w, len(nuclei))]
+        ph[k] = "ˈ" + ph[k]
     return ph
 
 
@@ -119,6 +138,8 @@ def _voicing(ph: list[str], following: str) -> list[str]:
     for k in range(1, len(out)):  # przy, kwiat
         if out[k] in "Rv" and out[k - 1] in _VOICELESS:
             out[k] = "ʂ" if out[k] == "R" else "f"
+        elif out[k] == "v" and out[k - 1] == "r" and k > 1 and out[k - 2] in _VOICELESS:  # trwać, krwi
+            out[k] = "f"
     nxt = following
     for k in range(len(out) - 1, -1, -1):
         p = out[k]
@@ -161,4 +182,4 @@ def polish_to_ipa(text: str) -> str:
             out.pop()
         out.append("".join(ph))
         first = ph[0].replace("ˈ", "") if ph else first
-    return re.sub(r"\s+", " ", "".join(reversed(out))).strip()
+    return re.sub(r"\s+", " ", "".join(reversed(out))).replace("ʥʥ", "ʥ").strip()
