@@ -52,13 +52,19 @@ def polish(text):
     return _load("ipa_pl").polish_to_ipa(text)
 
 
-LANGS = {"es": spanish, "ca": catalan, "gl": galician, "eu": basque, "pl": polish}
+def dutch(text):
+    return _load("ipa_nl").dutch_to_ipa(text)
+
+
+LANGS = {"es": spanish, "ca": catalan, "gl": galician, "eu": basque, "pl": polish, "nl": dutch}
 # Sounds the Spanish weights never learned, and the Spanish sound each one starts from.
 START_FROM = {"ca": {"ə": "a", "ɔ": "o", "z": "s", "ʣ": "ʦ", "ʤ": "ʧ", "ʒ": "ʝ", "ʃ": "ʧ"},
               "gl": {"ɔ": "o", "ʃ": "ʧ"},
               "eu": {"ʂ": "s", "ʃ": "ʧ", "ʦ": "ʧ", "ꭧ": "ʧ", "c": "ʧ", "ɟ": "ʝ"},
               "pl": {"ɔ": "o", "ɨ": "i", "v": "b", "z": "s", "ʂ": "s", "ʒ": "ʝ", "ɕ": "s", "ʑ": "s", "ʦ": "ʧ", "ʣ": "ʧ",
-                     "ꭧ": "ʧ", "ʤ": "ʧ", "ʨ": "ʧ", "ʥ": "ʧ", "̃": "ŋ"}}
+                     "ꭧ": "ʧ", "ʤ": "ʧ", "ʨ": "ʧ", "ʥ": "ʧ", "̃": "ŋ"},
+              "nl": {"ɑ": "a", "ə": "a", "ɪ": "i", "ɔ": "o", "ʏ": "u", "y": "i", "ø": "e", "œ": "e", "h": "x", "v": "f", "z": "s",
+                     "ʋ": "w", "ʃ": "ʧ", "ʒ": "ʝ", "ʤ": "ʧ"}}
 
 
 def tokens(ipa, vocab):
