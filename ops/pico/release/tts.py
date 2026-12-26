@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Speak a sentence with this model. Needs only onnxruntime and numpy.
 
-    uv run --with onnxruntime --with numpy tts.py "TEXT" out.wav [--voice female|male] [--speed 1.0] [--seed 1]
+    uv run --python 3.13 --with onnxruntime --with numpy tts.py "TEXT" out.wav [--voice female|male] [--speed 1.0] [--seed 1]
 """
 import argparse
 import json

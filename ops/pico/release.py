@@ -46,7 +46,7 @@ Two voices, `female` and `male`, 24 kHz, runs on CPU. {c['voices']}
 ## Use
 
 ```bash
-uv run --with onnxruntime --with numpy tts.py "{c['examples'][0]}" out.wav --voice female
+uv run --python 3.13 --with onnxruntime --with numpy tts.py "{c['examples'][0]}" out.wav --voice female
 ```
 
 ```python
@@ -109,7 +109,7 @@ def main():
                 ort.set_seed(1)  # the model adds noise, so both sides start from the same seed
                 ref = score.Pico(lang, own, model)
                 wav = (out / f"samples/{voice}-{i}.wav").resolve()
-                subprocess.run(["uv", "run", "-q", "--no-project", "--with", f"onnxruntime=={ort.__version__}", "--with", "numpy", "python",
+                subprocess.run(["uv", "run", "-q", "--no-project", "--python", "3.13", "--with", f"onnxruntime=={ort.__version__}", "--with", "numpy", "python",
                                 str((out / "tts.py").resolve()), text, str(wav), "--voice", voice, "--seed", "1"], cwd=t, check=True)
                 with wave.open(str(wav)) as w:
                     x = np.frombuffer(w.readframes(w.getnframes()), "<i2") / 32767
