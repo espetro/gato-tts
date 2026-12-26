@@ -1,0 +1,54 @@
+"""Text to Kitten Pico token ids, per language, with our own converters."""
+import importlib.util
+import re
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[2]
+_cache = {}
+
+
+def _load(name):
+    if name not in _cache:
+        spec = importlib.util.spec_from_file_location(name, REPO / "training" / f"{name}.py")
+        _cache[name] = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(_cache[name])
+    return _cache[name]
+
+
+def _soften(s, g_after_n):
+    """Kitten writes soft b d g as β ð ɣ, except after a nasal (d also after l)."""
+    def after(no):
+        return r"(?:(?<=[^\W" + no + r"])|(?<=[^\W" + no + r"] ))(ˈ?)"
+    s = re.sub(after("mn") + "b", r"\1β", s)
+    s = re.sub(after("mnl") + r"d(?!\b)", r"\1ð", s)
+    return re.sub(after(g_after_n) + "ɡ", r"\1ɣ", s)
+
+
+def _diphthongs(s):
+    for a, b in (("aj", "I"), ("aw", "W"), ("ej(?![aeiouəɛɔˈ])", "A")):
+        s = re.sub(a, b, s)
+    return s
+
+
+def spanish(text):
+    s = _soften(_diphthongs(re.sub("[¿¡]", "", _load("ipa").spanish_to_ipa(text))), "mn")
+    s = re.sub(r"n(?=ɡ)", "ŋ", s)
+    return re.sub(r"e(?=[nŋ][^\Waeiouˈjw])", "ɛ", s)
+
+
+def catalan(text):
+    return _soften(_diphthongs(re.sub("[¿¡]", "", _load("ipa_ca").catalan_to_ipa(text))), "mnŋ")
+
+
+LANGS = {"es": spanish, "ca": catalan}
+# Sounds the Spanish weights never learned, and the Spanish sound each one starts from.
+START_FROM = {"ca": {"ə": "a", "ɔ": "o", "z": "s", "ʣ": "ʦ", "ʤ": "ʧ", "ʒ": "ʝ", "ʃ": "ʧ"}}
+
+
+def tokens(ipa, vocab):
+    """Kitten's frame: silence, phonemes, an ellipsis, silence."""
+    return [0] + [vocab[c] for c in ipa if c in vocab] + [10, 0]
+
+
+def unknown(ipa, vocab):
+    return sorted({c for c in ipa if c not in vocab})
