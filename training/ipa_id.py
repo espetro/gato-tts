@@ -26,7 +26,7 @@ _ONE = {"b": "b", "c": "ʧ", "d": "d", "f": "f", "g": "ɡ", "h": "h", "j": "ʤ",
         "p": "p", "q": "k", "s": "s", "t": "t", "v": "f", "w": "w", "x": "ks", "y": "j", "z": "z", "'": "ʔ"}
 _LETTER_NAMES = dict(zip("abcdefghijklmnopqrstuvwxyz", (
     "a bé cé dé é éf gé ha i jé ka él ém én o pé ki ér és té u fé wé éks yé zét").split(), strict=True))
-_WORDS = {"the": "de", "and": "én", "new": "nyu"}  # foreign words common in titles
+_WORDS = {"the": "de", "and": "én", "new": "nyu", "yg": "yang", "dgn": "dengan"}  # common foreign words and short forms
 _UNSTRESSED = set("di ke dan yang dari pada untuk dengan atau si para per".split())
 
 # Roots whose e is not ə although no rule says so; é marks it, a plain e is ə.
@@ -138,7 +138,7 @@ def word_to_ipa(word: str) -> str:
     if not w:
         return ""
     if not any(c in "aeiouyé" for c in w) or (len(w) == 1 and w not in "aeiou") or (len(word) > 1 and word.isupper() and len(w) < 4):
-        return " ".join(word_to_ipa(_LETTER_NAMES[c]) for c in w if c in _LETTER_NAMES) if len(w) > 1 else _sounds(_LETTER_NAMES[w])
+        return " ".join(word_to_ipa(_LETTER_NAMES[c]) for c in w if c in _LETTER_NAMES) if len(w) > 1 else _sounds(_LETTER_NAMES.get(w, w))
     return _sounds("per" if w == "per" else w if w in ("ke", "se") else _mark_e(w), stress=w not in _UNSTRESSED)
 
 

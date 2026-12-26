@@ -43,6 +43,8 @@ from training.ipa_id import PHONEMES, PUNCTUATION, indonesian_to_ipa
     ("syarat", "ʃˈaɾat"),
     ("ke Jepang", "kə ʤəpˈaŋ"),
     ("Toko-toko itu , ya ?", "tˈoko tˈoko ˈitu, jˈa?"),
+    ("yg dgn", "jaŋ dəŋan"),
+    ("é", "ˈe"),
 ])
 def test_words(text, ipa):
     assert indonesian_to_ipa(text) == ipa
