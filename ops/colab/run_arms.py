@@ -103,11 +103,17 @@ def copy_finished(out: Path, dst: Path) -> None:
         to = dst / src.relative_to(out)
         if src.suffix == ".pt" and not src.with_name(src.name + ".meta.json").exists():
             continue
-        if to.exists() and to.stat().st_size == src.stat().st_size:
-            continue
-        to.parent.mkdir(parents=True, exist_ok=True)
         part = to.with_name(to.name + ".part")
-        shutil.copyfile(src, part)
+        try:
+            if to.exists() and to.stat().st_size == src.stat().st_size:
+                continue
+            to.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(src, part)
+        except FileNotFoundError:
+            if src.exists():
+                raise
+            part.unlink(missing_ok=True)
+            continue  # the trainer pruned this checkpoint while we were copying
         part.replace(to)
 
 
