@@ -28,6 +28,10 @@
     [
       "This model, `male`",
       "PENDING"
+    ],
+    [
+      "Spanish base model reading Basque",
+      "70.7%"
     ]
   ],
   "score_note": "Sentences are Common Voice sentences read by people whose recordings were kept out of training. The recogniser is Whisper large-v3-turbo, which is weak at Basque: it gets a third of the words wrong even in human speech, often by splitting or joining them. Small differences mean little here. This measures whether words can be understood, not whether the voice sounds natural. No listeners have rated it yet.",
