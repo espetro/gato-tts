@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Write fine-tuned Pico weights into Kitten's released int4 ONNX graph.
 
-    python ops/pico/export.py WEIGHTS.safetensors OUT.onnx
+    python ops/pico/export.py WEIGHTS.safetensors OUT.onnx [--int8 PREFIX ...]
 
 The graph's tensor names are shortened, so each stored tensor is matched to its
 PyTorch weight by comparing values against the released fp32 weights. Then the
-new values are rounded and written in place: same file size, same operators.
+new values are rounded and written in place with the same operators. Weights whose
+name starts with an --int8 prefix get 8 bits, not 4: rounding the decoder to 4 bits
+does most of the damage, and 8 bits there (the default) cost 1.1 MB.
 Fails unless every weight pairs up. Kitten also adjusted biases after rounding;
 this does not, so score the exported file, not only the fp32 weights.
 """
@@ -100,7 +102,7 @@ def pack(t, q):
     t.raw_data = (v[::2] | v[1::2] << 4).tobytes()
 
 
-def export(weights, out, graph=None, base=None):
+def export(weights, out, graph=None, base=None, int8=("decoder.",)):
     m = onnx.load(str(graph or pico.KITTEN / "pico/kitten_tts_2_pico_es_int4.onnx"))
     old = views(load_file(str(base or pico.KITTEN / "pico/kitten_tts_2_pico_es.safetensors")))
     new = views(load_file(str(weights)))
@@ -136,6 +138,8 @@ def export(weights, out, graph=None, base=None):
         t, v = ini[name], new[k].reshape(shape)
         if name in dq:
             st = ini[dq[name].input[1]]
+            if k.startswith(tuple(int8)):
+                t.data_type = TensorProto.INT8
             q, scale = quantize(v.astype(np.float32), tuple(st.dims), 7 if t.data_type == TensorProto.INT4 else 127)
             pack(t, q)
             st.raw_data = scale.tobytes()
@@ -149,5 +153,6 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("weights", type=Path)
     ap.add_argument("out", type=Path)
+    ap.add_argument("--int8", nargs="*", default=["decoder."], help="name prefixes to store in 8 bits; '' is everything")
     a = ap.parse_args()
-    print(export(a.weights, a.out))
+    print(export(a.weights, a.out, int8=a.int8))

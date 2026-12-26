@@ -62,7 +62,7 @@ def test_exported_graph_speaks_like_the_weights(mod, tmp_path):
     pico, ph = mod("pico"), mod("phonemes")
     w = KITTEN / "pico/kitten_tts_2_pico_es.safetensors"
     info = mod("export").export(w, tmp_path / "m.onnx")
-    assert info["bytes"] < 4_100_000
+    assert info["bytes"] < 5_200_000
     tok = ph.tokens(ph.spanish("Buenos días, hoy vamos a la playa con mis amigos."), pico.VOCAB)
     st = pico.voices()["sofia"][len(tok) - 1]
     _, want, _, _ = pico.synth(pico.load(w), tok, st)
