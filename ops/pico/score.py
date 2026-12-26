@@ -3,12 +3,15 @@
 
     python ops/pico/score.py [--texts LANG=FILE.jsonl] -- matrix --synth pico:LANG:VOICE:WEIGHTS ... (ttseval arguments)
 
+--synth recordings:LANG:DIR scores real speech of the same sentences instead.
 WEIGHTS is a fine-tuned .safetensors or an exported .onnx. VOICE is a Kitten
 voice, or a trained speaker from the WEIGHTS-side .voices.npz.
 """
+import json
 import re
 import sys
 import time
+import wave
 import zlib
 from pathlib import Path
 
@@ -63,12 +66,29 @@ class Pico:
         return base.SynthResult(pcm=np.ascontiguousarray(pcm), sample_rate=pico.SR, seconds_total=time.monotonic() - t)
 
 
+class Recordings:
+    """Real speech for the same sentences: DIR/texts.jsonl next to DIR/ID.wav."""
+
+    def __init__(self, lang, folder):
+        self.name, self.languages, self.dir = f"recordings-{lang}", [lang], Path(folder)
+        self.ids = {r["text"]: r["id"] for r in map(json.loads, (self.dir / "texts.jsonl").open())}
+
+    def seed_synthesis(self, *a):
+        pass
+
+    def synth(self, text, lang, voice=None):
+        with wave.open(str(self.dir / f"{self.ids[text]}.wav")) as w:
+            pcm = np.frombuffer(w.readframes(w.getnframes()), "<i2").astype("float32") / 32768
+            return base.SynthResult(pcm=pcm, sample_rate=w.getframerate(), seconds_total=1.0)
+
+
 def main():
     k = sys.argv.index("--")
     texts = dict(a.split("=", 1) for a in sys.argv[1:k] if a != "--texts")
     path, load = suite.suite_path, base.load_synthesizer
     suite.suite_path = lambda lang, *a, **kw: Path(texts[lang]) if lang in texts else path(lang, *a, **kw)
-    base.load_synthesizer = lambda spec: Pico(*spec.split(":", 3)[1:]) if spec.startswith("pico:") else load(spec)
+    base.load_synthesizer = lambda spec: Pico(*spec.split(":", 3)[1:]) if spec.startswith("pico:") \
+        else Recordings(*spec.split(":", 2)[1:]) if spec.startswith("recordings:") else load(spec)
     from ttseval.cli import main as cli
     sys.argv[1:] = sys.argv[k + 1:]
     return cli()

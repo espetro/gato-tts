@@ -197,17 +197,19 @@ class Trainer:
             g["lr"] = x * lr
         w, L = self.forward(rows, b)
         L["mel"] = self.melloss(w, b["wav"])
-        ld, g, half = torch.zeros(()), 0.0, slice(self.step % 2, None, 2)  # critics hear every other row
+        ld, g = torch.zeros(()), 0.0
+        q = random.Random(self.step).randint(0, SEG // 2) * pico.FRAME
+        heard = (slice(self.step % 2, None, 2), slice(q, q + SEG // 2 * pico.FRAME))  # critics: every other row, 0.8 s
         if self.step >= self.a.critic_warmup - 500:
-            dr, df = self.critics(b["wav"][half]), self.critics(w[half].detach())
+            dr, df = self.critics(b["wav"][heard]), self.critics(w[heard].detach())
             ld = sum(((r - 1) ** 2).mean() + (f ** 2).mean() for (r, _), (f, _) in zip(dr, df)) / len(dr)
             self.od.zero_grad(), ld.backward()
             torch.nn.utils.clip_grad_norm_(self.critics.parameters(), 5.0)
             self.od.step()
         if self.step >= self.a.critic_warmup:
             with torch.no_grad():
-                dr = self.critics(b["wav"][half])
-            dg = self.critics(w[half])
+                dr = self.critics(b["wav"][heard])
+            dg = self.critics(w[heard])
             L["adv"] = sum(((f - 1) ** 2).mean() for f, _ in dg) / len(dg)
             L["match"] = sum((x - y).abs().mean() for (_, p), (_, q) in zip(dr, dg) for x, y in zip(p, q)) / len(dg)
             g = L["adv"] + 2 * L["match"]
