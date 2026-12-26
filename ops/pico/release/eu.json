@@ -28,6 +28,10 @@
     [
       "This model, `male`",
       "PENDING"
+    ],
+    [
+      "Piper `eu_ES-maider-medium`, a 63 MB voice, for comparison",
+      "32.4%"
     ]
   ],
   "score_note": "Sentences are Common Voice sentences read by people whose recordings were kept out of training. The recogniser is Whisper large-v3-turbo, which is weak at Basque: it gets a third of the words wrong even in human speech, often by splitting or joining them. Small differences mean little here. This measures whether words can be understood, not whether the voice sounds natural. No listeners have rated it yet.",
