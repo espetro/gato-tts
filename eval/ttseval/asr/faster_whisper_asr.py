@@ -14,7 +14,7 @@ import numpy as np
 
 from ttseval.asr.whisper_asr import _resample_linear
 
-MODELS = {"tiny", "base", "small", "medium", "large-v3"}
+MODELS = {"tiny", "base", "small", "medium", "large-v3", "large-v3-turbo"}
 
 
 class FasterWhisperASR:
