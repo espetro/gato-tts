@@ -3,13 +3,14 @@ import importlib.util
 import re
 from pathlib import Path
 
-REPO = Path(__file__).resolve().parents[2]
+HERE = Path(__file__).resolve().parent
 _cache = {}
 
 
 def _load(name):
     if name not in _cache:
-        spec = importlib.util.spec_from_file_location(name, REPO / "training" / f"{name}.py")
+        beside = HERE / f"{name}.py"  # in a released package the converters lie next to this file
+        spec = importlib.util.spec_from_file_location(name, beside if beside.exists() else HERE.parents[1] / "training" / f"{name}.py")
         _cache[name] = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(_cache[name])
     return _cache[name]
