@@ -14,7 +14,7 @@ Until today nothing was removed. `audio_stats.py` measured each clip and `prepar
 | Catalan (Common Voice) | 0.40 h | 41.7 h | |
 | Greek (Common Voice) | 0.57 h | 7.4 h | the reader Penelope is at 41 dB |
 | Galician | 2.25 h | 17.2 h | Iago (the only man) at 36 dB, Icía at 35 dB |
-| Indonesian | 3.14 h | 25.6 h | five large speakers at 38 to 41 dB |
+| Indonesian | 3.14 h | 25.6 h | four large speakers at 38 to 41 dB |
 
 ## Test
 
