@@ -26,10 +26,6 @@
     [
       "This model, `male`",
       "PENDING"
-    ],
-    [
-      "Spanish base model reading Galician",
-      "26.8%"
     ]
   ],
   "score_note": "The human recordings are by the same speakers the model learned from, but these sentences were kept out of training. The recogniser is Whisper large-v3-turbo. This measures whether words can be understood, not whether the voice sounds natural. No listeners have rated it yet.",

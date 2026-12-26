@@ -29,10 +29,6 @@
     [
       "This model, `male`",
       "PENDING"
-    ],
-    [
-      "Spanish base model reading Polish",
-      "86.5%"
     ]
   ],
   "score_note": "Sentences are Common Voice sentences read by people whose recordings were kept out of training. The recogniser is Whisper large-v3-turbo. This measures whether words can be understood, not whether the voice sounds natural. No listeners have rated it yet.",
