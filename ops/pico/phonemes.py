@@ -78,6 +78,16 @@ START_FROM = {"ca": {"ə": "a", "ɔ": "o", "z": "s", "ʣ": "ʦ", "ʤ": "ʧ", "ʒ
               "id": {"ə": "a", "ʔ": "k", "h": "x", "z": "s", "ʃ": "ʧ", "ʤ": "ʧ"},
               "el": {"v": "β", "z": "s", "c": "k", "ɟ": "ɡ", "ç": "x", "ʦ": "ʧ", "ʣ": "ʧ"}}
 
+# The same for the other released weights. All of them were trained on from the English ones, so a
+# symbol whose embedding still equals the English one was never used in that language.
+START_FROM_BASE = {("pl", "ru"): {"ʂ": "ʃ", "ɨ": "y", "ɲ": "n", "ʨ": "ʧ", "ʥ": "ʤ", "ꭧ": "ʧ", "ʣ": "z", "̃": "ŋ"},
+                   ("nl", "de"): {"ʋ": "v", "ɣ": "x", "ɑ": "a"}}
+
+
+def start_from(lang, base="es"):
+    """{new symbol: known symbol} for LANG trained on from the released BASE weights."""
+    return START_FROM.get(lang, {}) if base == "es" else START_FROM_BASE[lang, base]
+
 
 def tokens(ipa, vocab):
     """Kitten's frame: silence, phonemes, an ellipsis, silence."""

@@ -136,14 +136,16 @@ def collate(rows, sets, mel, loud, rng):
 class Trainer:
     def __init__(self, a):
         self.a, self.dev = a, a.device
-        self.net = pico.load(a.init, device=self.dev)
+        self.net = pico.load(a.init, lang=a.base, device=self.dev)
         self.start_new_sounds()
         self.sets, self.real, self.syn, self.vreal, self.vsyn = load_sets(a)
         self.loud = json.loads((a.replay / "loudness.json").read_text())
         self.kit = {k: torch.from_numpy(v) for k, v in pico.voices().items()}
         self.spk = sorted({r["spk"] for r in self.sets[0].rows})
-        base = {"f": ("sofia", "elena"), "m": ("pablo", "mateo")}
-        init = [torch.stack([self.kit[v].mean(0) for v in base.get(s[-1], tuple(self.kit))]).mean(0) for s in self.spk]
+        first = {k: torch.from_numpy(v) for k, v in pico.voices(a.base).items()}
+        k = list(first)  # Kitten lists two women, then two men
+        base = {"f": k[:2], "m": k[2:]}
+        init = [torch.stack([first[v].mean(0) for v in base.get(s[-1], k)]).mean(0) for s in self.spk]
         self.style = nn.Parameter(torch.stack(init).to(self.dev))
         self.critics, self.melloss = Critics().to(self.dev), MelLoss().to(self.dev)
         bert = [p for n, p in self.net.named_parameters() if n.startswith("bert.")]
@@ -159,7 +161,7 @@ class Trainer:
     def start_new_sounds(self):
         with torch.no_grad():
             for emb in (self.net.text_encoder.embedding, self.net.bert.embeddings.word_embeddings):
-                for new, old in phonemes.START_FROM.get(self.a.lang, {}).items():
+                for new, old in phonemes.start_from(self.a.lang, self.a.base).items():
                     w = emb.weight
                     w[pico.VOCAB[new]] = w[pico.VOCAB[old]] + 0.1 * w.std() * torch.randn_like(w[0])
 
@@ -311,7 +313,9 @@ def main():
     ap.add_argument("set", type=Path)
     ap.add_argument("replay", type=Path)
     ap.add_argument("run", type=Path)
-    ap.add_argument("--init", type=Path, default=None, help="start weights, default the released Spanish Pico")
+    ap.add_argument("--init", type=Path, default=None, help="start weights, default the released Pico of --base")
+    ap.add_argument("--base", choices=("es", "ru", "de"), default=None,
+                    help="released language to start from; default is what RUN/base says, else es. Rehearsal stays Spanish")
     ap.add_argument("--steps", type=int, default=12000)
     ap.add_argument("--stop-step", type=int, default=None)
     ap.add_argument("--batch", type=int, default=16)
@@ -331,6 +335,12 @@ def main():
     if a.max_gb and a.device == "mps":
         torch.mps.set_per_process_memory_fraction(a.max_gb * 1e9 / torch.mps.recommended_max_memory())
     a.run.mkdir(parents=True, exist_ok=True)
+    said = a.run / "base"
+    if a.base is None:
+        a.base = said.read_text().strip() if said.exists() else "es"
+    if a.base != "es" and (a.lang, a.base) not in phonemes.START_FROM_BASE:
+        ap.error(f"no sound mapping for {a.lang} from {a.base}")
+    said.write_text(a.base + "\n")
     torch.manual_seed(0)
     t = Trainer(a)
     if (a.run / "last.pt").exists():
