@@ -67,3 +67,9 @@ def test_exported_graph_speaks_like_the_weights(mod, tmp_path):
         None, {"input_ids": np.array([tok]), "style": st[None], "speed": np.ones(1, "float32")})
     assert np.isfinite(wav).all() and np.abs(wav).max() > 0.05
     assert np.abs(np.reshape(got, -1) - want).mean() < 0.5  # frames of 25 ms
+
+
+def test_trim_keeps_audio_pitch_and_durations_in_step(mod):
+    r = {"off": 1000, "n": 100 * 600, "f0": 50, "nf": 200}
+    d = mod("train").trim(r, [40, 10, 10, 40])
+    assert d == [15, 10, 10, 17] and r == {"off": 1000 + 25 * 600, "n": 52 * 600, "f0": 100, "nf": 104}

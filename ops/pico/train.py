@@ -86,10 +86,20 @@ class MelLoss(nn.Module):
         return sum((torch.log(m(a) + 1e-4) - torch.log(m(b) + 1e-4)).abs().mean() for m in self.m) / len(self.m)
 
 
+def trim(r, d, lead=15, trail=17):
+    """Cut recorded silence at both ends down to what Pico's own speech has."""
+    if d:
+        a, b = max(0, d[0] - lead), max(0, d[-1] - trail)
+        r["off"], r["f0"] = r["off"] + a * pico.FRAME, r["f0"] + 2 * a
+        r["n"], r["nf"] = r["n"] - (a + b) * pico.FRAME, r["nf"] - 2 * (a + b)
+        d[0], d[-1] = d[0] - a, d[-1] - b
+    return d
+
+
 def load_sets(a):
     real, syn = pico.Rows(a.set), pico.Rows(a.replay)
     for r, line in zip(real.rows, (a.set / "dur.jsonl").open()):
-        r["dur"] = json.loads(line)
+        r["dur"] = trim(r, json.loads(line))
     sets = [real, syn]
     for k, s in enumerate(sets):
         for r in s.rows:
@@ -105,11 +115,15 @@ def collate(rows, sets, mel, loud, rng):
     o = {"tok": torch.zeros(b, t, dtype=torch.long), "dur": torch.zeros(b, t, dtype=torch.long),
          "f0": torch.zeros(b, 2 * f), "n": torch.zeros(b, 2 * f), "wav": torch.zeros(b, SEG * pico.FRAME),
          "tl": torch.tensor([len(r["tok"]) for r in rows]), "fl": torch.tensor([sum(r["dur"]) for r in rows])}
+    o["say"] = o["tok"].clone().bool()
     at = []
     for i, r in enumerate(rows):
         s, k = sets[r["set"]], sum(r["dur"])
         w, p = torch.from_numpy(s.wav(r)), torch.from_numpy(s.f0(r))
         o["tok"][i, : len(r["tok"])], o["dur"][i, : len(r["tok"])] = torch.tensor(r["tok"]), torch.tensor(r["dur"])
+        o["say"][i, : len(r["tok"])] = True
+        if r["set"] == 0:  # how long a volunteer waits before and after speaking is not worth learning
+            o["say"][i, 0] = o["say"][i, len(r["tok"]) - 1] = False
         e = pico.Mel.loudness(mel(w)) * loud["slope"] + loud["offset"]
         o["f0"][i, : min(2 * k, len(p))], o["n"][i, : min(2 * k, len(e))] = p[: 2 * k], e[: 2 * k]
         q = rng.randint(0, k - SEG)
@@ -164,6 +178,7 @@ class Trainer:
         fm = ~pico.mask(b["fl"], al.shape[2]).repeat_interleave(2, 1)
         tm = ~pico.mask(b["tl"], b["tok"].shape[1])
         f0, n = net.predictor.F0Ntrain(d.transpose(-1, -2) @ al, st[:, 128:])
+        tm = tm & b["say"]
         target = b["dur"].float().clamp(max=50)
         L = {"dur": ((soft - target).abs() * tm).sum() / tm.sum(),
              "bins": (F.binary_cross_entropy_with_logits(bins, (torch.arange(50, device=self.dev) < target[..., None]).float(),
