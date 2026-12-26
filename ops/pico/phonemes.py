@@ -48,11 +48,17 @@ def basque(text):
     return _soften(_diphthongs(re.sub("[¿¡]", "", _load("ipa_eu").basque_to_ipa(text))), "mnŋ")
 
 
-LANGS = {"es": spanish, "ca": catalan, "gl": galician, "eu": basque}
+def polish(text):
+    return _load("ipa_pl").polish_to_ipa(text)
+
+
+LANGS = {"es": spanish, "ca": catalan, "gl": galician, "eu": basque, "pl": polish}
 # Sounds the Spanish weights never learned, and the Spanish sound each one starts from.
 START_FROM = {"ca": {"ə": "a", "ɔ": "o", "z": "s", "ʣ": "ʦ", "ʤ": "ʧ", "ʒ": "ʝ", "ʃ": "ʧ"},
               "gl": {"ɔ": "o", "ʃ": "ʧ"},
-              "eu": {"ʂ": "s", "ʃ": "ʧ", "ʦ": "ʧ", "ꭧ": "ʧ", "c": "ʧ", "ɟ": "ʝ"}}
+              "eu": {"ʂ": "s", "ʃ": "ʧ", "ʦ": "ʧ", "ꭧ": "ʧ", "c": "ʧ", "ɟ": "ʝ"},
+              "pl": {"ɔ": "o", "ɨ": "i", "v": "b", "z": "s", "ʂ": "s", "ʒ": "ʝ", "ɕ": "s", "ʑ": "s", "ʦ": "ʧ", "ʣ": "ʧ",
+                     "ꭧ": "ʧ", "ʤ": "ʧ", "ʨ": "ʧ", "ʥ": "ʧ", "̃": "ŋ"}}
 
 
 def tokens(ipa, vocab):

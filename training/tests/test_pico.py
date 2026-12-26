@@ -46,7 +46,8 @@ def test_int4_rounding_error_is_bounded_and_packs_in_order(mod):
 
 @pytest.mark.parametrize("lang,text", [("es", "¿Qué día vendrá el guía?"), ("ca", "Demà plourà a les comarques de Girona."),
                                        ("gl", "Unha muller galega xogaba na choiva , e o avó dixo adeus."),
-                                       ("eu", "Atzo euria egin zuen, baina gaur ez da hotzik; andereño, onddo ttipi hauek hartu!")])
+                                       ("eu", "Atzo euria egin zuen, baina gaur ez da hotzik; andereño, onddo ttipi hauek hartu!"),
+                                       ("pl", "Dzień dobry, źdźbło trawy i dżem są w szczęśliwym ogrodzie; zjedz gęś!")])
 def test_every_phoneme_is_in_the_vocabulary(mod, lang, text):
     ph, vocab = mod("phonemes"), mod("pico").VOCAB
     ipa = ph.LANGS[lang](text)
