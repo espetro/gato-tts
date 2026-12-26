@@ -56,7 +56,11 @@ def dutch(text):
     return _load("ipa_nl").dutch_to_ipa(text)
 
 
-LANGS = {"es": spanish, "ca": catalan, "gl": galician, "eu": basque, "pl": polish, "nl": dutch}
+def indonesian(text):
+    return _diphthongs(_load("ipa_id").indonesian_to_ipa(text))
+
+
+LANGS = {"es": spanish, "ca": catalan, "gl": galician, "eu": basque, "pl": polish, "nl": dutch, "id": indonesian}
 # Sounds the Spanish weights never learned, and the Spanish sound each one starts from.
 START_FROM = {"ca": {"ə": "a", "ɔ": "o", "z": "s", "ʣ": "ʦ", "ʤ": "ʧ", "ʒ": "ʝ", "ʃ": "ʧ"},
               "gl": {"ɔ": "o", "ʃ": "ʧ"},
@@ -64,7 +68,8 @@ START_FROM = {"ca": {"ə": "a", "ɔ": "o", "z": "s", "ʣ": "ʦ", "ʤ": "ʧ", "ʒ
               "pl": {"ɔ": "o", "ɨ": "i", "v": "b", "z": "s", "ʂ": "s", "ʒ": "ʝ", "ɕ": "s", "ʑ": "s", "ʦ": "ʧ", "ʣ": "ʧ",
                      "ꭧ": "ʧ", "ʤ": "ʧ", "ʨ": "ʧ", "ʥ": "ʧ", "̃": "ŋ"},
               "nl": {"ɑ": "a", "ə": "a", "ɪ": "i", "ɔ": "o", "ʏ": "u", "y": "i", "ø": "e", "œ": "e", "h": "x", "v": "f", "z": "s",
-                     "ʋ": "w", "ʃ": "ʧ", "ʒ": "ʝ", "ʤ": "ʧ"}}
+                     "ʋ": "w", "ʃ": "ʧ", "ʒ": "ʝ", "ʤ": "ʧ"},
+              "id": {"ə": "a", "ʔ": "k", "h": "x", "z": "s", "ʃ": "ʧ", "ʤ": "ʧ"}}
 
 
 def tokens(ipa, vocab):
