@@ -1,0 +1,178 @@
+/// Rewrite rules with contexts, sounds and stress. The interpreter in src/rules.ts defines what they mean.
+namespace g2p.rules
+
+/// The most places that a starred slot takes, so that hostile text stays cheap.
+priv const STAR: u64 = 64
+
+@derive(std.Json)
+pub struct Slot {
+    /// Index into the sets of the pack.
+    pub set: u64
+    /// Any number of these letters, also none.
+    pub star: bool = false
+    /// Any one letter that is not in the set.
+    pub not: bool = false
+}
+
+@derive(std.Json)
+pub struct Side { pub slots: Vec<Slot>, pub edge: bool = false }
+
+@derive(std.Json)
+pub struct Rule {
+    pub pairs: Vec<g2p.data.Pair<str, str>>
+    pub left: Side
+    pub right: Side
+}
+
+priv fn starts(s: [u8], x: [u8]) -> bool { s.len() >= x.len() && std.slice.eq(s[0..x.len()], x) }
+
+priv fn ends(s: [u8], x: [u8]) -> bool { s.len() >= x.len() && std.slice.eq(s[s.len() - x.len()..s.len()], x) }
+
+/// The bytes of the first letter of s, or of the last. 0 if there is none.
+priv fn letter(s: [u8], right: bool) -> u64 {
+    if s.len() == 0 { return 0 }
+    let i: u64 = if right { 1 } else { s.len() - 1 }
+    if right {
+        while i < s.len() && s[i] & 0xc0u8 == 0x80u8 { i += 1 }
+        return i
+    }
+    while i > 0 && s[i] & 0xc0u8 == 0x80u8 { i -= 1 }
+    s.len() - i
+}
+
+/// Whether the slots match s outward: s is the text before the place (left) or after it (right).
+priv fn matches(slots: [Slot], edge: bool, sets: [Vec<str>], s: [u8], right: bool) -> bool {
+    if slots.len() == 0 { return !edge || s.len() == 0 }
+    let slot = if right { slots[0] } else { slots[slots.len() - 1] }
+    let rest: [Slot] = if right { slots[1..] } else { slots[0..slots.len() - 1] }
+    let set = sets[slot.set].view_of()
+    if !slot.star {
+        if slot.not {
+            let n = letter(s, right)
+            if n == 0 { return false }
+            for a in set { if hit(s, a, right) { return false } }
+            return matches(rest, edge, sets, cut(s, n, right), right)
+        }
+        for a in set { if hit(s, a, right) && matches(rest, edge, sets, cut(s, a.len(), right), right) { return true } }
+        return false
+    }
+    let s = s
+    for _ in 0..STAR {
+        if matches(rest, edge, sets, s, right) { return true }
+        let n: u64 = 0
+        let any = false
+        for a in set { if hit(s, a, right) { n = a.len(); any = true; break } }
+        if slot.not { n = if any { 0 } else { letter(s, right) } }
+        if n == 0 { return false }
+        s = cut(s, n, right)
+    }
+    false
+}
+
+@inline
+priv fn hit(s: [u8], a: [u8], right: bool) -> bool { if right { starts(s, a) } else { ends(s, a) } }
+
+@inline
+priv fn cut(s: [u8], n: u64, right: bool) -> [u8] { if right { s[n..s.len()] } else { s[0..s.len() - n] } }
+
+/// The rule on every place of s at once: contexts see s as it was before the rule. None if no place matches.
+pub fn Rule.apply(r: Rule, sets: [Vec<str>], text: str) -> Option<str> {
+    let s: [u8] = text
+    let out = ""
+    let changed = false
+    let i: u64 = 0
+    let kept: u64 = 0 // up to here s is in out
+    while i <= s.len() {
+        let done = false
+        for p in r.pairs {
+            if starts(s[i..s.len()], p.a) && matches(r.left.slots, r.left.edge, sets, s[0..i], false) && matches(r.right.slots, r.right.edge, sets, s[i + p.a.len()..s.len()], true) {
+                let same: view str = text[kept..i]
+                out.push(same)
+                out.push(p.b)
+                changed = true
+                i += p.a.len()
+                kept = i
+                done = p.a.len() > 0 // else a letter is put in, the next one stays
+                break
+            }
+        }
+        if !done { i += if i < s.len() { letter(s[i..s.len()], true) } else { 1 } }
+    }
+    if !changed { return .None }
+    let same: view str = text[kept..]
+    out.push(same)
+    .Some(out)
+}
+
+pub fn Rule.broken(r: Rule, sets: u64) -> bool {
+    r.left.slots.view_of().any({ x => x.set >= sets }) || r.right.slots.view_of().any({ x => x.set >= sets })
+}
+
+pub fn rewrite(rules: [Rule], sets: [Vec<str>], move s: str) -> str {
+    let s = s
+    for rule in rules {
+        if rule.apply(sets, s) is .Some(new) { s = new }
+    }
+    s
+}
+
+@derive(std.Json)
+pub struct Sound {
+    pub plain: str
+    /// For a vowel: its phones under stress, with the mark.
+    pub stressed: Option<str>
+    /// For a consonant: its phones after the stressed vowel.
+    pub in_stressed: Option<str>
+}
+
+@derive(std.Json, Eq)
+@std.Json(rename_all: "lowercase")
+pub enum Fallback { Last, Second, Start, None }
+
+@derive(std.Json)
+pub struct Stress {
+    pub accents: g2p.data.Letters
+    /// How many vowels from the end, and the endings.
+    pub endings: Vec<g2p.data.Pair<u64, Vec<str>>>
+    pub fallback: Fallback
+    pub avoid: g2p.data.Letters
+}
+
+/// The stressed one of the vowels, which are places in the letters of the word.
+priv fn Stress.at(x: Stress, word: str, letters: [u32], vowels: [u64]) -> Option<u64> {
+    let n = vowels.len()
+    for k in 0..n {
+        let i = vowels[n - 1 - k]
+        if x.accents.has(letters[i]) { return .Some(i) }
+    }
+    if n == 0 || x.fallback == .None { return .None }
+    if n == 1 { return .Some(vowels[0]) }
+    for e in x.endings {
+        if e.a > 0 && n >= e.a && e.b.view_of().any({ end => ends(word, end) }) { return .Some(vowels[n - e.a]) }
+    }
+    if x.fallback == .Start { return .Some(if n == 2 { vowels[0] } else { vowels[1] }) }
+    if x.fallback == .Second && !(x.avoid.has(letters[vowels[n - 2]]) && !x.avoid.has(letters[vowels[n - 1]])) { return .Some(vowels[n - 2]) }
+    .Some(vowels[n - 1])
+}
+
+/// The phones of a rewritten word.
+pub fn Stress.read(x: Stress, word: str, sounds: Map<u32, Sound>) -> str {
+    let letters = g2p.unicode.chars(word)
+    let vowels: Vec<u64> = []
+    for i in 0..letters.len() {
+        if sounds.get_view(letters[i]) is .Some(s) { if s.stressed is .Some(_) { vowels.push(i) } }
+    }
+    let q = x.at(word, letters, vowels)
+    let after = false // consonants belong to the vowel before them
+    let out = ""
+    for i in 0..letters.len() {
+        let .Some(sound) = sounds.get_view(letters[i]) else { continue }
+        if sound.stressed is .Some(up) {
+            after = q == .Some(i)
+            if after { out.push(up); continue }
+        }
+        if after { if sound.in_stressed is .Some(inside) { out.push(inside); continue } }
+        out.push(sound.plain)
+    }
+    out
+}

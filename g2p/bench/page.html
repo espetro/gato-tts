@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{NAME}} benchmark</title>
+<style>
+:root { color-scheme: light dark; --line: #8884; --yes: #2a8f4f; --no: #c43d3d; --maybe: #a07a1c }
+body { font: 17px/1.5 system-ui, sans-serif; max-width: 46rem; margin: 0 auto; padding: 1.5rem 1rem 6rem }
+h1 { font-size: 1.6rem; margin: 0 0 .5rem } h2 { font-size: 1.2rem; margin: 2.2rem 0 .3rem }
+.item { border-bottom: 1px solid var(--line); padding: .7rem 0 }
+.text { font-size: 1.2rem; font-weight: 600 } .i, .ipa { font-family: "Charis SIL", "Noto Sans", "Lucida Grande", system-ui, sans-serif }
+.ipa { font-size: 1.15rem; margin: .1rem 0 .4rem }
+button { font: inherit; padding: .3rem .8rem; border: 1px solid var(--line); border-radius: .5rem; background: none; color: inherit; cursor: pointer; margin-right: .3rem }
+button[aria-pressed=true] { color: #fff } [data-v=right][aria-pressed=true] { background: var(--yes) } [data-v=wrong][aria-pressed=true] { background: var(--no) } [data-v=unsure][aria-pressed=true] { background: var(--maybe) }
+input, textarea { font: inherit; width: 100%; box-sizing: border-box; margin-top: .5rem; padding: .4rem; border: 1px solid var(--line); border-radius: .4rem; background: transparent; color: inherit }
+table { border-collapse: collapse; font-size: .95rem } td { padding: .15rem .8rem .15rem 0; vertical-align: top } td.i { font-size: 1.15rem; min-width: 2rem }
+footer { position: fixed; inset: auto 0 0; background: Canvas; border-top: 1px solid var(--line); padding: .7rem 1rem; text-align: center }
+footer button { background: #2560c4; color: #fff }
+.w { font: inherit; font-size: 1.15rem; padding: .05rem .3rem; margin: 0 .1rem .2rem 0; border-color: transparent }
+.w:hover, .w:focus-visible { border-color: var(--line) } .w.changed { background: var(--no); color: #fff }
+#mute { color: var(--no); background: Canvas; position: sticky; top: 0; margin: 0; padding: .5rem 0 } .play { padding: .1rem .6rem } td .play { font-size: 1.15rem }
+.item.done { opacity: .6 } .now { box-shadow: -4px 0 #2560c4; padding-left: .6rem; opacity: 1 !important } .gone { text-decoration: line-through } .warn { color: var(--no) } .signs { margin-top: .3rem } .signs button { padding: .1rem .5rem; margin: .1rem }
+</style>
+<h1>{{NAME}} benchmark</h1>
+<p>A program turned these {{COUNT}} sentences into sounds. You correct them, and your version becomes the measure for this program and others. It takes about {{TIME}}. You can stop and come back in the same browser.</p>
+<p>The variety we aim for: <b>{{DIALECT}}</b>. If you say a word differently but this is also normal there, leave it.</p>
+<p>We put a mistake of our own into some of the sentences, to see how easy mistakes are to spot. Please read every word.</p>
+<p id="hear" hidden><b>You do not need to know the symbols: press ▶ and listen.</b> A computer voice says exactly the symbols, with your corrections. It never sees the written sentence, so if you hear a wrong word, the symbols are wrong. Ignore that it sounds like a robot, and its melody. Press a word to hear it alone, slowly, and to correct it. In the table below you can press each symbol. If a number or name is read wrongly, press the word and write in normal spelling how you say it, for example “twenty” for XX. The program finds the symbols.</p>
+<p id="mute" hidden>There is no sound right now, because the player is not running. Start it with <code>python bench/listen.py</code> and press ▶ again.</p>
+<ol>
+<li>Go through the sounds word by word. The table below explains the symbols.</li>
+<li>If a word is wrong, press it and correct the symbols. The buttons under the field add a symbol. To split a word in two, write a space. A word that should not be there you can remove.</li>
+<li>When the whole sentence is right, press “Right, next”. The next sentence plays by itself. On the keyboard: Enter for right, space to hear it again.</li>
+<li>If the sentence itself is wrong or nobody would say it, leave it open and write the better sentence in the last field.</li>
+<li>At the end, press “Save my answers” and send back the file.</li>
+</ol>
+<details open><summary>The sound symbols (other letters sound as you expect)</summary><table>{{KEY}}</table></details>
+<main></main>
+<h2>Anything else?</h2>
+<textarea id="more" rows="3" placeholder="Your region, sentences that sound odd, …"></textarea>
+<footer><span id="n"></span> <button id="save">Save my answers</button></footer>
+<script type="application/json" id="data">{{DATA}}</script>
+<script>
+const data = JSON.parse(document.getElementById("data").textContent), slot = `g2p-bench-${data.language}-${data.pack}${data.sheet ? `-${data.sheet}` : ""}`;
+let kept = {};
+try { kept = JSON.parse(localStorage.getItem(slot)) ?? {}; } catch {}
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const store = () => {
+  try { localStorage.setItem(slot, JSON.stringify(kept)); } catch {}
+  document.getElementById("n").textContent = `${data.items.filter((x) => kept[x.id]?.done).length} of ${data.items.length} done`;
+};
+const speaks = ["ca", "de", "en", "es", "fr", "it", "pt"].includes(data.language), voice = new Audio(), mute = document.getElementById("mute");
+document.getElementById("hear").hidden = !speaks;
+const say = (ipa, speed) => {
+  if (!speaks || !ipa) return;
+  voice.src = `http://127.0.0.1:8737/say?${new URLSearchParams({ lang: data.language, ipa, speed })}`;
+  voice.play().then(() => { mute.hidden = true; }, (e) => { if (e.name !== "AbortError") mute.hidden = false; });
+};
+const player = (label, title, f) => el("button", { type: "button", className: "play", textContent: label, title, ariaLabel: title, hidden: !speaks, onclick(e) { e.currentTarget.blur(); f(); } });
+if (speaks) for (const td of document.querySelectorAll("td.i")) {
+  const s = td.textContent.replace("◌", ""), vowel = /[aeiouyɑɐæʌəɜɛɪɔʊʏøœ]/.test(s);
+  if (/[\p{L}]/u.test(s) && !/[ˈˌː]/.test(s)) td.replaceChildren(player(s, `Hear ${s}`, () => say(vowel ? `ˈ${s}` : `ˈa${s}a`, 100)));
+}
+const clean = (s) => (s ?? "").replace(/['’]/g, "ˈ").replace(/\s+/g, " ").trim();
+const boxes = [];
+let now = 0;
+// Goes to the next open sentence after the one at i and plays it.
+const next = (i) => {
+  const k = [...data.items.keys()].map((n) => (i + 1 + n) % data.items.length).find((n) => !kept[data.items[n].id]?.done);
+  if (k === undefined) return document.getElementById("save").scrollIntoView();
+  boxes[k].here(); boxes[k].play();
+};
+document.addEventListener("keydown", (e) => {
+  if (e.target.closest?.("input, textarea, button, summary") || e.metaKey || e.ctrlKey || e.altKey || !boxes[now]) return;
+  if (e.key === "Enter") boxes[now].right(); else if (e.key === " ") boxes[now].play(); else return;
+  e.preventDefault();
+});
+for (const item of data.items) {
+  const words = item.ipa.split(" "), mine = () => (kept[item.id] ??= { done: false, words: {} });
+  const line = el("div", { className: "ipa", dir: "ltr" }), edit = el("div", { hidden: true });
+  const done = el("button", { type: "button", onclick: () => right() });
+  const right = () => { mine().done = !mine().done; edit.hidden = true; show(); if (mine().done) { done.blur(); next(data.items.indexOf(item)); } };
+  const open = (i) => {
+    here();
+    const warn = el("div", { className: "warn" });
+    const input = el("input", { onkeydown(e) { if (e.key === "Enter") { edit.hidden = true; input.blur(); play(); } }, value: kept[item.id]?.words[i] ?? words[i], ariaLabel: "The right sounds", dir: "ltr", oninput() {
+      const v = clean(input.value), odd = [...new Set(v)].filter((c) => /[\p{L}\p{M}]/u.test(c) && !data.signs.includes(c));
+      warn.textContent = odd.length ? `This language has no symbol ${odd.join(" ")} here. Take one from the buttons, or use normal spelling.` : v ? "" : "This word is removed.";
+      if (v !== words[i]) mine().words[i] = v; else delete mine().words[i];
+      show();
+    } });
+    const signs = el("div", { className: "signs" }, ...data.signs.map((c) => el("button", { type: "button", textContent: c, onclick() {
+      input.setRangeText(c, input.selectionStart, input.selectionEnd, "end"); input.focus(); input.oninput();
+    } })));
+    const put = (v) => { input.value = v; input.oninput(); say(clean(v), 90); };
+    const plain = el("input", { className: "plain", placeholder: "or in normal spelling", ariaLabel: "The right words in normal spelling", onkeydown(e) { if (e.key === "Enter") spell(); } });
+    const spell = () => plain.value.trim() && fetch(`http://127.0.0.1:8737/read?${new URLSearchParams({ lang: data.language, text: plain.value.trim() })}`)
+      .then((r) => (r.ok ? r.text() : Promise.reject())).then((v) => { mute.hidden = true; put(v); }, () => { mute.hidden = false; });
+    edit.replaceChildren(input, player("▶ this word", "Hear this word", () => say(clean(input.value), 90)), el("button", { type: "button", textContent: "Remove", onclick: () => put("") }),
+      ...(speaks ? [plain, el("button", { type: "button", textContent: "Find the symbols", onclick: spell })] : []), warn, signs);
+    edit.hidden = false; input.focus();
+  };
+  const all = () => words.map((w, i) => kept[item.id]?.words[i] ?? w).join(" ");
+  const play = () => say(clean(all()), 130);
+  const here = () => { boxes[now]?.box.classList.remove("now"); now = data.items.indexOf(item); box.classList.add("now"); box.scrollIntoView({ block: "center" }); };
+  const hear = el("div", {}, player("▶", "Hear the sentence", () => { here(); play(); }), player("▶ slowly", "Hear the sentence slowly", () => say(all(), 85)));
+  const box = el("div", { className: "item" }, el("div", { className: "text", dir: "auto", lang: data.language, textContent: item.text }), line, hear, edit, done);
+  const show = () => {
+    line.replaceChildren(...words.map((w, i) => { const v = kept[item.id]?.words[i]; return el("button", { type: "button", className: v === undefined ? "w" : v ? "w changed" : "w changed gone", textContent: v || w, onclick: () => { open(i); say(v ?? w, 90); } }); }));
+    done.dataset.v = "right"; done.textContent = kept[item.id]?.done ? "Right ✓" : "Right, next"; done.setAttribute("aria-pressed", String(!!kept[item.id]?.done)); box.classList.toggle("done", !!kept[item.id]?.done); store();
+  };
+  boxes.push({ box, here, play, right });
+  show();
+  document.querySelector("main").append(box);
+}
+const more = document.getElementById("more");
+more.value = kept.more ?? "";
+more.oninput = () => { kept.more = more.value; store(); };
+document.getElementById("save").onclick = () => {
+  // A corrected word that became two keeps its place: "_" stands for the space.
+  const reading = (x) => x.ipa.split(" ").map((w, i) => (kept[x.id]?.words[i] ?? w).replaceAll(" ", "_") || "_").join(" ");
+  const lines = [`# ${data.language}\t${data.pack}\t${(kept.more ?? "").replace(/\s+/g, " ").trim()}`, ...data.items.map((x) => [x.id, kept[x.id]?.done ? "1" : "0", reading(x)].join("\t"))];
+  el("a", { href: URL.createObjectURL(new Blob([lines.join("\n") + "\n"], { type: "text/tab-separated-values" })), download: `${data.language}-benchmark.tsv` }).click();
+};
+</script>
+</html>

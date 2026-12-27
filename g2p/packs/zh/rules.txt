@@ -1,0 +1,172 @@
+// Mandarin, standard (Beijing) speech. Our own rules, not yet read by a native speaker.
+// The rules read pinyin with tone digits, which lexicon.tsv gives for every word: 你好 is ni3hao3. Tone 5 is the light tone.
+
+[sets]
+T = 1 2 3 4 5 {1y} {4b}
+// All phones of a syllable without its tone, and the space between words.
+P = a ɑ ɛ e ə ɚ ɤ i ɨ o u y ɪ ʊ j w ɥ p t k f s x m n ŋ l ɕ ʂ ʐ ʈ ʦ ʨ ʰ ˞ +
+
+[split]
+other = 20
+
+[rules]
+{yi} {bu} -> i{1y} bu{4b}
+// Spelling: y and w stand for i, u and ü, and j q x y are followed by ü.
+yu wu yi -> v u i
+y w -> i u
+ju qu xu -> jv qv xv
+iu ui -> iou uei
+un -> uen
+zh ch sh -> {zh} {ch} {sh}
+er -> {er} / #_
+er -> {er} / <T>_
+// The vowel of zi and zhi.
+i -> {i} / {zh}_
+i -> {i} / {ch}_
+i -> {i} / {sh}_
+i -> {i} / r_
+i -> {i} / z_
+i -> {i} / c_
+i -> {i} / s_
+// A syllable that ends in r (erhua) loses its n and its i.
+ianr iar -> {j}{a}{r} {j}{a}{r}
+uanr uair uar -> {w}{a}{r} {w}{a}{r} {w}{a}{r}
+vanr -> {ɥ}{a}{r}
+anr air ar -> {a}{r} {a}{r} {a}{r}
+uenr ueir -> {w}{ə}{r} {w}{ə}{r}
+inr ir -> {j}{ə}{r} {j}{ə}{r}
+vnr vr -> {ɥ}{ə}{r} {ɥ}{ə}{r}
+enr eir {i}r -> {ə}{r} {ə}{r} {ə}{r}
+r -> {r} / _<T>
+// The rest of the syllables, longest first.
+iang iong ing -> {j}{ɑ}{ŋ} {j}{ʊ}{ŋ} i{ŋ}
+uang ueng -> {w}{ɑ}{ŋ} {w}{ə}{ŋ}
+ang eng ong -> {ɑ}{ŋ} {ə}{ŋ} {ʊ}{ŋ}
+ian iao iou -> {j}{ɛ}n {j}{a}{ʊ} {j}{o}{ʊ}
+uai uei uan uen -> {w}{a}{ɪ} {w}{e}{ɪ} {w}{a}n {w}{ə}n
+van ven -> {ɥ}{ɛ}n vn
+ia ie io -> {j}{a} {j}{ɛ} {j}{o}
+ua uo -> {w}{a} {w}{o}
+ve -> {ɥ}{ɛ}
+ai ei ao ou -> {a}{ɪ} {e}{ɪ} {a}{ʊ} {o}{ʊ}
+an en -> {a}n {ə}n
+a -> {a}
+o -> {w}{o} / b_
+o -> {w}{o} / p_
+o -> {w}{o} / m_
+o -> {w}{o} / f_
+e -> {ɤ}
+
+[sounds]
+{a} = a
+{ɑ} = ɑ
+{ɛ} = ɛ
+{e} = e
+{ə} = ə
+{er} = ɚ
+{ɤ} = ɤ
+{i} = ɨ
+{o} o = o
+{ɪ} = ɪ
+{ʊ} = ʊ
+i = i
+u = u
+v = y
+{j} = j
+{w} = w
+{ɥ} = ɥ
+{r} = ˞
+{ŋ} = ŋ
+b = p
+p = pʰ
+m = m
+f = f
+d = t
+t = tʰ
+n = n
+l = l
+g = k
+k = kʰ
+h = x
+j = ʨ
+q = ʨʰ
+x = ɕ
+{zh} = ʈʂ
+{ch} = ʈʂʰ
+{sh} = ʂ
+r = ʐ
+z = ʦ
+c = ʦʰ
+s = s
+1 = 1
+2 = 2
+3 = 3
+4 = 4
+5 = 5
+{1y} = 6
+{4b} = 7
+
+[stress]
+none
+
+[after]
+// 一 (6) and 不 (7) rise before a falling tone; 一 falls before the other tones.
+// It keeps its high tone after 第 and 十.
+6 -> 1 / ti4i_
+6 -> 1 / ti4+i_
+6 -> 1 / ʂɨ2i_
+6 -> 1 / ʂɨ2+i_
+6 -> 2 / _<P>*4
+6 -> 2 / _<P>*7
+6 -> 4 / _<P>*1
+6 -> 4 / _<P>*2
+6 -> 4 / _<P>*3
+6 -> 1
+7 -> 2 / _<P>*4
+7 -> 4
+// A low tone rises before another one.
+3 -> 2 / _<P>*3
+1 2 3 4 5 -> ˥ ˧˥ ˨˩˦ ˥˩ 0
+
+[text]
+keep = .,;:?!-"…
+replace 。 = .U+0020
+replace ， 、 = ,U+0020
+replace ！ = !U+0020
+replace ？ = ?U+0020
+replace ； = ;U+0020
+replace ： = :U+0020
+replace “ ” 「 」 『 』 《 》 = "
+replace — = -
+
+[numbers]
+cardinal = %spellout-cardinal
+counter 年级 年代 = %spellout-cardinal
+counter 年 = %spellout-numbering-year
+counter 月 日 号 楼 路 班 点零 分之 = %spellout-cardinal
+counter 个 只 本 张 条 位 次 件 种 天 块 家 名 辆 台 座 杯 瓶 场 岁 斤 双 对 倍 千 万 亿 小时 点 分钟 周 = %spellout-cardinal-alternate2
+solid
+group = ,
+point . = 点
+minus = 负
+ahead % = 百分之
+unit € = 欧元
+unit $ = 美元
+unit ¥ = 元
+unit £ = 英镑
+unit °c = 摄氏度
+unit km = 公里
+unit m = 米
+unit cm = 厘米
+unit kg = 公斤
+unit km/h = 公里每小时
+
+[texts]
+今天是二十一号，十一个人 => ʨin˥tʰjɛn˥ ʂɨ˥˩ ɚ˥˩ʂɨ˧˥i˥ xaʊ˥˩, ʂɨ˧˥i˥kɤ˥˩ ʐən˧˥
+一共一百，一千 => i˧˥kʊŋ˥˩ i˥˩paɪ˨˩˦, i˥˩ʨʰjɛn˥
+水分子和知识分子 => ʂweɪ˨˩˦ fən˥ʦɨ˨˩˦ xɤ˧˥ ʈʂɨ˥ʂɨ˧˥fən˥˩ʦɨ˨˩˦
+你好！ => ni˧˥xaʊ˨˩˦!
+一会儿去花园。 => i˧˥xwə˞˥˩ ʨʰy˥˩ xwa˥ɥɛn˧˥.
+我不是第一个。 => wo˨˩˦ pu˧˥ʂɨ˥˩ ti˥˩i˥kɤ˥˩.
+1998年3月，2个人 => i˥ʨjoʊ˧˥ʨjoʊ˨˩˦pa˥njɛn˧˥ san˥ɥɛ˥˩, ljɑŋ˨˩˦kɤ˥˩ ʐən˧˥
+50% => paɪ˨˩˦fən˥ʈʂɨ˥u˨˩˦ʂɨ˧˥

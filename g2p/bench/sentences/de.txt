@@ -1,0 +1,103 @@
+[everyday]
+Hast du meine Schlüssel auf dem Küchentisch gesehen?
+Morgen früh bringe ich die Kinder zur Schule.
+Die Nachbarin gießt ihre Blumen immer abends.
+Ich mag keinen Kaffee mit so viel Zucker.
+Mach bitte das Fenster zu, es zieht.
+Mein Großvater hat im Garten Tomaten und Gurken angebaut.
+Der Bus kam zu spät, weil überall Stau war.
+Soll ich dir beim Abwaschen helfen?
+Gestern hat es so stark geregnet, dass der Keller vollgelaufen ist.
+Sie spielt Geige, und er singt ziemlich schlecht.
+Ich habe vergessen, Milch, Eier und Seife zu kaufen.
+Die Prüfungen beginnen gleich nach den Ferien.
+Entschuldigung, wo ist hier die nächste Apotheke?
+Wir haben fast eine Stunde vor dem Kino gewartet.
+Der Hund bellt jedes Mal, wenn es klingelt.
+So einen kräftigen Käse habe ich noch nie gegessen.
+Du kannst den Regenschirm weglegen, es regnet nicht mehr.
+Meine Schwester arbeitet in einer Tierarztpraxis.
+Wir müssen die Betten beziehen und den Flur fegen.
+Zu deinem Geburtstag gehen wir schön essen.
+Die Ärztin hat mir geraten, täglich spazieren zu gehen.
+Mein Mantel hängt noch hinter der Tür.
+Die Störche sind auf das Kirchendach zurückgekehrt.
+Warum hast du nicht gesagt, dass du kommst?
+Die Waschmaschine ist kaputt, wir brauchen einen Handwerker.
+Sonntags essen wir meistens bei meinen Schwiegereltern.
+Der Junge schlief mit seinem Teddybären im Arm ein.
+In jener Nacht war der Himmel voller Sterne.
+Reichst du mir bitte das Salz und das Öl?
+Ich brauche eine neue Brille, in der Ferne sehe ich alles verschwommen.
+Die Besprechung wurde auf Donnerstag verschoben.
+Seit ich gestürzt bin, tut mir das Knie weh.
+Im Winter wird es sehr früh dunkel.
+Dein Vetter wollte den Nachtisch mitbringen.
+Wir haben das Wohnzimmer hellgrün gestrichen.
+Nach der Schneeschmelze führt der Fluss viel Wasser.
+Mach das Licht aus, wenn du das Zimmer verlässt.
+Ich weiß noch nicht, ob ich die Stelle annehme.
+Der Bote hat ein Päckchen für dich abgegeben.
+Einmal hin und zurück, bitte.
+Ich habe schon lange keinen Brief mehr von Hand geschrieben.
+Pinguine laufen langsam, schwimmen aber erstaunlich schnell.
+Falls du Hunger hast, steht noch Suppe im Kühlschrank.
+Die Katze hat sich unter dem Sofa versteckt.
+Mitten im Gespräch war mein Akku leer.
+Hoffentlich scheint am Wochenende die Sonne.
+In den engen Gassen der Altstadt haben wir uns verlaufen.
+Der Film war lang, aber sehr unterhaltsam.
+Diese Vase gehörte meiner Urgroßmutter.
+Was kostet ein Kilo Kirschen?
+Der Lehrer erklärte die Aufgabe mit großer Geduld.
+Die Miete ist schon wieder erhöht worden.
+Die ganze Straße duftet nach frischem Brot.
+Ich fahre lieber mit der Bahn, als zu fliegen.
+Mein Fahrrad hat einen Platten.
+Vom Dachboden kam ein seltsames Geräusch.
+Wer früh aufsteht, hat mehr vom Tag.
+Die Jugendlichen bauten eine Hütte aus Ästen und Laub.
+Hör nicht auf ihn, er macht nur Spaß.
+Gute Nacht und schlaf gut.
+[numbers]
+Der Zug fährt um 7:45 Uhr von Gleis 3 ab.
+Sie wurde am 21. Oktober 1987 geboren.
+Die Wohnung kostet 1.250 € im Monat.
+Von 230 Plätzen sind noch 16 frei.
+Die Temperatur sank auf -5 °C.
+Zwei Kaffee machen 3,75 €.
+Herr Dr. Vogel wohnt in Haus Nr. 48.
+Die Einwohnerzahl stieg in 10 Jahren um 12 %.
+Wir sind an einem Tag 501 km gefahren.
+Im Jahr 2026 wird er 100 Jahre alt.
+Das Paket wiegt 72,5 kg.
+Das Geschäft öffnet am 1. März.
+Kapitel 22 beginnt auf Seite 777.
+Man braucht 200 g Mehl und 1 kg Äpfel.
+Die Mauer fiel am 9. November 1989.
+Sie gewannen das Spiel mit 4:0.
+Über 1.000.000 Menschen haben zugesehen.
+Der 3. Versuch gelang nach 17 Minuten.
+Obst, z. B. Birnen, gibt es ab 2 €.
+Friedrich II. regierte bis 1786.
+[names]
+Jürgen und Anneliese sind nach Leipzig gezogen.
+Die Donau fließt durch Passau und Wien.
+Wir haben ein Gedicht von Goethe gelesen.
+Die Regisseurin gab ein Interview auf Englisch.
+Im Restaurant bestellte sie ein Croissant und einen Cappuccino.
+Mein Chef geht jeden Morgen joggen.
+Das Update lädt man über WLAN herunter.
+Der Ingenieur arbeitet in einer Garage in Köln.
+Du musst den Pfosten umfahren, nicht umfahren.
+Der moderne Tenor sang den Tenor des Textes.
+August hat im August Geburtstag.
+Shakespeare und Cervantes starben fast gleichzeitig.
+Das Team aus Mecklenburg spielt gegen Soest.
+Die GmbH und der ADAC sitzen in München.
+Charlotte trägt Jeans und ein beiges T-Shirt.
+In New York ist es kälter als in Miami.
+Die Wachstube liegt neben dem Museum.
+Dvořák und Chopin stehen auf dem Programm.
+Das Montageteam kommt erst am Montag.
+Der Etat für das Projekt ist beachtlich.

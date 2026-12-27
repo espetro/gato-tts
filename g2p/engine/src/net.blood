@@ -1,0 +1,259 @@
+/// A small net that gives every letter a label: a letter embedding, layers of GRU cells in both directions, one matrix.
+/// It reads the weights where they lie, as training/tag.py writes them, and allocates only its scratch numbers.
+namespace g2p.net
+
+/// Rows of an f32 scale and `columns` weights of 8 bits, from byte `at` of the net.
+@derive(Copy)
+priv struct Matrix { at: u64, rows: u64, columns: u64 }
+
+@derive(Copy)
+priv struct Cell { input: Matrix, state: Matrix, input_bias: u64, state_bias: u64 }
+
+/// Numbers as i16 with one scale, so that the largest is 32767. `len` of them count; the rest is padding.
+priv struct Whole { scale: f32, values: Vec<i16> }
+
+priv fn f32_at(net: [u8], at: u64) -> f32 {
+    std.f32.from_bits(net[at].to_u32() | (net[at + 1].to_u32() << 8) | (net[at + 2].to_u32() << 16) | (net[at + 3].to_u32() << 24))
+}
+
+priv fn Whole.set(mut w: Whole, x: [f32]) {
+    let most: f32 = 1.0e-9f32
+    for v in x { most = if v.abs() > most { v.abs() } else { most } }
+    w.scale = most / 32767.0f32
+    let k: f32 = 32767.0f32 / most
+    // Adding and taking away 1.5 · 2^23 rounds to the nearest whole number, ties to even, four at a time.
+    let big: f32 = 12582912.0f32
+    round(x, k, big, mut w.values)
+}
+
+priv fn round(x: [f32], k: f32, big: f32, mut out: [i16]) requires x.len() <= out.len() {
+    for i in 0..x.len() { out[i] = ((x[i] * k + big) - big).to_i32().to_i16() }
+}
+
+/// Sixteen products at a time.
+@inline
+@overflow(wrap)
+priv fn dot(net: [u8], x: [i16]) -> i32 requires net.len() <= x.len() {
+    let n = net.len()
+    let sums = std.simd.i32x8.splat(0i32)
+    let i: u64 = 0
+    while i + 16 <= n {
+        let row = std.simd.i16x16.widen_i8(std.simd.i8x16.load(net, i))
+        sums = sums + std.simd.i16x16.madd(row, std.simd.i16x16.load_slice(x, i))
+        i += 16
+    }
+    let sum = std.simd.i32x8.reduce_add(sums)
+    while i < n {
+        sum += net[i].to_i8().to_i32() * x[i].to_i32()
+        i += 1
+    }
+    sum
+}
+
+/// out = bias + m · x
+priv fn times(net: [u8], m: Matrix, bias: u64, x: Whole, mut out: [f32]) {
+    for r in 0..m.rows {
+        let at = m.at + r * (m.columns + 4)
+        out[r] = f32_at(net, bias + 4 * r) + dot(net[at + 4..at + 4 + m.columns], x.values).to_f32() * f32_at(net, at) * x.scale
+    }
+}
+
+@inline(always)
+priv fn tanh(x: f32) -> f32 {
+    let x = if x > 6.6f32 { 6.6f32 } else if x < -6.6f32 { -6.6f32 } else { x }
+    let s = x * x
+    let top = 34459425.0f32 + s * (4729725.0f32 + s * (135135.0f32 + s * (990.0f32 + s)))
+    x * top / (34459425.0f32 + s * (16216200.0f32 + s * (945945.0f32 + s * (13860.0f32 + s * 45.0f32))))
+}
+
+@inline(always)
+priv fn sigmoid(x: f32) -> f32 { 0.5f32 + 0.5f32 * tanh(0.5f32 * x) }
+
+/// Numbers all 0.
+priv fn zeros(n: u64) -> Vec<f32> {
+    let v: Vec<f32> = Vec.with_capacity(n)
+    for _ in 0..n { v.push(0.0f32) }
+    v
+}
+
+@derive(std.Json)
+pub struct Shape {
+    /// The letters by number. Number 0 is any other letter.
+    pub letters: Vec<str>
+    pub embed: u64
+    pub hidden: u64
+    pub layers: u64
+    /// The text of each label. It takes the place of the letter, or follows it if `keep` is set.
+    pub labels: Vec<str>
+    pub keep: bool
+    /// Whether the net reads whole sentences or one word at a time.
+    pub sentences: bool
+    /// Letters the net does not see: a vowel mark that is written already is kept instead of the label.
+    pub marks: g2p.data.Letters
+}
+
+pub struct Net {
+    pub shape: Shape
+    priv numbers: Map<u32, u64>
+    priv table: Matrix
+    priv cells: Vec<Cell>
+    priv last: Matrix
+    priv last_bias: u64
+    /// Which labels carry the stress sign, and which have a vowel.
+    priv stressed: Vec<bool>
+    priv vowels: Vec<bool>
+}
+
+/// The next matrix of a net of `size` bytes, and the place after it.
+priv fn matrix(mut at: u64, size: u64, rows: u64, columns: u64) -> Matrix fails { g2p.data.Refused } {
+    // 127 · 32767 · 512 is the largest sum that fits an i32.
+    if columns > 512 { fail g2p.data.refused("net too wide") }
+    if rows > 65536 || rows * (columns + 4) > size - at { fail g2p.data.refused("net too short") }
+    let m = Matrix { at, rows, columns }
+    at += rows * (columns + 4)
+    m
+}
+
+priv fn floats(mut at: u64, size: u64, n: u64) -> u64 fails { g2p.data.Refused } {
+    if 4 * n > size - at { fail g2p.data.refused("net too short") }
+    let start = at
+    at += 4 * n
+    start
+}
+
+/// The net whose weights are these bytes.
+pub fn load(move shape: Shape, size: u64) -> Net fails { g2p.data.Refused } {
+    let h = shape.hidden
+    let at: u64 = 0
+    if h > 512 { fail g2p.data.refused("net too wide") }
+    let table = matrix(mut at, size, shape.letters.len() + 1, shape.embed)?
+    let cells: Vec<Cell> = []
+    for layer in 0..shape.layers {
+        for _ in 0..2 {
+            let input = matrix(mut at, size, 3 * h, if layer == 0 { shape.embed } else { 2 * h })?
+            let state = matrix(mut at, size, 3 * h, h)?
+            let input_bias = floats(mut at, size, 3 * h)?
+            let state_bias = floats(mut at, size, 3 * h)?
+            cells.push(Cell { input, state, input_bias, state_bias })
+        }
+    }
+    let last = matrix(mut at, size, shape.labels.len(), 2 * h)?
+    let last_bias = floats(mut at, size, shape.labels.len())?
+    let numbers: Map<u32, u64> = Map.new()
+    for i in 0..shape.letters.len() {
+        let .Some(c) = g2p.data.only(shape.letters[i]) else { fail g2p.data.refused("a letter of the net is not one letter") }
+        numbers.insert(c, i + 1)
+    }
+    let after: Set<u32> = Set.new()
+    after.insert(0x259u32) // ə
+    after.insert(0x250u32) // ɐ
+    let stressed: Vec<bool> = []
+    for l in shape.labels {
+        let c = g2p.unicode.chars(l)
+        let at = c.view_of().find_index({ x => x == STRESS })
+        stressed.push(at is .Some(_))
+        if at is .Some(i) { if i + 1 < c.len() { after.insert(c[i + 1]) } }
+    }
+    let vowels: Vec<bool> = []
+    for l in shape.labels {
+        let has = false
+        for c in g2p.unicode.chars(l) { if after.contains(c) { has = true } }
+        vowels.push(has)
+    }
+    Net { shape: move shape, numbers: move numbers, table, cells: move cells, last, last_bias, stressed: move stressed, vowels: move vowels }
+}
+
+priv const STRESS: u32 = 0x2c8u32
+
+/// The label number of every letter.
+pub fn Net.labels(own: Net, net: [u8], text: [u32]) -> Vec<u64> {
+    let h = own.shape.hidden
+    let n = text.len()
+    let width = own.table.columns
+    let x = zeros(n * width)
+    for t in 0..n {
+        let number: u64 = 0
+        if own.numbers.get_view(text[t]) is .Some(k) { number = k.to_owned() }
+        let row = own.table.at + number * (width + 4)
+        let scale = f32_at(net, row)
+        for i in 0..width { x[t * width + i] = net[row + 4 + i].to_i8().to_f32() * scale }
+    }
+    let whole = Whole { scale: 0.0f32, values: Vec.filled(if 2 * h > width { 2 * h } else { width }, 0i16) }
+    let a = zeros(3 * h)
+    let b = zeros(3 * h)
+    for layer in 0..own.shape.layers {
+        let next = zeros(n * 2 * h)
+        for side in 0..2 {
+            let cell = own.cells[2 * layer + side]
+            let state = zeros(h)
+            for k in 0..n {
+                let t = if side == 0 { k } else { n - 1 - k }
+                whole.set(x[t * width..(t + 1) * width])
+                times(net, cell.input, cell.input_bias, whole, mut a)
+                whole.set(state)
+                times(net, cell.state, cell.state_bias, whole, mut b)
+                gates(mut a, b, h, mut state)
+                for i in 0..h { next[(2 * t + side) * h + i] = state[i] }
+            }
+        }
+        x = next
+        width = 2 * h
+    }
+    let wide = own.last.rows
+    let scores = zeros(n * wide)
+    let labels: Vec<u64> = []
+    for t in 0..n {
+        whole.set(x[t * width..(t + 1) * width])
+        times(net, own.last, own.last_bias, whole, mut scores[t * wide..(t + 1) * wide])
+        labels.push(best(scores[t * wide..(t + 1) * wide], own.stressed, .None).0)
+    }
+    if own.shape.sentences { labels } else { own.one_stress(scores, move labels) }
+}
+
+/// The net labels each letter by itself, so a word can come out with two stresses or with none. Then the letter
+/// where a stressed label wins by most, or loses by least, gets the stress, and no other.
+priv fn Net.one_stress(own: Net, scores: [f32], move labels: Vec<u64>) -> Vec<u64> {
+    let signs: u64 = 0
+    let vowels: u64 = 0
+    for l in labels {
+        if own.stressed[l] { signs += 1 }
+        if own.vowels[l] { vowels += 1 }
+    }
+    if signs == 1 || signs == 0 && vowels < 2 { return labels }
+    let wide = own.last.rows
+    let out: Vec<u64> = []
+    let at: u64 = 0
+    let instead: u64 = 0
+    let most: f32 = -3.4028235e38f32
+    for t in 0..labels.len() {
+        let with = best(scores[t * wide..(t + 1) * wide], own.stressed, .Some(true))
+        let without = best(scores[t * wide..(t + 1) * wide], own.stressed, .Some(false))
+        if with.1 - without.1 > most {
+            most = with.1 - without.1
+            at = t
+            instead = with.0
+        }
+        out.push(without.0)
+    }
+    out[at] = instead
+    out
+}
+
+/// The place and value of the highest score among the labels that are stressed or not, as asked.
+priv fn best(scores: [f32], stressed: [bool], want: Option<bool>) -> (u64, f32) {
+    let m: (u64, f32) = (0, -3.4028235e38f32)
+    for i in 0..scores.len() {
+        let good = match want { .Some(w) => stressed[i] == w, .None => true }
+        if good && scores[i] > m.1 { m = (i, scores[i]) }
+    }
+    m
+}
+
+/// Reset, update and new gates stacked in `a` (input) and `b` (state).
+priv fn gates(mut a: [f32], b: [f32], h: u64, mut state: [f32]) {
+    for i in 0..2 * h { a[i] = sigmoid(a[i] + b[i]) }
+    for i in 0..h {
+        let new = tanh(a[2 * h + i] + a[i] * b[2 * h + i])
+        state[i] = new + a[h + i] * (state[i] - new)
+    }
+}

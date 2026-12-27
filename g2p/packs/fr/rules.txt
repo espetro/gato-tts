@@ -1,0 +1,852 @@
+// French. Our own rules, not yet read by a native speaker.
+// No stress mark: French stresses the end of a phrase, not a word. A final consonant that is silent stays as a letter of
+// its own ({t} {s}) until the end, because it closes the syllable and can come back before a vowel (liaison).
+
+[sets]
+V = a à â e é è ê ë i î ï o ô œ u ù û ü y æ {e} {è} {é} {@} {an} {in} {on} {un} {o} {eu} {œ} {ou} {wa} {win} {y} {i} {ɥi} {en}
+// Vowels but not the weak e.
+Vs = a à â é è ê ë i î ï o ô œ u ù û ü y æ {è} {é} {an} {in} {on} {un} {o} {eu} {œ} {ou} {wa} {win} {y} {i} {ɥi} {en}
+F = e é è ê ë i î ï y {e} {é} {è} {in} {i} {en}
+C = b c ç d f g j k l m n p q r s t v w x z {ʃ} {ɲ} {k} {g} {s} {t} {T} {Z} {0} {j} {ɥ} {ks} {gz} {z} {S} {ŋ} {th}
+L = l r
+Dd = ss ll tt rr ff pp cc nn dd zz gg
+O = b c d f g k p t v {k} {g}
+Mute = {s} {t} {T} {Z} {0}
+End = e es ent
+// h that stops liaison and elision.
+Hasp = éros aine aïr ait ache aches achette aie aies all alte amac ameau amster anche anches andicap angar anneton anter antise arceler ardi arem areng argne argneux aricot arnais arpe arpon asard âte âter âtif ausse aut aute autain auteur auvre avre ennir érisson ernie éron êtr eurt ibou isser ockey olland omard ongrie ongrois onte onteux oquet orde ors otte ouille oublon ousse uit uées uée ululer urler urlement utte uguenot ublot
+// Words in -er with a sounded r, and in -ent with a nasal vowel.
+Er = #m #f #{ʃ} #am #iv #v #enf #fi #i #sup #yp #canc #t #outrem #lucif #cuill #jup #oliv
+Ment = #ai #paul #for #infor #transfor #confor #défor #réfor #dor #endor #consom #nom #renom #surnom #dénom #fer #enfer #renfer #refer #affir #confir #infir #expri #impri #suppri #compri #oppri #dépri #pri #esti #ani #rani #allu #fu #parfu #résu #assu #présu #consu #enta #récla #procla #décla #accla #blâ #char #ar #désar #alar #som #assom #sè #ri #mi #abî #fil #ryth #progra #enflam #diffa #sublî #gom #chô #subli #cla
+Ent = #v #c #d #g #l #souv #couv #av #auv #arg #ag #urg #rég #serg #conting #intellig #néglig #exig #indulg #astring #tang #cont #mécont #pat #lat #pot #pénit #compét #impot #tal #viol #insol #excell #équival #polyval #somnol #turbul #opul #corpul #virul #indol #relu #par #appar #transpar #différ #indiffér #concurr #torr #récurr #cohér #adhér #inhér #incohér #présid #résid #accid #incid #évid #prud #imprud #ard #strid #dissid #occid #trid #confid #décad #précéd #antécéd #excéd #cli #pati #impati #ori #ingrédi #inconvéni #récipi #expédi #esci #consci #inconsci #effici #coeffici #défici #quoti #fréqu #éloqu #conséqu #subséqu #prés #abs #réc #déc #indéc #innoc #acc #adolesc #convalesc #effervesc #fluoresc #sc #s #cons #ress #press #diss #m #dém #perman #émin #immin #éminem #contin #pertin #impertin #abstin #ferv #conv #adv #év #grandpar #déterg #émerg #régim #cér #serp #flor #laur #vinc #clém #tourm #évén
+// Final consonants that sound.
+Ss = #o #a #bu autobu minibu #viru campu bonu corpu cactu terminu consensu processu cursu rébu hiatu typhu humu chorupt lapsu papyru prospectu stimulu radiu vénu tenni oasi iri #bi grati méti jadi #mar #our #sen héla atla maï reim mœur albino rhinocéro cosmo palmarè hermè agnè aloè xérè tétano patho calvado blocu fœtu sinu cumulu marcu brutu augustu cyru spiritu omnibu crocu eucalyptu lotu minu plexu versu rictu détritu numéru cassi bicep tricep forcep lap sensu volubili pubi péni clitori arachi praxi franci alexi anubi osiri ibi pancréa vasista stra texa kansa dalla madra carlo lago nao atho portho arami saco iu #ly dolorè
+Ts = #ne #bru #hui #sep #oues #tes chris #do #chu #zu #ma #fa défici transi grani #trus #pos #les interne #se gadge #interne #ces #cub #fores #spor #fla #ce #bi
+Cts = dire corre exa conta impa stri intelle abje compa inta intelle verdi distri tra ta #a infe #se abstra indire incorre
+Cm = blan ban fran flan taba estoma por cler cro bro escro caoutchou jon tron ajon
+Num = d tʁ k sɛ̃ s n Hɥ
+Vo = a e ɛ i ɔ o u y ø œ ɑ j w ɥ
+Ob = b d f ɡ k p t v
+Co = b d f ɡ k p t v s z ʃ ʒ m n l ʁ ɲ
+
+[rules]
+eux -> {eu}{s} / #_#                    // the pronoun, unlike eu eut
+as -> a{s} / #_#                         // tu as
+oeil œil -> {œ}{j} {œ}{j}
+oeu œu -> {eu} {eu}
+æ -> é
+// h.
+h -> {h} / #_<Hasp>
+sch -> {ʃ}
+ch -> {k} / _r                           // chrétien
+ch -> {k} / _l
+ch -> {k} / _n
+ch -> {k} / #é_o
+ch -> {k} / #or_e
+ch -> {k} / #or_i
+ch -> {k} / #psy_
+ch -> {k} / #_aos
+ch -> {k} / #_oral
+ch -> {k} / #_or{œ}
+ch -> {k} / #_{eu}r
+ch -> {k} / ar_éo
+ch -> {k} / #ar_ange
+ch -> {k} / mi_aë
+ch -> {k} / te_n
+ch -> {ʃ}                                | chat ʃa, chercher ʃɛʁʃe
+sh -> {ʃ}
+ph -> f                                  | photo fɔto
+th rh gh -> {th} r {g}
+sh -> s
+h -> 0 / #_
+h -> 0 / <C>_
+
+// Endings with a mute e. ent is a verb ending unless the word is listed: ils parlent, le vent.
+ent -> {en}{t} / <Ent>_#                 | vent vɑ̃, président pʁezidɑ̃
+ents -> {en}{t}{s} / <Ent>_#
+ent -> {e}{t} / <Ment>m_#                | ferment fɛʁm, vraiment vʁɛmɑ̃
+ent -> {en}{t} / m_#
+ents -> {en}{t}{s} / m_#
+ient -> i{in}{t} / #v_#                  | vient vjɛ̃, tient tjɛ̃
+ient -> i{in}{t} / #t_#
+ient -> i{in}{t} / <V>v_#
+ient -> i{in}{t} / <V>nv_#
+ient -> i{in}{t} / <V>rv_#
+ient -> i{in}{t} / <V>t_#
+ient -> i{in}{t} / <V>nt_#
+ient -> i{in}{t} / <V>bt_#
+ient -> i{in}{t} / <V>rt_#
+ent -> {e}{t} / _#                       | parlent paʁl, étaient etɛ
+er -> {è}r / <Er>_#                      | mer mɛʁ, hiver ivɛʁ
+ers -> {è}r{s} / <Er>_#
+ers -> {è}r{s} / v_#
+ers -> {è}r{s} / #ti_#
+er -> {é}{0} / _#                        | parler paʁle, premier pʁəmje
+ers -> {é}{0}{s} / _#
+ez -> {é}{0} / _#                        | parlez paʁle
+ed -> {é}{0} / i_#                       | pied pje
+eds -> {é}{0}{s} / i_#
+es -> {e}{s} / _#                        | belles bɛl
+e -> {e} / _#
+
+// e before a double consonant is open, but not in re- and de-: ressembler, dessus.
+enn -> {an}n / #_u                       | ennui ɑ̃nɥi
+enn -> {an}n / #_o
+emm -> {an}m / #_
+emm -> am / _{en}{t}#                    | évidemment evidamɑ̃
+emm -> am / #f_
+enn -> an / sol_
+e -> {@} / #r_ss
+e -> {@} / #d_ssu
+e -> {@} / #d_ssou
+e -> {é} / #_ff
+e -> {é} / #_ss
+e -> {é} / #d_ss
+e -> {é} / #d_sc
+e -> {è} / _sc
+e -> {è} / _<Dd>                         | belle bɛl, terre tɛʁ, cette sɛt
+
+// Final consonants. Most are silent, the lists give those that sound.
+s -> {S} / <Ss>_#
+s -> {S} / s_#
+s -> {s} / _#                            | temps tɑ̃, pas pa
+x -> {ks} / #e_#
+x -> {ks} / phin_#
+x -> {ks} / fin_#
+x -> {ks} / #inde_#
+x -> {ks} / #sile_#
+x -> {ks} / late_#
+x -> {ks} / duple_#
+x -> {ks} / phéni_#
+x -> {ks} / féni_#
+x -> {ks} / féli_#
+x -> {ks} / lyn_#
+x -> {ks} / <C>a_#
+x -> {s} / _#                            | prix pʁi, heureux øʁø
+z -> {0} / ri_#
+c -> {0} / <Cm>_#                        | blanc blɑ̃, avec avɛk
+c -> {0} / <Cm>_{s}#
+ct -> {k}t{0} / <Cts>_#                     | direct diʁɛkt
+ct -> {k}t{0} / <Cts>_{s}#
+ct -> {0}{t} / _#                        | respect ʁɛspɛ
+ct -> {0}{t} / _{s}#
+t -> t{0} / <Ts>_#
+t -> t{0} / <Ts>_{s}#
+t -> {t} / _#                            | petit pəti, mort mɔʁ
+t -> {t} / _{s}#
+d -> d{0} / #su_#
+d -> d{0} / #ra_i#
+d -> {t} / _#                            | grand ɡʁɑ̃
+d -> {t} / _{s}#
+p -> p{0} / #ca_#
+p -> p{0} / #sto_#
+p -> p{0} / #to_#
+p -> p{0} / li_#
+p -> p{0} / #ho_#
+p -> p{0} / dica_#
+p -> p{0} / ketchu_#
+p -> {0} / _#                            | trop tʁo
+p -> {0} / _{s}#
+p -> {0} / _{t}#
+p -> {0} / m_t                             | compter kɔ̃te
+p -> 0 / #ba_t
+p -> 0 / #se_tiè
+p -> 0 / #scul_t
+g -> {0} / n_#                           | long lɔ̃
+g -> {0} / n_{s}#
+g -> {0} / our_#
+g -> {0} / oi_{t}
+b -> {0} / om_#
+b -> {0} / om_{s}#
+l -> {0} / #outi_#
+l -> {0} / #outi_{s}#
+l -> {0} / #fusi_#
+l -> {0} / #fusi_{s}#
+l -> {0} / #sourci_#
+l -> {0} / #sourci_{s}#
+l -> {0} / #genti_#
+l -> {0} / #genti_{s}#
+l -> {0} / #persi_#
+l -> {0} / #sao_#
+f -> {0} / #cle_#
+f -> {0} / #ner_#
+f -> {0} / #cer_#
+
+// g, gu, ge, gn, qu, c.
+ngu -> n{g}{ɥ} / li_ist                  // linguiste
+aigu -> ai{g}{ɥ} / _i                    | aiguille ɛɡɥij
+gg -> {g}j / _é
+g -> {g} / #_nom
+g -> {g} / dia_n
+g -> {g} / sta_na
+g -> {g} / a_nos
+g -> {g} / co_nit
+g -> {g} / ma_num
+g -> {0} / lon_t
+gg -> g
+gn -> {ɲ}                                | montagne mɔ̃taɲ
+gueill gueil -> {g}{œ}{j}
+gu -> {g} / _<F>                         | guerre ɡɛʁ
+gu -> {g} / _{eu}
+gu -> {g} / <C>_a
+gu -> {g} / <C>_o
+gu -> {g} / i_a
+gu -> {g} / i_o
+gu -> {g} / o_a
+ge -> j / _a                             | mangeait mɑ̃ʒɛ
+ge -> j / _â
+ge -> j / _o
+ge -> j / _ô
+g -> j / _<F>
+qu -> {k}w / a_ati
+qu -> {k}w / a_ari
+qu -> {k}w / é_at
+qu -> {k}w / #_atuor
+qu -> {k}w / #s_ar
+qu -> {k}w / #_artz
+qu q -> {k}                              | quatre katʁ
+ccu -> {k}u / _eil
+cu -> {k}u / _eil
+cc -> {k}{S} / _<F>                      | accepter aksɛpte
+sc -> {S} / _<F>                         | descendre desɑ̃dʁ
+c -> {S} / _<F>
+c -> {S} / _{œ}
+ç -> {S}
+ck cc cq c{k} -> {k}
+c -> {g} / se_on                         | seconde səɡɔ̃d
+
+// ti before a vowel.
+t -> {S} / <Vs>_ion                      | nation nasjɔ̃, question kɛstjɔ̃
+{S} -> t / #é_ion
+t -> {S} / c_ion
+t -> {S} / n_ion
+t -> {S} / p_ion
+t -> {S} / r_ion
+t -> {S} / n_iel
+t -> {S} / r_iel
+t -> {S} / e_iel
+t -> {S} / _ieu{s}
+t -> {S} / _ieus
+t -> {S} / a_i{e}
+t -> {S} / #iner_i{e}
+t -> {S} / #minu_i{e}
+t -> {S} / a_ien
+t -> {S} / _ia
+{S} -> t / _iai
+{S} -> t / _ian
+t -> {S} / ini_i
+t -> {S} / _ial
+t -> {S} / _iau
+t -> {S} / _ience
+t -> {S} / _ien{S}
+t -> {S} / pa_i{en}
+t -> {S} / quo_i{en}
+t -> {S} / mar_ien
+t -> {S} / gyp_ien
+t -> {S} / véni_ien
+t -> {S} / haï_ien
+t -> {S} / _iaire
+t -> {S} / balbu_i
+t -> {S} / nego_i
+t -> {S} / négo_i
+
+// s and x.
+s -> {S} / para_ol
+s -> {S} / para_it
+s -> {S} / tourne_ol
+s -> {S} / vrai_em
+s -> {S} / contre_
+s -> {S} / anti_o
+s -> {S} / #a_o{S}ia
+s -> {S} / #re_it
+s -> {S} / aéro_
+s -> {S} / entre_
+s -> z / <V>_<V>                         | maison mɛzɔ̃
+s -> z / <V>_{h}
+s -> z / <V>_h
+s -> z / tran_<V>
+s -> z / l_a{S}
+ss s{S} -> {S}
+x -> {S} / soi_a                         | soixante swasɑ̃t
+x -> {S} / bru_e
+x -> z / deu_i
+x -> z / si_iè
+x -> z / di_iè
+x -> {gz} / #e_<V>                       | exemple ɛɡzɑ̃pl
+x -> {gz} / #ine_<V>
+x -> {gz} / #he_<V>
+x -> {gz} / #_<V>
+x -> {k} / _{S}                          | excellent ɛksɛlɑ̃
+x -> {ks}
+
+// y between vowels is i + j.
+pay -> péï / #_s
+abbay -> abbai{i} / #_
+ay -> {è}{j} / _<V>                      | payer pɛje
+ey -> {è}{j} / _<V>
+oy -> {wa}{j} / _<V>                     | voyage vwajaʒ
+uy -> {ɥi}{j} / _<V>                     | ennuyer ɑ̃nɥije
+ay ey oy uy -> {è} {è} {wa} {ɥi}
+y -> {j} / _<V>
+
+// il and ill as j.
+ail -> {è}l / #_<Vs>
+ail -> {è}l / #_{e}
+euill -> {œ}{j}                          | feuille fœj
+euil -> {œ}{j}
+œil -> {œ}{j}                         | œil œj
+ueill ueil -> {œ}{j}                     | accueil akœj
+eill -> {è}{j}                           | soleil sɔlɛj
+eil -> {è}{j}
+aill ail -> a{j}                         | travail tʁavaj, bataille bataj
+ouill -> {ou}{j}                         | bouillir bujiʁ
+ouil -> {ou}{j}
+ill -> il / #_
+ill -> il / #v_
+ill -> il / v_{e}{s}#
+ill -> il / v_{e}#                           | ville vil, fille fij
+ill -> il / #m_
+ill -> il / tranqu_
+ill -> il / tran{k}_
+ill -> il / #l_
+ill -> il / a{ʃ}_
+ill -> il / #g_
+ill -> il / os{S}_
+ill -> il / o{S}_
+ill -> il / dist_
+ill -> il / ba{S}_
+ill -> i{j} / <C>_
+ill -> i{j} / u_
+
+y -> i
+
+// Vowel pairs.
+ea -> a / j_n
+ueu -> {ɥ}{eu}
+eau -> {o}                               | beau bo
+aur -> or                                | aurait ɔʁɛ
+au -> o / #p_l
+au -> {o}
+aî -> {è}
+// ai: e in -rai, a weak e in faisons.
+ai -> {@} / #f_z
+ai -> {@} / #ref_z
+ai -> {é} / _#                          | serai səʁe
+{é} -> {è} / #vr_#
+{é} -> {è} / #m_#
+{é} -> {è} / #g_#
+{é} -> {è} / #bal_#
+{é} -> {è} / #dél_#
+{é} -> {è} / #ess_#
+{é} -> {è} / #ét_#
+{é} -> {è} / #j_#
+{é} -> {è} / #débl_#
+{é} -> {è} / #rembl_#
+{é} -> {è} / #miner_#
+{é} -> {è} / #{ʃ}r_#
+oign -> ogn
+eoir -> {wa}r / {S}_
+oin -> {win} / _<C>                      | point pwɛ̃
+oin -> {win} / _#
+ain ein -> {in} / _<C>                   | main mɛ̃, plein plɛ̃
+ain ein -> {in} / _#
+aim eim -> {in} / _<C>
+aim -> {in} / _#                         | faim fɛ̃
+ai ei -> {è}
+oî oê oe -> {wa} {wa} oé
+oi -> {wa}                               | trois tʁwa
+oû où ou -> {ou}
+eû -> {y} / #_
+eû -> {eu}
+eue -> {y}{e}
+eu -> {y} / #_{s}#
+eu -> {y} / #_{t}#
+eu -> {eu}
+
+// en: usually the vowel of an, but bien, examen, européen.
+en -> {in} / i_#                         | bien bjɛ̃
+en -> {in} / i_{s}#
+en -> {in} / i_{t}#
+en -> {in} / i_{t}{s}#
+en -> {in} / é_#
+en -> {in} / é_{s}#
+en -> {in} / {j}_#                       | moyen mwajɛ̃
+en -> {in} / {j}_{s}#
+en -> {in} / exam_#
+en -> {in} / exam_{s}#
+en -> {in} / #b_jam
+en -> {in} / #ag_da
+en -> {in} / #aj_da
+en -> {in} / #p_ta
+en -> {in} / bi_t
+en -> {in} / #bi_v
+en -> {in} / #bi_f
+en -> {in} / #vi_d
+en -> {in} / #ti_d
+en -> {in} / #reti_d
+en -> {in} / #revi_d
+en -> {in} / #devi_d
+en -> {in} / vi_dr
+en -> {in} / ti_dr
+en -> {an}n / #_iv
+en -> {an}n / #_org
+nn mm -> n m
+am em -> {an} / _p                       | temps tɑ̃
+am em -> {an} / _b
+am em -> {an} / _{0}
+am em -> {an} / _m-
+em -> {an} / #_m
+am -> {an} / #ad_#
+en an -> {an} / _<C>
+en -> {in} / _#                          // yen, Ruben
+an -> {an} / _#
+in -> {in} / _<C>                        | cinq sɛ̃k
+in -> {in} / _#                          | matin matɛ̃
+în -> {in} / _{t}
+în -> {in} / _{s}
+im -> {in} / _p                          | important ɛ̃pɔʁtɑ̃
+im -> {in} / _b
+on -> {on} / _<C>                        | monde mɔ̃d
+on -> {on} / _#
+om -> {on} / _p
+om -> {on} / _b
+om -> {on} / _{0}
+om -> {on} / _{t}
+om -> {on} / _t
+om -> {on} / _f
+om -> {on} / _{S}t
+om -> {on} / n_#                         | nom nɔ̃
+om -> {on} / n_{s}#
+um -> {un} / parf_#
+um -> {un} / parf_{s}#
+um -> om / _#                            | album albɔm
+um -> om / _{s}#
+un -> {un} / _<C>                        | lundi lœ̃di
+un -> {un} / _#
+um -> {un} / _b
+um -> {un} / _p
+omn -> on / aut_
+amn -> an / #d_
+
+// The e that is left: open before two consonants or a sounded end, weak elsewhere.
+bb dd ff ll pp rr tt vv zz -> b d f l p r t v z
+e -> {@} / _<O><L>                       | secret səkʁɛ
+e -> {@} / #d_gr
+e -> {è} / _{ks}
+e -> {è} / _{gz}
+e -> {è} / _<C><C>                       | reste ʁɛst, chercher ʃɛʁʃe
+e -> {è} / _<C>#                         | avec avɛk, sel sɛl
+e -> 0 / <Vs>_                           | paiement pɛmɑ̃
+e -> {@}
+{@} -> 0 / #<C>{@}<C>_<C><V>
+{@} -> 0 / <Vs><C>_<C><V>                | samedi samdi, maintenant mɛ̃tnɑ̃
+
+// eu: open before a sounded end, closed at the end, before z and t.
+{eu} -> {œ} / _r
+{eu} -> {œ} / _l
+{eu} -> {œ} / _f
+{eu} -> {œ} / _v
+{eu} -> {œ} / _b
+{eu} -> {œ} / _p
+{eu} -> {œ} / _n                         | jeune ʒœn
+{eu} -> {œ} / _gl
+{œ} -> {eu} / _r{eu}
+{œ} -> {eu} / _ro
+
+// o: closed at the end and before z.
+o -> {o} / _#                            | numéro nymeʁo
+o -> {o} / _{s}#                         | gros ɡʁo
+o -> {o} / _{t}#
+o -> {o} / _{t}{s}#
+o -> {o} / _{0}#
+o -> {o} / _{0}{s}#
+o -> {o} / _z                            | chose ʃoz
+o -> {o} / _{S}ion
+o -> {o} / #gr_{S}
+o -> {o} / #f_{S}{e}
+o -> {o} / z_n{e}
+o -> {o} / at_m{e}
+o -> {o} / dr_m{e}
+o -> {o} / ax_m{e}
+o -> {o} / ar_m{e}
+o -> {o} / idi_m{e}
+o -> {o} / ch_m{e}
+ô -> {o}
+
+// i, u and ou before a vowel.
+i -> i{j} / <O><L>_<Vs>                  | crier kʁije, client klijɑ̃
+i -> i{j} / <O><L>_{@}
+i -> {j} / _<Vs>                         | hier jɛʁ, piano pjano
+i -> {j} / _{@}
+ui -> {ɥi}                 | nuit nɥi, fruit fʁɥi
+u -> {ɥ} / <L>_<Vs>
+{ɥ} -> u / <O><L>_<Vs>
+u -> {ɥ} / _<Vs>
+{ɥ} -> u / <O><L>_<Vs>
+{ɥ} -> u / <O><L>_{è}
+{ou} -> {w} / _<Vs>                      | oui wi, jouer ʒwe
+{w} -> {ou} / <O><L>_
+
+[sounds]
+a à â = a / a
+{an} {en} = ɑ̃ / ɑ̃
+é {é} = e / e
+è ê ë {è} = ɛ / ɛ
+{e} = 0
+{@} = ə / ə
+i î ï {i} = i / i
+o = ɔ / ɔ
+{o} = o / o
+u ù û ü {y} = y / y
+{ou} = u / u
+{eu} = ø / ø
+{œ} œ = œ / œ
+{in} = ɛ̃ / ɛ̃
+{on} = ɔ̃ / ɔ̃
+{un} = œ̃ / œ̃
+{wa} = w a / w a
+{win} = w ɛ̃ / w ɛ̃
+{j} = j
+{ɥ} = ɥ
+{ɥi} = ɥ i / ɥ i
+{w} w = w
+b = b
+c {k} k = k
+d = d
+f = f
+g {g} = ɡ
+j = ʒ
+l = l
+m = m
+n = n
+p = p
+r = ʁ
+s {S} = s
+t {th} = t
+v = v
+z = z
+x {ks} = k s
+{gz} = ɡ z
+{ʃ} = ʃ
+{ɲ} = ɲ
+{ŋ} = ŋ
+{h} = H
+{s} = S
+{t} = D
+{0} h = 0
+
+[stress]
+none
+
+[after]
+// Liaison. T, Z, N: always before a vowel. D: a verb before il, elle, on. S: before y. X: six, dix. M: bon. H: an h that stops it.
+vɛ̃T -> vɛ̃ / katʁ+_+
+T -> t / vɛ̃_+<Num>
+T -> t / _+<Vo>
+Z -> z / _+<Vo>
+N -> n / _+<Vo>
+̃M -> n / _+<Vo>
+X -> z / _+<Vo>
+X -> z / _+Hɥ
+X -> z / _+nœf
+X -> s / _#
+D -> t / _+il#
+D -> t / _+il+
+D -> t / _+ilS
+D -> t / _+ɛl#
+D -> t / _+ɛl+
+D -> t / _+ɛlS
+D -> t / _+ɔ̃N
+S -> z / _+i#
+S -> z / _+i+
+f -> v / nœ_+œʁ
+f -> v / nœ_+ɑ̃S
+// table ronde: a weak e between three consonants.
+Q -> ə / _+<Co>
+ʁ -> ʁə / <Ob>_+<Co>
+l -> lə / <Ob>_+<Co>
+T Z N M X D S H Q -> 0
+
+[letters]
+vowels = a à â e é è ê ë i î ï o ô œ u ù û ü y æ
+b = bé
+c = cé
+d = dé
+f = èf
+g = gé
+h = ache
+j = ji
+k = ka
+l = èl
+m = èm
+n = èn
+p = pé
+q = qu
+r = èr
+s = ès
+t = té
+v = vé
+w = doubleuvé
+x = iks
+z = zèd
+
+[text]
+keep = .,;:?!-"…%$€'
+replace ’ ‘ ` ´ = '
+replace “ ” « » = "
+replace — – = -
+replace -t- = -t'
+split = -
+join = '
+proclitics = l d j m t s n c qu jusqu lorsqu puisqu quoiqu quelqu presqu
+
+[words]
+christ = kʁist
+sus = sys
+fix = fiks
+ox = ɔks
+id = id
+ben = bɛn
+éden = edɛn
+septième(s) = sɛtjɛm()
+eschyle = ɛʃil
+ego = eɡo
+revolver(s) = ʁevɔlvɛʁ()
+hermès = ɛʁmɛs
+sers = sɛʁ
+eusse eusses eussent = ys
+riez = ʁije
+riait riais riaient = ʁijɛ
+riant = ʁijɑ̃
+renault = ʁəno
+riault = ʁijo
+paysage(s) = peizaʒ()
+pollen(s) = pɔlɛn()
+hymen = imɛn
+land = lɑ̃d
+dict = dikt
+quelque = kɛlkQ
+presque = pʁɛskQ
+lorsque = lɔʁskQ
+puisque = pɥiskQ
+jusque = ʒyskQ
+ai = e
+quai(s) = ke()
+clef(s) = kle()
+nerf(s) = nɛʁ()
+eurent = yʁ
+eue(s) = y()
+wagon(s) = vaɡɔ̃()
+gentilhomme = ʒɑ̃tijɔm
+gentilshommes = ʒɑ̃tizɔm
+mesdames = medam
+mesdemoiselles = medmwazɛl
+lesquels lesquelles = lekɛl
+desquels desquelles = dekɛl
+auxquels auxquelles = okɛl
+bonshommes = bɔ̃zɔm
+email = imɛl
+mail(s) = mɛl()
+etc = ɛtseteʁa
+mme = madam
+mlle = madmwazɛl
+mr = məsjø
+dr = dɔktœʁ
+mrs = misis
+david = david
+job(s) = dʒɔb()
+lord(s) = lɔʁ()
+lady = lɛdi
+gentleman = dʒɑ̃tləman
+achille = aʃil
+madrid = madʁid
+laid = lɛ
+lˑ = l
+dˑ = d
+jˑ = ʒ
+mˑ = m
+tˑ = t
+sˑ = s
+nˑ = n
+cˑ = s
+quˑ = k
+jusquˑ = ʒysk
+lorsquˑ = lɔʁsk
+puisquˑ = pɥisk
+quoiquˑ = kwak
+quelquˑ = kɛlk
+presquˑ = pʁɛsk
+le = lə
+de = də
+je = ʒə
+me = mə
+te = tə
+se = sə
+ce = sə
+ne = nə
+que = kə
+les = leZ
+des = deZ
+mes = meZ
+tes = teZ
+ses = seZ
+ces = seZ
+nos = noZ
+vos = voZ
+aux = oZ
+nous = nuZ
+vous = vuZ
+ils = ilZ
+elles = ɛlZ
+on = ɔ̃N
+en = ɑ̃N
+un = œ̃N
+aucun = okœ̃N
+mon = mɔ̃N
+ton = tɔ̃N
+son = sɔ̃N
+bon = bɔ̃M
+rien = ʁjɛ̃N
+bien = bjɛ̃N
+est = ɛT
+et = e
+es = ɛ
+sont = sɔ̃T
+ont = ɔ̃T
+était = etɛD
+très = tʁɛZ
+plus = plyZ
+moins = mwɛ̃Z
+pas = pa
+sans = sɑ̃Z
+dans = dɑ̃Z
+sous = suZ
+chez = ʃeZ
+tout = tuT
+quand = kɑ̃T
+petit = pətiT
+grand = ɡʁɑ̃T
+petits = pətiZ
+grands = ɡʁɑ̃Z
+gros = ɡʁoZ
+autres = otʁZ
+quelques = kɛlkZ
+plusieurs = plyzjœʁZ
+premier = pʁəmje
+beaux = boZ
+bons = bɔ̃Z
+nouveaux = nuvoZ
+deux = døZ
+trois = tʁwaZ
+cinq = sɛ̃k
+six = siX
+sept = sɛt
+huit = Hɥit
+neuf = nœf
+dix = diX
+vingt = vɛ̃T
+vingts = vɛ̃Z
+cent = sɑ̃T
+cents = sɑ̃Z
+onze = Hɔ̃z
+oui = Hwi
+monsieur = məsjø
+messieurs = mesjø
+femme(s) = fam()
+fils = fis
+gars = ɡa
+mars = maʁs
+sens = sɑ̃s
+œufs = ø
+bœufs = bø
+œuf = œf
+bœuf = bœf
+yeux = jøD
+eu = y
+eut = yD
+eus = y
+août = ut
+pays = pei
+paysan(s) = peizɑ̃()
+abbaye = abei
+oignon(s) = ɔɲɔ̃()
+automne = otɔn
+solennel = sɔlanɛl
+seconde(s) = səɡɔ̃d()
+second = səɡɔ̃
+secondes = səɡɔ̃d
+examen = ɛɡzamɛ̃
+chaos = kao
+moelle = mwal
+poêle = pwal
+jadis = ʒadis
+maïs = mais
+million(s) = miljɔ̃()
+milliard(s) = miljaʁ()
+paris = paʁi
+parce = paʁs
+alors = alɔʁ
+hélas = elas
+tous = tus
+suis = sɥiZ
+étaient = etɛD
+avait = avɛD
+fait = fɛD
+sait = sɛD
+week = wik
+end = ɛnd
+football = futbol
+internet = ɛ̃tɛʁnɛt
+web = wɛb
+smith = smis
+capitaine = kapitɛn
+john = dʒɔn
+jack = dʒak
+jean = ʒɑ̃
+joe = dʒo
+new = nju
+york = jɔʁk
+club = klœb
+clubs = klœb
+leader = lidœʁ
+leaders = lidœʁ
+parking = paʁkiŋ
+shopping = ʃɔpiŋ
+meeting = mitiŋ
+camping = kɑ̃piŋ
+match = matʃ
+sandwich = sɑ̃dwitʃ
+rugby = ʁyɡbi
+
+[numbers]
+cardinal = %spellout-cardinal-masculine
+year = %spellout-numbering-year 1100 1999
+ordinal er = %spellout-ordinal-masculine
+ordinal re ère nde = %spellout-ordinal-feminine
+ordinal e ème eme nd ° = %spellout-ordinal-masculine
+group = . U+00A0 U+202F
+point , = virgule
+point . = point
+minus = moins
+unit % = pour cent
+unit € = euro|euros
+unit $ = dollar|dollars
+unit £ = livre|livres
+unit h = heure|heures
+unit km = kilomètre|kilomètres
+unit m = mètre|mètres
+unit cm = centimètre|centimètres
+unit kg = kilo|kilos
+unit °c = degrés
+unit km/h = kilomètres heure
+cents € $ £ =
+decimals = pairs
+roman-after louis charles henri françois philippe napoléon jean paul pie benoît guillaume = %spellout-ordinal-masculine 1 %spellout-cardinal-masculine
+roman-after élisabeth catherine = %spellout-ordinal-feminine 1 %spellout-cardinal-masculine
+roman-before siècle siècles = %spellout-ordinal-masculine
+
+[texts]
+les amis de paul ont un ami => lez ami də pɔl ɔ̃t œ̃n ami
+a-t-il mangé => a til mɑ̃ʒe
+les héros et les hommes => le eʁo e lez ɔm
+21 chats => vɛ̃t e œ̃ ʃa

@@ -1,0 +1,103 @@
+[everyday]
+¿Has visto mis llaves encima de la mesa?
+Mañana por la mañana llevaré a los niños al colegio.
+La vecina del quinto siempre riega las plantas de noche.
+No me gusta el café con tanto azúcar.
+Cierra la ventana, que entra mucho frío.
+Mi abuelo cultivaba tomates y pimientos en su huerta.
+El autobús llegó tarde porque había un atasco enorme.
+¿Quieres que te ayude a fregar los platos?
+Ayer llovió tanto que se inundó el garaje.
+Ella toca la guitarra y él canta bastante mal.
+Se me ha olvidado comprar leche, huevos y jabón.
+Los exámenes empiezan justo después de las vacaciones.
+Perdone, ¿dónde queda la farmacia más cercana?
+Estuvimos esperando casi una hora en la puerta del cine.
+El perro ladra cada vez que suena el timbre.
+Nunca había probado un queso tan fuerte.
+Guarda el paraguas, ya ha dejado de llover.
+Mi hermana trabaja en una clínica veterinaria.
+Hay que cambiar las sábanas y barrer el pasillo.
+Vamos a cenar fuera para celebrar tu cumpleaños.
+El médico me recomendó caminar un rato cada día.
+Dejé el abrigo colgado detrás de la puerta.
+Las cigüeñas han vuelto al campanario de la iglesia.
+¿Por qué no me avisaste de que venías?
+Se rompió la lavadora y tuvimos que llamar al técnico.
+Los domingos solemos comer paella en casa de mis suegros.
+El niño se durmió abrazado a su muñeco.
+Aquella noche el cielo estaba lleno de estrellas.
+Pásame la sal y el aceite, por favor.
+Necesito unas gafas nuevas porque ya no veo de lejos.
+La reunión se ha aplazado hasta el jueves.
+Me duele la rodilla desde que me caí en la calle.
+En invierno anochece muy pronto.
+Tu primo dijo que traería el postre.
+Hemos pintado el salón de un verde muy suave.
+El río baja con mucha agua después del deshielo.
+Apaga la luz cuando salgas de la habitación.
+Todavía no sé si aceptaré ese trabajo.
+La cartera dejó un paquete para ti en la portería.
+Compré un billete de ida y vuelta.
+Hace tiempo que no escribo una carta a mano.
+Los pingüinos caminan despacio, pero nadan rapidísimo.
+Si tienes hambre, queda sopa en la nevera.
+El gato se escondió debajo del sofá.
+Me quedé sin batería en mitad de la conversación.
+Ojalá haga sol el fin de semana.
+Nos perdimos por las callejuelas del casco antiguo.
+La película era larga, aunque muy entretenida.
+Ese jarrón perteneció a mi bisabuela.
+¿Cuánto cuesta el kilo de cerezas?
+El profesor explicó la lección con mucha paciencia.
+Han subido otra vez el alquiler.
+Huele a pan recién hecho en toda la calle.
+Prefiero viajar en tren que en avión.
+La bicicleta tiene una rueda pinchada.
+Se oyó un ruido extraño en el desván.
+Quien madruga aprovecha mejor el día.
+Los jóvenes construyeron una cabaña con ramas y hojas.
+No hagas caso, solo está bromeando.
+Buenas noches, que descanses.
+[numbers]
+El tren sale a las 7:45 del andén 3.
+Nació el 21 de octubre de 1987.
+El piso cuesta 1.250 € al mes.
+Quedan 16 plazas libres de un total de 230.
+La temperatura bajó a -5 °C.
+Pagué 3,75 € por dos cafés.
+El Sr. Gómez vive en el n.º 48.
+La población creció un 12 % en 10 años.
+Recorrimos 501 km en un solo día.
+En 2026 cumplirá 100 años.
+Pesa 72,5 kg y mide 1,80 m.
+Llámame al 600 123 456.
+La Dra. Ruiz pasa consulta los martes y jueves.
+Hay 21 alumnas y 31 alumnos en el curso.
+El libro tiene 777 páginas.
+Compró 200 g de jamón y 1 kg de patatas.
+El siglo XX terminó el 31 de diciembre de 2000.
+Ganaron por 4 a 0.
+Más de 1.000.000 de personas vieron el partido.
+Aprox. 15 min. después volvió la luz.
+[names]
+Javier y Begoña se mudaron a Zaragoza.
+El río Guadalquivir pasa por Córdoba y Sevilla.
+Leímos un cuento de Gabriel García Márquez.
+Los mexicanos celebran el Día de Muertos.
+Compró un sándwich y un yogur en el supermercado.
+Mi jefe hace footing por el parque del Retiro.
+El software se actualiza por wifi.
+Xavier estudió en Oaxaca y en Texas.
+Shakespeare y Cervantes murieron casi a la vez.
+Vimos un whisky escocés carísimo en el aeropuerto.
+La subinspectora Iglesias llegó desde Álava.
+El reloj de la abuela es de Suiza.
+Wendy cantó un blues en el pub.
+El guion de la serie lo firma Núñez.
+Pedí una pizza y unos espaguetis.
+En Nueva York hace más frío que en Miami.
+Bruselas propone nuevas normas para internet.
+Aún no ha llegado, aun así lo esperamos.
+El hockey sobre hielo es popular en Canadá.
+La psicóloga Agnieszka trabaja en Múnich.

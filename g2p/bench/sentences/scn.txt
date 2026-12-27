@@ -1,0 +1,103 @@
+[everyday]
+Vidisti i me chiavi supra a tavula?
+Dumani matina portu i picciriddi â scola.
+A vicina abbivira sempri i chianti di sira.
+Nun mi piaci u cafè cu tantu zuccaru.
+Chiudi a finestra, ca trasi friddu.
+Me nannu chiantava pumadoru e pipi nta l'ortu.
+L'autobbus arrivau tardu pi lu trafficu.
+Voi ca t'aiutu a lavari i piatta?
+Aieri chiuvìu assai e u garaggi si jinchìu d'acqua.
+Idda sona a chitarra e iddu canta mali.
+Mi scurdai d'accattari latti, ova e sapuni.
+L'esami accumenzanu doppu i vacanzi.
+Scusassi, unni è a farmacìa cchiù vicina?
+Aspittamu quasi n'ura davanti ô cinema.
+U cani abbaia ogni vota ca sona a campana.
+Mai avìa manciatu un tumazzu accussì forti.
+Posa u paracqua, scampau.
+Me soru travagghia nta na clìnica pi l'armali.
+Avemu a canciari i linzola e scupari u curridoiu.
+Stasira manciamu fora pi festeggiari.
+U medicu mi dissi di caminari ogni jornu.
+Lassai u cappottu darreri a porta.
+I rìnnini turnaru ô campanaru.
+Pirchì nun mi dicisti ca vinevi?
+A lavatrici si rumpìu.
+A duminica manciamu nni me soggira.
+U picciriddu s'addurmiscìu cu so pupazzu.
+Dda notti u celu era chinu di stiddi.
+Passami u sali e l'ogghiu, pi favuri.
+M'abbisognanu ucchiali novi.
+A riunioni a spustaru a jovidìa.
+Mi doli u jinocchiu di quannu carivi.
+Di nvernu scura prestu.
+To cucinu dissi ca porta u duci.
+Pittamu a stanza di virdi.
+U ciumi crisci quannu si squagghia a nivi.
+Astuta a luci quannu nesci.
+Ancora nun sacciu si pigghiu ddu travagghiu.
+U pustinu lassau un paccu pi tia.
+Accattai un bigliettu pi jiri e turnari.
+Avi assai ca nun scrivu na littra a manu.
+I pinguini caminanu adaciu ma natanu lesti.
+Si hai fami, c'è ancora minestra.
+A jatta s'ammucciau sutta u divanu.
+Mi finìu a batterìa mentri parrava.
+Spiramu ca nesci u suli.
+Ni pirdemu nta i vaneddi dû paisi vecchiu.
+U film era longu ma ni fici ridiri.
+Ddu vasu era di me catananna.
+Quantu custanu i cirasi ô chilu?
+U prufissuri spiegau a lizzioni cu pacenza.
+Crisceru arrè l'affittu.
+Nta tutta a strata c'è ciàuru di pani friscu.
+Mi piaci cchiù assai u trenu ca l'apparecchiu.
+A bicicletta avi na rota spirtusata.
+Si sintìu un scrùsciu stranu nta l'àstracu.
+Cu si susi prestu trova bon tempu.
+I picciotti ficiru na capanna cu rami e fogghi.
+Nun ci dari cuntu, sta babbiannu.
+Bona notti e sonni d'oru.
+[numbers]
+U trenu parti ê 7:45 dû binariu 3.
+Nascìu u 21 di uttùviru dû 1987.
+A casa custa 1.250 € ô misi.
+Arristaru 16 posti supra 230.
+A timpiratura scinnìu a -5 °C.
+Pagai 3,75 € pi dui cafè.
+U sig. Russu sta ô n. 48.
+A pupulazzioni crisciu dû 12 % in 10 anni.
+Ficimu 501 km nta un jornu.
+Nta lu 2026 fa 100 anni.
+U paccu pisa 72,5 kg.
+A putìa rapi u 1 di marzu.
+U capìtulu 22 accumenza a pàggina 777.
+Ci vonnu 200 g di farina e 1 kg di pumi.
+Garibaldi sbarcau a Marsala nta lu 1860.
+Vinceru 4 a 0.
+Cchiù di 1.000.000 di pirsuni taliaru a partita.
+Ci sunnu 21 studenti e 2 maistri.
+Aspittamu 45 minuti.
+U tirrimotu di Missina fu nta lu 1908.
+[names]
+Turiddu e Rusulìa si nni jeru a Catania.
+U ciumi Simetu nasci supra i Nèbbrodi.
+Liggemu na puisìa di Ignazziu Buttitta.
+L'Etna è u vurcanu cchiù àutu.
+Mi pigghiai na pizza e na granita a Jaci.
+U me principali fa jogging a Munneddu.
+U software s'aggiorna cu lu wifi.
+Shakespeare e Cervantes mòriru quasi nzèmmula.
+Luigi Pirandellu nascìu a Girgenti.
+A Nova York fa cchiù friddu ca a Miami.
+A RAI fici un film supra a Muntalbanu.
+Cicciu e Nzina si maritaru a Trapani.
+U Palermu joca contra u Missina.
+Santa Rusalìa è a patruna di Palermu.
+I cannola di Piana su i megghiu.
+Agatinu studia fìsica a Siracusa.
+Giuvanni Verga scrissi I Malavogghia.
+A Scala dî Turchi è vicinu Purtu Empèdocli.
+Bidduzza havi na maglietta e un jeans.
+Pippinu Impastatu era di Cìnisi.

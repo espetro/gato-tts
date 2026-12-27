@@ -1,0 +1,658 @@
+// Brazilian Portuguese, a general reading without the sh of Rio. Our own rules, not yet read by a native speaker.
+// Written accents and endings give the stress. What the spelling hides is open or closed e and o under stress
+// ({è} {ò} are open) and the reading of x. Both follow from endings, with lists for the rest.
+
+[sets]
+St = ˈ
+V = {ê} {ô} a e i o u á é í ó ú â ê ô à ã õ {è} {ò} {a} {i} {u} {ì}
+Na = {ã} {ẽ} {ĩ} {õ} {ũ} {Ẽ} {Ĩ} {Ũ}
+F = {ê} e i é í ê {è} {i} {ì} {ẽ} {Ẽ} {ĩ} {Ĩ}
+C = {k} {g} b c d f g h j k l m n p q r s t v w x y z ç {j} {w} {ʎ} {ɲ} {ʁ} {ʃ}
+Voiced = {g} b d g j l m n r v z {ʎ} {ʁ} {w}
+Aa = a as am
+Ee = e es em
+Oo = o os
+End = a as am e es em o os
+// Words where x is ks, s or z.
+Vo = a e i o u ɐ ɛ ɔ ˈ
+Ks = #tá #ta #ane an{è} se s{è} s{ê} flu mar cone #fi #refi #fle #infle refle #ne comple perple prole #o #hé ortodo parado tó lé #lu bo
+Xs = pró má trou au sinta apro
+// What follows an open e or o, before the ending.
+OpenE = {ʁ} rd rt rs rç rn rm rv rc rg rp rb ç c ct br dr st b v x tr rt l sp gu {g} rf ch {ʃ} pt gr
+OpenO = rt rm rn rd rg {ʁ} rç rc lt lv ss st t l v c d g {g} p pt pr br bl b x f j rqu {k} r s z cl ch {ʃ} gr tr
+
+[rules]
+k y ý -> c i í
+w -> v / #_a
+sh -> {ʃ} / #_
+sh -> {ʃ} / _#
+ll mm nn bb dd tt ff pp -> l m n b d t f p
+w -> {w}
+ü -> {w}
+ch lh nh -> {ʃ} {ʎ} {ɲ}                  | chave ʃˈavi, filho fˈiʎu, vinho vˈiɲu
+rr -> {ʁ}                                | carro kˈaʁu
+r -> {ʁ} / #_
+r -> {ʁ} / n_
+r -> {ʁ} / l_
+r -> {ʁ} / s_
+qu -> c{w} / _a
+qu -> c{w} / _á
+qu -> c{w} / _â
+qu -> c{w} / _o                          | quando kwˈɐ̃du
+qu -> {k}{w} / fre_
+qu -> {k}{w} / #se_ê
+qu -> {k}{w} / #se_en
+qu -> {k}{w} / conse_
+qu -> {k}{w} / tran_
+qu -> {k}{w} / elo_
+qu -> {k}{w} / delin_
+qu -> {k}{w} / cin_en
+qu -> {k}                                | aqui akˈi, frequente fɾekwˈẽʧi
+gu -> g{w} / _a
+gu -> g{w} / _á
+gu -> g{w} / _â
+gu -> g{w} / _o
+gu -> {g}{w} / lin_í
+gu -> {g}{w} / lin_i
+gu -> {g}{w} / bilín_
+gu -> {g}{w} / pin_i
+gu -> {g}{w} / #a_ent
+gu -> {g} / _<F>                         | guerra ɡˈɛʁɐ
+
+// Open e, by what follows. The closed ones come first and are kept apart as {ê}.
+e -> {ê} / {k}_rd<Aa>#
+e -> {ê} / l_tr<Aa>#
+e -> {ê} / c_st<Aa>#
+e -> {ê} / cam_l<Oo>#
+e -> {ê} / p_rc<Aa>#
+e -> {ê} / des_sp_r<Oo>#
+e -> {ê} / pod_res#
+e -> {ê} / #s_res#
+e -> {ê} / clor_t<Oo>#
+e -> {ê} / fol{ʎ}_t<Oo>#
+e -> {ê} / es{k}el_t<Oo>#
+e -> {ê} / son_t<Oo>#
+e -> {ê} / pan_fl_t<Oo>#
+e -> {è} / _str<End>#
+e -> {è} / {k}_d<Aa>#
+e -> {è} / mo_d<Aa>#
+e -> {è} / inv_j<Aa>#
+e -> {è} / p_sc<Aa>#
+e -> {è} / af_t<End>#
+e -> {è} / af_tam#
+e -> {è} / dezess_te#
+e -> {è} / bon_c<End>#
+e -> {è} / {ʃ}_{k}<Ee>#
+e -> {è} / diab_tes#
+e -> {è} / #b_t<Aa>#
+e -> {è} / di_t<Aa>#
+e -> {è} / #m_t<Aa>#
+e -> {è} / gr_{ʎ}<Aa>#
+e -> {è} / #b_ge#
+e -> {è} / #fiz_r#
+e -> {è} / #p_s<Aa>#
+e -> {è} / #fiz_ram#
+e -> {è} / tiv_ram#
+e -> {è} / diss_ram#
+e -> {è} / troux_ram#
+e -> {è} / quis_ram#
+e -> {è} / {k}is_ram#
+e -> {è} / soub_ram#
+e -> {è} / pud_ram#
+e -> {è} / houv_ram#
+e -> {è} / vi_ram#
+e -> {è} / pus_ram#
+e -> {è} / #d_ram#
+e -> {è} / #_ram#
+e -> {ê} / <C>_ram#                      | correram koʁˈeɾɐ̃w, fizeram fizˈɛɾɐ̃w
+e -> {è} / #b_l<Oo>#
+e -> {è} / #{ʁ}_st<Oo>#
+e -> {è} / m_stre#
+e -> {è} / m_stres#
+e -> {è} / com_ç<Aa>#
+e -> {è} / #p_ç<Aa>#
+e -> {è} / imp_ç<Aa>#
+e -> {è} / tar_f<Aa>#
+e -> {è} / cicl_t<Aa>#
+e -> {è} / an_x<End>#
+e -> {è} / #s_c<End>#
+e -> {è} / #v_{ʎ}<End>#
+e -> {è} / esp_r<Oo>#
+e -> {è} / estiv_r#
+e -> {è} / #tiv_r#
+e -> {è} / #houv_r#
+e -> {è} / #quis_r#
+e -> {è} / {k}is_r#
+e -> {è} / #pud_r#
+e -> {è} / #soub_r#
+e -> {è} / {ʁ}_g<End>#
+e -> {è} / cr_sc<Ee>#
+e -> {è} / {ʃ}_f<End>#
+e -> {è} / bas{k}_te#
+e -> {ê} / #s_rem#
+e -> {ê} / #_l<Ee>#                        | ele ˈeli, ela ˈɛlɐ
+e -> {ê} / #n_l<Ee>#
+e -> {ê} / #d_l<Ee>#
+e -> {ê} / qu_l<Ee>#
+e -> {ê} / {k}_l<Ee>#
+e -> {ê} / b_l<Oo>#                        | cabelo kabˈelu
+e -> {ê} / mod_l<Oo>#
+e -> {ê} / #p_l<Oo>#
+e -> {ê} / #g_l<Oo>#
+e -> {ê} / #s_l<Oo>#
+e -> {ê} / estr_l<End>#
+e -> {ê} / #_st<Ee>#                       | este ˈesʧi, esta ˈɛstɐ
+e -> {ê} / #n_st<Ee>#
+e -> {ê} / #d_st<Ee>#
+e -> {ê} / #_ss<Ee>#
+e -> {ê} / #n_ss<Ee>#
+e -> {ê} / #d_ss<Ee>#
+e -> {ê} / inter_ss<Ee>#
+e -> {ê} / #t_v<Ee>#
+e -> {ê} / est_v<Ee>#
+e -> {ê} / obt_v<Ee>#
+e -> {ê} / _rn<Oo>#
+{ê} -> e / mod_rn<Oo>#
+{ê} -> e / #inv_rn<Oo>#
+{ê} -> e / #int_rn<Oo>#
+{ê} -> e / ext_rn<Oo>#
+{ê} -> e / #et_rn<Oo>#
+e -> {ê} / _c<Oo>#
+e -> {ê} / _ç<Oo>#
+e -> {ê} / c_rc<Oo>#
+e -> {ê} / s_c<Oo>#
+e -> {ê} / _ç<Aa>#
+e -> {ê} / cab_ç<Aa>#
+e -> {ê} / #s_x<Aa>#
+e -> {ê} / #s_c<Aa>#
+e -> {ê} / qu_br<Oo>#
+e -> {ê} / z_br<Aa>#
+e -> {ê} / d_d<End>#
+e -> {ê} / acont_c<Oo>#
+e -> {ê} / _v<Oo>#
+e -> {ê} / _st<Oo>#
+{ê} -> e / r_st<Oo>#
+{ê} -> e / hon_st<Oo>#
+{ê} -> e / prot_st<Oo>#
+{ê} -> e / g_st<Oo>#
+{ê} -> e / mod_st<Oo>#
+e -> {ê} / b_st<Aa>#
+e -> {ê} / fl_ch<Aa>#
+e -> {ê} / b_b<Ee>#
+e -> {ê} / pr_t<End>#
+e -> {ê} / #v_rd<End>#
+e -> {ê} / #c_rc<Aa>#
+e -> {ê} / #t_rç<Aa>#
+e -> {ê} / #t_rm<Oo>#
+e -> {ê} / #p_rd<Aa>#
+e -> {ê} / qu_rd<Aa>#
+e -> {ê} / #n_gr<End>#
+e -> {ê} / #p_dr<Oo>#
+e -> {ê} / alf_c<Ee>#
+e -> {è} / _<OpenE><End>#                | certo sˈɛʁtu, pedra pˈɛdɾɐ, parece paɾˈɛsi, processo pɾosˈɛsu
+e -> {è} / _ss<End>#
+e -> {è} / _l#                           | papel papˈɛw
+e -> {è} / _r<Aa>#                       | era ˈɛɾɐ
+e -> {è} / _r<Ee>#
+e -> {è} / qu_r<Oo>#
+e -> {è} / {k}_r<Oo>#
+e -> {è} / #z_r<Oo>#
+e -> {è} / sinc_r<Oo>#
+e -> {è} / #{k}_r#                       | quer kˈɛʁ
+e -> {è} / qual{k}_r#
+e -> {è} / re{k}_r#
+e -> {è} / se{k}_r#
+e -> {è} / mu{ʎ}_r#                     | mulher muʎˈɛʁ
+e -> {è} / #co{ʎ}_r#
+e -> {è} / _t<Oo>#                       | projeto pɾoʒˈɛtu, preto pɾˈetu
+e -> {è} / compl_t<End>#
+e -> {è} / dir_t<End>#
+e -> {è} / corr_t<End>#
+e -> {è} / {ʁ}_t<Aa>#
+e -> {è} / #m_t<End>#
+e -> {è} / #s_t<Ee>#
+e -> {è} / po_t<Aa>#
+e -> {è} / discr_t<End>#
+e -> {è} / concr_t<End>#
+e -> {è} / secr_t<End>#
+e -> {è} / obj_t<Aa>#
+e -> {è} / proj_t<Aa>#
+e -> {è} / afet_t<Aa>#
+e -> {è} / _t#                           | internet ĩteʁnˈɛʧi
+e -> {è} / entr_g<End>#
+e -> {è} / #p_g<End>#
+e -> {è} / n_g<End>#
+e -> {è} / c_g<End>#
+e -> {è} / col_g<End>#
+e -> {è} / #p_d<Ee>#
+e -> {è} / #m_d<Ee>#
+e -> {è} / imp_d<Ee>#
+e -> {è} / #d_z#                         | dez dˈɛs, vez vˈes
+e -> {è} / id_i<Aa>#                     | ideia idˈɛjɐ, cheia ʃˈejɐ
+e -> {è} / op_i<Aa>#
+e -> {è} / at_i<Aa>#
+e -> {è} / bl_i<Aa>#
+e -> {è} / tr_i<Aa>#
+// Open o.
+o -> {ô} / d_ze#
+o -> {ô} / ceb_l<Aa>#
+o -> {ô} / #g_t<Aa>#
+o -> {ô} / rap_s<Aa>#
+o -> {ô} / esc_p<Oo>#
+o -> {ô} / esc_v<Aa>#
+o -> {ô} / #c_res#
+o -> {ò} / #_ssos#
+o -> {ò} / #m_rtos#
+o -> {ò} / #p_rcos#
+o -> {ò} / esf_rços#
+o -> {ò} / col_c<Aa>#
+o -> {ò} / #d_c<Aa>#
+o -> {ò} / bl_cos#
+o -> {ò} / pil_t<Oo>#
+o -> {ò} / #g_lp<Ee>#
+o -> {ò} / #c_br<Ee>#
+o -> {ò} / ca{ʁ}_ç<Aa>#
+o -> {ò} / #_{ʎ}<Aa>#
+o -> {ò} / #_{ʎ}<Ee>#
+o -> {ô} / esp_s<Aa>#
+o -> {ô} / #f_ram#
+o -> {ô} / _rt<Oo>#                        | porto pˈoʁtu, porta pˈɔʁtɐ
+o -> {ô} / _rn<Oo>#
+o -> {ô} / _rç<End>#                       | força fˈoʁsɐ
+o -> {ô} / _{ʁ}<Oo>#
+o -> {ô} / t_{ʁ}<End>#
+o -> {ô} / cach_{ʁ}<End>#
+o -> {ô} / _rd<Oo>#
+o -> {ô} / _lt<Oo>#
+o -> {ô} / _st<Oo>#
+{ô} -> o / p_stos#
+o -> {ô} / f_ss<End>#
+o -> {ô} / #_ss<Oo>#
+o -> {ô} / gr_ss<Oo>#
+{ô} -> {ò} / gr_ssos#
+o -> {ô} / b_l<Oo>#
+o -> {ô} / pil_t<Oo>#
+o -> {ô} / gar_t<End>#
+o -> {ô} / b_t<Oo>#
+o -> {ô} / #r_t<Oo>#
+o -> {ô} / esg_t<Oo>#
+o -> {ô} / _vo#                            | novo nˈovu, novos nˈɔvus, nova nˈɔvɐ
+o -> {ô} / b_c<Aa>#
+o -> {ô} / p_c<Oo>#
+o -> {ô} / l_c<End>#
+o -> {ô} / d_c<End>#
+o -> {ô} / _co#
+{ô} -> o / f_co#
+{ô} -> o / bl_co#
+o -> {ô} / #t_d<End>#                      | todo tˈodu, toda tˈodɐ, modo mˈɔdu
+o -> {ô} / l_d<Oo>#
+o -> {ô} / #p_d<Oo>#
+o -> {ô} / j_go#
+o -> {ô} / f_go#
+o -> {ô} / _gu<Oo>#
+o -> {ô} / s_p<Aa>#
+o -> {ô} / t_p<Oo>#
+o -> {ô} / s_br<Ee>#
+o -> {ô} / d_br<End>#
+o -> {ô} / c_br<Ee>#
+o -> {ô} / l_b<Oo>#
+o -> {ô} / g_v<End>#
+o -> {ô} / r_x<End>#
+o -> {ô} / c_x<End>#
+o -> {ô} / {ʁ}_x<End>#
+o -> {ô} / fr_x<End>#
+o -> {ô} / h_j<Ee>#
+o -> {ô} / n_j<Oo>#
+o -> {ô} / _so#                            | famoso famˈozu, famosos famˈɔzus, famosa famˈɔzɐ
+o -> {ô} / esp_s<Oo>#
+o -> {ô} / rap_s<End>#
+o -> {ô} / a{ʁ}_z#
+o -> {ô} / t_r<Aa>#
+o -> {ô} / d_r<Aa>#
+o -> {ô} / ss_r<Aa>#                       | professora pɾofesˈoɾɐ, hora ˈɔɾɐ
+o -> {ô} / _r<Oo>#
+o -> {ô} / _r<Ee>#
+{ô} -> {ò} / mai_res#
+{ô} -> {ò} / {ʎ}_res#
+{ô} -> {ò} / #men_res#
+{ô} -> {ò} / #pi_res#
+o -> {ô} / #p_rc<Oo>#
+o -> {ô} / #t_l<End>#
+o -> {ô} / a{ʁ}_z#
+o -> {ò} / mai_r#                        | maior majˈɔʁ
+o -> {ò} / m{e}{ʎ}_r#
+o -> {ò} / me{ʎ}_r#
+o -> {ò} / #men_r#
+o -> {ò} / #pi_r#
+o -> {ò} / #{ʁ}ed_r#
+o -> {ò} / _l#                           | sol sˈɔw
+o -> {ò} / _i<Aa>#
+o -> {ò} / #_{ʎ}os#
+o -> {ò} / m_str<End>#
+o -> {ò} / #c_p<Oo>#
+o -> {ò} / #c_p<Aa>#
+o -> {ò} / _{ʎ}os#
+o -> {ò} / _rpos#
+o -> {ò} / _gos#
+o -> {ò} / _z#
+o -> {ò} / _rte#
+o -> {ò} / _lh{ò}#
+o -> {ò} / _<OpenO><End>#                | escola iskˈɔlɐ, forma fˈɔʁmɐ, nosso nˈɔsu
+// Glides. Not before a nasal, r or z that closes the word, and not before nh.
+i -> {j} / a_
+i -> {j} / á_
+i -> {j} / e_
+i -> {j} / é_
+i -> {j} / ê_
+i -> {j} / {è}_
+i -> {j} / {ê}_
+i -> {j} / o_
+i -> {j} / ó_
+i -> {j} / ô_
+i -> {j} / {ò}_
+i -> {j} / {ô}_
+i -> {j} / u_                            | muito mˈũjtu, fui fˈuj
+i -> {j} / ú_
+i -> {j} / ã_                            | mãe mˈɐ̃j
+e -> {j} / ã_
+em -> {j} / õ_#
+e -> {j} / õ_                            | milhões miʎˈõjs
+{j} -> i / _{ɲ}                          | rainha ʁaˈiɲɐ
+{j} -> i / _r#                           | cair kaˈiʁ
+{j} -> i / _z#                           | raiz ʁaˈis
+{j} -> i / _m#
+{j} -> i / _u#                           | saiu saˈiw
+{j} -> i / _nd                           | ainda aˈĩdɐ
+{j} -> i / _nt
+{j} -> i / _l#
+{j} -> i / _sm
+{j} -> i / _st
+{j} -> i / tr_
+{j} -> i / constru_
+{j} -> i / u_ç
+{j} -> i / u_d
+{j} -> i / u_r
+{j} -> i / u_n
+{j} -> i / u_{è}
+{j} -> i / u_a
+{j} -> i / u_ã
+u -> {w} / a_                            | causa kˈawzɐ
+u -> {w} / á_
+u -> {w} / e_
+u -> {w} / é_
+u -> {w} / {ê}_
+u -> {w} / {ô}_
+u -> {w} / ê_
+u -> {w} / i_                            | viu vˈiw
+u -> {w} / í_
+u -> {w} / o_                            | outro ˈowtɾu
+u -> {w} / ó_
+{w} -> u / _m
+{w} -> u / _n
+{w} -> u / _r#
+{w} -> u / _{w}
+o -> {w} / ã_                            | não nˈɐ̃w
+// The til carries the stress unless there is an accent: órgão.
+ã -> {ã} / á<^V>*_
+ã -> {ã} / ó<^V>*_                       | órgão ˈɔʁɡɐ̃w
+ã -> {ã} / ê<^V>*_
+ã -> {ã} / í<^V>*_
+
+// x.
+xc xs -> {s} / _<F>                      | exceto esˈɛtu
+xc -> {s}c
+x -> {s} / _<C>                          | texto tˈestu
+x -> z / #e_<V>                          | exemplo ezˈẽplu
+x -> z / #e_<Na>
+x -> z / #ine_<V>
+x -> cs / <Ks>_                          | táxi tˈaksi, fixo fˈiksu
+x -> {s} / <Xs>_                         | próximo pɾˈɔsimu
+x -> cs / _#
+x -> {ʃ}                                 | peixe pˈejʃi
+
+// Nasal vowels.
+m -> n / _p
+m -> n / _b
+an ân -> {ã} ã / _<C>                    | campo kˈɐ̃pu
+en -> {ẽ} / _<C>
+ên én -> {Ẽ} {Ẽ} / _<C>
+in ín -> {ĩ} {Ĩ} / _<C>
+on ôn ón -> {õ} õ õ / _<C>
+un ún -> {ũ} {Ũ} / _<C>
+u{j} -> {ũ}{j} / #m_t
+em -> {ẽ}{j} / _#                        | homem ˈomẽj, bem bˈẽj
+{ẽ}s -> {ẽ}{j}s / _#                     | homens ˈomẽjs
+ém êm én{s} -> {Ẽ}{j} {Ẽ}{j} {Ẽ}{j}s / _#
+{Ẽ}s -> {Ẽ}{j}s / _#
+am -> {ã}{w} / _#                        | falam fˈalɐ̃w
+im om um -> {ĩ} {õ} {ũ} / _#             | bom bˈõ, um ũ
+in on un an en -> {ĩ} {õ} {ũ} {ã} {ẽ} / _#
+
+// Weak vowels: final o and e are u and i, and es- at the start is is-.
+e -> {i} / _#                            | noite nˈojʧi
+e -> {i} / _s#
+o -> {u} / _#
+o -> {u} / _s#
+a -> {a} / _#
+a -> {a} / _s#
+e -> {ì} / #_s<C>                        | está istˈa
+{ê} {ô} -> e o
+// Consonants.
+ss sç ç -> {s}
+sc -> {s} / _<F>                         | nascer nasˈeʁ
+c -> {s} / _<F>
+cc -> c{s} / _<F>
+g -> j / _<F>
+s -> z / <V>_<Na>
+s -> z / {j}_<Na>
+s -> z / {w}_<Na>
+s -> z / tr{ã}_<Na>
+s -> z / <V>_<V>                         | casa kˈazɐ
+s -> z / {j}_<V>
+s -> z / {w}_<V>
+s -> z / tr{ã}_<V>
+s -> z / _<Voiced>                       | mesmo mˈezmu
+{s} -> z / _<Voiced>
+z -> s / _#
+l -> {w} / _<C>                          | alto ˈawtu
+l -> {w} / _#                            | brasil bɾazˈiw
+l -> {w} / _{s}
+r -> {ʁ} / _<C>
+r -> {ʁ} / _{s}
+r -> {ʁ} / _#
+h -> 0
+t d -> {ʧ} {ʤ} / _i                      | tia ʧˈiɐ, dia ʤˈiɐ
+t d -> {ʧ} {ʤ} / _í
+t d -> {ʧ} {ʤ} / _{i}                    | cidade sidˈaʤi
+t d -> {ʧ} {ʤ} / _{ĩ}
+t d -> {ʧ} {ʤ} / _{Ĩ}
+t d -> {ʧi} {ʤi} / _#
+gg cc zz -> g c z
+
+[sounds]
+a {a} = a / a
+á à = a / a
+â = a / a
+e ê = e / e
+é {è} = e / ɛ
+i í {ì} = i / i
+{i} = i / i
+o ô = o / o
+ó {ò} = o / ɔ
+u ú = u / u
+{u} = u / u
+ã {ã} = ɐ̃ / ɐ̃
+{ẽ} {Ẽ} = ẽ / ẽ
+{ĩ} {Ĩ} = ĩ / ĩ
+õ {õ} = õ / õ
+{ũ} {Ũ} = ũ / ũ
+{j} = j
+{w} = w
+b = b
+c {k} = k
+d = d
+f = f
+g {g} = ɡ
+j = ʒ
+l = l
+m = m
+n = n
+p = p
+r = ɾ
+s {s} = s
+t = t
+v = v
+x = ʃ
+z = z
+{ʃ} = ʃ
+{ʎ} = ʎ
+{ɲ} = ɲ
+{ʁ} = ʁ
+{ʧ} = ʧ
+{ʤ} = ʤ
+{ʧi} = ʧ i
+{ʤi} = ʤ i
+
+[stress]
+accent á é í ó ú â ê ô ã õ {Ẽ} {Ĩ} {Ũ}
+second if ends in {a} {i} {u} {a}s {i}s {u}s {ã}{w} {ẽ}{j} {ẽ}{j}s
+last
+
+[after]
+// Before m, n and nh a stressed a is nasal: ano, cama. Before nh every a is.
+a -> ɐ̃ / ˈ_m
+a -> ɐ̃ / ˈ_n
+a -> ɐ̃ / _ɲ
+// The last a is weaker.
+a -> ɐ / <^St>_+
+a -> ɐ / <^St>_s+
+a -> ɐ / <^St>_s#
+a -> ɐ / <^St>_#
+s -> z / _+<Vo>
+ʁ -> ɾ / _+<Vo>
+
+[unstressed]
+o a os as um uma uns umas de do da dos das em no na nos nas ao aos à às e ou que se por para pra com sem me te lhe lhes mas nem pelo pela pelos pelas num numa sob
+
+[letters]
+vowels = <V>
+b = bê
+c = cê
+d = dê
+f = éfi
+g = gê
+h = agá
+j = jóta
+k = cá
+l = éli
+m = êmi
+n = êni
+p = pê
+q = quê
+r = érri
+s = éssi
+t = tê
+v = vê
+w = dáblio
+x = xis
+y = ípsilon
+z = zê
+
+[text]
+keep = .,;:?!-"…%$€'
+replace ’ ‘ ` ´ = '
+replace “ ” « » = "
+replace — – = -
+split = -
+join = '
+proclitics = d l n
+
+[words]
+dˑ = d
+lˑ = l
+nˑ = n
+porque = poʁkˈi
+wikipédia = wikipˈɛʤiɐ
+wikipedia = wikipˈɛʤiɐ
+etc = eʧisˈɛteɾɐ
+pizza = pˈitsɐ
+pizzas = pˈitsɐs
+windows = wˈĩdows
+firefox = fˈajeʁfɔks
+linux = lˈinuks
+microsoft = majkɾosˈɔfʧi
+hardware = ʁˈaʁdweʁ
+design = dezˈajn
+laptop = lˈɛptɔp
+tablet = tˈablet
+ok = okˈej
+alan = ˈalɐ̃
+alex = alˈɛks
+felix = fˈɛliks
+cicero = sˈiseɾu
+cesar = sˈɛzaʁ
+juan = ʁuˈɐ̃
+jennifer = ʒˈẽnifeʁ
+junior = ʒˈuniɔʁ
+city = sˈiʧi
+laser = lˈejzeʁ
+rugby = ʁˈuɡbi
+frisbee = fɾizbˈi
+selfie = sˈɛwfi
+flash = flˈɛʃ
+post = pˈosʧi
+posts = pˈosts
+rock = ʁˈɔki
+the = dˈe
+john = ʤˈõ
+sr = seɲˈoʁ
+sra = seɲˈoɾɐ
+dr = dowtˈoʁ
+dra = dowtˈoɾɐ
+trouxe = tɾˈowsi
+trouxeram = tɾowsˈɛɾɐ̃w
+quão = kwˈɐ̃w
+ex = ˈes
+período = peɾˈiodu
+site = sˈajʧi
+sites = sˈajʧis
+show = ʃˈow
+shows = ʃˈows
+software = sˈɔftweʁ
+google = ɡˈuɡow
+facebook = fejsbˈuki
+whatsapp = watsˈapi
+youtube = jutˈubi
+shopping = ʃˈɔpĩ
+online = õlˈajni
+email = imˈejw
+super = sˈupeʁ
+taxa = tˈaʃɐ
+taxas = tˈaʃɐs
+
+[numbers]
+cardinal = %spellout-cardinal-masculine
+ordinal º ° = %spellout-ordinal-masculine
+ordinal ª = %spellout-ordinal-feminine
+group = . U+00A0 U+202F
+point , = vírgula
+point . = ponto
+minus = menos
+unit % = por cento
+unit € = euro|euros
+unit km = quilômetro|quilômetros
+unit m = metro|metros
+unit cm = centímetro|centímetros
+unit kg = quilo|quilos
+unit °c ºc = graus
+unit km/h = quilômetros por hora
+unit r$ = real|reais
+unit $ = dólar|dólares
+cents € = e|cêntimo|cêntimos
+cents r$ $ = e|centavo|centavos
+decimals = pairs
+roman-after século séculos joão pedro afonso sancho dinis manuel filipe luís carlos paulo bento pio leão = %spellout-ordinal-masculine 10 %spellout-cardinal-masculine
+roman-after maria isabel = %spellout-ordinal-feminine
+
+[texts]
+Fizeram-no em 1998, no 3º dia. => fizˈɛɾɐ̃w nu ẽj mˈiw novesˈẽtuz i novˈẽtɐ i ˈojtu, nu teʁsˈejɾu ʤˈiɐ.

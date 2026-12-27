@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{NAME}} pronunciation check</title>
+<style>
+:root { color-scheme: light dark; --line: #8884; --yes: #2a8f4f; --no: #c43d3d; --maybe: #a07a1c }
+body { font: 17px/1.5 system-ui, sans-serif; max-width: 46rem; margin: 0 auto; padding: 1.5rem 1rem 6rem }
+h1 { font-size: 1.6rem; margin: 0 0 .5rem } h2 { font-size: 1.2rem; margin: 2.2rem 0 .3rem }
+.item { border-bottom: 1px solid var(--line); padding: .7rem 0 }
+.text { font-size: 1.2rem; font-weight: 600 } .i, .ipa { font-family: "Charis SIL", "Noto Sans", "Lucida Grande", system-ui, sans-serif }
+.ipa { font-size: 1.15rem; margin: .1rem 0 .4rem }
+button { font: inherit; padding: .3rem .8rem; border: 1px solid var(--line); border-radius: .5rem; background: none; color: inherit; cursor: pointer; margin-right: .3rem }
+button[aria-pressed=true] { color: #fff } [data-v=right][aria-pressed=true] { background: var(--yes) } [data-v=wrong][aria-pressed=true] { background: var(--no) } [data-v=unsure][aria-pressed=true] { background: var(--maybe) }
+input, textarea { font: inherit; width: 100%; box-sizing: border-box; margin-top: .5rem; padding: .4rem; border: 1px solid var(--line); border-radius: .4rem; background: transparent; color: inherit }
+table { border-collapse: collapse; font-size: .95rem } td { padding: .15rem .8rem .15rem 0; vertical-align: top } td.i { font-size: 1.15rem; min-width: 2rem }
+footer { position: fixed; inset: auto 0 0; background: Canvas; border-top: 1px solid var(--line); padding: .7rem 1rem; text-align: center }
+footer button { background: #2560c4; color: #fff }
+</style>
+<h1>{{NAME}} pronunciation check</h1>
+<p>A program turned this text into sounds, for a computer voice. Please tell us where it is wrong. It takes about 15 minutes, and you can stop and come back in the same browser.</p>
+<p>The variety we aim for: <b>{{DIALECT}}</b>. If you say a word differently but this is also normal there, choose Right.</p>
+<ol>
+<li>Read the line in sound symbols. The table below explains them.</li>
+<li>Choose Right, Wrong or Not sure. For Wrong, write how you would say it, in any spelling that makes sense to you.</li>
+<li>At the end, press “Save my answers” and send back the file.</li>
+</ol>
+<details open><summary>The sound symbols (other letters sound as you expect)</summary><table>{{KEY}}</table></details>
+<main></main>
+<h2>Anything else?</h2>
+<textarea id="more" rows="3" placeholder="Mistakes that you saw more than once, your region, …"></textarea>
+<footer><span id="n"></span> <button id="save">Save my answers</button></footer>
+<script type="application/json" id="data">{{DATA}}</script>
+<script>
+const data = JSON.parse(document.getElementById("data").textContent), slot = `g2p-${data.language}-${data.pack}`;
+let kept = {};
+try { kept = JSON.parse(localStorage.getItem(slot)) ?? {}; } catch {}
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const store = () => {
+  try { localStorage.setItem(slot, JSON.stringify(kept)); } catch {}
+  document.getElementById("n").textContent = `${data.items.filter((_, i) => kept[i]?.v).length} of ${data.items.length} done`;
+};
+let kind = "";
+data.items.forEach((item, i) => {
+  const main = document.querySelector("main");
+  if (item.kind !== kind) main.append(el("h2", { textContent: kind = item.kind }));
+  const note = el("input", { value: kept[i]?.note ?? "", placeholder: "How do you say it?", ariaLabel: "How do you say it?", dir: "auto", oninput() { kept[i] = { ...kept[i], note: note.value }; store(); } });
+  const buttons = [["right", "Right"], ["wrong", "Wrong"], ["unsure", "Not sure"]].map(([v, label]) => {
+    const b = el("button", { textContent: label, type: "button", onclick() { kept[i] = { ...kept[i], v }; show(); store(); } });
+    b.dataset.v = v;
+    return b;
+  });
+  const show = () => { for (const b of buttons) b.setAttribute("aria-pressed", String(kept[i]?.v === b.dataset.v)); note.hidden = kept[i]?.v !== "wrong"; };
+  show();
+  main.append(el("div", { className: "item" }, el("div", { className: "text", dir: "auto", lang: data.language, textContent: item.text }), el("div", { className: "ipa", dir: "ltr", textContent: item.ipa }), ...buttons, note));
+});
+const more = document.getElementById("more");
+more.value = kept.more ?? "";
+more.oninput = () => { kept.more = more.value; store(); };
+store();
+document.getElementById("save").onclick = () => {
+  const clean = (s) => (s ?? "").replace(/\s+/g, " ").trim();
+  const lines = [`# ${data.language}\t${data.pack}\t${clean(kept.more)}`, ...data.items.map((x, i) => [x.kind, x.text, x.ipa, kept[i]?.v ?? "", clean(kept[i]?.note)].join("\t"))];
+  const a = el("a", { href: URL.createObjectURL(new Blob([lines.join("\n") + "\n"], { type: "text/tab-separated-values" })), download: `${data.language}-answers.tsv` });
+  a.click();
+};
+</script>
+</html>

@@ -1,0 +1,20 @@
+language = "vi"
+dialect = "Hanoi, six tones written after the syllable"
+status = "draft: not yet read by a native speaker"
+phones = "a e ɛ i o ɔ u ə ɯ ː w j ɓ ɗ p t k ʰ ʨ f v s z x ɣ h m n ɲ ŋ l ˧ ˥ ˨ ˩ ˀ"
+
+[[sources]]
+name = "own rules"
+license = "Apache-2.0"
+used_for = "all rules, words and examples"
+
+[[sources]]
+name = "Common Voice sentence collection, server/data/vi"
+license = "CC0-1.0"
+used_for = "words.txt: words to test with, not in the built pack"
+
+[[sources]]
+name = "CLDR, common/rbnf"
+license = "Unicode-3.0"
+text = "unicode.txt"
+used_for = "numbers.txt"

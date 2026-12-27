@@ -1,0 +1,265 @@
+// Modern Standard Arabic as it is read aloud, with its case endings inside a sentence and without them before a pause.
+// Our own rules, not yet read by a native speaker. Spelling leaves out the short vowels: the net in net.bin writes the
+// marks for them (see data/ar.py), and the rules read the marked spelling. Marks that the text has already are kept.
+// Long vowels are {A} {I} {U} here, {2} is a doubled consonant, {W} the alef that is only heard after a pause.
+
+[sets]
+C = ب ت ث ج ح خ د ذ ر ز س ش ص ض ط ظ ع غ ف ق ك ل م ن ه پ چ ڤ گ ژ {?} {w} {j} {2} {L}
+Letter = ب ت ث ج ح خ د ذ ر ز س ش ص ض ط ظ ع غ ف ق ك ل م ن ه پ چ ڤ گ ژ {?}
+Sun = ت ث د ذ ر ز س ش ص ض ط ظ ل ن
+V = a i u
+L = {A} {I} {U}
+N = a i u {A} {I} {U}
+End = a i u {an} {in} {un}
+Any = ب ت ث ج ح خ د ذ ر ز س ش ص ض ط ظ ع غ ف ق ك ل م ن ه پ چ ڤ گ ژ {?} {w} {j} {2} {L} a i u {A} {I} {U} {an} {in} {un} {T} {H} {W} {|} {e}
+
+Vo = a i u
+Co = b t θ ʤ ħ x d ð r z s ʃ ʕ ɣ f q k l m n h p ʧ v ɡ ʒ ʔ w j ˤ ː ˈ °
+
+[rules]
+ّ -> {2}
+َ{2} ِ{2} ُ{2} ً{2} ٍ{2} ٌ{2} -> {2}a {2}i {2}u {2}{an} {2}{in} {2}{un}
+َ ِ ُ ً ٍ ٌ -> a i u {an} {in} {un}
+ْ -> 0
+aٰ -> ٰ
+ٰ -> {A}
+{2}{2} aa ii uu -> {2} a i u
+// Words with a long a that is not written.
+هaذ -> ه{A}ذ
+هaؤ -> ه{A}ؤ
+هaكaذ -> ه{A}كaذ
+ذaلiك -> ذ{A}لiك
+لaكiن -> ل{A}كiن
+إiلaه -> إiل{A}ه
+رaحمaن -> رaحم{A}ن
+سaمaوaات -> سaم{A}وaات
+// A long vowel that is written and not heard: أولئك, أولو, مائة.
+أuول -> أuل / #_
+أuلaئiك -> أuل{A}ئiك
+مiائ مiاaئ -> مiئ مiئ
+// God. The l is dark unless an i stands before it.
+{an}ا {an}ى -> {an} {an}
+الل{2}aه الل{2}{A}ه الله -> ال{2}{A}ه ال{2}{A}ه ال{2}{A}ه
+ا -> 0 / #_ل{2}{A}ه
+ل{2}{A}ه -> {W}a{L}{2}{A}ه / #_
+aال{2}{A}ه -> a{L}{2}{A}ه
+iال{2}{A}ه -> iل{2}{A}ه
+لiل{2}aه -> لiل{2}{A}ه / #_
+// Hamza.
+ا -> {?} / _<V>
+آ -> {?}{A}
+أ إ ؤ ئ ء -> {?} {?} {?} {?} {?}
+// The article, also after و ف ب ك: its l becomes the next consonant if that is made with the tip of the tongue.
+ا -> {W}a / #_ل
+{W}aل -> {W}aل{|} / _<Letter>
+{W}aل -> {W}aل{|} / _و
+{W}aل -> {W}aل{|} / _ي
+{W}aل -> {W}aل{|} / _ا
+aال -> aل{|} / #<Letter>_<Letter>
+aال -> aل{|} / #و_<Letter>
+aال -> aل{|} / #و_و
+aال -> aل{|} / #و_ي
+aال -> aل{|} / #و_ا
+iال -> iل{|} / #<Letter>_
+لiل -> لiل{|} / #_<Letter>
+لiل{|} -> لiل / _<V>
+لiل{|} -> لiل / _{2}
+ل{|} -> ل{|}{=} / _<Sun>
+{=}ت {=}ث {=}د {=}ذ {=}ر {=}ز {=}س {=}ش {=}ص {=}ض {=}ط {=}ظ {=}ل {=}ن -> ت{=} ث{=} د{=} ذ{=} ر{=} ز{=} س{=} ش{=} ص{=} ض{=} ط{=} ظ{=} ل{=} ن{=}
+{=}{2} -> {=}
+{=} -> {2}
+ل{|} -> {|} / _<Sun>{2}
+ل -> 0 / _<Sun>{2}
+// Other words that begin with a bare alef: استخدم, ابن, اكتب. It takes u if the vowel after it is u.
+ا -> {W}u / #_<C><C>u
+ا -> {W}i / #_
+ا -> 0 / #<Letter>a_<Letter><Letter>
+ا -> 0 / #وa_<Letter><Letter>
+ا -> 0 / #<Letter>i_
+ا -> i / {|}_<C><C>
+// Long vowels.
+aا aى -> {A} {A}
+ا -> {A} / <Letter>_
+ا -> 0 / و_#
+و -> {w} / _<N>
+و -> {w} / _{2}
+و -> {w} / _{an}
+و -> {w} / _{in}
+و -> {w} / _{un}
+ي -> {j} / _<N>
+ي -> {j} / _{2}
+ي -> {j} / _{an}
+ي -> {j} / _{in}
+ي -> {j} / _{un}
+uو iي -> {U} {I}
+و ي -> {w} {j} / <V>_
+و ي -> {U} {I} / <C>_
+و ي -> {w} {j}
+ا ى -> {A} {A}
+// ة is t before an ending. The pause takes away both.
+ة -> {T} / _<End>
+ة -> {H}
+{H} -> a{H} / <C>_
+// Stress goes by the form before a pause, whose end is {e}: on a last syllable with a long vowel and a consonant or with
+// two consonants, or else on a heavy last but one, or else on the one before that. The article and و ف do not count.
+{|}{T} -> {T}
+0 -> {|} / #{w}a_<C><N><C>*<N>
+0 -> {|} / #فa_<C><N><C>*<N>
+// Verbs of three letters that begin with و or ف are one word, unlike "and with", "and you have" and "and she".
+{|} -> 0 / _<C>a<C>a#
+{|} -> 0 / _<C>a<C>aت#
+{|} -> 0 / _<C>a<C>{U}#
+{|} -> 0 / _<C>i<C>a#
+0 -> {|} / #{w}a_مaعa#
+0 -> {|} / #{w}a_لaكa#
+0 -> {|} / #{w}a_هi{j}a#
+0 -> {|} / #{w}a_لiمa#
+0 -> {|} / #{w}a_بiمa#
+0 -> {|} / #فa_هi{j}a#
+0 -> {|} / #فa_لiمa#
+0 -> {|} / #فa_بiمa#
+0 -> {e} / _{T}<End>#
+0 -> {e} / _{H}#
+0 -> {e} / <C>_<End>#
+0 -> {e} / <L>_#
+0 -> {e} / <C>_#
+0 -> ˈ / _<L><C><C>*{e}
+0 -> ˈ / _<V><C><C><C>*{e}
+{e} -> 0 / ˈ<Any>*_
+0 -> ˈ / _<L><C>*<N><C>*{e}
+0 -> ˈ / _<V><C><C><C>*<N><C>*{e}
+{e} -> 0 / ˈ<Any>*_
+0 -> ˈ / _<N><C>*<N><C>*<N><C>*{e}
+{e} -> 0 / ˈ<Any>*_
+0 -> ˈ / _<N><C>*<N><C>*{e}
+{e} -> 0 / ˈ<Any>*_
+0 -> ˈ / _<N><C>*{e}
+{e} {|} -> 0 0
+// Short words that lean on the next one.
+فˈ{I} مˈiن عˈaن {?}ˈiل{A} عˈaل{A} {?}ˈaن {?}ˈiن {?}ˈaن{2}a {?}ˈiن{2}a لˈ{A} مˈ{A} لˈaم لˈaن قˈaد هˈaل {?}ˈa{w} بˈaل {w}ˈa فˈa ثˈuم{2}a كˈaي لˈa{w} {j}ˈ{A} مˈaع -> ف{I} مiن عaن {?}iل{A} عaل{A} {?}aن {?}iن {?}aن{2}a {?}iن{2}a ل{A} م{A} لaم لaن قaد هaل {?}a{w} بaل {w}a فa ثuم{2}a كaي لa{w} {j}{A} مaع / #_#
+مˈiن عˈaن مˈaع -> مiن عaن مaع / #_<V>#
+// He and she keep their last vowel before a pause.
+{w}a {j}a -> {w}a{H} {j}a{H} / #هˈ<V>_#
+a -> a{H} / #{w}_#
+
+[sounds]
+a = a
+i = i
+u = u
+ˈ = ˈ
+{A} = a ː
+{I} = i ː
+{U} = u ː
+{2} = ː
+{an} = a n °
+{in} = i n °
+{un} = u n °
+{T} = t °
+{H} = °
+{W} = ʔ °
+{?} = ʔ
+{L} = lˤ
+{w} = w
+{j} = j
+ب = b
+ت = t
+ث = θ
+ج = ʤ
+ح = ħ
+خ = x
+د = d
+ذ = ð
+ر = r
+ز = z
+س = s
+ش = ʃ
+ص = sˤ
+ض = dˤ
+ط = tˤ
+ظ = ðˤ
+ع = ʕ
+غ = ɣ
+ف = f
+ق = q
+ك = k
+ل = l
+م = m
+ن = n
+ه = h
+پ = p
+چ = ʧ
+ڤ = v
+گ = ɡ
+ژ = ʒ
+
+[stress]
+none
+
+[letters]
+vowels = ب ت ث ج ح خ د ذ ر ز س ش ص ض ط ظ ع غ ف ق ك ل م ن ه پ چ ڤ گ ژ ا أ إ آ ؤ ئ ء ى و ي ة
+
+[after]
+// The alef of the article and of verbs is not heard inside a sentence. A long vowel before it becomes short, and a
+// consonant gets a vowel.
+ʔ°ˈi ʔ°ˈu -> ʔ°i ʔ°u / +_
+ʔ°a ʔ°i ʔ°u -> {x} {x} {x} / +_
+ː -> 0 / <Vo>_+{x}
+{x}lˤ -> {x}l / i+_
++{x} -> u+ / hum_
++{x} -> u+ / kum_
++{x} -> u+ / tum_
++{x} -> a+ / +min_
++{x} -> a+ / #min_
++{x} -> i+ / <Co>_
++{x} -> i+ / n°_
+{x} -> 0
+// The end of a sentence or of a part of it.
+t°a t°i t°u t°an° t°in° t°un° -> ° / _#
+in° un° -> 0 / _#
+ija -> iː / _#
+uwa -> uː / _#
+a i u -> 0 / <Vo><Co>*_#
+a i u -> 0 / ː<Co>*_#
+ijː -> iː / _#
+n -> m / _b
+n -> m / _+b
+n -> m / _°+b
+
+[text]
+signs = ًٌٍَُِّْٰ
+keep = .,;:?!-"…%$€£
+replace ٱ = ا
+replace ـ =
+replace ی = ي
+replace ک = ك
+replace ھ ہ = ه
+replace ﻻ ﻷ ﻹ ﻵ = لا لأ لإ لآ
+replace U+200C U+200D U+200E U+200F U+202A U+202B U+202C =
+replace ، = ,
+replace ؛ = ;
+replace ؟ = ?
+replace ۔ = .
+replace “ ” « » = "
+replace ’ ‘ ' =
+replace — – = -
+
+[numbers]
+cardinal = %cardinal
+year = %year 1100 2099
+group = ,٬
+point . ٫ = فَاصِلَة
+point , = فَاصِلَة
+minus = نَاقِص
+digits = ٠١٢٣٤٥٦٧٨٩ ۰۱۲۳۴۵۶۷۸۹
+unit % ٪ = بِالمِئَة
+unit $ = دُولَار|دُولَار
+unit € = يُورُو
+unit £ = جُنَيه
+unit كم = كِيلُومِتر
+unit كغ = كِيلُوغرَام
+
+[texts]
+السلام عليكم. => ʔasːalˈaːmu ʕalˈajkum.
+هذا كتاب جديد. => hˈaːðaː kitˈaːbun ʤadˈiːd.
+وَصَلَ المُعَلِّمُ إلى المدرسة. => wˈasˤala lmuʕˈalːimu ʔila lmˈadrasa.
+فَتَحَ البابَ وَهِيَ مَعَهُ. => fˈataħa lbˈaːba wahˈija mˈaʕah.

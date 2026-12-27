@@ -1,0 +1,32 @@
+language = "id"
+
+dialect = "Standard Indonesian, final k as ʔ, penultimate stress"
+status = "draft: not yet read by a native speaker"
+phones = "a e ə i o u j w p b t d k ɡ ʔ f v s z ʃ x h ʧ ʤ m n ɲ ŋ l ɾ r ˈ"
+
+[[sources]]
+name = "own rules"
+license = "Apache-2.0"
+used_for = "all rules, words and examples"
+
+[[sources]]
+name = "Common Voice sentence collection, server/data/id"
+license = "CC0-1.0"
+used_for = "words.txt: words to test with, not in the built pack"
+
+[[sources]]
+name = "CLDR, common/rbnf"
+license = "Unicode-3.0"
+text = "unicode.txt"
+used_for = "numbers.txt"
+
+[[sources]]
+name = "training/ipa_id.py of this repository"
+license = "Apache-2.0"
+used_for = "exceptions.tsv: its reading of the frequent words that the rules read differently (data/teach.py)"
+
+[[sources]]
+name = "Global Voices v2018q4, through OPUS"
+license = "CC-BY-4.0"
+credit = "https://opus.nlpl.eu/GlobalVoices.php"
+used_for = "exceptions.tsv: which words are frequent; no text of it is in the pack"

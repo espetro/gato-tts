@@ -1,0 +1,28 @@
+{
+  "name": "phonebench-app",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "scripts": {
+    "dev": "vp dev",
+    "build": "vp build",
+    "preview": "vp preview",
+    "check": "svelte-check --tsconfig ./tsconfig.json"
+  },
+  "dependencies": {
+    "phonebench-core": "workspace:*"
+  },
+  "devDependencies": {
+    "@sveltejs/ts-content-mapper": "^0.2.2",
+    "@sveltejs/vite-plugin-svelte": "7.4.0",
+    "@tailwindcss/vite": "4.3.5",
+    "@types/node": "^26.6.12",
+    "daisyui": "5.8.3",
+    "onnxruntime-web": "1.31.1",
+    "svelte": "5.63.0",
+    "svelte-check": "4.8.2",
+    "tailwindcss": "4.3.5",
+    "typescript": "^7.1.2",
+    "vite-plus": "1.12.0"
+  }
+}

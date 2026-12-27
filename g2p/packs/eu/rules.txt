@@ -1,0 +1,130 @@
+// Standard Basque with the central accent. Port of training/ipa_eu.py, whose output a trained voice depends on.
+// {name} is a private letter: a decision that later rules and the sound table read.
+
+[sets]
+V = a e i o u á é í ó ú ü
+F = e i é í
+
+[rules]
+tt dd ll rr -> {tt} {dd} {ll} {rr}
+tz ts tx -> {tz} {ts} {tx}     | hitz ˈiʦ
+ch sh ph ck -> {tx} x f k
+qu -> k / _<F>
+c -> z / _<F>
+cc -> k
+// y is a vowel only before a consonant.
+y -> {ʝ} / _<V>
+y -> {ʝ} / _#
+i y -> {-i} {-y} / a_          | bai bˈaj
+i y -> {-i} {-y} / e_
+i y -> {-i} {-y} / o_
+u -> {-u} / a_                 | gau ɡˈaw
+u -> {-u} / e_
+// n and l soften after i, which takes a glide away: baina.
+{-i}n {-i}l -> ñ {ll} / _<V>   | baina bˈaɲa
+n l -> ñ {ll} / i_<V>          | ilargi iʎˈaɾɡi, mutila mutˈiʎa
+{-i}ñ {-y}ñ -> ñ ñ
+r -> {rr} / #_
+r -> {rr} / n_
+r -> {rr} / l_
+r -> {rr} / s_
+bb ff gg hh jj kk mm nn pp ss vv ww xx zz ññ çç -> b f g h j k m n p s v w x z ñ ç
+n -> {ŋ} / _k
+n -> {ŋ} / _g                  | hango ˈaŋɡo
+n -> {ŋ} / _c
+n -> {ŋ} / _q
+n -> m / _p
+n -> m / _b                    | enbor ˈemboɾ
+n -> m / _v
+n -> m / _m
+
+[sounds]
+a á = a / a
+e é = e / e
+i í y = i / i
+o ó = o / o
+u ú ü = u / u
+{-i} {-y} = j
+{-u} w = w
+b v = b
+c k q = k
+d = d
+{dd} = ɟ
+f = f
+g = ɡ
+h = 0
+j {ʝ} = ʝ
+l = l
+{ll} = ʎ
+m = m
+n = n
+ñ = ɲ
+{ŋ} = ŋ
+p = p
+r = ɾ
+{rr} = r
+s = ʂ
+t = t
+{tt} = c
+{tz} = ʦ
+{ts} = ꭧ
+{tx} = ʧ
+x = ʃ
+z ç = s
+
+[stress]
+second from start              | etxea eʧˈea, etxe ˈeʧe, euskaraz ewʂkˈaɾas
+
+[links]
+// "ez" hardens the next sound or merges with it: ez da, ez gara, ez zen, ez naiz, ez luke.
+ez: s -> s‿ / _ d -> t
+ez: s -> s‿ / _ ɡ -> k
+ez: s -> s‿ / _ b -> p
+ez: s -> ‿ / _ s -> ʦ
+ez: s -> ‿ / _ n l
+n -> ŋ / _ k ɡ
+n -> m / _ p b m
+
+[unstressed]
+eta edo ez da du dut dute duen den dira ere bat ba al ote omen
+
+[letters]
+vowels = <V> y
+b = be
+c = ze
+d = de
+f = efe
+g = ge
+h = hatxe
+j = jota
+k = ka
+l = ele
+m = eme
+n = ene
+ñ = eñe
+p = pe
+q = ku
+r = erre
+s = ese
+t = te
+v = uve
+w = uvebikoitz
+x = ixa
+y = igreko
+z = zeta
+
+[text]
+keep = .,;:?!¿¡-"'…%$€
+replace ’ ‘ ` ´ = '
+replace “ ” « » = "
+replace — – = -
+join = -
+
+[numbers]
+cardinal = %cardinal
+group = . U+00A0 U+202F
+point , = koma
+minus = minus
+ahead % = ehuneko
+unit € = euro
+unit $ = dolar

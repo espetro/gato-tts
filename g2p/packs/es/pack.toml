@@ -1,0 +1,20 @@
+language = "es"
+dialect = "Castilian Spanish: θ for c and z, ʎ for ll, ʝ for y"
+phones = "a e i o u j w p b t d k ɡ f θ s x m n ɲ l ʎ ʝ ɾ r ʃ ʧ ˈ"
+
+[[sources]]
+name = "training/ipa.py"
+license = "Apache-2.0"
+used_for = "all rules, words and examples; our own code"
+
+[[sources]]
+name = "Multilingual LibriSpeech, Spanish"
+license = "CC-BY-4.0"
+credit = "https://www.openslr.org/94/"
+used_for = "frozen.tsv: words to test with, not in the built pack"
+
+[[sources]]
+name = "CLDR, common/rbnf"
+license = "Unicode-3.0"
+text = "unicode.txt"
+used_for = "numbers.txt"

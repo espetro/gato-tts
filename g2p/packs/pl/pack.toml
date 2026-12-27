@@ -1,0 +1,19 @@
+language = "pl"
+dialect = "Standard Polish, Warsaw voicing between words, ą and ę split into vowel and nasal"
+phones = "a ɛ i ɔ u ɨ j w w̃ p b t d k ɡ f v s z ʂ ʒ ɕ ʑ x ʦ ʣ ꭧ ʤ ʨ ʥ m n ɲ ŋ l r ˈ"
+
+[[sources]]
+name = "training/ipa_pl.py"
+license = "Apache-2.0"
+used_for = "all rules, words and examples; our own code"
+
+[[sources]]
+name = "Common Voice sentence collection, server/data/pl"
+license = "CC0-1.0"
+used_for = "frozen.tsv: words and sentences to test with, not in the built pack"
+
+[[sources]]
+name = "CLDR, common/rbnf"
+license = "Unicode-3.0"
+text = "unicode.txt"
+used_for = "numbers.txt"

@@ -1,0 +1,86 @@
+// Urdu. The net in net.bin gives the phones of a word, exceptions.tsv the frequent words, which we read by hand.
+// See data/ur.py: the vowels that Urdu leaves out come from the same words in Hindi, which writes them. The sign ˈ stands
+// before the stressed vowel. Not yet read by a native speaker.
+
+[sounds]
+a = a
+e = e
+i = i
+o = o
+u = u
+ə = ə
+ɪ = ɪ
+ʊ = ʊ
+ɛ = ɛ
+ɔ = ɔ
+b = b
+d = d
+f = f
+ɡ = ɡ
+h = h
+j = j
+k = k
+l = l
+m = m
+n = n
+ŋ = ŋ
+p = p
+q = q
+r = r
+s = s
+t = t
+x = x
+z = z
+ɣ = ɣ
+ɖ = ɖ
+ʈ = ʈ
+ɽ = ɽ
+ʃ = ʃ
+ʒ = ʒ
+ʧ = ʧ
+ʤ = ʤ
+ʋ = ʋ
+ʰ = ʰ
+ʱ = ʱ
+ː = ː
+ˈ = ˈ
+̃ = ̃
+
+[stress]
+none
+
+[letters]
+vowels = ا آ ب پ ت ٹ ث ج چ ح خ د ڈ ذ ر ڑ ز ژ س ش ص ض ط ظ ع غ ف ق ک گ ل م ن ں و ہ ھ ء ئ ؤ ی ے
+
+[text]
+keep = .,;:?!-"…%$€₹£
+replace ي ى = ی
+replace ك = ک
+replace ه ة ۃ ۂ = ہ
+replace ۓ = ئے
+replace أ ٱ = ا
+replace U+200C U+200D U+200E U+200F U+202A U+202B U+202C ـ =
+replace ۔ = .
+replace ، = ,
+replace ؛ = ;
+replace ؟ = ?
+replace “ ” « » = "
+replace ’ ‘ ' =
+replace — – = -
+
+[numbers]
+cardinal = %spellout-cardinal
+group = ,٬
+point . ٫ = اعشاریہ
+minus = منفی
+digits = ۰۱۲۳۴۵۶۷۸۹ ٠١٢٣٤٥٦٧٨٩
+unit % ٪ = فیصد
+unit ₨ = روپیہ|روپے
+unit ₹ = روپیہ|روپے
+unit $ = ڈالر
+unit € = یورو
+unit £ = پاؤنڈ
+
+[texts]
+یہ کتاب اچھی ہے۔ => jeː kɪtˈaːb ˈəʧʧʰiː hɛː.
+آپ کا نام کیا ہے؟ => aːp kaː nˈaːm kjˈaː hɛː?

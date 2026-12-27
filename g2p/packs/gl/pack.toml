@@ -1,0 +1,18 @@
+language = "gl"
+dialect = "Standard Galician: θ for c and z, ʝ for ll, open and closed e and o guessed from endings"
+phones = "a e ɛ i o ɔ u j w p b t d k ɡ f θ s ʃ ʧ m n ɲ ŋ l ʝ ɾ r ˈ"
+
+[[sources]]
+name = "training/ipa_gl.py"
+license = "Apache-2.0"
+used_for = "all rules, words and examples; our own code"
+
+[[sources]]
+name = "Common Voice sentence collection, server/data/gl"
+license = "CC0-1.0"
+used_for = "frozen.tsv: words and sentences to test with, not in the built pack"
+
+[[sources]]
+name = "number rules of our own"
+license = "Apache-2.0"
+used_for = "numbers.txt"

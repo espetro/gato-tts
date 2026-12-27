@@ -1,0 +1,20 @@
+language = "it"
+dialect = "Standard Italian, z between vowels for s, no doubling between words"
+status = "draft: not yet read by a native speaker"
+phones = "a e ɛ i o ɔ u j w p b t d k ɡ f v s z ʃ ʦ ʣ ʧ ʤ m n ɲ ŋ l ʎ r ː ˈ"
+
+[[sources]]
+name = "rules, word lists and examples of our own"
+license = "Apache-2.0"
+used_for = "rules.txt"
+
+[[sources]]
+name = "Common Voice sentence collection, server/data/it"
+license = "CC0-1.0"
+used_for = "words.txt: words to test with, not in the built pack"
+
+[[sources]]
+name = "CLDR, common/rbnf"
+license = "Unicode-3.0"
+text = "unicode.txt"
+used_for = "numbers.txt"

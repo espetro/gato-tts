@@ -1,0 +1,240 @@
+// Filipino (Tagalog). Our own rules, not yet read by a native speaker.
+// Ordinary spelling does not show the stress or the glottal stop at the end of a word (batà, walâ). Accents are followed where they are written;
+// elsewhere the stress is a guess. The words that differ are in [words] and in exceptions.tsv, which data/tl.py makes.
+
+[sets]
+V = a e i o u á é í ó ú
+C = b d f g h j k l m n p r s t v w y z {ng} {ts} {sy} {ny}
+
+[rules]
+à è ì ò ù -> a{ʔ} e{ʔ} i{ʔ} o{ʔ} u{ʔ}
+â ê î ô û -> á{ʔ} é{ʔ} í{ʔ} ó{ʔ} ú{ʔ}
+ng -> {ng}                     | ngayon ŋajˈon, tanong tˈanoŋ
+ts ch -> {ts}                  | tsaa ʧˈaʔa
+dy dj -> j                     | dyip ʤˈip
+sy sh -> {sy}                  | sya ʃˈa
+ñ ny -> {ny}                   | niño nˈiɲo
+qu -> k
+ce ci -> se si
+c q -> k
+x -> ks
+// Two vowels side by side are two syllables, with a glottal stop or a glide between them.
+i -> iy / _a
+i -> iy / _o
+u -> uw / _a
+u -> uw / _e
+a e i o u á é í ó ú -> a{ʔ} e{ʔ} i{ʔ} o{ʔ} u{ʔ} á{ʔ} é{ʔ} í{ʔ} ó{ʔ} ú{ʔ} / _<V> | saan saʔˈan, babae babˈaʔe
+a e i o u á é í ó ú -> a{ʔ} e{ʔ} i{ʔ} o{ʔ} u{ʔ} á{ʔ} é{ʔ} í{ʔ} ó{ʔ} ú{ʔ} / _<V>
+bb cc dd ff gg kk ll mm nn pp rr ss tt zz -> b k d f g k l m n p r s t z
+// When the last syllable but one ends in a consonant, native words that end in a consonant are stressed on the last: bundok, dagdag.
+// {+} is put before the final consonant and turns the vowel there into a stressed one. Not before ng, which is mostly the linker -ng: permanenteng.
+b d g h k l m n p r s t w y -> {+}b {+}d {+}g {+}h {+}k {+}l {+}m {+}n {+}p {+}r {+}s {+}t {+}w {+}y / _#
+a{+} e{+} i{+} o{+} u{+} -> á é í ó ú / <C><C>_  | bundok bundˈok, dagdag daɡdˈaɡ, aklat aklˈat
+{+} -> 0
+
+[sounds]
+a á = a / a
+e é = e / e
+i í = i / i
+o ó = o / o
+u ú = u / u
+b = b
+d = d
+f = f
+g = ɡ
+h = h
+j = ʤ
+k = k
+l = l
+m = m
+n = n
+p = p
+r = ɾ
+s = s
+t = t
+v = v
+w = w
+y = j
+z = z
+{ng} = ŋ
+{ts} = ʧ
+{sy} = ʃ
+{ny} = ɲ
+{ʔ} ʔ = ʔ
+
+[stress]
+accent á é í ó ú
+second
+
+[unstressed]
+ang sa si ni na at ay kay ba pa din rin lang nang kung
+
+[words]
+// Ito'y and ako't keep the stress of ito and ako.
+itoy = itˈoj
+itot = itˈot
+akoy = akˈoj
+akot = akˈot
+siyay = sijˈaj
+siyat = sijˈat
+kamiy = kamˈij
+kamit = kamˈit
+silay = silˈaj
+silat = silˈat
+kayoy = kajˈoj
+kayot = kajˈot
+ngayoy = ŋajˈoj
+ngayot = ŋajˈot
+walay = walˈaj
+walat = walˈat
+doon = doʔˈon
+roon = ɾoʔˈon
+mayroon = majɾoʔˈon
+mayroong = majɾoʔˈoŋ
+ako = @akó
+siya = @siyá
+kami = @kamí
+sila = @silá
+kayo = @kayó
+ano = @anó
+ito = @itó
+isa = @isá
+dalawa = @dalawá
+tatlo = @tatló
+lima = @limá
+pito = @pitó
+walo = @waló
+maganda = @magandá
+malaki = @malakí
+gabi = @gabí
+kumusta = @kumustá
+kanila = @kanilá
+kaniya = @kaniyá
+inyo = @inyó
+gusto = @gustó
+pula = @pulá
+mata = @matá
+paa = @paá
+ama = @amá
+ina = @iná
+iba = @ibá
+una = @uná
+ikaw = @ikáw
+iyan = @iyán
+iyon = @iyón
+siyam = @siyám
+anak = @anák
+saan = @saán
+kailan = @kailán
+kapag = @kapág
+lahat = @lahát
+alam = @alám
+itim = @itím
+kamay = @kamáy
+diyos = @diyós
+mahal = @mahál
+bigas = @bigás
+manok = @manók
+ngayon = @ngayón
+susunod = @susunód
+maliit = @maliít
+akong = @akóng
+siyang = @siyáng
+kaming = @kamíng
+silang = @siláng
+kayong = @kayóng
+anong = @anóng
+itong = @itóng
+isang = @isáng
+dalawang = @dalawáng
+tatlong = @tatlóng
+limang = @limáng
+pitong = @pitóng
+walong = @walóng
+magandang = @magandáng
+malaking = @malakíng
+gabing = @gabíng
+kumustang = @kumustáng
+kanilang = @kaniláng
+kaniyang = @kaniyáng
+inyong = @inyóng
+gustong = @gustóng
+pulang = @puláng
+matang = @matáng
+paang = @paáng
+amang = @amáng
+inang = @ináng
+ibang = @ibáng
+unang = @unáng
+hindi = @hindî
+wala = @walâ
+sampu = @sampû
+puti = @putî
+dugo = @dugô
+isda = @isdâ
+bansa = @bansâ
+bata = @batà
+opo = @opò
+lupa = @lupà
+luma = @lumà
+maaari = @maaarì
+po = @pô
+ng = naŋ
+mga = maŋˈa
+
+[letters]
+vowels = <V> à è ì ò ù â ê î ô û
+b = bi
+c = si
+d = di
+f = ef
+g = dyi
+h = eyts
+j = dyey
+k = key
+l = el
+m = em
+n = en
+p = pi
+q = kyu
+r = ar
+s = es
+t = ti
+v = vi
+w = dobolyu
+x = eks
+y = way
+z = zi
+
+[text]
+keep = .,;:?!-"'…%$€
+replace ’ ‘ ` ´ = '
+replace “ ” « » = "
+replace — – = -
+split = -
+// dalawáng pû’t isá is said as one word with its 't.
+replace ngU+0020pû = mpû
+replace û't = út
+replace 't = t
+replace 'y = y
+// A prefix with a hyphen is one word with its stem, and the hyphen is a glottal stop.
+replace ʔ =
+replace mag- = magʔ
+replace pag- = pagʔ
+replace nag- = nagʔ
+
+[tests]
+araw ˈaɾaw, maganda maɡandˈa, salamat salˈamat, wala walˈaʔ, bahay bˈahaj, pag-asa paɡʔˈasa, magandáng maɡandˈaŋ
+
+[numbers]
+cardinal = %spellout-cardinal
+group = ,
+point . = punto
+minus = minus
+unit % = porsiyento
+unit ₱ = piso
+unit $ = dolyar
+unit € = euro
+
+[texts]
+Ito’y maganda. => itˈoj maɡandˈa.

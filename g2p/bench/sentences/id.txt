@@ -1,0 +1,103 @@
+[drawn]
+Saya merasa senang dengan rumah baru saya.
+Seorang wanita, yang suaminya meninggal, disebut janda.
+Kamu tahu apa yang mereka katakan tentang Tom.
+Coba lebih baik lagi lain kali.
+Tom tidak pernah mengatakan selamat tinggal.
+Setya sedang membaca buku.
+Tertawa adalah obat paling mujarab.
+Bin, apakah kamu menyukai bola basket?
+Dia ingin menjadi desainer.
+Tom pergi melewati sungai yang dangkal dengan berjalan kaki.
+Saya memasukkan tiga puluh gram gula dan lima belas gram garam.
+Robert suka mengobrol dengan pacarnya.
+Tadi pagi saya ketemu bapakmu.
+Tiada siapa pun yang mengerti saya.
+Di perempatan ada banyak polisi.
+Apakah Anda pernah makan serangga?
+Kamu tidak tahu siapa aku, kan?
+Saya tidak menduga hal itu dapat terjadi.
+Akankah Anda buka pintunya?
+Ibu Pak Yamada sangat pandai memasak.
+Siapa anak perempuan yang sedang berdiri di pintu?
+Bepergian naik pesawat adalah paling cepat.
+Kami semua hadir pada pertemuan itu.
+Aku tahu penerbitan buku itu dari iklan majalah.
+Jam tanganku lebih cepat lima menit.
+Halo Dina, apa kabarmu di sana?
+Masalahnya saya tidak punya uang.
+Hotel ini tidak menyediakan makan siang.
+Tom terlihat seperti dia sedang bahagia.
+Walaupun sudah pukul dua belas malam, saya tetap belajar.
+Saya turun di halte berikutnya.
+Saya bisa menulis huruf kanji.
+Jika kamu sibuk, saya bisa membantumu.
+Lihat, anjing saja tidak sekotor anjingmu.
+Kau harus lebih memperhatikan apa yang dia katakan.
+Dia bermain biola dengan bagus.
+Dia merasa jauh lebih baik hari ini.
+Saya tinggal di apartemen yang cantik dan tenang.
+Saya tidak yakin, tapi dia mungkin datang.
+Hari ini dia sangat menyebalkan.
+Saya keluar rumah pukul sembilan.
+Jam ini harganya seribu lima ratus yen.
+Saya ingin melakukan segalanya.
+Saya lupa nama orang itu.
+Di dekat rumahku ada jalan besar.
+Tersenyumlah sekarang, menangislah kemudian!
+Jangan minum air dari gelas kotor itu!
+Dia tinggal dalam rumah berwarna kuning.
+Saya sungguh senang berjumpa denganmu lagi.
+Anjing kami benar-benar lucu.
+Ayahnya meninggal tahun lalu.
+Ruangan ini sangat hangat.
+Saudaraku adalah seorang guru.
+Banyak orang datang ke pesta.
+Karena sudah pukul dua belas malam, saya berbicara dengan suara kecil.
+Saya makan nasi di kantin.
+Lurus sampai perempatan, kemudian belok kanan.
+Saya lebih suka biru daripada merah.
+Ke manapun kau pergi, aku ikut.
+Tenaga nuklir belum dimanfaatkan sebaik mungkin.
+[numbers]
+Kereta berangkat pukul 7.45 dari peron 3.
+Dia lahir pada 21 Oktober 1987.
+Sewa apartemen itu Rp1.250.000 per bulan.
+Masih ada 16 kursi dari 230.
+Suhu turun sampai -5 °C.
+Saya membayar $3,75 untuk dua kopi.
+Pak Budi tinggal di rumah no. 48.
+Jumlah penduduk naik 12% dalam 10 tahun.
+Kami menempuh 501 km dalam sehari.
+Tahun 2026 usianya 100 tahun.
+Paket itu beratnya 72,5 kg.
+Toko buka pada 1 Maret.
+Bab 22 mulai di halaman 777.
+Siapkan 200 g tepung dan 1 kg apel.
+Indonesia merdeka pada 17 Agustus 1945.
+Mereka menang 4-0.
+Lebih dari 1.000.000 orang menonton.
+Ada 21 murid dan 2 guru di kelas.
+Dr. Sari praktik dari jam 9 sampai jam 13.
+Rapat berlangsung selama 90 menit.
+[names]
+Agus dan Dewi pindah ke Yogyakarta.
+Sungai Bengawan Solo melewati Surakarta.
+Kami membaca puisi Chairil Anwar.
+Saya memesan pizza dan cappuccino.
+Bos saya joging setiap pagi di Senayan.
+Pembaruan bisa diunduh lewat wifi.
+Shakespeare dan Cervantes meninggal hampir bersamaan.
+New York lebih dingin daripada Miami.
+KPK dan DPR mengadakan rapat.
+Apel pagi selesai sebelum saya makan apel.
+Dia tahu harga tahu di pasar.
+Gunung Bromo ada di Jawa Timur.
+Persija melawan Persib hari Sabtu.
+Syahrini membeli kaus dan celana jins.
+Film itu diputar di Bandung dan Makassar.
+Presiden Soekarno lahir di Surabaya.
+Khairul belajar fisika di Universitas Gadjah Mada.
+Ibu memerah susu sampai pipinya memerah.
+Teras rumah itu dibuat oleh pejabat teras.
+Joko naik ojek ke Bekasi.

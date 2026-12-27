@@ -1,0 +1,140 @@
+// English of the United States. The net in net.bin gives the phones of a word, exceptions.tsv the words it gets wrong.
+// Both come from CMUdict: see data/en.py. The stress sign stands before the vowel.
+
+[sounds]
+æ = æ
+ɑ = ɑ
+ɔ = ɔ
+ə = ə
+ʌ = ʌ
+ɛ = ɛ
+ɜ = ɜ
+ɪ = ɪ
+i = i
+ʊ = ʊ
+u = u
+a = a
+e = e
+o = o
+b = b
+d = d
+ð = ð
+f = f
+ɡ = ɡ
+h = h
+j = j
+k = k
+l = l
+m = m
+n = n
+ŋ = ŋ
+p = p
+ɹ = ɹ
+s = s
+ʃ = ʃ
+t = t
+θ = θ
+v = v
+w = w
+z = z
+ʒ = ʒ
+ʤ = ʤ
+ʧ = ʧ
+ˈ = ˈ
+ˌ = ˌ
+
+[stress]
+none
+
+[letters]
+vowels = a e i o u y ˈ
+b = bˈi
+c = sˈi
+d = dˈi
+f = ˈɛf
+g = ʤˈi
+h = ˈeɪʧ
+j = ʤˈeɪ
+k = kˈeɪ
+l = ˈɛl
+m = ˈɛm
+n = ˈɛn
+p = pˈi
+q = kjˈu
+r = ˈɑɹ
+s = ˈɛs
+t = tˈi
+v = vˈi
+w = dˈʌbəljˌu
+x = ˈɛks
+z = zˈi
+
+[sets]
+V = æ ɑ ɔ ə ʌ ɛ ɜ ɪ i ʊ u a e o ˈ ˌ
+
+// Between words: the and to have another vowel before a vowel.
+[after]
+ðə -> ði / +_+<V>
+ðə -> ði / #_+<V>
+tə -> tu / +_+<V>
+tə -> tu / #_+<V>
+
+[text]
+keep = .,;:?!-"'…%$€£
+signs = '
+split = -
+replace ’ ‘ ` ´ = '
+replace “ ” « » „ = "
+replace — – = -
+replace & = and
+replace @ = at
+replace U+0020mr. = U+0020mister
+replace U+0020mrs. = U+0020missus
+replace U+0020ms. = U+0020miz
+replace U+0020dr. = U+0020doctor
+replace U+0020prof. = U+0020professor
+replace U+0020st. = U+0020saint
+replace e.g. = for example
+replace i.e. = that is
+replace etc. = et cetera
+replace a.m. = ay em
+replace p.m. = pee em
+replace u.s.a. = you ess ay
+replace u.s. = you ess
+replace u.k. = you kay
+replace U+0020vs. = U+0020versus
+replace U+0020'em = U+0020them
+replace U+0020'cause = U+0020because
+
+[numbers]
+cardinal = %spellout-numbering
+year = %spellout-numbering-year 1100 1999
+ordinal st nd rd th = %spellout-ordinal
+group = ,
+point . = point
+minus = minus
+unit % = percent
+unit $ = dollar|dollars
+unit £ = pound|pounds
+unit € = euro|euros
+cents $ € = and|cent|cents
+cents £ = and|penny|pence
+unit km = kilometer|kilometers
+unit cm = centimeter|centimeters
+unit mm = millimeter|millimeters
+unit m = meter|meters
+unit kg = kilogram|kilograms
+unit g = gram|grams
+unit lb lbs = pound|pounds
+unit ft = foot|feet
+unit mph = miles per hour
+unit °c = degrees celsius
+unit °f = degrees fahrenheit
+unit ° = degree|degrees
+
+[texts]
+I don't know what they're saying, but we've got $3.50. => aɪ dˈoʊnt nˈoʊ wˈʌt ðɛɹ sˈeɪɪŋ, bʌt wiv ɡˈɑt θɹˈi dˈɑləɹz ænd fˈɪfti sˈɛnts.
+The apple and the dog => ði ˈæpəl ænd ðə dˈɔɡ
+Dr. Smith's 21st birthday in 1995 => dˈɑktəɹ smˈɪθs twˈɛnti fˈɜɹst bˈɜɹθdˌeɪ ɪn nˌaɪntˈin nˈaɪnti fˈaɪv
+'yes' and 'no' => jˈɛs ænd nˈoʊ
+GPT => ʤˈi pˈi tˈi

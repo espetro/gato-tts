@@ -1,0 +1,44 @@
+language = "zh"
+dialect = "Mandarin, standard, simplified script first"
+status = "draft: not yet read by a native speaker"
+phones = "a ɑ ɛ e ə ɚ ɤ i ɨ o u y ɪ ʊ j w ɥ p t k f s x m n ŋ l ɕ ʂ ʐ ʈ ʦ ʨ ʰ ˞ ˥ ˦ ˧ ˨ ˩"
+
+[[sources]]
+name = "rules, light syllables and readings of our own"
+license = "Apache-2.0"
+used_for = "rules.txt, data/zh.py"
+
+[[sources]]
+name = "mozillazg/phrase-pinyin-data, phrase_pinyin.txt (not large_pinyin.txt, which holds CC-CEDICT)"
+license = "MIT"
+text = "phrase-pinyin-data.txt"
+used_for = "lexicon.tsv: readings of words"
+
+[[sources]]
+name = "mozillazg/pinyin-data, kMandarin.txt and kMandarin_8105.txt"
+license = "MIT"
+text = "pinyin-data.txt"
+used_for = "lexicon.tsv: readings of characters"
+
+[[sources]]
+name = "Unicode Unihan database, kMandarin"
+license = "Unicode-3.0"
+text = "unicode.txt"
+used_for = "lexicon.tsv: readings of characters, through pinyin-data"
+
+[[sources]]
+name = "fxsjy/jieba, dict.txt"
+license = "MIT"
+text = "jieba.txt"
+used_for = "lexicon.tsv: words and their frequency"
+
+[[sources]]
+name = "Common Voice sentence collection, server/data/zh-CN"
+license = "CC0-1.0"
+used_for = "words.txt: words to test with, not in the built pack"
+
+[[sources]]
+name = "CLDR, common/rbnf"
+license = "Unicode-3.0"
+text = "unicode.txt"
+used_for = "numbers.txt"

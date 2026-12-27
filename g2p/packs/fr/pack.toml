@@ -1,0 +1,20 @@
+language = "fr"
+dialect = "Standard French of France"
+status = "draft: not yet read by a native speaker"
+phones = "a e ɛ ə i o ɔ u y ø œ ɑ ̃ j w ɥ p b t d k ɡ f v s z ʃ ʒ m n ɲ ŋ l ʁ"
+
+[[sources]]
+name = "rules, word lists and examples of our own"
+license = "Apache-2.0"
+used_for = "rules.txt"
+
+[[sources]]
+name = "Common Voice sentence collection, server/data/fr"
+license = "CC0-1.0"
+used_for = "words.txt: words to test with, not in the built pack"
+
+[[sources]]
+name = "CLDR, common/rbnf"
+license = "Unicode-3.0"
+text = "unicode.txt"
+used_for = "numbers.txt"

@@ -1,0 +1,96 @@
+// Standard Dutch of the Netherlands. The net in net.bin gives the phones of a word, exceptions.tsv the frequent words it gets
+// wrong. Both learned from our own converter, training/ipa_nl.py: see data/nl.py. The stress sign stands before the vowel.
+// letters of the table: 'abcdefghijklmnopqrstuvwxyzäëïöüéèêáàíóúç
+
+[sounds]
+a = a
+e = e
+o = o
+ø = ø
+ɑ = ɑ
+ɛ = ɛ
+ɪ = ɪ
+ɔ = ɔ
+ʏ = ʏ
+ə = ə
+i = i
+u = u
+y = y
+œ = œ
+ː = ː
+p = p
+b = b
+t = t
+d = d
+k = k
+ɡ = ɡ
+f = f
+v = v
+s = s
+z = z
+ʃ = ʃ
+ʒ = ʒ
+ʧ = ʧ
+ʤ = ʤ
+x = x
+ɣ = ɣ
+h = h
+m = m
+n = n
+ŋ = ŋ
+l = l
+r = r
+j = j
+ʋ = ʋ
+w = w
+ˈ = ˈ
+
+[stress]
+none
+
+[letters]
+vowels = a e i o u y ë ï ö ü á ó è ê é ä ô û î à ì ò ù í ú ' ˈ
+b = bˈeː
+c = sˈeː
+d = dˈeː
+f = ˈɛf
+g = ɣˈeː
+h = hˈaː
+j = jˈeː
+k = kˈaː
+l = ˈɛl
+m = ˈɛm
+n = ˈɛn
+p = pˈeː
+q = kˈy
+r = ˈɛr
+s = ˈɛs
+t = tˈeː
+v = vˈeː
+w = ʋˈeː
+x = ˈɪks
+z = zˈɛt
+
+[text]
+keep = .,;:?!-"'…%$€
+replace ĳ = ij
+replace ’ ‘ ` ´ = '
+replace “ ” « » „ = "
+replace — – = -
+split = -
+signs = '
+
+[texts]
+vandaag => vɑndˈaːx
+straat => strˈaːt
+
+[numbers]
+cardinal = %spellout-cardinal-stressed
+year = %spellout-numbering-year 1100 1999
+ordinal e ste de = %spellout-ordinal
+group = . U+00A0 U+202F
+point , = komma
+minus = min
+unit % = procent
+unit € = euro
+unit $ = dollar

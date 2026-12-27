@@ -1,0 +1,81 @@
+// Moroccan Arabic, Darija. The net in net.bin gives the phones of a word, exceptions.tsv the frequent words, which we read
+// by hand. See data/ary.py. The pack marks no stress. Not yet read by a native speaker.
+// This software includes data sourced from Darija Open Dataset (https://darija-open-dataset.github.io/).
+
+[sets]
+A = a i u ə
+
+[sounds]
+a = a
+i = i
+u = u
+ə = ə
+b = b
+t = t
+ʒ = ʒ
+d = d
+r = r
+z = z
+s = s
+f = f
+q = q
+k = k
+l = l
+m = m
+n = n
+h = h
+w = w
+j = j
+v = v
+p = p
+ɡ = ɡ
+ʔ = ʔ
+ʕ = ʕ
+x = x
+ħ = ħ
+ɣ = ɣ
+ʃ = ʃ
+ˤ = ˤ
+ː = ː
+
+[stress]
+none
+
+[letters]
+vowels = ا آ أ إ ى ة ء ئ ؤ ب ت ث ج ح خ د ذ ر ز س ش ص ض ط ظ ع غ ف ق ك ڭ ل م ن ه و ي پ ڤ
+
+[after]
+// و before a vowel, and the article after a vowel.
+u -> w / #_+<A>
+u -> w / +_+<A>
+
+[text]
+keep = .,;:?!-"…%$€
+replace گ ݣ ڨ ڴ = ڭ
+replace ی = ي
+replace ک = ك
+replace ٱ = ا
+replace چ = تش
+replace ؤ = ئ
+replace آ = ا
+replace U+200C U+200D U+200E U+200F U+202A U+202B U+202C ـ =
+replace ، = ,
+replace ؛ = ;
+replace ؟ = ?
+replace “ ” « » = "
+replace ’ ‘ ' =
+replace — – = -
+
+[numbers]
+cardinal = %cardinal
+group = ,
+point . = فاصيلة
+minus = ناقص
+digits = ٠١٢٣٤٥٦٧٨٩
+unit % ٪ = فالمية
+unit $ = دولار
+unit € = أورو
+
+[texts]
+واش لاباس؟ => waʃ labas?
+فين الدار الكبيرة؟ => fin dːar lkbira?

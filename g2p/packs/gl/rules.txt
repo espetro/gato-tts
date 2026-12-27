@@ -1,0 +1,242 @@
+// Standard Galician, without gheada or seseo. Port of training/ipa_gl.py, whose output a trained voice depends on.
+// {name} is a private letter: a decision that later rules and the sound table read.
+
+[sets]
+V = a e i o u á é í ó ú ü ï {E} {O}
+Strong = a e o á é í ó ú ü ï {E} {O}
+F = e i é í ï {E}
+C = b c d f g j k l m n ñ p q r s t v w x y z ç
+Soft = c d g l m n p q t v z
+// How a word goes on after a stressed open e or o. Unstressed, both are plain.
+EndE = l la las les lo los sta stas sto stos so sos sa sas ca cas bre bres dra dras gra gras ro ros ria rias rio rios xio xios te tes z ces
+EndO = l la las les lo los sa sas ta tas te tes xe ca cas co cos que ques bra bras bre bres ra ras ria rias rio rios go gos ga gas sta stas stra stras ite ites ntra nstra da das de des va vas ve ves z ces me mes pa pas
+
+[rules]
+xx -> x
+// Learned words where x is ks. Elsewhere it is ʃ before a vowel, also in exemplo, existir and exame.
+x -> {ks} / a_il
+x -> {ks} / a_is
+x -> {ks} / á_il
+x -> {ks} / á_is
+x -> {ks} / ta_i
+x -> {ks} / tá_i
+x -> {ks} / ma_im
+x -> {ks} / má_im
+x -> {ks} / pro_im
+x -> {ks} / pró_im
+x -> {ks} / se_o
+x -> {ks} / se_u
+x -> {ks} / #le_i
+x -> {ks} / #lé_i
+x -> {ks} / #disle_
+x -> {ks} / #dislé_
+x -> {ks} / to_i
+x -> {ks} / tó_i
+x -> {ks} / o_id
+x -> {ks} / ó_id
+x -> {ks} / one_
+x -> {ks} / ane_
+x -> {ks} / fle_
+x -> {ks} / flé_
+x -> {ks} / omple_
+x -> {ks} / omplé_
+x -> {ks} / rtodo_
+x -> {ks} / arado_
+x -> {ks} / aradó_
+x -> {ks} / sfi_
+x -> {ks} / sa_o
+x -> {ks} / bo_e
+x -> {ks} / ne_o
+x -> {ks} / né_o
+x -> {ks} / au_i
+x -> {ks} / aú_i
+x -> {ks} / gala_
+x -> {ks} / galá_
+x -> {ks} / #é_it
+x -> {ks} / #e_ot
+x -> {ks} / #e_ót
+x -> {ks} / #he_
+x -> {ks} / a_<C>
+x -> {ks} / e_<C>              | texto tˈeksto
+x -> {ks} / i_<C>
+x -> {ks} / o_<C>
+x -> {ks} / u_<C>
+x -> {ʃ} / #_                  | xente ʃˈente
+x -> {ks} / _#
+e -> {E} / _<EndE>#            | papel papˈɛl, festa fˈɛsta
+e -> {E} / _rr                 | terra tˈɛra
+e -> {E} / _r<Soft>            | certo θˈɛɾto
+e -> {E} / _rb
+e -> {E} / _rs
+e -> {E} / _nci
+e -> {E} / _ct
+e -> {E} / _pt
+o -> {O} / _<EndO>#            | nova nˈɔba, home ˈɔme
+o -> {O} / _rr
+o -> {O} / _r<Soft>            | porta pˈɔɾta
+o -> {O} / _gra
+o -> {O} / _lf
+o -> {O} / _lt
+o -> {O} / _lv
+o -> {O} / _ct
+o -> {O} / _pt
+ch nh ph sh -> {ch} {nh} {f} {ʃ} | unha ˈuŋa
+ll -> l / _#
+ll -> {ll}                     | chover ʧobˈeɾ
+rr -> {rr}
+r -> {rr} / #_
+r -> {rr} / n_
+r -> {rr} / l_
+r -> {rr} / s_
+qu gu -> k {g} / _<F>          | guerra ɡˈɛra
+gü -> {g}{w}                   | lingüista liŋɡwˈista
+gg ck -> {g} k
+g -> {ʃ} / _<F>
+c -> {θ} / _<F>                | cen θˈeŋ
+bb dd ff jj kk mm pp qq ss tt vv ww zz çç ññ -> b d f j k m p q s t v w z ç ñ
+y -> {ʝ} / _<V>
+// i and u: a glide after a vowel, else a glide before one.
+i u y -> {-i} {-u} {-i} / <Strong>_ | cantei kantˈej, falou falˈow
+ii iu iy ui uu uy -> i{-i} i{-u} i{-i} u{-i} u{-u} u{-i} | muito mˈujto, partiu paɾtˈiw
+i u -> {j} {w} / _<Strong>     | historia istˈɔɾja, auga ˈawɡa
+n -> {ŋ} / _k
+n -> {ŋ} / _c                  | banco bˈaŋko
+n -> {ŋ} / _q
+n -> {ŋ} / _{g}
+n -> {ŋ} / _g
+n -> m / _p
+n -> m / _b
+n -> m / _v                    | inverno imbˈɛɾno
+n -> m / _m
+n -> {ŋ} / _#                  | pan pˈaŋ
+// An accented é or ó is open at the end of a word, and in the third syllable from the end or earlier.
+é ó -> ế ố / _#                | café kafˈɛ
+é ó -> ế ố / _s#
+// A mark walks in from the end of the word: {1} becomes {2} past the first vowel and {3} past the second.
+b c d f g h j k l m n ñ p q r s t v w x z ç {ʝ} {-i} {-u} {j} {w} {g} {ch} {nh} {ll} {rr} {ks} {ŋ} {θ} {ʃ} {f} a e i o u y ü ï {E} {O} -> b{1} c{1} d{1} f{1} g{1} h{1} j{1} k{1} l{1} m{1} n{1} ñ{1} p{1} q{1} r{1} s{1} t{1} v{1} w{1} x{1} z{1} ç{1} {ʝ}{1} {-i}{1} {-u}{1} {j}{1} {w}{1} {g}{1} {ch}{1} {nh}{1} {ll}{1} {rr}{1} {ks}{1} {ŋ}{1} {θ}{1} {ʃ}{1} {f}{1} a{1} e{1} i{1} o{1} u{1} y{1} ü{1} ï{1} {E}{1} {O}{1} / _#
+b{1} c{1} d{1} f{1} g{1} h{1} j{1} k{1} l{1} m{1} n{1} ñ{1} p{1} q{1} r{1} s{1} t{1} v{1} w{1} x{1} z{1} ç{1} {ʝ}{1} {-i}{1} {-u}{1} {j}{1} {w}{1} {g}{1} {ch}{1} {nh}{1} {ll}{1} {rr}{1} {ks}{1} {ŋ}{1} {θ}{1} {ʃ}{1} {f}{1} -> {1}b {1}c {1}d {1}f {1}g {1}h {1}j {1}k {1}l {1}m {1}n {1}ñ {1}p {1}q {1}r {1}s {1}t {1}v {1}w {1}x {1}z {1}ç {1}{ʝ} {1}{-i} {1}{-u} {1}{j} {1}{w} {1}{g} {1}{ch} {1}{nh} {1}{ll} {1}{rr} {1}{ks} {1}{ŋ} {1}{θ} {1}{ʃ} {1}{f}
+b{1} c{1} d{1} f{1} g{1} h{1} j{1} k{1} l{1} m{1} n{1} ñ{1} p{1} q{1} r{1} s{1} t{1} v{1} w{1} x{1} z{1} ç{1} {ʝ}{1} {-i}{1} {-u}{1} {j}{1} {w}{1} {g}{1} {ch}{1} {nh}{1} {ll}{1} {rr}{1} {ks}{1} {ŋ}{1} {θ}{1} {ʃ}{1} {f}{1} -> {1}b {1}c {1}d {1}f {1}g {1}h {1}j {1}k {1}l {1}m {1}n {1}ñ {1}p {1}q {1}r {1}s {1}t {1}v {1}w {1}x {1}z {1}ç {1}{ʝ} {1}{-i} {1}{-u} {1}{j} {1}{w} {1}{g} {1}{ch} {1}{nh} {1}{ll} {1}{rr} {1}{ks} {1}{ŋ} {1}{θ} {1}{ʃ} {1}{f}
+b{1} c{1} d{1} f{1} g{1} h{1} j{1} k{1} l{1} m{1} n{1} ñ{1} p{1} q{1} r{1} s{1} t{1} v{1} w{1} x{1} z{1} ç{1} {ʝ}{1} {-i}{1} {-u}{1} {j}{1} {w}{1} {g}{1} {ch}{1} {nh}{1} {ll}{1} {rr}{1} {ks}{1} {ŋ}{1} {θ}{1} {ʃ}{1} {f}{1} -> {1}b {1}c {1}d {1}f {1}g {1}h {1}j {1}k {1}l {1}m {1}n {1}ñ {1}p {1}q {1}r {1}s {1}t {1}v {1}w {1}x {1}z {1}ç {1}{ʝ} {1}{-i} {1}{-u} {1}{j} {1}{w} {1}{g} {1}{ch} {1}{nh} {1}{ll} {1}{rr} {1}{ks} {1}{ŋ} {1}{θ} {1}{ʃ} {1}{f}
+b{1} c{1} d{1} f{1} g{1} h{1} j{1} k{1} l{1} m{1} n{1} ñ{1} p{1} q{1} r{1} s{1} t{1} v{1} w{1} x{1} z{1} ç{1} {ʝ}{1} {-i}{1} {-u}{1} {j}{1} {w}{1} {g}{1} {ch}{1} {nh}{1} {ll}{1} {rr}{1} {ks}{1} {ŋ}{1} {θ}{1} {ʃ}{1} {f}{1} -> {1}b {1}c {1}d {1}f {1}g {1}h {1}j {1}k {1}l {1}m {1}n {1}ñ {1}p {1}q {1}r {1}s {1}t {1}v {1}w {1}x {1}z {1}ç {1}{ʝ} {1}{-i} {1}{-u} {1}{j} {1}{w} {1}{g} {1}{ch} {1}{nh} {1}{ll} {1}{rr} {1}{ks} {1}{ŋ} {1}{θ} {1}{ʃ} {1}{f}
+a{1} e{1} i{1} o{1} u{1} y{1} ü{1} ï{1} {E}{1} {O}{1} -> {2}a {2}e {2}i {2}o {2}u {2}y {2}ü {2}ï {2}{E} {2}{O}
+b{2} c{2} d{2} f{2} g{2} h{2} j{2} k{2} l{2} m{2} n{2} ñ{2} p{2} q{2} r{2} s{2} t{2} v{2} w{2} x{2} z{2} ç{2} {ʝ}{2} {-i}{2} {-u}{2} {j}{2} {w}{2} {g}{2} {ch}{2} {nh}{2} {ll}{2} {rr}{2} {ks}{2} {ŋ}{2} {θ}{2} {ʃ}{2} {f}{2} -> {2}b {2}c {2}d {2}f {2}g {2}h {2}j {2}k {2}l {2}m {2}n {2}ñ {2}p {2}q {2}r {2}s {2}t {2}v {2}w {2}x {2}z {2}ç {2}{ʝ} {2}{-i} {2}{-u} {2}{j} {2}{w} {2}{g} {2}{ch} {2}{nh} {2}{ll} {2}{rr} {2}{ks} {2}{ŋ} {2}{θ} {2}{ʃ} {2}{f}
+b{2} c{2} d{2} f{2} g{2} h{2} j{2} k{2} l{2} m{2} n{2} ñ{2} p{2} q{2} r{2} s{2} t{2} v{2} w{2} x{2} z{2} ç{2} {ʝ}{2} {-i}{2} {-u}{2} {j}{2} {w}{2} {g}{2} {ch}{2} {nh}{2} {ll}{2} {rr}{2} {ks}{2} {ŋ}{2} {θ}{2} {ʃ}{2} {f}{2} -> {2}b {2}c {2}d {2}f {2}g {2}h {2}j {2}k {2}l {2}m {2}n {2}ñ {2}p {2}q {2}r {2}s {2}t {2}v {2}w {2}x {2}z {2}ç {2}{ʝ} {2}{-i} {2}{-u} {2}{j} {2}{w} {2}{g} {2}{ch} {2}{nh} {2}{ll} {2}{rr} {2}{ks} {2}{ŋ} {2}{θ} {2}{ʃ} {2}{f}
+b{2} c{2} d{2} f{2} g{2} h{2} j{2} k{2} l{2} m{2} n{2} ñ{2} p{2} q{2} r{2} s{2} t{2} v{2} w{2} x{2} z{2} ç{2} {ʝ}{2} {-i}{2} {-u}{2} {j}{2} {w}{2} {g}{2} {ch}{2} {nh}{2} {ll}{2} {rr}{2} {ks}{2} {ŋ}{2} {θ}{2} {ʃ}{2} {f}{2} -> {2}b {2}c {2}d {2}f {2}g {2}h {2}j {2}k {2}l {2}m {2}n {2}ñ {2}p {2}q {2}r {2}s {2}t {2}v {2}w {2}x {2}z {2}ç {2}{ʝ} {2}{-i} {2}{-u} {2}{j} {2}{w} {2}{g} {2}{ch} {2}{nh} {2}{ll} {2}{rr} {2}{ks} {2}{ŋ} {2}{θ} {2}{ʃ} {2}{f}
+b{2} c{2} d{2} f{2} g{2} h{2} j{2} k{2} l{2} m{2} n{2} ñ{2} p{2} q{2} r{2} s{2} t{2} v{2} w{2} x{2} z{2} ç{2} {ʝ}{2} {-i}{2} {-u}{2} {j}{2} {w}{2} {g}{2} {ch}{2} {nh}{2} {ll}{2} {rr}{2} {ks}{2} {ŋ}{2} {θ}{2} {ʃ}{2} {f}{2} -> {2}b {2}c {2}d {2}f {2}g {2}h {2}j {2}k {2}l {2}m {2}n {2}ñ {2}p {2}q {2}r {2}s {2}t {2}v {2}w {2}x {2}z {2}ç {2}{ʝ} {2}{-i} {2}{-u} {2}{j} {2}{w} {2}{g} {2}{ch} {2}{nh} {2}{ll} {2}{rr} {2}{ks} {2}{ŋ} {2}{θ} {2}{ʃ} {2}{f}
+a{2} e{2} i{2} o{2} u{2} y{2} ü{2} ï{2} {E}{2} {O}{2} -> {3}a {3}e {3}i {3}o {3}u {3}y {3}ü {3}ï {3}{E} {3}{O}
+b{3} c{3} d{3} f{3} g{3} h{3} j{3} k{3} l{3} m{3} n{3} ñ{3} p{3} q{3} r{3} s{3} t{3} v{3} w{3} x{3} z{3} ç{3} {ʝ}{3} {-i}{3} {-u}{3} {j}{3} {w}{3} {g}{3} {ch}{3} {nh}{3} {ll}{3} {rr}{3} {ks}{3} {ŋ}{3} {θ}{3} {ʃ}{3} {f}{3} -> {3}b {3}c {3}d {3}f {3}g {3}h {3}j {3}k {3}l {3}m {3}n {3}ñ {3}p {3}q {3}r {3}s {3}t {3}v {3}w {3}x {3}z {3}ç {3}{ʝ} {3}{-i} {3}{-u} {3}{j} {3}{w} {3}{g} {3}{ch} {3}{nh} {3}{ll} {3}{rr} {3}{ks} {3}{ŋ} {3}{θ} {3}{ʃ} {3}{f}
+b{3} c{3} d{3} f{3} g{3} h{3} j{3} k{3} l{3} m{3} n{3} ñ{3} p{3} q{3} r{3} s{3} t{3} v{3} w{3} x{3} z{3} ç{3} {ʝ}{3} {-i}{3} {-u}{3} {j}{3} {w}{3} {g}{3} {ch}{3} {nh}{3} {ll}{3} {rr}{3} {ks}{3} {ŋ}{3} {θ}{3} {ʃ}{3} {f}{3} -> {3}b {3}c {3}d {3}f {3}g {3}h {3}j {3}k {3}l {3}m {3}n {3}ñ {3}p {3}q {3}r {3}s {3}t {3}v {3}w {3}x {3}z {3}ç {3}{ʝ} {3}{-i} {3}{-u} {3}{j} {3}{w} {3}{g} {3}{ch} {3}{nh} {3}{ll} {3}{rr} {3}{ks} {3}{ŋ} {3}{θ} {3}{ʃ} {3}{f}
+b{3} c{3} d{3} f{3} g{3} h{3} j{3} k{3} l{3} m{3} n{3} ñ{3} p{3} q{3} r{3} s{3} t{3} v{3} w{3} x{3} z{3} ç{3} {ʝ}{3} {-i}{3} {-u}{3} {j}{3} {w}{3} {g}{3} {ch}{3} {nh}{3} {ll}{3} {rr}{3} {ks}{3} {ŋ}{3} {θ}{3} {ʃ}{3} {f}{3} -> {3}b {3}c {3}d {3}f {3}g {3}h {3}j {3}k {3}l {3}m {3}n {3}ñ {3}p {3}q {3}r {3}s {3}t {3}v {3}w {3}x {3}z {3}ç {3}{ʝ} {3}{-i} {3}{-u} {3}{j} {3}{w} {3}{g} {3}{ch} {3}{nh} {3}{ll} {3}{rr} {3}{ks} {3}{ŋ} {3}{θ} {3}{ʃ} {3}{f}
+b{3} c{3} d{3} f{3} g{3} h{3} j{3} k{3} l{3} m{3} n{3} ñ{3} p{3} q{3} r{3} s{3} t{3} v{3} w{3} x{3} z{3} ç{3} {ʝ}{3} {-i}{3} {-u}{3} {j}{3} {w}{3} {g}{3} {ch}{3} {nh}{3} {ll}{3} {rr}{3} {ks}{3} {ŋ}{3} {θ}{3} {ʃ}{3} {f}{3} -> {3}b {3}c {3}d {3}f {3}g {3}h {3}j {3}k {3}l {3}m {3}n {3}ñ {3}p {3}q {3}r {3}s {3}t {3}v {3}w {3}x {3}z {3}ç {3}{ʝ} {3}{-i} {3}{-u} {3}{j} {3}{w} {3}{g} {3}{ch} {3}{nh} {3}{ll} {3}{rr} {3}{ks} {3}{ŋ} {3}{θ} {3}{ʃ} {3}{f}
+a{3} e{3} i{3} o{3} u{3} y{3} ü{3} ï{3} {E}{3} {O}{3} -> {3}a {3}e {3}i {3}o {3}u {3}y {3}ü {3}ï {3}{E} {3}{O}
+b{3} c{3} d{3} f{3} g{3} h{3} j{3} k{3} l{3} m{3} n{3} ñ{3} p{3} q{3} r{3} s{3} t{3} v{3} w{3} x{3} z{3} ç{3} {ʝ}{3} {-i}{3} {-u}{3} {j}{3} {w}{3} {g}{3} {ch}{3} {nh}{3} {ll}{3} {rr}{3} {ks}{3} {ŋ}{3} {θ}{3} {ʃ}{3} {f}{3} -> {3}b {3}c {3}d {3}f {3}g {3}h {3}j {3}k {3}l {3}m {3}n {3}ñ {3}p {3}q {3}r {3}s {3}t {3}v {3}w {3}x {3}z {3}ç {3}{ʝ} {3}{-i} {3}{-u} {3}{j} {3}{w} {3}{g} {3}{ch} {3}{nh} {3}{ll} {3}{rr} {3}{ks} {3}{ŋ} {3}{θ} {3}{ʃ} {3}{f}
+b{3} c{3} d{3} f{3} g{3} h{3} j{3} k{3} l{3} m{3} n{3} ñ{3} p{3} q{3} r{3} s{3} t{3} v{3} w{3} x{3} z{3} ç{3} {ʝ}{3} {-i}{3} {-u}{3} {j}{3} {w}{3} {g}{3} {ch}{3} {nh}{3} {ll}{3} {rr}{3} {ks}{3} {ŋ}{3} {θ}{3} {ʃ}{3} {f}{3} -> {3}b {3}c {3}d {3}f {3}g {3}h {3}j {3}k {3}l {3}m {3}n {3}ñ {3}p {3}q {3}r {3}s {3}t {3}v {3}w {3}x {3}z {3}ç {3}{ʝ} {3}{-i} {3}{-u} {3}{j} {3}{w} {3}{g} {3}{ch} {3}{nh} {3}{ll} {3}{rr} {3}{ks} {3}{ŋ} {3}{θ} {3}{ʃ} {3}{f}
+b{3} c{3} d{3} f{3} g{3} h{3} j{3} k{3} l{3} m{3} n{3} ñ{3} p{3} q{3} r{3} s{3} t{3} v{3} w{3} x{3} z{3} ç{3} {ʝ}{3} {-i}{3} {-u}{3} {j}{3} {w}{3} {g}{3} {ch}{3} {nh}{3} {ll}{3} {rr}{3} {ks}{3} {ŋ}{3} {θ}{3} {ʃ}{3} {f}{3} -> {3}b {3}c {3}d {3}f {3}g {3}h {3}j {3}k {3}l {3}m {3}n {3}ñ {3}p {3}q {3}r {3}s {3}t {3}v {3}w {3}x {3}z {3}ç {3}{ʝ} {3}{-i} {3}{-u} {3}{j} {3}{w} {3}{g} {3}{ch} {3}{nh} {3}{ll} {3}{rr} {3}{ks} {3}{ŋ} {3}{θ} {3}{ʃ} {3}{f}
+b{3} c{3} d{3} f{3} g{3} h{3} j{3} k{3} l{3} m{3} n{3} ñ{3} p{3} q{3} r{3} s{3} t{3} v{3} w{3} x{3} z{3} ç{3} {ʝ}{3} {-i}{3} {-u}{3} {j}{3} {w}{3} {g}{3} {ch}{3} {nh}{3} {ll}{3} {rr}{3} {ks}{3} {ŋ}{3} {θ}{3} {ʃ}{3} {f}{3} -> {3}b {3}c {3}d {3}f {3}g {3}h {3}j {3}k {3}l {3}m {3}n {3}ñ {3}p {3}q {3}r {3}s {3}t {3}v {3}w {3}x {3}z {3}ç {3}{ʝ} {3}{-i} {3}{-u} {3}{j} {3}{w} {3}{g} {3}{ch} {3}{nh} {3}{ll} {3}{rr} {3}{ks} {3}{ŋ} {3}{θ} {3}{ʃ} {3}{f}
+é{3} ó{3} -> ế ố             | filólogo filˈɔloɡo
+{1} {2} {3} -> 0
+
+[sounds]
+a á = a / a
+e é = e / e
+{E} = e / ɛ
+ế = ɛ / ɛ
+i í y ï = i / i
+o ó = o / o
+{O} = o / ɔ
+ố = ɔ / ɔ
+u ú ü = u / u
+{-i} {j} = j
+{-u} {w} w = w
+b v = b
+c k q = k
+{ch} = ʧ
+d = d
+f {f} = f
+{g} g = ɡ
+h = 0
+x j {ʃ} = ʃ
+{ks} = k s
+l = l
+{ll} {ʝ} = ʝ
+m = m
+n = n
+{nh} {ŋ} = ŋ
+ñ = ɲ
+p = p
+r = ɾ
+{rr} = r
+s ç = s
+t = t
+z {θ} = θ
+
+[stress]
+accent á é í ó ú ế ố
+last if ends in {-i} {-u} w {-i}s {-u}s ws {-i}{ŋ} {-u}{ŋ} w{ŋ} | animais animˈajs
+second if ends in a as a{ŋ} ans e es e{ŋ} ens i is i{ŋ} ins o os o{ŋ} ons u us u{ŋ} uns | xoven ʃˈobeŋ
+last                           | falar falˈaɾ
+
+[links]
+ŋ -> n / _ t d
+ŋ -> m / _ p b m
+
+[unstressed]
+o a os as lo la los las e ou nin que se si me te che lle lles nos vos de do da dos das en no na nas
+por polo pola polos polas con co coa cos coas para pra ao aos sen mais un uns nun dun nuns duns
+
+[words]
+é = ˈɛ
+non = nˈoŋ
+unha(s) = ˈuŋa(s)
+moi = mˈoj
+hoxe = ˈɔʃe
+esta(s) = ˈesta(s)
+ela(s) = ˈɛla(s)
+el = ˈɛl
+eu = ˈew
+
+[letters]
+vowels = a e i o u á é í ó ú ü ï y
+b = be
+c = ce
+d = de
+f = efe
+g = gue
+h = hache
+j = iota
+k = ca
+l = ele
+m = eme
+n = ene
+ñ = eñe
+p = pe
+q = cu
+r = erre
+s = ese
+t = te
+v = uve
+w = uvedobre
+x = xis
+y = igrego
+z = ceta
+
+[text]
+keep = .,;:?!¿¡-"'…%$€
+replace ’ ‘ ` ´ = '
+replace “ ” « » = "
+replace — – = -
+join = -
+
+[numbers]
+cardinal = %cardinal
+ordinal º .º = %ordinal
+group = . U+00A0 U+202F
+point , = coma
+minus = menos
+unit % = por cento
+unit € = euro|euros
+unit $ = dólar|dólares
+cents € $ = con||
+price = sign last
+decimals = pairs
+roman-after século séculos afonso fernando filipe felipe carlos xoán paulo pío bieito = %ordinal 10 %cardinal

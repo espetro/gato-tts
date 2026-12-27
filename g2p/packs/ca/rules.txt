@@ -1,0 +1,487 @@
+// Central Catalan. Port of training/ipa_ca.py, whose output a trained voice depends on.
+// {name} is a private letter: a decision that later rules and the sound table read.
+// Order: vowel quality and final r on the plain spelling, then consonants, then glides, then sounds in contact.
+
+[sets]
+V = a à e è é i í ï o ò ó u ú ü {E} {ea} {O}
+Strong = a à e è é í ï o ò ó ú ü {E} {ea} {O}
+F = e è é i í ï {E} {ea}
+Plain = a e i o u {E} {ea} {O}
+AfterR = b c d f g j k l m n p q s t v x z
+AfterN = b c d f g k m p q t v z
+NotAEOU = b c ç d f g h i j k l m n p q r s t v w x y z {s} {k} {g} {zh} {ny} {tx} {ts} {dz} {dj} {sh} {ll} {t} à è é í ï ò ó ú ü
+R = r {r} {-r}
+Onset = b c d f g h j k l m n p q r s t v x z {rr} {s} {k} {g} {zh} {ll} {ny} {sh} bl br cl cr dr fl fr gl gr pl pr tr {k}l {k}r {tx} {k}{w} {g}{w} st sp s{k} y my fly
+
+[rules]
+á â ä ã å ā -> a
+ê ë ē ę ě -> e
+ì î ī -> i
+ô ö õ ō ő -> o
+ù û ū ů ű -> u
+ñ ń ň -> n
+ć č -> c
+ś š ş -> s
+ź ž ż -> z
+ý ÿ -> y
+// The text step marks an infinitive before a pronoun (anar-se): its r is heard.
+rˑ -> {r} / _#
+ˑ -> 0
+// -ment keeps the accent of its adjective and has a stress of its own.
+ment -> {ment} / _#              | ràpidament rˈapidəmˈen
+
+// Open e and closed o under stress, by how the word goes on. In other places the choice is not heard.
+e -> {E} / _l#
+e -> {E} / _ls#
+e -> {E} / _la#
+e -> {E} / _les#
+e -> {E} / _li#
+e -> {E} / _len#
+e -> {E} / _lin#
+e -> {E} / _ŀl                   | coŀlegi kulˈɛʒi
+e -> {E} / _rr
+e -> {E} / _ri#
+e -> {E} / _r<AfterR>            | verd bˈɛɾt
+e -> {E} / _c#
+e -> {E} / _cs#
+e -> {E} / _ca#
+e -> {E} / _gi#
+e -> {E} / _na#
+e -> {E} / _nes#
+e -> {E} / _ni#
+e -> {E} / _nya#
+e -> {E} / _nyes#
+e -> {E} / _nc#
+e -> {E} / _ncs#
+e -> {E} / _nca#
+e -> {E} / _nques#
+e -> {E} / _nç
+e -> {E} / _ns#
+e -> {E} / _nsa#
+e -> {E} / _nses#
+e -> {E} / _ndre#
+e -> {E} / _sa#
+e -> {E} / _ses#
+e -> {E} / _si#
+e -> {E} / _sos#
+e -> {E} / _sen#
+e -> {E} / _ssa#
+e -> {E} / _sses#
+e -> {E} / _sc#
+e -> {E} / _sca#
+e -> {E} / _sques#
+e -> {E} / _u#
+e -> {E} / _us#
+e -> {E} / _ure#
+e -> {E} / _i#
+e -> {E} / _ig#
+e -> {E} / _t#
+e -> {E} / _ta#
+e -> {E} / _tes#
+e -> {E} / _ti#
+e -> {E} / _ten#
+e -> {E} / _tre#
+e -> {E} / _da#
+e -> {E} / _des#
+e -> {E} / _m#
+e -> {E} / _x
+e -> {E} / _pt
+e -> {E} / _ct
+e -> {E} / _n#
+o -> {O} / _#
+o -> {O} / _n#
+o -> {O} / _ns#
+o -> {O} / _r#
+o -> {O} / _rs#
+o -> {O} / _{r}
+o -> {O} / _ra#
+o -> {O} / _res#
+o -> {O} / _s#
+o -> {O} / _sa#
+o -> {O} / _sos#
+o -> {O} / _s{O}s#                // famosos fəmˈozus
+o -> {O} / _ses#
+o -> {O} / _sca#
+o -> {O} / _sques#
+o -> {O} / _na#
+o -> {O} / _nes#
+o -> {O} / _n<AfterN>
+o -> {O} / _m#
+o -> {O} / _ms#
+o -> {O} / _mb
+o -> {O} / _mp
+o -> {O} / _rm
+o -> {O} / _rn
+o -> {O} / _rd#
+o -> {O} / _rda#
+o -> {O} / _rdes#
+o -> {O} / _rr
+o -> {O} / _ix
+o -> {O} / _tx                   | cotxe kˈoʧə
+o -> {O} / _ll
+o -> {O} / _lc
+o -> {O} / _lg
+o -> {O} / _lq
+o -> {O} / _lz
+o -> {O} / _pa
+o -> {O} / _pe
+o -> {O} / _p{E}
+o -> {O} / _p{ea}
+o -> {O} / _pi
+o -> {O} / _tr
+o -> {O} / _ç#
+o -> {O} / _da#
+o -> {O} / _des#
+e -> {ea} / _a                 | teatre teˈatɾə
+e -> {ea} / _à
+e -> {ea} / _o
+e -> {ea} / _{O}
+e -> {ea} / _ò
+e -> {ea} / _ó
+e -> {ea} / _ha
+e -> {ea} / _ho
+e -> {ea} / _h{O}
+e -> {ea} / _hò
+
+// r is r at the start, doubled, or after n, l, s. At the end it is silent after the stressed vowel (carrer).
+rr -> {rr}
+r -> {rr} / #_
+r -> {rr} / n_
+r -> {rr} / l_
+r -> {rr} / s_
+r -> {-r} / <Plain>_#            | carrer kərˈe, senyor səɲˈo, anar ənˈa
+r -> {-r} / <Plain>_s#
+{-r} -> r / t{O}_
+{-r} -> r / s{O}_
+{-r} -> r / v{E}_s#              // divers dibˈɛɾs
+
+// Consonants. Doubles first, then groups, then what the next vowel decides.
+bb dd ff mm nn pp tt ww zz -> b d f m {n} p {t} w z
+cc kc -> {k}{s} / _<F>
+ck kk -> {k}{k} / _<F>
+cc kc ck kk -> {k}
+qu gu -> {k} {g} / _<F>
+gu gü -> {g}{w} / _<V>           | aigua ˈajɡwə
+qu qü -> {k}{w}                  | qüestió kwəstiˈo
+ig -> {tx} / <V>_#               | roig rˈɔʧ
+igs -> {tx} / <V>_#
+g -> {tx} / i_#                  | mig mˈiʧ
+uix -> {w}i{k}{s} / #_
+ix -> {sh} / <V>h_
+ix -> {sh} / <V>_                | caixa kˈaʃə
+ŀl -> {l}
+tll -> {ll}
+ll -> {ll}
+ny -> {ny}
+tx -> {tx}
+tz -> {dz}
+tj dj -> {dj}                    | platja plˈaʤə
+tg dg -> {dj} / _<F>
+ts -> {ts}
+xc -> {k}{s} / _<F>
+sc -> {s} / _<F>
+ss -> {s}
+s -> {z} / <V>_<V>               | casa kˈazə
+ch -> {tx} / _<F>
+ch -> {k}
+c -> {s} / _<F>                  | gràcies ɡɾˈasiəs
+ç -> {s}                         | cançó kənsˈo
+ph -> f
+{n} {t} -> n t                  // only now: tt + x is not tx, nn + y is not ny
+g -> {zh} / _<F>
+x -> {sh} / #_
+x -> {g}{z} / #e_<V>             | exemple əɡzˈemplə
+x -> {g}{z} / #{E}_<V>
+x -> {g}{z} / #ine_<V>
+x -> {g}{z} / #in{E}_<V>
+x -> {g}{z} / #he_<V>
+x -> {g}{z} / #h{E}_<V>
+x -> {g}{z} / #e_h
+x -> {g}{z} / #{E}_h
+x -> {k}{s} / <V>_
+x -> {k}{s} / {w}_
+x -> {sh}
+{-r} -> r / #<Plain>_            // one syllable keeps its r
+{-r} -> r / #<Onset><Plain>_
+{-r} -> r / #<Onset><Plain>u_     // tour
+
+// Glides.
+y -> {j} / _<V>
+i u -> {j} {w} / #_<V>
+i u -> {j} {w} / #h_<V>
+i -> {i} / _<R>#
+i -> {i} / _<R>s#
+i -> {i} / _sme#
+i -> {i} / _smes#
+i -> {i} / _sta#
+i -> {i} / _stes#
+i -> {i} / #{rr}e_n<NotAEOU>
+i -> {i} / #{rr}e_t
+u -> {u} / #{rr}e_n
+i -> {i} / #co_n<NotAEOU>
+i -> {i} / #c{O}_n<NotAEOU>
+i -> {i} / #co_t
+i u -> {-i} {-u} / <Strong>_     | dinou dinˈɔw, heroi əɾˈɔj
+i u -> {-i} {-u} / <Strong>h_
+// In a run of i and u every second one is a vowel.
+iui uiu iuu uii iiu uui iii uuu -> {i}{-u}i {u}{-i}u {i}{-u}u {u}{-i}i {i}{-i}u {u}{-u}i {i}{-i}i {u}{-u}u
+iu ui ii uu ihu uhi ihi uhu -> {i}{-u} {u}{-i} {i}{-i} {u}{-u} {i}{-u} {u}{-i} {i}{-i} {u}{-u}
+y -> {-i} / <V>_
+ï ü -> {ï} {ü}
+
+// One letter per sound, so that the last rules see sounds.
+h -> {-h} / _#                   // Sarah, British: not the endings -a, -is
+h -> 0
+c q {k} -> k
+{s} -> {-s} / _#                 // feliç: not the ending -is that moves the stress
+{s} -> s
+{z} -> z
+{g} -> g
+{l} -> l
+v -> b
+{ts} -> ts / m_#
+{ts} -> ts / n_#
+{ts} -> ts / l_#
+p b t d -> {-t} / m_#
+p b t d -> {-t} / m_s#
+p b t d -> {-t} / n_#               | vent bˈen
+p b t d -> {-t} / n_s#
+nk ng -> {ng} / _#               | banc bˈaŋ
+nk ng -> {ng} / _s#
+nk ng -> {ng} / _{-h}#
+t d -> {-t} / l_#
+t d -> {-t} / l_{-h}#
+t d -> {-t} / l_s#                  | molts mˈɔls
+p -> 0 / m_t
+p -> 0 / m_s                     | temps tˈems
+p -> 0 / m_k
+n -> {ng} / _k
+n -> {ng} / _g
+n -> m / _p
+n -> m / _b
+n -> m / _m
+n -> m / _{ment}
+b -> p / _s
+b -> p / _z
+b -> p / _t
+b -> p / _k
+b -> p / _{sh}
+b -> p / _f
+b -> p / _p
+g -> {ng} / _n
+s -> z / _b
+s -> z / _d
+s -> z / _g
+s -> z / _m                      | turisme tuɾˈizmə
+s -> z / _n
+s -> z / _l
+s -> z / _{ll}
+s -> z / _{rr}
+s -> z / _{zh}
+s -> z / _j
+s -> z / _{ment}
+ds -> {ts} / _#
+b d g z {zh} j {dz} {dj} -> p t k {-s} {tx} {tx} {ts} {tx} / _#
+b d g z {zh} j {dz} {dj} -> p t k {-s} {tx} {tx} {ts} {tx} / _{-h}#
+b g z {zh} j {dz} {dj} -> p k s {tx} {tx} {ts} {tx} / _s#
+
+[sounds]
+a = ə / a
+à = ə / a
+e = ə / e
+{E} = ə / ɛ
+{ea} = e / e
+é = ə / e
+è = ə / ɛ
+i í ï {i} {ï} y = i / i
+o = u / ɔ
+{O} = u / o
+ò = u / ɔ
+ó = u / o
+u ú ü {u} {ü} = u / u
+{ment} = m ˈ e n / m ˈ e n
+{j} {-i} = j
+{w} {-u} w = w
+b v = b
+p = p
+t = t
+d = d
+k c q = k
+g = ɡ
+f = f
+s ç {-s} = s
+z = z
+{sh} x = ʃ
+{zh} j = ʒ
+{ts} = ʦ
+{dz} = ʣ
+{tx} = ʧ
+{dj} = ʤ
+m = m
+n = n
+{ny} = ɲ
+{ng} = ŋ
+l ŀ = l
+{ll} = ʎ
+r {r} = ɾ
+{-r} = ɾ / 0 in stressed syllable
+{rr} = r
+h ˑ {-t} {-h} = 0
+
+ː = ° / °
+
+[stress]
+accent à è é í ò ó ú
+second if ends in a e {E} {ea} i {i} o {O} u {u} {ï} as es {E}s {ea}s is {i}s os {O}s us {u}s {ï}s en {E}n in {i}n | setmana sətmˈanə
+last
+
+[links]
+// A final s is voiced before a vowel or a voiced sound of the next word: els amics, els dies.
+s ʃ ʧ ʦ -> zʒʤʣ / _ ˈ a e ɛ i o ɔ u ə
+s -> z / _ b d ɡ z ʒ ʣ ʤ m n ɲ ŋ l ʎ r
+
+[unstressed]
+el la els les lo los en na n l d s m t de del dels a al als per pel pels que i em et
+es ens us se me te li ne sa ses son ma ta mon ton ls ns
+
+[words]
+amb = əm
+és = ˈes
+una = ˈunə
+un = ˈun
+no = nˈo
+ho = u
+hi = i
+o = o
+si = si
+ni = ni
+més = mˈes
+tot(s) = tˈot(s)
+tota = tˈotə
+totes = tˈotəs
+dos = dˈos
+home(s) = ˈɔmə(s)
+dona = dˈɔnə
+dones = dˈɔnəs
+bona = bˈɔnə
+bones = bˈɔnəs
+bon = bˈɔn
+bo = bˈɔ
+com = kˈom
+on = ˈon
+meu(s) = mˈew(s)
+teu(s) = tˈew(s)
+seu(s) = sˈew(s)
+jo = ʒˈɔ
+això = əʃˈɔ
+així = əʃˈi
+set = sˈɛt
+deu = dˈɛw
+sis = sˈis
+fer = fˈe
+ser = sˈe
+dir = dˈi
+dur = dˈu
+clar = klˈa
+por = pˈo
+flor(s) = flˈɔ(s)
+hora = ˈɔɾə
+hores = ˈɔɾəs
+ara = ˈaɾə
+aquest(s) = əkˈɛt(s)
+boca = bˈokə
+jove(s) = ʒˈobə(s)
+món = mˈon
+dues = dˈuəs
+nou = nˈɔw
+vuit = bˈujt
+cor = kˈɔɾ
+lloc = ʎˈɔk
+sr = sr
+// Words that keep a final r.
+amor(s) = @amo{r}(s)
+anterior(s) = @anterio{r}(s)
+atur(s) = @atu{r}(s)
+calor(s) = @calo{r}(s)
+circular(s) = @circula{r}(s)
+error(s) = @erro{r}(s)
+escolar(s) = @escola{r}(s)
+exterior(s) = @exterio{r}(s)
+familiar(s) = @familia{r}(s)
+favor(s) = @favo{r}(s)
+futur(s) = @futu{r}(s)
+honor(s) = @hono{r}(s)
+horror(s) = @horro{r}(s)
+humor(s) = @humo{r}(s)
+impar(s) = @impa{r}(s)
+inferior(s) = @inferio{r}(s)
+interior(s) = @interio{r}(s)
+licor(s) = @lico{r}(s)
+major(s) = @majo{r}(s)
+menor(s) = @meno{r}(s)
+militar(s) = @milita{r}(s)
+millor(s) = @millo{r}(s)
+muscular(s) = @muscula{r}(s)
+nuclear(s) = @nuclea{r}(s)
+particular(s) = @particula{r}(s)
+pitjor(s) = @pitjo{r}(s)
+popular(s) = @popula{r}(s)
+posterior(s) = @posterio{r}(s)
+regular(s) = @regula{r}(s)
+respir(s) = @respi{r}(s)
+rigor(s) = @rigo{r}(s)
+rumor(s) = @rumo{r}(s)
+sabor(s) = @sabo{r}(s)
+senior(s) = @senio{r}(s)
+similar(s) = @simila{r}(s)
+singular(s) = @singula{r}(s)
+solar(s) = @sola{r}(s)
+sospir(s) = @sospi{r}(s)
+superior(s) = @superio{r}(s)
+tenor(s) = @teno{r}(s)
+terror(s) = @terro{r}(s)
+titular(s) = @titula{r}(s)
+tumor(s) = @tumo{r}(s)
+vapor(s) = @vapo{r}(s)
+vigor(s) = @vigo{r}(s)
+vulgar(s) = @vulga{r}(s)
+
+[text]
+silent = ː
+keep = .,;:?!¿¡-"'…%$€
+replace ’ ‘ ` ´ = '
+replace “ ” « » = "
+replace — – = -
+replace l·l l.l l•l l‧l l∙l = ŀl
+join = -'
+proclitics = l d s m n t
+enclitics = me te se lo la li los les ho hi ne en nos vos us n l m t s ls ns
+hosts = r
+
+[tests]
+maria məɾˈiə, amor əmˈoɾ, amors əmˈoɾs, exterior əkstəɾiˈoɾ, ˑse sə, lˑ l, anarˑ ənˈaɾ
+
+[numbers]
+cardinal = %spellout-numbering
+ordinal r n t è º = %spellout-ordinal-masculine
+ordinal a ª = %spellout-ordinal-feminine
+group = . U+00A0 U+202F
+point , = coma
+minus = menys
+unit % = per cent
+unit € = euro|euros
+unit $ = dòlar|dòlars
+unit kg = quilo|quilos
+unit g = gram|grams
+unit km = quilòmetre|quilòmetres
+unit m = metre|metres
+unit cm = centímetre|centímetres
+unit mm = mil·límetre|mil·límetres
+unit km/h = quilòmetre per hora|quilòmetres per hora
+unit °c ºc = grau|graus
+counter € $ euro euros dòlar dòlars quilo quilos quilòmetre quilòmetres metre metres grau graus kg g km m cm mm km/h °c ºc = %spellout-cardinal-masculine
+cents € $ = amb||
+price = sign last
+decimals = pairs
+roman-after segle segles jaume pere alfons joan martí ferran felip carles lluís enric jordi guillem pau benet gregori pius lleó = %spellout-ordinal-masculine 10 %spellout-numbering
+roman-after isabel elisabet caterina = %spellout-ordinal-feminine

@@ -1,0 +1,146 @@
+// Standard Malayalam. Our own rules, not yet read by a native speaker.
+// A consonant letter carries an a unless a vowel sign or a virama follows.
+// The engine reads letters only, so [text] first writes ꞏ for the virama and turns each vowel sign into ꞏ and the full vowel. ഽ is the dot ം.
+
+[sets]
+V = അ ആ ഇ ഈ ഉ ഊ ഋ എ ഏ ഐ ഒ ഓ ഔ {a} {ə}
+C = ക ഖ ഗ ഘ ങ ച ഛ ജ ഝ ഞ ട ഠ ഡ ഢ ണ ത ഥ ദ ധ ന പ ഫ ബ ഭ മ യ ര റ ല ള ഴ വ ശ ഷ സ ഹ ൻ ർ ൽ ൾ ൺ
+
+[rules]
+// A stray sign without its letter.
+ꞏꞏ -> ꞏ
+ꞏ -> 0 / #_
+ക ഖ ഗ ഘ ങ ച ഛ ജ ഝ ഞ -> ക{a} ഖ{a} ഗ{a} ഘ{a} ങ{a} ച{a} ഛ{a} ജ{a} ഝ{a} ഞ{a}
+ട ഠ ഡ ഢ ണ ത ഥ ദ ധ ന -> ട{a} ഠ{a} ഡ{a} ഢ{a} ണ{a} ത{a} ഥ{a} ദ{a} ധ{a} ന{a}
+പ ഫ ബ ഭ മ യ ര റ ല ള ഴ -> പ{a} ഫ{a} ബ{a} ഭ{a} മ{a} യ{a} ര{a} റ{a} ല{a} ള{a} ഴ{a}
+വ ശ ഷ സ ഹ -> വ{a} ശ{a} ഷ{a} സ{a} ഹ{a} | മല mala, വില ʋila
+{a} -> 0 / _ꞏ               | മീൻ miːn
+// A virama at the end of a word is a short vowel of its own.
+ꞏഉꞏ -> {ə} / _#
+ꞏ -> {ə} / <C>_#               | പാല് paːlə
+ꞏ -> 0                         | അമ്മ amma
+// റ is a trill, but റ്റ and ന്റ are t and d at the gum ridge.
+ററ -> {tt}                     | കാറ്റ് kaːttə
+{tt} -> {t} / <C>_              | ടെസ്റ്റ് ʈestə
+നറ ൻറ -> {nd} {nd}             | എന്റെ ende
+ഽ -> ങ / _ക
+ഽ -> ങ / _ഗ                    | സംഗീതം saŋɡiːdam
+ഽ -> ഞ / _ച
+// After a nasal a stop is voiced.
+ങക ഞച ണട നത ൻത മപ -> ങഗ ഞജ ണഡ നദ നദ മബ | പങ്ക് paŋɡə, അഞ്ച് aɲʤə, ഉണ്ട് uɳɖə, എന്ത് endə, പാമ്പ് paːmbə
+// So is a single one between vowels.
+ക ട ത -> ഗ ഡ ദ / <V>_<V>    | മകൻ maɡan, വീട് ʋiːɖə, അത് adə, പക്ഷി pakʂi, പത്ത് pattə
+// The engine wants a vowel in every word, so a consonant at the end gets {0}, which has no sound.
+ക ഖ ഗ ഘ ങ ച ഛ ജ ഝ ഞ ട ഠ ഡ ഢ ണ ത ഥ ദ ധ ന പ ഫ ബ ഭ മ യ ര റ ല ള ഴ വ ശ ഷ സ ഹ ഽ ൻ ർ ൽ ൾ ൺ ൿ -> ക{0} ഖ{0} ഗ{0} ഘ{0} ങ{0} ച{0} ഛ{0} ജ{0} ഝ{0} ഞ{0} ട{0} ഠ{0} ഡ{0} ഢ{0} ണ{0} ത{0} ഥ{0} ദ{0} ധ{0} ന{0} പ{0} ഫ{0} ബ{0} ഭ{0} മ{0} യ{0} ര{0} റ{0} ല{0} ള{0} ഴ{0} വ{0} ശ{0} ഷ{0} സ{0} ഹ{0} ഽ{0} ൻ{0} ർ{0} ൽ{0} ൾ{0} ൺ{0} ൿ{0} / _#
+
+[sounds]
+ꞏ = 0
+{0} = ° / °
+അ {a} = a / a
+{ə} = ə / ə
+ആ = aː / aː
+ഇ = i / i
+ഈ = iː / iː
+ഉ = u / u
+ഊ = uː / uː
+ഋ = ɾɨ / ɾɨ
+എ = e / e
+ഏ = eː / eː
+ഐ = aj / aj
+ഒ = o / o
+ഓ = oː / oː
+ഔ = aw / aw
+ക ൿ = k
+ഖ = kʰ
+ഗ = ɡ
+ഘ = ɡʱ
+ങ = ŋ
+ച = ʧ
+ഛ = ʧʰ
+ജ = ʤ
+ഝ = ʤʱ
+ഞ = ɲ
+ട = ʈ
+ഠ = ʈʰ
+ഡ = ɖ
+ഢ = ɖʱ
+ണ ൺ = ɳ
+ത = t
+ഥ = tʰ
+ദ = d
+ധ = dʱ
+ന ൻ = n
+{tt} = tt
+{t} = t
+{nd} = nd
+പ = p
+ഫ = f
+ബ = b
+ഭ = bʱ
+മ ഽ = m
+യ = j
+ര ർ = ɾ
+റ = r
+ല ൽ = l
+ള ൾ = ɭ
+ഴ = ɻ
+വ = ʋ
+ശ = ʃ
+ഷ = ʂ
+സ = s
+ഹ = h
+
+[stress]
+none
+
+[letters]
+vowels = <V>
+
+[after]
+ꞏ -> 0
+
+[text]
+keep = .,;:?!-"'…%$€₹
+// Older text writes the final consonants with virama and joiner.
+replace ന്U+200D = ൻ
+replace ര്U+200D റ്U+200D = ർ
+replace ല്U+200D = ൽ
+replace ള്U+200D = ൾ
+replace ണ്U+200D = ൺ
+replace ക്U+200D = ൿ
+replace ൻ്റ = ന്റ
+replace ാ = ꞏആ
+replace ി = ꞏഇ
+replace ീ = ꞏഈ
+replace ു = ꞏഉ
+replace ൂ = ꞏഊ
+replace ൃ = ꞏഋ
+replace െ = ꞏഎ
+replace േ = ꞏഏ
+replace ൈ = ꞏഐ
+replace ൊ = ꞏഒ
+replace ോ = ꞏഓ
+replace ൌ = ꞏഔ
+replace ൗ = ꞏഔ
+replace ം = ഽ
+replace ഃ = ഹꞏ
+replace U+0D4D = ꞏ
+replace U+200C U+200D U+200B =
+replace ’ ‘ ` ´ = '
+replace “ ” « » = "
+replace — – = -
+split = -
+
+[tests]
+മലയാളം malajaːɭam, കേരളം keːɾaɭam, മഴ maɻa, അവൻ aʋan, അവന്‍ aʋan, നന്ദി nandi, കൗതുകം kawduɡam
+
+[numbers]
+cardinal = %spellout-numbering
+group = ,
+point . = ദശാംശം
+minus = മൈനസ്
+unit % = ശതമാനം
+unit ₹ = രൂപ
+unit $ = ഡോളർ
+digits = ൦൧൨൩൪൫൬൭൮൯
+unit € = യൂറോ

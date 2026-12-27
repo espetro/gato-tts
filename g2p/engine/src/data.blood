@@ -1,0 +1,87 @@
+/// What packs hold beside the shapes that `@derive(std.Json)` reads by itself.
+namespace g2p.data
+
+/// Why a pack is refused.
+pub struct Refused { pub why: str }
+
+pub fn refused(why: str) -> Refused { Refused { why: why.clone() } }
+
+/// A list of two values: `["a", 1]`.
+pub struct Pair<A, B> { pub a: A, pub b: B }
+
+/// Letters, given as a list of texts with one letter each.
+pub struct Letters { pub set: Set<u32> }
+
+pub fn Letters.has(l: Letters, c: u32) -> bool { l.set.contains(c) }
+
+/// The number of the only letter of a text.
+pub fn only(s: str) -> Option<u32> {
+    if s.char_count() != 1 { return .None }
+    .Some(std.text.scalar_at(s, 0))
+}
+
+pub fn bad(at: u64, expected: str) -> std.json.Bad {
+    std.json.Bad { at, expected: expected.clone(), found: .Other }
+}
+
+/// Reads one sign, such as a bracket.
+pub fn sign(bytes: [u8], mut at: u64, want: std.json.Token, name: str) fails { std.json.Bad } {
+    let start = std.json.skip_ws(bytes, at)
+    at = start
+    if std.json.lex(bytes, mut at) != want { fail bad(start, name) }
+}
+
+impl<A: std.Json, B: std.Json> std.Json for Pair<A, B> {
+    fn to_json(x: Self, mut out: [u8], mut at: u64) {
+        std.json.put(mut out, mut at, "[")
+        std.Json.to_json(x.a, mut out, mut at)
+        std.json.put(mut out, mut at, ",")
+        std.Json.to_json(x.b, mut out, mut at)
+        std.json.put(mut out, mut at, "]")
+    }
+    fn from_json(bytes: [u8], mut at: u64) -> Pair<A, B> fails { std.json.Bad } {
+        std.Json.from_json_at(bytes, mut at, 0)?
+    }
+    fn from_json_at(bytes: [u8], mut at: u64, depth: u64) -> Pair<A, B> fails { std.json.Bad } {
+        if depth >= std.json.MAX_DEPTH { fail bad(at, "less depth") }
+        sign(bytes, mut at, .OpenList, "a list of two")?
+        let a: A = std.Json.from_json_at(bytes, mut at, depth + 1)?
+        sign(bytes, mut at, .Comma, "a list of two")?
+        let b: B = std.Json.from_json_at(bytes, mut at, depth + 1)?
+        sign(bytes, mut at, .CloseList, "a list of two")?
+        Pair { a: move a, b: move b }
+    }
+    fn absent() -> Pair<A, B> fails { std.json.Bad } { fail std.json.Bad { at: 0, expected: "a list of two", found: .Missing } }
+}
+
+impl std.Json for Letters {
+    fn to_json(x: Self, mut out: [u8], mut at: u64) {
+        let list: Vec<str> = []
+        for c in x.set.items_view() { list.push(g2p.unicode.text([c])) }
+        std.Json.to_json(list, mut out, mut at)
+    }
+    fn from_json(bytes: [u8], mut at: u64) -> Letters fails { std.json.Bad } {
+        std.Json.from_json_at(bytes, mut at, 0)?
+    }
+    fn from_json_at(bytes: [u8], mut at: u64, depth: u64) -> Letters fails { std.json.Bad } {
+        let start = at
+        let list: Vec<str> = std.Json.from_json_at(bytes, mut at, depth)?
+        let set: Set<u32> = Set.new()
+        for s in list {
+            let .Some(c) = only(s) else { fail bad(start, "one letter") }
+            set.insert(c)
+        }
+        Letters { set: move set }
+    }
+    fn absent() -> Letters fails { std.json.Bad } { fail std.json.Bad { at: 0, expected: "a list of letters", found: .Missing } }
+}
+
+/// The same values by letter, from a map by texts of one letter each.
+pub fn by_letter<T: std.Clone>(named: Map<str, T>) -> Map<u32, T> fails { Refused } {
+    let map: Map<u32, T> = Map.new()
+    for s in named.keys() {
+        let .Some(c) = only(s) else { fail refused("a key is not one letter") }
+        if named.get_cloned(s) is .Some(v) { map.insert(c, move v) }
+    }
+    map
+}

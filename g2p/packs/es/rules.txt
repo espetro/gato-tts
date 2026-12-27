@@ -1,0 +1,170 @@
+// Castilian Spanish. Port of training/ipa.py, whose output a trained voice depends on.
+// {name} is a private letter: a decision that later rules and the sound table read.
+
+[sets]
+V = a e i o u á é í ó ú ü
+Strong = a e o á é í ó ú
+F = e i é í
+
+[rules]
+// Letters of other languages lose their accent.
+à â ä ã å ā ă ą -> a
+è ê ë ē ė ę ě -> e
+ì î ï ī į -> i
+ò ô ö õ ō ő -> o
+ù û ū ů ű -> u
+ç ć č -> c   | força fˈoɾka
+ń ň -> n
+ś š ş -> s
+ź ž ż -> z
+ý ÿ -> y
+ţ ť -> t
+ď -> d
+ğ -> g
+ř -> r
+// Adverbs in -mente keep the stress of their adjective. The short words here only look like them.
+mente -> {mente} / _#   | rápidamente rˈapidamˈente, solamente sˈolamˈente
+{mente} -> mente / #_
+{mente} -> mente / #de_ | demente demˈente
+{mente} -> mente / #au_ | aumente awmˈente
+{mente} -> mente / #co_ | comente komˈente
+{mente} -> mente / #fo_ | fomente fomˈente
+{mente} -> mente / #la_ | lamente lamˈente
+{mente} -> mente / #ce_
+{mente} -> mente / #ci_ | cimente θimˈente
+ch sh ph -> {ch} {sh} f        | mucho mˈuʧo
+rr -> {rr}                     | perro pˈero
+r -> {rr} / #_                 | rojo rˈoxo
+r -> {rr} / n_                 | honra ˈonra
+r -> {rr} / l_                 | alrededor alrededˈoɾ
+r -> {rr} / s_
+ll -> l / _#
+ll -> l / _{mente}
+ll -> {ll}                     | llave ʎˈabe
+gg qq -> {g} k
+ck -> k                        | rock rˈok
+qu gu -> k {g} / _<F>          | queso kˈeso, guitarra ɡitˈara
+g -> j / _<F>                  | gente xˈente
+c -> z / _<F>                  | cena θˈena
+x -> s / #_
+bb dd ff jj kk mm pp ss tt vv ww xx zz ññ -> b d f j k m p s t v w x z ñ | pizza pˈiθa
+// y is a consonant before a vowel, else a vowel or the end of a diphthong.
+y -> {ʝ} / _<V>                | yo ʝˈo
+// i and u next to a vowel are glides. After it, i and u count as vowels for stress (bonsai), y does not (estoy).
+i u ü -> {j} {w} {w} / _<V>    | ciudad θjudˈad, pingüino pinɡwˈino, huevo wˈebo
+i u ü y -> {-i} {-u} {-ü} {-y} / <Strong>_ | baile bˈajle, muy mˈuj, estoy estˈoj
+i u ü y -> {-i} {-u} {-ü} {-y} / u_
+i u ü y -> {-i} {-u} {-ü} {-y} / i_
+ü -> {ü}                       // a written ü is not a stress accent
+
+[sounds]
+a á = a / a
+e é = e / e
+i í y = i / i
+o ó = o / o
+u ú ü {ü} = u / u
+{j} {-i} {-y} = j
+{w} {-u} {-ü} = w
+{mente} = m ˈ e n t e
+{ch} = ʧ
+{sh} = ʃ
+{ll} = ʎ
+{ʝ} = ʝ
+{rr} = r
+{g} g = ɡ
+b v = b
+c k q = k
+d = d
+f = f
+h = 0
+j = x
+l = l
+m = m
+n = n
+ñ = ɲ
+p = p
+r = ɾ
+s = s
+t = t
+w = w
+x = k s
+z = θ
+
+[stress]
+accent á é í ó ú               | país paˈis, canción kanθjˈon
+second if ends in a e i o u n s {-i} {-u} a{mente} e{mente} i{mente} o{mente} u{mente} n{mente} s{mente} | casa kˈasa, joven xˈoben
+last                           | reloj relˈox, hacer aθˈeɾ
+
+[unstressed]
+el la los las lo un de del al a en con por para sin y e o u que se me te le les nos os
+mi tu su mis tus sus si ni como pero porque cuando donde
+
+[words]
+méxico = @méjico
+mexicano = @mejicano
+mexicana = @mejicana
+mexicanos = @mejicanos
+mexicanas = @mejicanas
+texas = @tejas
+oaxaca = @oajaca
+
+[letters]
+vowels = <V> y
+b = be
+c = ce
+d = de
+f = efe
+g = ge
+h = hache
+j = jota
+k = ka
+l = ele
+m = eme
+n = ene
+ñ = eñe
+p = pe
+q = cu
+r = erre
+s = ese
+t = te
+v = uve
+w = uvedoble
+x = equis
+z = zeta
+
+[text]
+keep = .,;:?!¿¡-"'…%$€
+replace “ ” = "
+replace ’ = '
+replace — = -
+
+[tests]
+cuidar kwidˈaɾ, pero peɾo, agua ˈaɡwa, gato ɡˈato, ley lˈej, y i, día dˈia, baúl baˈul, niño nˈiɲo
+examen eksˈamen, méxico mˈexiko, zapato θapˈato, bueno bwˈeno, de de, leer leˈeɾ, acción akθjˈon
+innovar innobˈaɾ, veintiséis bejntisˈejs, km kˈa_ˈeme
+
+[numbers]
+cardinal = %spellout-numbering
+ordinal º .º = %spellout-ordinal-masculine
+ordinal ª .ª = %spellout-ordinal-feminine
+group = . U+00A0 U+202F
+point , = coma
+point . = punto
+minus = menos
+unit % = por ciento
+unit € = euro|euros
+unit $ = dólar|dólares
+unit kg = kilo|kilos
+unit g = gramo|gramos
+unit km = kilómetro|kilómetros
+unit m = metro|metros
+unit cm = centímetro|centímetros
+unit mm = milímetro|milímetros
+unit km/h = kilómetro por hora|kilómetros por hora
+unit °c ºc = grado|grados
+counter € $ euro euros dólar dólares kilo kilos kilómetro kilómetros metro metros grado grados kg g km m cm mm km/h °c ºc = %spellout-cardinal-masculine
+cents € $ = con||
+price = sign last
+decimals = pairs
+roman-after siglo siglos felipe carlos alfonso fernando enrique pedro juan sancho jaime luis napoleón guillermo jorge eduardo ricardo pablo benedicto gregorio pío león inocencio clemente = %spellout-ordinal-masculine 10 %spellout-numbering
+roman-after isabel catalina = %spellout-ordinal-feminine

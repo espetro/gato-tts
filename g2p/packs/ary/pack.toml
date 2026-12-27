@@ -1,0 +1,16 @@
+language = "ary"
+dialect = "Moroccan Arabic (Darija)"
+status = "draft: not yet read by a native speaker"
+phones = "a i u ə b t ʒ d r z s f q k l m n h w j v p ɡ ʔ ʕ x ħ ɣ ʃ ˤ ː"
+
+[[sources]]
+name = "Darija Open Dataset, commit 4729fa8b05 of 2021 (later versions are NonCommercial)"
+license = "MIT"
+text = "doda.txt"
+credit = "This software includes data sourced from Darija Open Dataset. https://github.com/darija-open-dataset/dataset"
+used_for = "net.bin, words.txt"
+
+[[sources]]
+name = "own rules and words"
+license = "Apache-2.0"
+used_for = "rules.txt, numbers.txt, data/ary_own.txt, exceptions.tsv"

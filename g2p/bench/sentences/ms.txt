@@ -1,0 +1,103 @@
+[everyday]
+Awak nampak kunci saya di atas meja?
+Pagi esok saya hantar anak-anak ke sekolah.
+Jiran sebelah selalu menyiram pokok pada waktu malam.
+Saya tidak suka kopi yang terlalu manis.
+Tolong tutup tingkap, sejuk sangat.
+Datuk saya menanam cili dan terung di kebun.
+Bas lambat kerana jalan raya sesak.
+Nak saya tolong basuh pinggan?
+Semalam hujan lebat sampai garaj dinaiki air.
+Dia pandai bermain gitar tetapi tidak pandai menyanyi.
+Saya terlupa membeli susu, telur dan sabun.
+Peperiksaan bermula selepas cuti sekolah.
+Maaf, di mana farmasi yang paling dekat?
+Kami menunggu hampir sejam di depan pawagam.
+Anjing itu menyalak setiap kali loceng berbunyi.
+Saya belum pernah makan keju sekuat ini.
+Simpanlah payung itu, hujan sudah berhenti.
+Kakak saya bekerja di klinik haiwan.
+Kita perlu menukar cadar dan menyapu lantai.
+Malam ini kita makan di luar untuk hari jadi awak.
+Doktor menyuruh saya berjalan setiap hari.
+Kot saya tergantung di belakang pintu.
+Burung layang-layang sudah kembali ke menara itu.
+Kenapa awak tidak beritahu yang awak akan datang?
+Mesin basuh rosak, jadi kami memanggil juruteknik.
+Setiap hari Ahad kami makan di rumah mentua.
+Budak itu tertidur sambil memeluk patungnya.
+Malam itu langit penuh dengan bintang.
+Tolong hulurkan garam dan minyak.
+Saya perlukan cermin mata baharu.
+Mesyuarat ditangguhkan ke hari Khamis.
+Lutut saya sakit sejak terjatuh di jalan.
+Hari cepat gelap pada musim hujan.
+Sepupu awak kata dia akan membawa pencuci mulut.
+Kami mengecat ruang tamu dengan warna hijau muda.
+Air sungai naik selepas hujan lebat.
+Tutup lampu apabila keluar dari bilik.
+Saya belum pasti sama ada mahu menerima kerja itu.
+Posmen meninggalkan bungkusan untuk awak.
+Saya membeli tiket pergi balik.
+Sudah lama saya tidak menulis surat dengan tangan.
+Penguin berjalan perlahan tetapi berenang laju.
+Kalau lapar, ada sup dalam peti sejuk.
+Kucing itu bersembunyi di bawah sofa.
+Telefon saya kehabisan bateri.
+Harap-harap cuaca baik hujung minggu ini.
+Kami tersesat di lorong-lorong bandar lama.
+Filem itu panjang tetapi sangat menghiburkan.
+Pasu ini milik moyang saya.
+Berapa harga sekilo rambutan?
+Cikgu menerangkan pelajaran dengan sabar.
+Sewa rumah naik lagi.
+Seluruh jalan berbau roti yang baru dibakar.
+Saya lebih suka naik kereta api daripada kapal terbang.
+Tayar basikal saya pancit.
+Kami terdengar bunyi pelik di loteng.
+Orang yang bangun awal dapat membuat banyak perkara.
+Remaja itu membina pondok daripada dahan dan daun.
+Jangan hiraukan dia, dia bergurau sahaja.
+Selamat malam, tidur lena.
+[numbers]
+Kereta api bertolak pukul 7:45 dari platform 3.
+Dia lahir pada 21 Oktober 1987.
+Sewa pangsapuri itu RM1,250 sebulan.
+Masih ada 16 tempat duduk daripada 230.
+Suhu turun kepada -5 °C.
+Saya membayar RM3.75 untuk dua kopi.
+Encik Rahman tinggal di rumah no. 48.
+Penduduk bertambah 12% dalam 10 tahun.
+Kami memandu 501 km dalam sehari.
+Pada tahun 2026 umurnya 100 tahun.
+Bungkusan itu beratnya 72.5 kg.
+Kedai dibuka pada 1 Mac.
+Bab 22 bermula di halaman 777.
+Sediakan 200 g tepung dan 1 kg epal.
+Malaysia merdeka pada 31 Ogos 1957.
+Mereka menang 4-0.
+Lebih 1,000,000 orang menonton.
+Ada 21 murid dan 2 guru di dalam kelas.
+Dr. Aminah merawat pesakit dari pukul 9 hingga 11.
+Mesyuarat itu mengambil masa 90 minit.
+[names]
+Faizal dan Nurul berpindah ke Kuala Terengganu.
+Sungai Pahang mengalir ke Laut China Selatan.
+Kami membaca sajak Usman Awang.
+Saya memesan piza dan cappuccino.
+Bos saya berjoging setiap pagi di Shah Alam.
+Kemas kini boleh dimuat turun melalui wifi.
+Shakespeare dan Cervantes meninggal hampir serentak.
+New York lebih sejuk daripada Miami.
+UMNO dan PAS mengadakan perbincangan.
+Dia perang dengan rambut perang.
+Khamis ini Syed pergi ke Ipoh.
+Gunung Kinabalu terletak di Sabah.
+Selangor menentang Kelantan pada hari Sabtu.
+Siti Nurhaliza menyanyi di Stadium Bukit Jalil.
+Ah Chong menjual nasi lemak di Petaling Jaya.
+Muthu belajar fizik di Universiti Malaya.
+Tunku Abdul Rahman lahir di Alor Setar.
+Semak surat itu sebelum masuk ke semak.
+Encik Zulkifli membeli seluar jean.
+Projek itu dilancarkan di Putrajaya.

@@ -1,0 +1,175 @@
+// German. The net in net.bin gives the phones of a word, exceptions.tsv the words it gets wrong. Both come from Viëtor's
+// dictionary of 1921 and our own words: see data/de.py. The stress sign stands before the vowel.
+
+[sounds]
+a = a
+ɛ = ɛ
+e = e
+ə = ə
+ɐ = ɐ
+i = i
+ɪ = ɪ
+o = o
+ɔ = ɔ
+ø = ø
+œ = œ
+u = u
+ʊ = ʊ
+y = y
+ʏ = ʏ
+ː = ː
+b = b
+ç = ç
+d = d
+f = f
+ɡ = ɡ
+h = h
+j = j
+k = k
+l = l
+m = m
+n = n
+ŋ = ŋ
+p = p
+ʁ = ʁ
+s = s
+ʃ = ʃ
+t = t
+v = v
+x = x
+z = z
+ʒ = ʒ
+ʔ = ʔ
+ʦ = ʦ
+ʧ = ʧ
+ʤ = ʤ
+ˈ = ˈ
+ˌ = ˌ
+{an} = ɑ̃
+{en} = ɛ̃
+{on} = ɔ̃
+{oe} = œ̃
+
+[stress]
+none
+
+[letters]
+vowels = a e i o u y ä ö ü ˈ
+b = bˈeː
+c = ʦˈeː
+d = dˈeː
+f = ˈɛf
+g = ɡˈeː
+h = hˈaː
+j = jˈɔt
+k = kˈaː
+l = ˈɛl
+m = ˈɛm
+n = ˈɛn
+p = pˈeː
+q = kˈuː
+r = ˈɛʁ
+s = ˈɛs
+ß = ɛsʦˈɛt
+t = tˈeː
+v = fˈaʊ
+w = vˈeː
+x = ˈɪks
+z = ʦˈɛt
+
+[after]
+// Weg after an article is the noun, with a long e: auf dem Weg, but: geh weg.
+vˈɛk -> vˈeːk / +deːm+_+
+vˈɛk -> vˈeːk / #deːm+_+
+vˈɛk -> vˈeːk / +deːm+_#
+vˈɛk -> vˈeːk / #deːm+_#
+vˈɛk -> vˈeːk / +deːn+_+
+vˈɛk -> vˈeːk / #deːn+_+
+vˈɛk -> vˈeːk / +deːn+_#
+vˈɛk -> vˈeːk / #deːn+_#
+vˈɛk -> vˈeːk / +deːɐ+_+
+vˈɛk -> vˈeːk / #deːɐ+_+
+vˈɛk -> vˈeːk / +deːɐ+_#
+vˈɛk -> vˈeːk / #deːɐ+_#
+vˈɛk -> vˈeːk / +ɪm+_+
+vˈɛk -> vˈeːk / #ɪm+_+
+vˈɛk -> vˈeːk / +ɪm+_#
+vˈɛk -> vˈeːk / #ɪm+_#
+vˈɛk -> vˈeːk / +aɪn+_+
+vˈɛk -> vˈeːk / #aɪn+_+
+vˈɛk -> vˈeːk / +aɪn+_#
+vˈɛk -> vˈeːk / #aɪn+_#
+vˈɛk -> vˈeːk / +aɪnən+_+
+vˈɛk -> vˈeːk / #aɪnən+_+
+vˈɛk -> vˈeːk / +aɪnən+_#
+vˈɛk -> vˈeːk / #aɪnən+_#
+vˈɛk -> vˈeːk / +aɪnəm+_+
+vˈɛk -> vˈeːk / #aɪnəm+_+
+vˈɛk -> vˈeːk / +aɪnəm+_#
+vˈɛk -> vˈeːk / #aɪnəm+_#
+vˈɛk -> vˈeːk / +dˈiːzɐ+_+
+vˈɛk -> vˈeːk / #dˈiːzɐ+_+
+vˈɛk -> vˈeːk / +dˈiːzɐ+_#
+vˈɛk -> vˈeːk / #dˈiːzɐ+_#
+vˈɛk -> vˈeːk / +dˈiːzəm+_+
+vˈɛk -> vˈeːk / #dˈiːzəm+_+
+vˈɛk -> vˈeːk / +dˈiːzəm+_#
+vˈɛk -> vˈeːk / #dˈiːzəm+_#
+vˈɛk -> vˈeːk / +dˈiːzən+_+
+vˈɛk -> vˈeːk / #dˈiːzən+_+
+vˈɛk -> vˈeːk / +dˈiːzən+_#
+vˈɛk -> vˈeːk / #dˈiːzən+_#
+
+[text]
+keep = .,;:?!-"'…%$€£
+split = -
+replace ’ ‘ ` ´ = '
+replace 's = s
+replace “ ” « » „ = "
+replace — – = -
+replace & = und
+replace U+0020z.b. = U+0020zum beispiel
+replace U+0020z.U+0020b. = U+0020zum beispiel
+replace U+0020d.h. = U+0020das heißt
+replace U+0020d.U+0020h. = U+0020das heißt
+replace U+0020u.U+0020a. = U+0020unter anderem
+replace U+0020u.a. = U+0020unter anderem
+replace U+0020usw. = U+0020und so weiter
+replace U+0020bzw. = U+0020beziehungsweise
+replace U+0020ca. = U+0020circa
+replace U+0020dr. = U+0020doktor
+replace U+0020nr. = U+0020nummer
+replace U+0020st. = U+0020sankt
+replace U+0020str. = U+0020straße
+
+[numbers]
+cardinal = %spellout-numbering
+year = %spellout-numbering-year 1100 1999
+before januar februar märz april mai juni juli august september oktober november dezember = %spellout-ordinal-n
+ordinal ter te = %spellout-ordinal
+ordinal ten = %spellout-ordinal-n
+group = . U+00A0 U+202F
+point , = komma
+point . = punkt
+minus = minus
+unit % = prozent
+unit € = euro
+unit $ = dollar
+unit £ = pfund
+cents € $ £ =
+unit km = kilometer
+unit cm = zentimeter
+unit mm = millimeter
+unit m = meter
+unit kg = kilogramm
+unit g = gramm
+unit km/h = kilometer pro stunde
+unit °c = grad celsius
+unit ° = grad
+counter € $ £ km cm mm m kg g km/h °c = %spellout-cardinal-masculine
+
+[texts]
+Auf dem Weg, geh weg! => aʊf deːm vˈeːk, ɡˈeː vˈɛk!
+Wie geht's Peters Tieren? => viː ɡˈeːʦ pˈeːtɐs tˈiːʁən?
+Am 3. Januar 1998 kostete es 3,50 €. => am dʁˈɪtən jˈanuaːɐ nˌɔʏnʦeːnhˌʊndɐtˌaxtʊntnˈɔʏnʦɪç kˈɔstətə ɛs dʁˈaɪ ˈɔʏʁo fˈʏnfʦɪç.
+z. B. die GmbH in München => ʦʊm bˈaɪʃpiːl diː ɡˈeː ˈɛm bˈeː hˈaː ɪn mˈʏnçən

@@ -1,0 +1,80 @@
+/// Sorted lines "key TAB value" as they lie in the pack, and the split of text without spaces into the words of one.
+/// Lines are sorted by the bytes of their keys and each ends with a newline.
+namespace g2p.table
+
+pub struct Piece { pub word: str, pub reading: str }
+
+pub fn check(table: [u8]) -> Option<str> {
+    if !std.bytes.is_valid_utf8(table) { return .Some("a table is not UTF-8") }
+    if table.len() > 0 && table[table.len() - 1] != '\n' { return .Some("a table ends without a newline") }
+    .None
+}
+
+/// Where the value of a key lies in the table.
+pub fn find(table: [u8], key: [u8]) -> Option<(u64, u64)> {
+    let low: u64 = 0
+    let high = table.len() // both at the start of a line
+    while low < high {
+        let start = low + (high - low) / 2
+        while start > low && table[start - 1] != '\n' { start -= 1 }
+        let end = std.bytes.find_byte(table, start, table.len(), '\n')
+        let tab = std.bytes.find_byte(table, start, end, '\t')
+        match std.slice.cmp(table[start..tab], key) {
+            .Equal => return .Some((if tab < end { tab + 1 } else { end }, end)),
+            .Less => low = end + 1,
+            .Greater => high = start,
+        }
+    }
+    .None
+}
+
+@derive(Copy)
+priv struct Best { cost: f32, from: u64, reading: (u64, u64) }
+
+/// The cheapest split of a run into words, with the reading of each. A value is "cost" or "cost TAB reading". A letter
+/// outside the table is a word of its own at the price `other`.
+pub fn split(table: [u8], run: str, longest: u64, other: f32) -> Vec<Piece> {
+    let at: Vec<u64> = []
+    for (i, _) in run.char_indices() { at.push(i) }
+    at.push(run.len())
+    let n = at.len() - 1
+    // A reading of (0, 0) is the word itself.
+    let best: Vec<Best> = Vec.filled(n + 1, Best { cost: std.f32.INFINITY, from: 0, reading: (0, 0) })
+    best[0] = Best { cost: 0.0f32, from: 0, reading: (0, 0) }
+    let bytes: [u8] = run
+    for i in 0..n {
+        for j in i + 1..std.num.min<u64>(n, i + longest) + 1 {
+            let cost = other
+            let reading: (u64, u64) = (0, 0)
+            match find(table, bytes[at[i]..at[j]]) {
+                .Some((from, to)) => {
+                    let tab = std.bytes.find_byte(table, from, to, '\t')
+                    cost = std.num.parse_f32_bytes(table[from..tab]) ?? other
+                    if tab < to { reading = (tab + 1, to) }
+                }
+                .None => { if j > i + 1 { continue } }
+            }
+            let sum = best[i].cost + cost
+            if sum < best[j].cost { best[j] = Best { cost: sum, from: i, reading } }
+        }
+    }
+    let out: Vec<Piece> = []
+    let j = n
+    while j > 0 {
+        let b = best[j]
+        let word: str = run[at[b.from]..at[j]].clone()
+        let reading = if b.reading.1 > 0 { std.text.from_utf8_lossy(table[b.reading.0..b.reading.1]) } else { word.clone() }
+        out.push(Piece { word: move word, reading: move reading })
+        j = b.from
+    }
+    out.reverse()
+    out
+}
+
+test "find and split" {
+    let t: str = "a\t1\nab\t2\tx\nb\t5\n"
+    assert find(t, "ab") == .Some((7, 10))
+    assert find(t, "c") == .None
+    let p = split(t, "aba", 4, 9.0f32)
+    assert p.len() == 2 && p[0].reading == "x" && p[1].word == "a"
+}
