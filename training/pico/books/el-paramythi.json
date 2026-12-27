@@ -1,0 +1,29 @@
+{
+ "item": "Paramythi_horis_onoma_1303_librivox",
+ "text": "42962.txt",
+ "text_url": "https://www.gutenberg.org/ebooks/42962",
+ "text_sha256": "af577f04bf1095091f9f9f962ff6e9f9e10411745d13562097baa44e10410e55",
+ "speaker": "rapunzelinaf",
+ "chapters": [
+  ["paramythihorisonoma_01_delta.mp3", 36, 211],
+  ["paramythihorisonoma_02_delta.mp3", 213, 504],
+  ["paramythihorisonoma_03_delta.mp3", 506, 938],
+  ["paramythihorisonoma_04_delta.mp3", 940, 1490],
+  ["paramythihorisonoma_05_delta.mp3", 1492, 1887],
+  ["paramythihorisonoma_06_delta.mp3", 1889, 2603],
+  ["paramythihorisonoma_07_delta.mp3", 2605, 3270],
+  ["paramythihorisonoma_08_delta.mp3", 3272, 3523],
+  ["paramythihorisonoma_09_delta.mp3", 3525, 3773],
+  ["paramythihorisonoma_10_delta.mp3", 3775, 4146],
+  ["paramythihorisonoma_11_delta.mp3", 4148, 4549],
+  ["paramythihorisonoma_12_delta.mp3", 4551, 4756],
+  ["paramythihorisonoma_13_delta.mp3", 4758, 5096],
+  ["paramythihorisonoma_14_delta.mp3", 5098, 5436],
+  ["paramythihorisonoma_15_delta.mp3", 5438, 5605],
+  ["paramythihorisonoma_16_delta.mp3", 5607, 5850],
+  ["paramythihorisonoma_17_delta.mp3", 5852, 6249],
+  ["paramythihorisonoma_18_delta.mp3", 6251, 6524],
+  ["paramythihorisonoma_19_delta.mp3", 6526, 6746],
+  ["paramythihorisonoma_20_delta.mp3", 6748, 6935]
+ ]
+}
