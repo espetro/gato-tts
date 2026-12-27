@@ -181,3 +181,10 @@ No shipped voices are registered. Every shipped voice needs a signed or otherwis
 - 2026-12-21: register created. KSS rejected for training chain on license grounds (CC BY-NC-SA). Phonon weights downgraded to research-only pending audit.
 - 2026-12-22: faster-whisper-small accepted for evaluation (local CPU lane, pinned revision). en_US-lessac-low registered research-only as eval baseline; license text still unverified.
 - 2026-12-22: codec license audit delivered (docs/research/2026-12-22-codec-license-audit.md). Findings: CC-BY 4.0 on Mimi weights carries attribution only (no research-only or NC limit), the pilot's codec is a 32-d VAE variant inside the gated pocket-tts repo, no permissive codec is a drop-in, and every codec examined has an opaque upstream data chain. Mimi rows keep their old status until the user ratifies the audit's recommended path.
+
+## Used for scoring only
+
+Rival systems run on our test sentences. Their audio and weights never go into training or a release.
+
+- Piper voices for ca, eu, pl and nl (2026-12-27).
+- Supertonic 3 (`Supertone/supertonic-3`, OpenRAIL-M), Polish, voices F1 and M1 (2026-12-27).
