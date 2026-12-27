@@ -27,6 +27,9 @@ VOICES = {"female": "mixf", "male": "mixm"}
 
 def card(c, mb):
     rows = "\n".join("| " + " | ".join(str(x) for x in r) + " |" for r in c["scores"])
+    base = f"https://huggingface.co/espetro/gato-tts-{c['lang']}/resolve/main/samples"
+    listen = "\n\n".join(f'{text}\n\n' + "\n".join(f'{v} <audio controls src="{base}/{v}-{i}.wav"></audio>' for v in VOICES)
+                         for i, text in enumerate(c["examples"], 1))
     return f"""---
 license: apache-2.0
 language: [{c['lang']}]
@@ -41,6 +44,10 @@ tags: [text-to-speech, onnx, on-device]
 {c['intro']}
 
 Two voices, `female` and `male`, 24 kHz, runs on CPU. {c['voices']}
+
+## Listen
+
+{listen}
 
 ## Use
 
