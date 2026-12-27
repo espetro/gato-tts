@@ -25,14 +25,14 @@ Text to speech in Catalan, Basque, Galician and Polish. 5 MB per language, no GP
 
 | Language | Download | Size | Words wrong, female / male | Human recordings | Piper, 63 MB |
 |---|---|---|---|---|---|
-| Catalan | [gato-tts-ca](https://huggingface.co/espetro/gato-tts-ca) | 5 MB | 18.2% / 20.0% | 17.3% | 18.6% |
-| Basque | [gato-tts-eu](https://huggingface.co/espetro/gato-tts-eu) | 5 MB | 38.4% / 40.8% | 35.2% | 32.4% |
-| Galician | [gato-tts-gl](https://huggingface.co/espetro/gato-tts-gl) | 5 MB | 19.3% / 25.7% | 18.2% | no voice |
+| Catalan | [gato-tts-ca](https://huggingface.co/espetro/gato-tts-ca) | 5 MB | 20.8% / 20.3% | 17.3% | 18.6% |
+| Basque | [gato-tts-eu](https://huggingface.co/espetro/gato-tts-eu) | 5 MB | 39.0% / 41.4% | 35.2% | 32.4% |
+| Galician | [gato-tts-gl](https://huggingface.co/espetro/gato-tts-gl) | 5 MB | 19.0% / 23.4% | 18.2% | no voice |
 | Polish | soon | 5 MB | | 7.0% | 2.9% |
 
 A speech recogniser writes down 100 sentences and we count its mistakes, so lower is better. It mishears people too, which is what the human column shows. [How we measured, how natural the voices sound, and how they compare with other open and commercial systems](docs/results.md).
 
-These are first releases. You can understand them, but the rhythm is flatter than a person's, digits must be written as words, and no native speaker has reviewed them yet. If you speak one of these languages, [tell us what sounds wrong](https://github.com/espetro/gato-tts/issues).
+These are early releases. You can understand them, but they still sound synthetic, the rhythm is flatter than a person's, digits must be written as words, and no native speaker has reviewed them yet. If you speak one of these languages, [tell us what sounds wrong](https://github.com/espetro/gato-tts/issues).
 
 ## Quick start
 

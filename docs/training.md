@@ -50,7 +50,7 @@ From step 4,000 on, two small critics also judge the sound. They start from zero
 | Human recordings | 2.52 | 15.1% |
 | First release | 1.44 / 1.26 | 16.3% / 18.8% |
 | 50% Kitten | 2.36 / 2.42 | 14.7% / 17.1% |
-| **60% Kitten, chosen** | **2.53 / 2.65** | **16.2% / 19.4%** |
+| **60% Kitten, released** | **2.53 / 2.65** | **16.2% / 19.4%** |
 | 70% Kitten | 2.67 / 2.79 | 19.1% / 19.6% |
 
 **Half of a voice is its sound.** A voice is 256 numbers, 128 for the sound and 128 for rhythm and melody. Ours learned the second half well and the first half badly. The new voices take the sound from two of Kitten's speakers, averaged, and the rhythm from our own. That alone was worth about 0.5 points of predicted rating.

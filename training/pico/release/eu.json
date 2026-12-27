@@ -1,0 +1,47 @@
+{
+  "lang": "eu",
+  "name": "Basque",
+  "step": 5000,
+  "datasets": [
+    "fsicoli/common_voice_17_0"
+  ],
+  "intro": "An early Basque (central accent) checkpoint, made by fine-tuning the Spanish Kitten TTS 2 Pico. It is a reference to improve on, not a finished product.",
+  "voices": "How each voice sounds comes from two of Kitten's Spanish voices, averaged. Its rhythm and melody are an average of our Basque volunteers. It copies nobody in particular.",
+  "examples": [
+    "Egun on, zer moduz zaude?",
+    "Gaur eguraldi ona egiten du eta hondartzara joango gara.",
+    "Bilbo hiri handia da."
+  ],
+  "score_header": [
+    "100 Basque sentences",
+    "word error rate"
+  ],
+  "scores": [
+    [
+      "Human recordings",
+      "35.2%"
+    ],
+    [
+      "This model, `female`",
+      "39.0%"
+    ],
+    [
+      "This model, `male`",
+      "41.4%"
+    ],
+    [
+      "Piper `eu_ES-maider-medium`, a 63 MB voice, for comparison",
+      "32.4%"
+    ]
+  ],
+  "score_note": "Sentences are Common Voice sentences read by people whose recordings were kept out of training. The recogniser is Whisper large-v3-turbo, which is weak at Basque: it gets a third of the words wrong even in human speech, often by splitting or joining them. Small differences mean little here. This measures whether words can be understood, not whether the voice sounds natural. No listeners have rated it yet.",
+  "limits": [
+    "Digits are skipped, so write numbers as words.",
+    "Foreign names and words are read as if they were Basque.",
+    "Only central and Navarrese accents were trained.",
+    "The training recordings come from volunteers' own microphones, so some room noise may carry over.",
+    "The first release sounded much more robotic and was about as clear: its female voice got 38.4% of the words wrong. It is still in this repository's history."
+  ],
+  "made": "Fine-tuned for 5,000 steps on 13.8 hours of Common Voice 17.0 Basque (10,611 clips, 20 speakers, CC0), mixed with synthetic Spanish from the base model. Text becomes phonemes through our own rules. Training had blurred the part that makes the sound, so it was averaged with the original again: 70% Kitten, 30% ours. It is stored in 8 bits and the rest is packed smaller.",
+  "notice": "Basque text to speech\n\nThis model is a modified version of KittenML/kitten-tts-2-pico\n(revision a5632deac7d92f6178db814d933eba746a97f2dc), Apache License 2.0.\nChanges: the Spanish weights were fine-tuned on Basque speech, the sound decoder\nwas averaged with the original one, new voices were made partly from the released\nones, and the model was exported again with smaller weights.\n\nTraining speech:\n\nCommon Voice 17.0 Basque, CC0 1.0, from fsicoli/common_voice_17_0\n(revision 8262c16bf297c87a9cd88c51997c4758ed7a8ba2)."
+}

@@ -3,11 +3,11 @@
     "code": "ca",
     "name": "Catalan",
     "repo": "espetro/gato-tts-ca",
-    "revision": "49625706e8205c5a5063743efd416b53527f5fea",
+    "revision": "84de361a1e9e5441248a63698032c01813208530",
     "wer": {
       "human": "17.3%",
-      "female": "18.2%",
-      "male": "20.0%",
+      "female": "20.8%",
+      "male": "20.3%",
       "piper": "18.6%"
     },
     "problems": "Abbreviations are not expanded, a personal article can run into the name after it, and only the Central accent was trained.",
@@ -22,11 +22,11 @@
     "code": "eu",
     "name": "Basque",
     "repo": "espetro/gato-tts-eu",
-    "revision": "a00fc05f14e9f05ad6e2c71a991f81a04b338d9f",
+    "revision": "32188593579ae80f62edafeb4bedaca4f20ef870",
     "wer": {
       "human": "35.2%",
-      "female": "38.4%",
-      "male": "40.8%",
+      "female": "39.0%",
+      "male": "41.4%",
       "piper": "32.4%"
     },
     "problems": "Only central and Navarrese accents were trained. The speech recogniser is weak at Basque, so small differences in the table mean little.",
@@ -41,11 +41,11 @@
     "code": "gl",
     "name": "Galician",
     "repo": "espetro/gato-tts-gl",
-    "revision": "6bd404848c49da1037c3f56958e40e5550d2c1db",
+    "revision": "fb0ea93c5471745779c230c8178686aa39efc469",
     "wer": {
       "human": "18.2%",
-      "female": "19.3%",
-      "male": "25.7%",
+      "female": "19.0%",
+      "male": "23.4%",
       "piper": null
     },
     "problems": "The male voice is clearly weaker and sometimes swaps or blurs consonants. The human recordings are by women only, so the male voice has no direct human comparison.",

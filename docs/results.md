@@ -16,11 +16,19 @@ Words wrong on 100 sentences, for the voices that are on Hugging Face today:
 
 | Language | Human recordings | GatoTTS female / male, 5 MB | Piper, 63 MB |
 |---|---|---|---|
-| Catalan | 17.3% | 18.2% / 20.0% | 18.6% |
-| Basque | 35.2% | 38.4% / 40.8% | 32.4% |
-| Galician | 18.2% | 19.3% / 25.7% | no voice |
+| Catalan | 17.3% | 20.8% / 20.3% | 18.6% |
+| Basque | 35.2% | 39.0% / 41.4% | 32.4% |
+| Galician | 18.2% | 19.0% / 23.4% | no voice |
 
-They are clear but sound robotic: on 12 sentences the predicted rating was 1.41 and 1.26 for Catalan, and 1.83 for the female Galician voice, where the Galician recordings got 3.66. The next release fixes much of that, as [training.md](training.md#what-we-learned) explains. Its scores will replace these.
+Predicted rating on the first 50 of those sentences:
+
+| Language | Human recordings | GatoTTS female / male | First release | Piper |
+|---|---|---|---|---|
+| Catalan | 2.46 | 2.52 / 2.66 | 1.43 / 1.26 | 3.40 |
+| Basque | 2.43 | 2.49 / 2.68 | 1.47 / 1.25 | 3.61 |
+| Galician | 3.77 | 2.68 / 3.04 | 1.85 / 1.24 | no voice |
+
+The first releases were understandable but robotic. The current voices sound much less so, as [training.md](training.md#what-we-learned) explains. In Catalan they paid for it with some clarity: the female voice gets 2.7 points more words wrong than the first one did (95% range 0.3 to 5.2).
 
 ## Other systems for these languages
 
