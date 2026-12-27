@@ -1,0 +1,103 @@
+[everyday]
+Você viu as minhas chaves em cima da mesa?
+Amanhã de manhã vou levar as crianças para a escola.
+A vizinha do quinto andar sempre rega as plantas à noite.
+Não gosto de café com tanto açúcar.
+Fecha a janela, está entrando muito frio.
+Meu avô plantava tomates e pimentões na horta.
+O ônibus chegou atrasado porque o trânsito estava parado.
+Quer que eu te ajude a lavar a louça?
+Ontem choveu tanto que a garagem ficou alagada.
+Ela toca violão e ele canta muito mal.
+Esqueci de comprar leite, ovos e sabão.
+As provas começam logo depois das férias.
+Com licença, onde fica a farmácia mais próxima?
+Esperamos quase uma hora na porta do cinema.
+O cachorro late toda vez que a campainha toca.
+Nunca tinha provado um queijo tão forte.
+Pode guardar o guarda-chuva, já parou de chover.
+Minha irmã trabalha em uma clínica veterinária.
+Precisamos trocar os lençóis e varrer o corredor.
+Vamos jantar fora para comemorar o seu aniversário.
+A médica me disse para caminhar um pouco todo dia.
+Deixei o casaco pendurado atrás da porta.
+As andorinhas voltaram para a torre da igreja.
+Por que você não me avisou que vinha?
+A máquina de lavar quebrou e chamamos um técnico.
+Aos domingos almoçamos na casa dos meus sogros.
+O menino dormiu abraçado com o ursinho.
+Naquela noite o céu estava cheio de estrelas.
+Me passa o sal e o azeite, por favor.
+Preciso de óculos novos, não enxergo bem de longe.
+A reunião foi adiada para quinta-feira.
+Meu joelho dói desde que caí na rua.
+No inverno escurece muito cedo.
+Seu primo disse que traria a sobremesa.
+Pintamos a sala de um verde bem suave.
+O rio sobe muito na época das chuvas.
+Apague a luz quando sair do quarto.
+Ainda não sei se vou aceitar esse emprego.
+O carteiro deixou uma encomenda para você.
+Comprei uma passagem de ida e volta.
+Faz tempo que não escrevo uma carta à mão.
+Os pinguins andam devagar, mas nadam muito rápido.
+Se estiver com fome, tem sopa na geladeira.
+O gato se escondeu debaixo do sofá.
+Fiquei sem bateria no meio da conversa.
+Tomara que faça sol no fim de semana.
+Nós nos perdemos nas ruelas do centro histórico.
+O filme era longo, mas muito divertido.
+Aquele vaso era da minha bisavó.
+Quanto custa o quilo de cereja?
+O professor explicou a lição com muita paciência.
+Aumentaram o aluguel de novo.
+A rua inteira cheira a pão quentinho.
+Prefiro viajar de trem a viajar de avião.
+A bicicleta está com o pneu furado.
+Ouvimos um barulho estranho no sótão.
+Quem acorda cedo aproveita melhor o dia.
+Os jovens construíram uma cabana com galhos e folhas.
+Não ligue, ele está só brincando.
+Boa noite, durma bem.
+[numbers]
+O trem sai às 7:45 da plataforma 3.
+Ela nasceu em 21 de outubro de 1987.
+O apartamento custa R$ 1.250 por mês.
+Restam 16 lugares de um total de 230.
+A temperatura caiu para -5 °C.
+Paguei R$ 3,75 por dois cafés.
+O Sr. Moreira mora no nº 48.
+A população cresceu 12% em 10 anos.
+Percorremos 501 km em um só dia.
+Em 2026 ele fará 100 anos.
+O pacote pesa 72,5 kg.
+A loja abre no dia 1º de março.
+O capítulo 22 começa na página 777.
+Use 200 g de farinha e 1 kg de maçã.
+O século XX acabou em 31 de dezembro de 2000.
+Ganharam por 4 a 0.
+Mais de 1.000.000 de pessoas assistiram ao jogo.
+A Dra. Lima atende das 9h às 13h.
+Havia 21 alunas e 2 professoras.
+Foram 14 dias, 6 horas e 30 minutos.
+[names]
+João e Conceição se mudaram para Florianópolis.
+O rio Tietê atravessa São Paulo.
+Lemos um conto de Machado de Assis.
+Eu gosto do gosto de caju.
+A sede da empresa fica longe, e a sede aperta.
+Eu jogo bola depois do jogo do Corinthians.
+O almoço está pronto, mas hoje não almoço.
+Pedi uma pizza e um milk-shake no shopping.
+O software é atualizado pelo wi-fi.
+Meu chefe faz pilates em Ipanema.
+Shakespeare e Cervantes morreram quase juntos.
+O molho de chaves caiu no molho de tomate.
+Washington e Wellington torcem pelo Flamengo.
+A avó e o avô viajaram para Xangai.
+O táxi parou perto do Maracanã.
+Em Nova York faz mais frio que em Miami.
+A Petrobras e o IBGE ficam no Rio.
+Esse exame exige máximo esforço.
+O português Nuno mora em Trás-os-Montes.
+A colher está ali, vou colher as rosas.

@@ -1,0 +1,103 @@
+[everyday]
+Ikusi al dituzu nire giltzak mahai gainean?
+Bihar goizean haurrak eskolara eramango ditut.
+Bizilagunak gauez ureztatzen ditu landareak.
+Ez zait gustatzen kafea hainbeste azukrerekin.
+Itxi leihoa, hotz handia sartzen da.
+Gure aitonak tomateak eta piperrak landatzen zituen.
+Autobusa berandu iritsi zen, trafiko handia zegoelako.
+Nahi duzu platerak garbitzen laguntzea?
+Atzo euri asko egin zuen eta garajea urez bete zen.
+Berak gitarra jotzen du, eta anaiak abestu.
+Esnea eta arrautzak erostea ahaztu zait.
+Azterketak oporren ondoren hasiko dira.
+Barkatu, non dago farmaziarik hurbilena?
+Ia ordubete itxaron genuen zinemaren atarian.
+Txakurrak zaunka egiten du norbait datorrenean.
+Ez nuen inoiz hain gazta gogorrik probatu.
+Gorde aterkia, atertu du eta.
+Nire ahizpak albaitari gisa egiten du lan.
+Maindireak aldatu behar ditugu.
+Kanpoan afalduko dugu zure urtebetetzea ospatzeko.
+Medikuak egunero ibiltzeko esan zidan.
+Berokia atearen atzean utzi dut.
+Enarak itzuli dira elizako dorrera.
+Zergatik ez zenidan esan etorriko zinela?
+Garbigailua hondatu da eta teknikariari deitu diogu.
+Igandeetan gurasoen etxean bazkaltzen dugu.
+Umea bere panpinari besarkatuta lokartu zen.
+Gau hartan zerua izarrez beteta zegoen.
+Emadazu gatza eta olioa, mesedez.
+Betaurreko berriak behar ditut.
+Bilera ostegunera atzeratu dute.
+Belauneko mina daukat kalean erori nintzenetik.
+Neguan oso goiz iluntzen du.
+Zure lehengusuak postrea ekarriko du.
+Egongela berdez margotu dugu.
+Ibaia gora dator elurra urtu ondoren.
+Itzali argia gelatik irteten zarenean.
+Oraindik ez dakit lan hori onartuko dudan.
+Postariak pakete bat utzi du zuretzat.
+Joan-etorriko txartela erosi nuen.
+Aspaldi ez dut gutunik eskuz idatzi.
+Pinguinoak poliki ibiltzen dira, baina azkar egiten dute igeri.
+Gose bazara, zopa dago hozkailuan.
+Katua sofaren azpian ezkutatu da.
+Bateriarik gabe geratu naiz.
+Ea asteburuan eguzkia ateratzen den.
+Alde Zaharreko kaleetan galdu ginen.
+Filma luzea zen, baina oso dibertigarria.
+Loreontzi hori nire birramonarena zen.
+Zenbat balio du gerezi kiloak?
+Irakasleak pazientzia handiz azaldu zuen ikasgaia.
+Berriro igo dute alokairua.
+Kale osoan ogi egin berriaren usaina dago.
+Nahiago dut trenez bidaiatu hegazkinez baino.
+Bizikletak gurpila zulatuta dauka.
+Zarata arraroa entzun zen ganbaran.
+Goiz jaikitzen denak eguna hobeto aprobetxatzen du.
+Gazteek etxola bat egin zuten adarrekin eta hostoekin.
+Ez egin kasurik, txantxetan ari da.
+Gabon, ondo lo egin.
+[numbers]
+Trena 7:45ean irtetzen da 3. nasatik.
+1987ko urriaren 21ean jaio zen.
+Pisuak 1.250 € balio du hilean.
+16 leku libre geratzen dira.
+Tenperatura -5 °C-ra jaitsi zen.
+Bi kafe 3,75 € izan dira.
+Etxeko zenbakia 48 da.
+Biztanleria % 12 hazi da 10 urtean.
+501 km egin genituen egun batean.
+2026an 100 urte beteko ditu.
+Paketeak 72,5 kg pisatzen du.
+Denda martxoaren 1ean irekiko dute.
+22. kapitulua 777. orrian hasten da.
+200 g irin eta 1 kg sagar behar dira.
+XX. mendea 2000. urtean amaitu zen.
+4-0 irabazi zuten.
+1.000.000 lagunek ikusi zuten partida.
+Gelan 21 ikasle eta 2 irakasle daude.
+Hitzaldiak 90 minutu iraun zuen.
+15 egun barru itzuliko naiz.
+[names]
+Joseba eta Itziar Donostiara joan dira bizitzera.
+Nerbioi ibaia Bilbotik igarotzen da.
+Bernardo Atxagaren liburu bat irakurri dut.
+Gasteizen eta Iruñean hotz egiten du.
+Athletic eta Reala larunbatean jokatuko dute.
+Pizza bat eta jogurt bat eskatu ditut.
+Softwarea wifi bidez eguneratzen da.
+Eduardo Chillidak Haizearen Orrazia egin zuen.
+Shakespeare eta Cervantes ia batera hil ziren.
+New Yorken Miamin baino hotz handiagoa egiten du.
+Maddi Baionan eta Bordelen ikasi zuen.
+EITBk albisteak ematen ditu.
+Txindoki eta Aizkorri mendiak dira.
+Guggenheim museoa Bilbon dago.
+Xabierrek yoga egiten du Zarautzen.
+Bruselak arau berriak proposatu ditu.
+Ttipi-ttapa dabil Oñatiko plazan.
+Jaurlaritzak akordioa sinatu du.
+Whiskya eta sagardoa edan zuten.
+Getxoko jaietan rock taldeak egon ziren.

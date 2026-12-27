@@ -1,0 +1,103 @@
+[drawn]
+Ang pandarambong ay isang krimen, o kaya sinasabi nila.
+Mayroon bang tren na para sa mga kababaihan lamang?
+Natapos na ang bisa ng iyong parol.
+Ano ba ang ipinakain niya sa iyo?
+At hanap-hanapin ikaw sa alaala?
+Protektahan ang iyong sarili at ang iyong pamilya.
+Ang manamit ng hiram, sa daan hinuhubaran.
+Sino ang gumawa ng marumi sa kusina?
+Paano gumagana ang bakuna?
+Masyadong malaki ang istasyong ito!
+Si Dalen ay uliran sa pakikipagkapwa at may angking gandang pambihira.
+Ayaw namin ng mga hangganan!
+Iwasang hawakan ang mga ibabaw hangga’t maaari.
+Dalhin mo ang iyong mga damit.
+Wala akong maisip kahit isang kulay.
+Maaari ka bang magmartsa sa puntong ito?
+Lahat ay mahilig sa mga komedya!
+Hindi ako marunong magsalita ng iyong wika.
+Sino ba nagsabi na magmadali ka?
+Ang mga teleserye ay maaaring masyadong paulit-ulit.
+Iyong mga kapatid, at kanilang mga asawa.
+Tinuktok ng hari ng mga ibon ang isa pang kawayan.
+Gusto namin ng hustisya para sa aming pamilya!
+Mayroon ba kayong nalalaman tungkol sa immigration scam?
+Nagliparan ang mga ibon sa himpapawid at nag-awitan.
+Dinatnan ng mag-asawa ang dalawang ibig tumakas.
+Isama ang naaangkop na kabayaran o ang kahilingan sa hindi pagbayad.
+Pinagbabawalan kitang makipagkita kay Pio.
+Nasaan si Selyang ligaya ng dibdib?
+Walang mga programa ng mga bata.
+Ang Oath of Allegiance ay isang pangyayaring bukas sa madla.
+Tumawag sa mga pulis ngayon din!
+Patawarin mo kami, Magda!
+Tila sila sinakmal ng lagim!
+Gaya gaya puto maya, ipakain sa buwaya.
+Maaaring magpasya ang Korte Suprema sa isang ito.
+Nais ng pangulo na magpataw ng isang krusada.
+Nadama niya ang maririing katok na nagmumula sa loob ng kawayan.
+Ako'y pinagbawalang makipagkita sa iyo.
+Nagyakap ang binata at dalaga.
+Ganoon na lamang ang galit ng matandang lalaki.
+Si Pio ay napabilang sa mga tagahanga ng Mutya ng Nayon.
+Ikaw ay kapatid ng asawa ng beterano.
+Sinusukat ang aking mga hakbang.
+Saan mo pinakulayan buhok mo?
+Pinukaw ni Aling Putin ang asawa upang subukan ang dalawa.
+Hindi tayo magpapahinga para sa ating mga kababayan!
+Mayroong mga kaso ng pagkalinga.
+Si Pio ay naunang dumating sa libis ng talon.
+Mamayang hatinggabi hihintayin kita sa talon.
+Ang paggawad ng parol ay hindi awtomatiko.
+Ang Maynila ay binaha hanggang sa malalim ang baywang!
+Ang diskurso ay medyo mahirap makontrol sa kasalukuyan.
+Wala namang magawa ang matalino.
+Bakit ba siya ang iyong napili?
+Ikaw ba’y naghahanap ng tulong pang-imigrasyon?
+Dumating kami upang ibenta ang bahay na ito!
+Hugasan ang iyong mga kamay pagkatapos humawak ng basura.
+Kung nagbibigay ma’t mahirap sa loob, ang pinakakain ay di mabubusog.
+Mahina o mayaman, hindi ito mahalaga!
+[numbers]
+Aalis ang tren ng 7:45 mula sa plataporma 3.
+Ipinanganak siya noong Oktubre 21, 1987.
+Ang upa ay ₱1,250 bawat buwan.
+May 16 na upuan pa sa 230.
+Bumaba ang temperatura sa -5 °C.
+Nagbayad ako ng ₱75 para sa dalawang kape.
+Nakatira si G. Santos sa blg. 48.
+Tumaas ng 12% ang populasyon sa loob ng 10 taon.
+Nagmaneho kami ng 501 km sa isang araw.
+Sa 2026, magiging 100 taong gulang na siya.
+Ang pakete ay may bigat na 72.5 kg.
+Magbubukas ang tindahan sa Marso 1.
+Nagsisimula ang kabanata 22 sa pahina 777.
+Kailangan ng 200 g ng harina at 1 kg ng mansanas.
+Naging malaya ang Pilipinas noong Hunyo 12, 1898.
+Nanalo sila, 4-0.
+Mahigit 1,000,000 tao ang nanood.
+May 21 mag-aaral at 2 guro sa klase.
+Bukas ang klinika mula alas-9 hanggang alas-11.
+Tumagal ng 90 minuto ang pulong.
+[names]
+Lumipat sina Jose at Marikit sa Cagayan de Oro.
+Dumadaloy ang Ilog Pasig sa Maynila.
+Binasa namin ang tula ni Jose Rizal.
+Umorder ako ng pizza at cappuccino.
+Nagjo-jogging ang boss ko sa Luneta tuwing umaga.
+I-download mo ang update gamit ang wifi.
+Halos sabay namatay sina Shakespeare at Cervantes.
+Mas malamig sa New York kaysa sa Miami.
+Nagpulong ang DOH at ang DepEd.
+Baka may baka sa bukid.
+Bukas ay bukas na ang tindahan.
+Nasa Albay ang Bulkang Mayon.
+Lumaban si Manny Pacquiao sa Las Vegas.
+Bumili si Maricel ng maong at T-shirt.
+Taga-Quezon City ang mga pinsan ko.
+Nag-aral si Andres sa Unibersidad ng Pilipinas.
+Puno ng prutas ang puno.
+Masarap ang adobo ni Lola Basyang.
+Nagbakasyon kami sa Boracay at Palawan.
+Si Pangulong Quezon ay ipinanganak sa Baler.

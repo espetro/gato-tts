@@ -1,0 +1,103 @@
+[everyday]
+Has vist les meves claus damunt la taula?
+Demà al matí portaré els nens a l'escola.
+La veïna del cinquè sempre rega les plantes de nit.
+No m'agrada el cafè amb tant de sucre.
+Tanca la finestra, que entra molt de fred.
+El meu avi conreava tomàquets i pebrots a l'hort.
+L'autobús va arribar tard perquè hi havia molt de trànsit.
+Vols que t'ajudi a rentar els plats?
+Ahir va ploure tant que es va inundar el garatge.
+Ella toca el piano i ell canta força malament.
+M'he oblidat de comprar llet, ous i sabó.
+Els exàmens comencen just després de les vacances.
+Perdoni, on és la farmàcia més propera?
+Ens vam esperar gairebé una hora a la porta del cinema.
+El gos borda cada vegada que sona el timbre.
+Mai no havia tastat un formatge tan fort.
+Desa el paraigua, que ja ha parat de ploure.
+La meva germana treballa en una clínica veterinària.
+Cal canviar els llençols i escombrar el passadís.
+Anirem a sopar fora per celebrar el teu aniversari.
+La metgessa em va recomanar caminar una estona cada dia.
+He deixat l'abric penjat darrere la porta.
+Les cigonyes han tornat al campanar de l'església.
+Per què no em vas avisar que venies?
+Se'ns ha espatllat la rentadora i hem de trucar al tècnic.
+Els diumenges solem dinar a casa dels sogres.
+El nen es va adormir abraçat al seu ninot.
+Aquella nit el cel era ple d'estrelles.
+Passa'm la sal i l'oli, si us plau.
+Necessito unes ulleres noves perquè ja no hi veig de lluny.
+La reunió s'ha ajornat fins dijous.
+Em fa mal el genoll des que vaig caure al carrer.
+A l'hivern es fa fosc molt aviat.
+El teu cosí va dir que portaria les postres.
+Hem pintat el menjador d'un verd molt suau.
+El riu baixa ple d'aigua després del desglaç.
+Apaga el llum quan surtis de l'habitació.
+Encara no sé si acceptaré aquesta feina.
+La cartera ha deixat un paquet per a tu.
+Vaig comprar un bitllet d'anada i tornada.
+Fa temps que no escric cap carta a mà.
+Els pingüins caminen a poc a poc, però neden molt de pressa.
+Si tens gana, queda escudella a la nevera.
+El gat es va amagar sota el sofà.
+M'he quedat sense bateria enmig de la conversa.
+Tant de bo faci sol el cap de setmana.
+Ens vam perdre pels carrerons del nucli antic.
+La pel·lícula era llarga, però molt entretinguda.
+Aquest gerro era de la meva besàvia.
+Quant costa el quilo de cireres?
+El professor va explicar la lliçó amb molta paciència.
+Han tornat a apujar el lloguer.
+Fa olor de pa acabat de fer a tot el carrer.
+M'estimo més viatjar en tren que en avió.
+La bicicleta té una roda punxada.
+Es va sentir un soroll estrany a les golfes.
+Qui matina aprofita millor el dia.
+Els joves van construir una cabana amb branques i fulles.
+No en facis cas, només fa broma.
+Bona nit i que descansis.
+[numbers]
+El tren surt a les 7:45 de l'andana 3.
+Va néixer el 21 d'octubre de 1987.
+El pis costa 1.250 € al mes.
+Queden 16 places lliures d'un total de 230.
+La temperatura va baixar a -5 °C.
+Vaig pagar 3,75 € per dos cafès.
+El Sr. Puig viu al núm. 48.
+La població va créixer un 12 % en 10 anys.
+Vam recórrer 501 km en un sol dia.
+El 2026 farà 100 anys.
+Pesa 72,5 kg i fa 1,80 m.
+Truca'm al 600 123 456.
+La Dra. Ferrer visita els dimarts i els dijous.
+Hi ha 21 alumnes nous i 2 mestres noves.
+El llibre té 777 pàgines.
+Va comprar 200 g de pernil i 1 kg de patates.
+El segle XX es va acabar el 31 de desembre del 2000.
+Van guanyar per 4 a 0.
+Més d'1.000.000 de persones van veure el partit.
+Va tardar 18 minuts i 22 segons.
+[names]
+En Jordi i la Mercè s'han mudat a Vic.
+El Llobregat neix a Castellar de n'Hug.
+Vam llegir un poema de Joan Salvat-Papasseit.
+La Núria va pujar a la Pica d'Estats.
+Vam menjar un entrepà i un iogurt a Sitges.
+El meu cap fa ioga al parc de la Ciutadella.
+El programari s'actualitza per wifi.
+En Xavier va estudiar a Reus i a Lleida.
+Shakespeare i Cervantes van morir gairebé alhora.
+La Montserrat Roig va escriure sobre Leningrad.
+Ens veiem a la plaça de Sants o a Gràcia.
+La Txell toca blues en un pub.
+Vam comprar un pòster al museu Guggenheim.
+Els Pujol i els Bosch són cosins.
+He demanat una pizza i uns espaguetis.
+A Nova York hi fa més fred que a Miami.
+Brussel·les proposa noves normes per a internet.
+En Lluís no sap què vol ni que vindràs.
+Són les dones que son mare coneix.
+El Barça juga dissabte contra el València.

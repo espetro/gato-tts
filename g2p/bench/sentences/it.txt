@@ -1,0 +1,103 @@
+[everyday]
+Hai visto le mie chiavi sul tavolo della cucina?
+Domani mattina accompagno i bambini a scuola.
+La vicina del quinto piano annaffia sempre le piante di sera.
+Non mi piace il caffè con tanto zucchero.
+Chiudi la finestra, entra troppo freddo.
+Mio nonno coltivava pomodori e peperoni nell'orto.
+L'autobus è arrivato tardi perché c'era molto traffico.
+Vuoi che ti aiuti a lavare i piatti?
+Ieri ha piovuto così tanto che si è allagata la cantina.
+Lei suona la chitarra e lui canta piuttosto male.
+Ho dimenticato di comprare latte, uova e sapone.
+Gli esami cominciano subito dopo le vacanze.
+Scusi, dov'è la farmacia più vicina?
+Abbiamo aspettato quasi un'ora davanti al cinema.
+Il cane abbaia ogni volta che suona il campanello.
+Non avevo mai assaggiato un formaggio così forte.
+Metti via l'ombrello, ha smesso di piovere.
+Mia sorella lavora in una clinica veterinaria.
+Bisogna cambiare le lenzuola e spazzare il corridoio.
+Andiamo a cena fuori per festeggiare il tuo compleanno.
+Il medico mi ha consigliato di camminare un po' ogni giorno.
+Ho lasciato il cappotto appeso dietro la porta.
+Le cicogne sono tornate sul campanile della chiesa.
+Perché non mi hai detto che venivi?
+La lavatrice si è rotta e abbiamo chiamato il tecnico.
+La domenica pranziamo spesso dai miei suoceri.
+Il bambino si è addormentato abbracciando il suo orsacchiotto.
+Quella notte il cielo era pieno di stelle.
+Passami il sale e l'olio, per favore.
+Ho bisogno di occhiali nuovi, da lontano non vedo bene.
+La riunione è stata rimandata a giovedì.
+Mi fa male il ginocchio da quando sono caduta per strada.
+D'inverno fa buio molto presto.
+Tuo cugino ha detto che porterà il dolce.
+Abbiamo dipinto il soggiorno di un verde tenue.
+Il fiume si ingrossa quando si scioglie la neve.
+Spegni la luce quando esci dalla stanza.
+Non so ancora se accetterò quel lavoro.
+Il postino ha lasciato un pacco per te.
+Un biglietto di andata e ritorno, grazie.
+È da tanto che non scrivo una lettera a mano.
+I pinguini camminano piano, ma nuotano velocissimi.
+Se hai fame, c'è ancora della zuppa in frigo.
+Il gatto si è nascosto sotto il divano.
+Mi si è scaricato il telefono a metà conversazione.
+Spero che ci sia il sole nel fine settimana.
+Ci siamo persi nei vicoli del centro storico.
+Il film era lungo, ma molto divertente.
+Quel vaso apparteneva alla mia bisnonna.
+Quanto costano le ciliegie al chilo?
+L'insegnante ha spiegato la lezione con grande pazienza.
+Hanno aumentato di nuovo l'affitto.
+In tutta la strada c'è profumo di pane appena sfornato.
+Preferisco viaggiare in treno piuttosto che in aereo.
+La bicicletta ha una gomma a terra.
+Si è sentito uno strano rumore in soffitta.
+Chi si alza presto sfrutta meglio la giornata.
+I ragazzi hanno costruito una capanna con rami e foglie.
+Non dargli retta, sta solo scherzando.
+Buonanotte e sogni d'oro.
+[numbers]
+Il treno parte alle 7:45 dal binario 3.
+È nata il 21 ottobre 1987.
+L'appartamento costa 1.250 € al mese.
+Restano 16 posti su 230.
+La temperatura è scesa a -5 °C.
+Ho pagato 3,75 € per due caffè.
+Il sig. Rossi abita al n. 48.
+La popolazione è cresciuta del 12 % in 10 anni.
+Abbiamo percorso 501 km in un giorno.
+Nel 2026 compirà 100 anni.
+Il pacco pesa 72,5 kg.
+Il negozio apre il 1° marzo.
+Il capitolo 22 comincia a pagina 777.
+Servono 200 g di farina e 1 kg di mele.
+Papa Giovanni XXIII morì nel 1963.
+Hanno vinto 4 a 0.
+Più di 1.000.000 di persone hanno guardato la partita.
+La dott.ssa Bianchi riceve dalle 9 alle 13.
+Ci sono 28 studenti e 3 professori.
+Il 18% degli iscritti ha meno di 30 anni.
+[names]
+Giulia e Niccolò si sono trasferiti a Perugia.
+L'Adige attraversa Trento e Verona.
+Abbiamo letto una poesia di Ungaretti.
+I principi seguono i loro principi.
+Ancora non hanno gettato l'ancora.
+Subito dopo parlò del danno subito.
+Ho mangiato una pesca dopo la pesca sul lago.
+I capitani capitano sempre a Taranto.
+Il software si aggiorna con il wifi.
+Mario fa jogging nel parco di Monza.
+Shakespeare e Cervantes morirono quasi insieme.
+Abbiamo preso un croissant e uno yogurt a Friuli Centro.
+La Lancia rossa lancia segnali con i fari.
+Ho visto il leggio vicino alla finestra.
+A New York fa più freddo che a Miami.
+La FIAT e la RAI hanno sede in Italia.
+Pàdova e Udine giocano domenica.
+Gli atleti di Cagliari gareggiano a Brindisi.
+Il glicine del signor Guglielmo è fiorito.
+Michelle ha studiato design a Monaco.

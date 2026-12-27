@@ -1,0 +1,103 @@
+[everyday]
+Tu as vu mes clés sur la table de la cuisine ?
+Demain matin, j'emmène les enfants à l'école.
+La voisine du cinquième arrose toujours ses plantes le soir.
+Je n'aime pas le café aussi sucré.
+Ferme la fenêtre, il y a un courant d'air.
+Mon grand-père cultivait des tomates et des haricots.
+Le bus est arrivé en retard à cause des embouteillages.
+Veux-tu que je t'aide à faire la vaisselle ?
+Hier, il a tellement plu que le garage a été inondé.
+Elle joue du violon et il chante plutôt mal.
+J'ai oublié d'acheter du lait, des œufs et du savon.
+Les examens commencent juste après les vacances.
+Excusez-moi, où est la pharmacie la plus proche ?
+Nous avons attendu presque une heure devant le cinéma.
+Le chien aboie chaque fois qu'on sonne à la porte.
+Je n'avais jamais goûté un fromage aussi fort.
+Range ton parapluie, il ne pleut plus.
+Ma sœur travaille dans une clinique vétérinaire.
+Il faut changer les draps et balayer le couloir.
+On va dîner dehors pour fêter ton anniversaire.
+Le médecin m'a conseillé de marcher un peu chaque jour.
+J'ai laissé mon manteau accroché derrière la porte.
+Les cigognes sont revenues sur le toit de l'église.
+Pourquoi ne m'as-tu pas dit que tu venais ?
+La machine à laver est en panne, il faut appeler quelqu'un.
+Le dimanche, nous mangeons souvent chez mes beaux-parents.
+Le petit s'est endormi avec son ours en peluche.
+Cette nuit-là, le ciel était plein d'étoiles.
+Passe-moi le sel et l'huile, s'il te plaît.
+Il me faut de nouvelles lunettes, je vois mal de loin.
+La réunion est reportée à jeudi.
+J'ai mal au genou depuis que je suis tombée dans la rue.
+En hiver, il fait nuit très tôt.
+Ton cousin a dit qu'il apporterait le dessert.
+Nous avons peint le salon en vert clair.
+La rivière est haute après la fonte des neiges.
+Éteins la lumière quand tu sors de la chambre.
+Je ne sais pas encore si j'accepterai ce poste.
+Le facteur a déposé un colis pour toi.
+Un aller-retour pour Lyon, s'il vous plaît.
+Il y a longtemps que je n'ai pas écrit de lettre à la main.
+Les manchots marchent lentement, mais nagent très vite.
+Si tu as faim, il reste de la soupe au frigo.
+Le chat s'est caché sous le canapé.
+Mon téléphone s'est éteint au milieu de la conversation.
+J'espère qu'il fera beau ce week-end.
+Nous nous sommes perdus dans les ruelles de la vieille ville.
+Le film était long, mais très amusant.
+Ce vase appartenait à mon arrière-grand-mère.
+Combien coûte le kilo de cerises ?
+Le professeur a expliqué la leçon avec beaucoup de patience.
+Ils ont encore augmenté le loyer.
+Toute la rue sent le pain frais.
+Je préfère voyager en train plutôt qu'en avion.
+Mon vélo a un pneu crevé.
+On a entendu un bruit étrange au grenier.
+Ceux qui se lèvent tôt profitent mieux de la journée.
+Les jeunes ont construit une cabane avec des branches et des feuilles.
+Ne l'écoute pas, il plaisante.
+Bonne nuit, dors bien.
+[numbers]
+Le train part à 7 h 45 de la voie 3.
+Elle est née le 21 octobre 1987.
+L'appartement coûte 1 250 € par mois.
+Il reste 16 places sur 230.
+La température est tombée à -5 °C.
+J'ai payé 3,75 € pour deux cafés.
+M. Lefèvre habite au n° 48.
+La population a augmenté de 12 % en 10 ans.
+Nous avons fait 501 km en une journée.
+En 2026, il aura 100 ans.
+Le colis pèse 72,5 kg.
+Le magasin ouvre le 1er mars.
+Le chapitre 22 commence à la page 777.
+Il faut 200 g de farine et 1 kg de pommes.
+Louis XIV est mort en 1715.
+Ils ont gagné 4 à 0.
+Plus de 1 000 000 de personnes ont regardé.
+Mme Dubois a 81 ans et son mari 92.
+Il y a 6 enfants, 8 adultes et 10 chats.
+Le XXe siècle a pris fin le 31 décembre 2000.
+[names]
+Gaëlle et Benoît ont déménagé à Saint-Étienne.
+La Saône se jette dans le Rhône à Lyon.
+Nous avons lu un poème de Rimbaud.
+Les poules du couvent couvent leurs œufs.
+Il est plus grand, mais il n'en veut plus.
+Mes fils ont coupé les fils électriques.
+L'est du pays est plus froid.
+Le président et le vice-président président la séance.
+Le parking du camping est complet.
+Nous portions des portions énormes.
+Shakespeare et Cervantes sont morts presque en même temps.
+Un joueur du PSG et la SNCF font la une.
+Bruxelles et Auxerre accueillent le tournoi.
+J'ai commandé une pizza et des spaghettis.
+Le football est populaire à Metz et à Reims.
+La femme de Guillaume est solennelle.
+Un héros et une héroïne vivent aux Halles.
+Son ex vit à New York avec un designer.
+L'aiguille de la montre est ambiguë.
+Les Anglais ont aimé les haricots de Soissons.
