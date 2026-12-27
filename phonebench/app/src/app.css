@@ -1,0 +1,5 @@
+@import "tailwindcss";
+@plugin "daisyui";
+@source "../../core/src";
+
+.ipa { font-family: "Charis SIL", "Noto Sans", "Lucida Grande", "Segoe UI", system-ui, sans-serif; }

@@ -1,0 +1,14 @@
+{
+  "name": "phonebench",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "scripts": {
+    "assets": "uv run --no-project --python 3.13 --with numpy --with wasmtime python app/scripts/assets.py",
+    "dev": "pnpm --filter phonebench-app dev",
+    "build": "pnpm --filter phonebench-app build",
+    "preview": "pnpm --filter phonebench-app preview",
+    "test": "pnpm --filter phonebench-core test",
+    "check": "pnpm -r check"
+  }
+}
