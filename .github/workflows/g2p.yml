@@ -1,0 +1,93 @@
+name: g2p
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  engine:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      BLOOD_VERSION: 0.0.24
+      BLOOD_SHA256: e17a873659d8efbc8b772a50fdfda5d4caa34918f03d69b7bbc519028aceda94
+      BLOOD_CC: /usr/bin/clang-18
+      BLOOD_WASM_LD: /usr/bin/wasm-ld-18
+    defaults:
+      run:
+        working-directory: g2p
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.16.1
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: g2p/pnpm-lock.yaml
+      - uses: astral-sh/setup-uv@v10
+        with:
+          enable-cache: false
+      - name: Install wasm-ld
+        run: sudo apt-get update -q && sudo apt-get install -yq clang-18 lld-18
+      - name: Install Blood
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/blood.tar.gz" "https://github.com/anomalyco/blood/releases/download/v$BLOOD_VERSION/blood-$BLOOD_VERSION-linux-x86_64.tar.gz"
+          echo "$BLOOD_SHA256  $RUNNER_TEMP/blood.tar.gz" | sha256sum -c
+          mkdir "$RUNNER_TEMP/blood"
+          tar xzf "$RUNNER_TEMP/blood.tar.gz" -C "$RUNNER_TEMP/blood"
+          echo "BLOOD=$(find "$RUNNER_TEMP/blood" -name blood -type f -perm -u+x | head -1)" >> "$GITHUB_ENV"
+      - run: engine/build.sh
+      - run: engine/build.sh native
+      - run: rustup target add wasm32-unknown-unknown && engine-rust/build.sh
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm test
+      - name: The native library reads like the WASM file
+        run: uv run --no-project --python 3.13 --with wasmtime python test/native.py dist/libg2p.so
+      - run: uv run --no-project --python 3.13 --with wasmtime python bench/test_bench.py
+      - name: Test the converters
+        working-directory: .
+        run: uv run --no-project --python 3.13 --with pytest python -m pytest -q training/tests --ignore training/tests/test_tag_mlx.py
+      - uses: actions/upload-artifact@v7
+        with:
+          name: g2p
+          path: |
+            g2p/dist
+            !g2p/dist/g2p-rust.wasm
+
+  phonebench:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: phonebench
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.16.1
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: phonebench/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test
+      - run: pnpm check
+      - run: pnpm build
+
+  size:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: No file over 3 MB
+        run: |
+          big=$(git ls-files -z | xargs -0 -n1 sh -c 'n=$(wc -c < "$0"); [ "$n" -le 3000000 ] || echo "$n $0"')
+          if [ -n "$big" ]; then echo "$big"; exit 1; fi
