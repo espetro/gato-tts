@@ -31,7 +31,7 @@ jobs:
           node-version: 24
           cache: pnpm
           cache-dependency-path: g2p/pnpm-lock.yaml
-      - uses: astral-sh/setup-uv@v10
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           enable-cache: false
       - name: Install wasm-ld
