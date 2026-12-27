@@ -37,6 +37,7 @@ class Pico:
         self.style = table[voice].astype("float32")
         if w.suffix == ".onnx":
             import onnxruntime as ort
+            ort.set_seed(1)  # the model adds a little noise; without this no run repeats another
             so = ort.SessionOptions()
             so.intra_op_num_threads = 2
             self.run = self.onnx
