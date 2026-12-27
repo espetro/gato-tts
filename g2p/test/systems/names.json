@@ -1,0 +1,18 @@
+{
+ "ours": {"name": "g2p (this repository)", "code": "Apache-2.0", "data": "permissive, listed per pack", "size": "engine 118 kB, a language 3 to 1,300 kB"},
+ "tinyg2p": {"name": "tinyg2p", "code": "MIT", "data": "not named in its README", "size": "5.6 MB for 11 languages"},
+ "espeak": {"name": "espeak-ng", "hebrew": "espeak_ng", "code": "GPL-3.0", "data": "GPL-3.0", "size": "12.7 MB for all"},
+ "goruut": {"name": "goruut", "code": "MIT", "data": "from WikiPron (ShareAlike)", "size": "96 MB for all"},
+ "epitran": {"name": "epitran", "code": "MIT", "data": "MIT", "size": "0.3 MB, needs Python"},
+ "gruut": {"name": "gruut", "code": "MIT", "data": "MIT", "size": "3 to 31 MB per language"},
+ "charsiu": {"name": "CharsiuG2P", "code": "MIT", "data": "from WikiPron and espeak-ng", "size": "83 MB to 1.2 GB"},
+ "misaki": {"name": "misaki", "code": "Apache-2.0", "data": "Apache-2.0", "size": "3.8 MB"},
+ "g2p_en": {"name": "g2p_en", "code": "Apache-2.0", "data": "CMUdict (BSD)", "size": "3.1 MB"},
+ "deepphon": {"name": "DeepPhonemizer", "code": "MIT", "data": "MIT", "size": "30 kB and a model"},
+ "pypinyin": {"name": "pypinyin", "code": "MIT", "data": "MIT", "size": "0.9 MB"},
+ "g2pm": {"name": "g2pM", "code": "Apache-2.0", "data": "Apache-2.0", "size": "1.7 MB"},
+ "g2pw": {"name": "g2pW", "code": "Apache-2.0", "data": "Apache-2.0", "size": "0.3 MB and a model"},
+ "renikud": {"name": "ReNikud", "code": "CC-BY-4.0", "data": "CC-BY-4.0", "size": "20 MB"},
+ "phonikud": {"name": "Phonikud", "code": "CC-BY-4.0", "data": "MIT", "size": "not measured"},
+ "dicta": {"name": "Dicta (DictaBERT)", "code": "CC-BY-4.0", "data": "not stated", "size": "1.2 GB"}
+}

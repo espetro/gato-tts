@@ -1,0 +1,177 @@
+/// The normal forms NFC and NFD of Unicode, lower case, and which characters are combining marks.
+/// A text is a list of its characters by number.
+namespace g2p.unicode
+
+/// Hangul syllables follow from their number: the first syllable, consonant, vowel and final, and how many of each.
+priv const HAN: u32 = 0xac00u32
+priv const L: u32 = 0x1100u32
+priv const V: u32 = 0x1161u32
+priv const T: u32 = 0x11a7u32
+priv const LS: u32 = 19u32
+priv const VS: u32 = 21u32
+priv const TS: u32 = 28u32
+
+pub fn chars(s: str) -> Vec<u32> {
+    let out: Vec<u32> = Vec.with_capacity(s.len())
+    for c in s.chars() {
+        let n: u32 = c
+        out.push(n)
+    }
+    out
+}
+
+pub fn text(s: [u32]) -> str {
+    let out = std.text.with_capacity(s.len())
+    for c in s { out.push_scalar(c) }
+    out
+}
+
+/// The character with this number, or the replacement character.
+priv fn char_of(c: u32) -> std.text.Char {
+    if c < 1114112u32 && (c < 55296u32 || c > 57343u32) { std.text.Char(c) } else { std.text.Char(0xfffdu32) }
+}
+
+pub fn is_letter(c: u32) -> bool { std.text.is_alphabetic(char_of(c)) }
+
+pub fn is_letter_or_number(c: u32) -> bool { std.text.is_alphanumeric(char_of(c)) }
+
+pub fn is_space(c: u32) -> bool { std.text.is_whitespace(char_of(c)) }
+
+/// The row of a table of `wide` numbers a row whose first and last number hold c between them.
+priv fn row_of(table: [u32], wide: u64, last: u64, c: u32) -> Option<u64> {
+    let low: u64 = 0
+    let high = table.len() / wide
+    while low < high {
+        let mid = (low + high) / 2
+        if table[mid * wide + last] < c { low = mid + 1 } else { high = mid }
+    }
+    if low * wide < table.len() && table[low * wide] <= c { .Some(low * wide) } else { .None }
+}
+
+pub fn is_mark(c: u32) -> bool { c >= 0x300u32 && row_of(g2p.marks.MARKS, 2, 1, c) is .Some(_) }
+
+priv fn class(c: u32) -> u32 {
+    if c < 0x300u32 { return 0u32 }
+    match row_of(g2p.marks.CLASSES, 3, 1, c) {
+        .Some(i) => g2p.marks.CLASSES[i + 2],
+        .None => 0u32,
+    }
+}
+
+priv fn take_apart(c: u32, mut out: Vec<u32>) {
+    if c < 0xc0u32 {
+        out.push(c)
+        return
+    }
+    if c >= HAN && c < HAN + LS * VS * TS {
+        let s = c - HAN
+        out.push(L + s / (VS * TS))
+        out.push(V + s / TS % VS)
+        if s % TS > 0u32 { out.push(T + s % TS) }
+        return
+    }
+    match row_of(g2p.marks.APART, 3, 0, c) {
+        .Some(i) => {
+            take_apart(g2p.marks.APART[i + 1], mut out)
+            if g2p.marks.APART[i + 2] > 0u32 { take_apart(g2p.marks.APART[i + 2], mut out) }
+        }
+        .None => out.push(c),
+    }
+}
+
+/// The letter without its marks.
+pub fn base(c: u32) -> u32 {
+    let out: Vec<u32> = []
+    take_apart(c, mut out)
+    out[0]
+}
+
+pub fn nfd(s: [u32]) -> Vec<u32> {
+    let out: Vec<u32> = Vec.with_capacity(s.len())
+    for c in s { take_apart(c, mut out) }
+    // Marks after a letter stand in the order of their classes.
+    for i in 1..out.len() {
+        let c = out[i]
+        let k = class(c)
+        let j = i
+        while k > 0u32 && j > 0 && class(out[j - 1]) > k {
+            out[j] = out[j - 1]
+            j -= 1
+        }
+        out[j] = c
+    }
+    out
+}
+
+priv fn together(a: u32, b: u32) -> Option<u32> {
+    if a >= L && a < L + LS && b >= V && b < V + VS { return .Some(HAN + ((a - L) * VS + b - V) * TS) }
+    if a >= HAN && a < HAN + LS * VS * TS && (a - HAN) % TS == 0u32 && b > T && b < T + TS { return .Some(a + b - T) }
+    if b < 0x300u32 { return .None }
+    let table: [u32] = g2p.marks.TOGETHER
+    let low: u64 = 0
+    let high = table.len() / 3
+    while low < high {
+        let mid = (low + high) / 2
+        let (x, y) = (table[mid * 3], table[mid * 3 + 1])
+        if x < a || x == a && y < b { low = mid + 1 } else { high = mid }
+    }
+    if low * 3 < table.len() && table[low * 3] == a && table[low * 3 + 1] == b { .Some(table[low * 3 + 2]) } else { .None }
+}
+
+pub fn nfc(s: [u32]) -> Vec<u32> {
+    let out: Vec<u32> = Vec.with_capacity(s.len())
+    let start: Option<u64> = .None // the last letter that marks can join
+    let before: u32 = 0u32 // the class of the last mark that stayed after it
+    for c in nfd(s) {
+        let k = class(c)
+        if start is .Some(i) {
+            if out.len() == i + 1 || before < k && before > 0u32 {
+                if together(out[i], c) is .Some(x) {
+                    out[i] = x
+                    continue
+                }
+            }
+        }
+        if k == 0u32 { start = .Some(out.len()) }
+        before = k
+        out.push(c)
+    }
+    out
+}
+
+/// Lower case. Σ is ς at the end of a word, and İ is i with the dot as a mark of its own.
+pub fn lower(s: [u32]) -> Vec<u32> {
+    let out: Vec<u32> = Vec.with_capacity(s.len())
+    for i in 0..s.len() {
+        let c = s[i]
+        if c == 0x130u32 {
+            out.push(0x69u32)
+            out.push(0x307u32)
+        } else if c == 0x3a3u32 && letter_beside(s, i, false) && !letter_beside(s, i, true) {
+            out.push(0x3c2u32)
+        } else {
+            let small: u32 = std.text.lower_char(char_of(c))
+            out.push(small)
+        }
+    }
+    out
+}
+
+/// Whether the next character after i, or before it, is a letter. Marks, full stops and apostrophes between are skipped.
+priv fn letter_beside(s: [u32], i: u64, after: bool) -> bool {
+    let at = i
+    loop {
+        if after && at + 1 >= s.len() || !after && at == 0 { return false }
+        at = if after { at + 1 } else { at - 1 }
+        let c = s[at]
+        if !is_mark(c) && c != 0x27u32 && c != 0x2eu32 && c != 0x2019u32 && c != 0x3au32 && c != 0xb7u32 && c != 0xadu32 { return is_letter(c) }
+    }
+}
+
+test "forms" {
+    assert text(nfc(chars("e\u{301}"))) == "é"
+    assert text(nfd(chars("한"))).len() == 9
+    assert text(nfc(nfd(chars("한ệ")))) == "한ệ"
+    assert text(lower(chars("ΌΣΟΣ ΣΑΣ."))) == "όσος σας."
+    assert base(0xeau32) == 0x65u32
+}

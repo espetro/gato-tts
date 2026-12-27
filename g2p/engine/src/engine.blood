@@ -1,0 +1,418 @@
+/// Text to phones, with a plain C interface so that every host shares one WASM file.
+///
+/// A text goes through numbers, letter replacements, words, an optional split of text without spaces, an optional net
+/// that labels letters, rewrite rules, sounds and stress, and changes between words. Each step is data in the pack, so
+/// nothing here knows a language.
+namespace g2p.engine
+
+/// These three match src/rules.ts.
+priv const CLITIC: str = "ˑ"
+priv const NO_SOUND: u32 = 0xb0u32 // °
+priv const GAP: str = "_"
+/// At the end of a word that a link makes one with the next: ‿.
+priv const JOIN: str = "‿"
+/// The most letters that a net reads at once.
+priv const NET_LETTERS: u64 = 400
+
+@derive(std.Json)
+priv struct Text {
+    /// g2p.data.Letters the rules know. Any other letter becomes its base letter (ê is e), or nothing.
+    letters: g2p.data.Letters
+    vowels: g2p.data.Letters
+    /// Signs that belong to a word although Unicode does not call them letters.
+    signs: g2p.data.Letters
+    /// Marks and digits that pass through. Every other character is a space.
+    keep: g2p.data.Letters
+    replace: Vec<g2p.data.Pair<str, str>>
+    /// Whether letters are taken apart: 한 is ㅎ ㅏ ㄴ.
+    apart: bool
+    /// Marks that vanish between two words: pot-ser is one spoken word.
+    join: g2p.data.Letters
+    /// Added to a word without a vowel. Without one, such a word is spelled by letter names.
+    silent: str
+    /// Bare before an apostrophe: l'home.
+    proclitics: Vec<str>
+    /// Without stress after a joining mark: anar-se.
+    enclitics: Vec<str>
+    /// Last letters that are heard before a hyphen and an enclitic: the r of anar-se.
+    hosts: g2p.data.Letters
+    /// Marks that are a space between two words: polsko-czeski.
+    split: g2p.data.Letters
+    /// Words read as one with the next word, if that has a vowel: w domu.
+    attach: Vec<str>
+}
+
+/// The last phone of a word before a phone of the next word.
+@derive(std.Json)
+priv struct Link { word: Option<str>, last: str, next: Vec<str>, to: str, next_to: Option<str> }
+
+/// Where a table lies after the head, and how to split a run of letters with it.
+@derive(std.Json)
+priv struct Split { at: g2p.data.Pair<u64, u64>, longest: u64, other: f32 }
+
+@derive(std.Json)
+priv struct Head {
+    text: Text
+    sets: Vec<Vec<str>>
+    rules: Vec<g2p.rules.Rule>
+    /// Rules on the finished phones of a stretch of words.
+    after: Vec<g2p.rules.Rule>
+    sounds: Map<str, g2p.rules.Sound>
+    stress: g2p.rules.Stress
+    links: Vec<Link>
+    /// The phones of letter names. A word without any letter of `spelled_without` is spelled with them.
+    names: Map<str, str>
+    spelled_without: g2p.data.Letters
+    words: g2p.data.Pair<u64, u64>
+    split: Option<Split>
+    net: Option<g2p.data.Pair<g2p.net.Shape, g2p.data.Pair<u64, u64>>>
+    numbers: Option<g2p.number.Numbers>
+}
+
+priv struct Pack {
+    head: Head
+    sounds: Map<u32, g2p.rules.Sound>
+    names: Map<u32, str>
+    net: Option<g2p.net.Net>
+    /// The pack from the end of its head on: tables and weights.
+    parts: Vec<u8>
+}
+
+/// A word, or a mark if `mark` is not 0.
+priv struct Token {
+    mark: u32
+    raw: str
+    /// What the rules read, if a split or a net gave something else than the word itself.
+    spelling: Option<str>
+}
+
+priv fn mark_of(c: u32) -> Token { Token { mark: c, raw: "", spelling: .None } }
+
+/// A pack is the length of its head (u32, little endian), the head as JSON, then tables and weights.
+priv fn load(bytes: [u8]) -> Pack fails { g2p.data.Refused } {
+    if bytes.len() < 4 { fail g2p.data.refused("pack too short") }
+    let n = bytes[0].to_u64() | (bytes[1].to_u64() << 8) | (bytes[2].to_u64() << 16) | (bytes[3].to_u64() << 24)
+    if n > bytes.len() - 4 { fail g2p.data.refused("pack too short") }
+    let head: Head = try { std.json.decode_bytes<Head>(bytes[4..4 + n])? } catch { e => { fail g2p.data.refused("pack head: ${e.format()}") } }
+    let parts: [u8] = bytes[4 + n..bytes.len()]
+    for r in head.rules { if r.broken(head.sets.len()) { fail g2p.data.refused("a rule is broken") } }
+    for r in head.after { if r.broken(head.sets.len()) { fail g2p.data.refused("a rule is broken") } }
+    if head.numbers is .Some(x) { if !x.check() { fail g2p.data.refused("number rules point outside their sets") } }
+    if !within(head.words, parts) { fail g2p.data.refused("pack too short") }
+    if g2p.table.check(part(parts, head.words)) is .Some(why) { fail g2p.data.refused(why) }
+    if head.split is .Some(s) {
+        if !within(s.at, parts) { fail g2p.data.refused("pack too short") }
+        if g2p.table.check(part(parts, s.at)) is .Some(why) { fail g2p.data.refused(why) }
+    }
+    let net: Option<g2p.net.Net> = .None
+    if head.net is .Some(x) {
+        if !within(x.b, parts) { fail g2p.data.refused("pack too short") }
+        net = .Some(g2p.net.load(x.a.clone(), x.b.b)?)
+    }
+    let sounds: Map<u32, g2p.rules.Sound> = g2p.data.by_letter<g2p.rules.Sound>(head.sounds)?
+    let names: Map<u32, str> = g2p.data.by_letter<str>(head.names)?
+    Pack { head: move head, sounds: move sounds, names: move names, net: move net, parts: parts.to_vec() }
+}
+
+priv fn within(p: g2p.data.Pair<u64, u64>, parts: [u8]) -> bool { p.a <= parts.len() && p.b <= parts.len() - p.a }
+
+priv fn part(parts: [u8], p: g2p.data.Pair<u64, u64>) -> [u8] { parts[p.a..p.a + p.b] }
+
+priv fn has(list: [str], s: str) -> bool {
+    for x in list { if x == s { return true } }
+    false
+}
+
+priv fn any_of(s: str, set: g2p.data.Letters) -> bool {
+    for c in g2p.unicode.chars(s) { if set.has(c) { return true } }
+    false
+}
+
+/// The phones of a word that the pack lists.
+priv fn Pack.listed(p: Pack, word: str) -> Option<str> {
+    let words = part(p.parts, p.head.words)
+    match g2p.table.find(words, word) {
+        .Some((from, to)) => .Some(std.text.from_utf8_lossy(words[from..to])),
+        .None => .None,
+    }
+}
+
+/// Without soft hyphens.
+priv fn whole(s: [u32]) -> Vec<u32> {
+    let out = g2p.unicode.nfc(s)
+    out.retain({ c => c != 0xadu32 })
+    out
+}
+
+priv fn clean(s: [u32]) -> Vec<u32> { g2p.unicode.nfc(g2p.unicode.lower(whole(s))) }
+
+priv fn Pack.tokens(p: Pack, text: str) -> Vec<Token> {
+    let t = p.head.text
+    let s = clean(g2p.unicode.chars(text))
+    if p.head.numbers is .Some(x) {
+        s = clean(x.romans_in(whole(g2p.unicode.chars(text))))
+        s = clean(g2p.unicode.chars(x.expand(s)))
+    }
+    if t.apart { s = g2p.unicode.nfd(s) }
+    let whole = " ${g2p.unicode.text(s)} " // so that a replacement can ask for the start of a word: " dr."
+    for r in t.replace { if whole.contains(r.a) { whole = whole.replace(r.a, r.b) } }
+    let rest: Vec<u32> = []
+    for c in g2p.unicode.chars(whole) { if g2p.unicode.is_letter(c) || t.signs.has(c) || !g2p.unicode.is_mark(c) { rest.push(c) } }
+    let out: Vec<Token> = []
+    let word = ""
+    let inside = false
+    for i in 0..rest.len() {
+        let c = rest[i]
+        let between = i > 0 && i + 1 < rest.len() && g2p.unicode.is_letter_or_number(rest[i - 1]) && g2p.unicode.is_letter_or_number(rest[i + 1])
+        // A " inside a word belongs to it, as in the Hebrew צה"ל. Elsewhere it is a quotation mark.
+        if (g2p.unicode.is_letter(c) || t.signs.has(c)) && (c != '"' || between) {
+            inside = true
+            if t.letters.has(c) { word.push_scalar(c) } else {
+                let b = g2p.unicode.base(c)
+                if t.letters.has(b) { word.push_scalar(b) }
+            }
+            continue
+        }
+        if inside { p.add(move word, mut out) }
+        word = ""
+        inside = false
+        out.push(mark_of(if t.keep.has(c) && !(between && t.split.has(c)) { c } else { ' ' }))
+    }
+    if inside { p.add(move word, mut out) } // a replacement may have taken the last space
+    if p.net is .Some(net) { p.label(net, mut out) }
+    out
+}
+
+/// Adds a word, or the words that a run without spaces is split into.
+priv fn Pack.add(p: Pack, move word: str, mut out: Vec<Token>) {
+    if p.head.text.signs.has('\'') {
+        // An apostrophe inside a word belongs to it, one at its edge is a quotation mark: don't, 'yes'.
+        word = word.trim_bytes({ b => b == '\'' })
+        if word.len() == 0 { return }
+    }
+    let .Some(x) = p.head.split else {
+        out.push(Token { mark: 0u32, raw: move word, spelling: .None })
+        return
+    }
+    let first = true
+    for piece in move g2p.table.split(part(p.parts, x.at), word, x.longest, x.other) {
+        if !first { out.push(mark_of(' ')) }
+        first = false
+        out.push(Token { mark: 0u32, raw: piece.word.clone(), spelling: .Some(piece.reading.clone()) })
+    }
+}
+
+/// Gives words the spelling that the net finds.
+priv fn Pack.label(p: Pack, net: g2p.net.Net, mut tokens: Vec<Token>) {
+    let letters: Vec<u32> = []
+    let first: u64 = 0
+    for i in 0..tokens.len() {
+        let ends = !net.shape.sentences
+        if tokens[i].mark == 0u32 {
+            if net.shape.sentences || p.listed(tokens[i].raw) is .None {
+                for c in g2p.unicode.chars(tokens[i].raw) { if !net.shape.marks.has(c) { letters.push(c) } }
+            }
+            ends = ends || letters.len() > NET_LETTERS
+        } else {
+            letters.push(' ')
+            ends = ends || tokens[i].mark != ' '
+        }
+        if !ends && i + 1 < tokens.len() { continue }
+        if letters.view_of().any({ c => c != ' ' }) { p.spell(net, letters, mut tokens, first, i + 1) }
+        letters.clear()
+        first = i + 1
+    }
+}
+
+priv fn Pack.spell(p: Pack, net: g2p.net.Net, letters: [u32], mut tokens: Vec<Token>, from: u64, to: u64) {
+    let at: g2p.data.Pair<u64, u64> = g2p.data.Pair<u64, u64> { a: 0, b: 0 }
+    if p.head.net is .Some(x) { at = g2p.data.Pair<u64, u64> { a: x.b.a, b: x.b.b } }
+    let labels = net.labels(part(p.parts, at), letters)
+    let k: u64 = 0
+    for i in from..to {
+        if tokens[i].mark != 0u32 {
+            k += 1
+            continue
+        }
+        let raw = g2p.unicode.chars(tokens[i].raw)
+        let spelling = ""
+        let j: u64 = 0
+        while j < raw.len() && net.shape.marks.has(raw[j]) { j += 1 }
+        while j < raw.len() {
+            if net.shape.keep { spelling.push_scalar(raw[j]) }
+            j += 1
+            let written = false
+            while j < raw.len() && net.shape.marks.has(raw[j]) {
+                spelling.push_scalar(raw[j])
+                written = true
+                j += 1
+            }
+            if !written { spelling.push(net.shape.labels[labels[k]]) }
+            k += 1
+        }
+        tokens[i].spelling = .Some(move spelling)
+    }
+}
+
+priv fn Pack.say(p: Pack, s: str) -> str {
+    p.head.stress.read(g2p.rules.rewrite(p.head.rules, p.head.sets, s.clone()), p.sounds)
+}
+
+/// The phones of one word.
+priv fn Pack.read(p: Pack, w: Token) -> str {
+    let h = p.head
+    if p.listed(w.raw) is .Some(phones) { return phones }
+    if p.names.len() > 0 && !any_of(w.raw, h.spelled_without) {
+        let out = ""
+        let first = true
+        for c in g2p.unicode.chars(w.raw) {
+            if !first { out.push(GAP) }
+            first = false
+            match p.names.get_view(c) {
+                .Some(name) => out.push(name),
+                .None => out.push(p.say(g2p.unicode.text([c]))),
+            }
+        }
+        return out
+    }
+    match w.spelling { .Some(s) => p.say(s), .None => p.say(w.raw) }
+}
+
+priv fn is_word(tokens: [Token], i: u64) -> bool { i < tokens.len() && tokens[i].mark == 0u32 }
+
+priv fn has_mark(tokens: [Token], i: u64, c: u32) -> bool { i < tokens.len() && tokens[i].mark == c }
+
+priv fn Pack.ipa(p: Pack, text: str) -> str {
+    let t = p.head.text
+    let tokens = p.tokens(text)
+    let out = ""
+    let run: Vec<Token> = [] // words with single spaces between them
+    let attached = false
+    for i in 0..tokens.len() {
+        let c = tokens[i].mark
+        if c == 0u32 {
+            let raw = tokens[i].raw.clone()
+            let after = i >= 2 && is_word(tokens, i - 2) && t.join.has(tokens[i - 1].mark)
+            let next = is_word(tokens, i + 2)
+            let attach = false
+            if next && has_mark(tokens, i + 1, '\'') && has(t.proclitics, raw) {
+                raw.push(CLITIC)
+            } else if next && has_mark(tokens, i + 1, ' ') && has(t.attach, raw) && any_of(tokens[i + 2].raw, t.vowels) {
+                raw.push(CLITIC)
+                attach = true
+            } else if after && has(t.enclitics, raw) {
+                raw = "${CLITIC}${raw}"
+            } else if raw.len() > 0 && !any_of(raw, t.vowels) {
+                raw.push(t.silent)
+            } else if next && has_mark(tokens, i + 1, '-') && raw.len() > 0 && t.hosts.has(std.text.scalar_at(raw, std.text.char_start_before(raw, raw.len()))) && has(t.enclitics, tokens[i + 2].raw) {
+                raw.push(CLITIC)
+            }
+            if attached && run.len() > 0 {
+                let last = run.len() - 1
+                run[last].raw.push(raw)
+            } else {
+                run.push(Token { mark: 0u32, raw: move raw, spelling: tokens[i].spelling.clone() })
+            }
+            attached = attach
+        } else if c == ' ' {
+            if !attached && run.len() == 0 { out.push(" ") }
+        } else {
+            let between = i > 0 && is_word(tokens, i - 1) && is_word(tokens, i + 1)
+            let joins = between && t.join.has(c)
+            p.flush(mut run, mut out)
+            if i > 0 && has_mark(tokens, i - 1, ' ') { out.push(" ") }
+            // An apostrophe is part of the spelling, not a pause.
+            if c == '\'' {
+                if between && !joins { out.push(" ") }
+            } else if !joins {
+                out.push_scalar(c)
+            }
+        }
+    }
+    p.flush(mut run, mut out)
+    let words: Vec<str> = out.split_whitespace()
+    let line = ""
+    for w in words {
+        if line.len() > 0 { line.push(" ") }
+        line.push(w)
+    }
+    line
+}
+
+/// Reads the words of a run into out and empties it.
+priv fn Pack.flush(p: Pack, mut run: Vec<Token>, mut out: str) {
+    let h = p.head
+    run.retain({ w => w.raw.len() > 0 })
+    let phones: Vec<str> = []
+    for w in run { phones.push(p.read(w)) }
+    for i in 1..phones.len() {
+        let first: u64 = if phones[i].len() > 0 { std.text.decode_char(phones[i], 0).len } else { 0 }
+        for x in h.links {
+            if x.word is .Some(w) { if w != run[i - 1].raw { continue } }
+            if !phones[i - 1].ends_with(x.last) || first == 0 { continue }
+            let next: str = phones[i][0..first]
+            if !has(x.next, next) { continue }
+            let kept = phones[i - 1].len() - x.last.len()
+            phones[i - 1] = "${phones[i - 1][0..kept]}${x.to}"
+            if x.next_to is .Some(to) { phones[i] = "${to}${phones[i][first..]}" }
+            break
+        }
+    }
+    run.clear()
+    let s = ""
+    for x in phones {
+        if s.ends_with(JOIN) {
+            s = s[0..s.len() - JOIN.len()].clone()
+        } else if s.len() > 0 {
+            s.push(" ")
+        }
+        s.push(x)
+    }
+    let done: str = g2p.rules.rewrite(h.after, h.sets, move s)
+    for c in g2p.unicode.chars(done) {
+        if c == NO_SOUND || c == 0x203fu32 { continue }
+        out.push_scalar(if c == '_' { ' ' } else { c })
+    }
+}
+
+/// Copies as much of s as there is room for. Returns the length of s.
+priv fn hand_over(s: str, mut out: [u8]) -> u32 {
+    let bytes: [u8] = s
+    if bytes.len() <= out.len() { std.slice.copy_from(mut out, bytes) }
+    bytes.len().to_u32()
+}
+
+/// A handle of the pack, or 0 if it is refused: g2p_error says why.
+@export("g2p_load")
+pub fn g2p_load(pack: [u8]) -> u64 {
+    try { std.hot.box_new<Pack>(load(pack)?) } catch { _ => 0 }
+}
+
+/// Writes why the pack is refused, nothing if it is not. Returns the length.
+@export("g2p_error")
+pub fn g2p_error(pack: [u8], mut out: [u8]) -> u32 {
+    let why = ""
+    try { let _ = load(pack)? } catch { g2p.data.Refused { why: w } => { why = w.clone() } }
+    hand_over(why, mut out)
+}
+
+@export("g2p_unload")
+pub fn g2p_unload(pack: u64) -> u32 { if std.hot.try_box_drop<Pack>(pack) { 1u32 } else { 0u32 } }
+
+/// Writes the phones of a text. Returns their length: if that is more than there is room for, nothing is written.
+@export("g2p_ipa")
+pub fn g2p_ipa(pack: u64, text: [u8], mut out: [u8]) -> u32 {
+    let .Some(p) = std.hot.try_box_take<Pack>(pack) else { return 0u32 }
+    defer { std.hot.box_put<Pack>(pack, move p) }
+    hand_over(p.ipa(std.text.from_utf8_lossy(text)), mut out)
+}
+
+/// Keeps the exports alive: a library holds only what its root calls.
+@export("g2p_root")
+pub fn root(flag: u64) -> u64 {
+    if flag != 0x6732_7030 { return flag }
+    let none: [u8; 1] = [0u8]
+    let out: [u8; 1] = [0u8]
+    let pack = g2p_load(none)
+    g2p_error(none, mut out).to_u64() + g2p_ipa(pack, none, mut out).to_u64() + g2p_unload(pack).to_u64()
+}
