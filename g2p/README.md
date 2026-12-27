@@ -70,7 +70,7 @@ All of them read numbers. Most packs are drafts: they agree with our converters 
 4. Compare with data that was not used to build the pack, and look at totals only, or the score stops meaning anything. ShareAlike lists such as WikiPron may be used here and nowhere else.
 5. Have a native speaker read a sample.
 
-A pack should stay under 100 kB compressed with regular spelling, 500 kB with a net or many exceptions, and 1.5 MB for Mandarin, Thai, Hebrew and Arabic.
+A pack should stay under 100 kB compressed with regular spelling, 500 kB with a net or many exceptions, and 1.5 MB for Mandarin, Thai and Hebrew.
 
 ## Build and test
 

@@ -10,7 +10,7 @@ What each pack uses is in its `pack.toml`, and `node src/build.ts` writes the no
 |---|---|---|---|
 | Own rules, word lists, number rules and the converters in `training/` | Apache-2.0 | all languages | The converters also teach packs: words that a pack reads differently become exceptions (`data/teach.py`). |
 | CLDR number rules (`common/rbnf`) | Unicode-3.0 | numbers in most languages | Not for Arabic: several forms there are misspelled, so its rules are ours. |
-| Common Voice sentence collection | CC0-1.0 | test words, word counts, some vowelled Arabic | |
+| Common Voice sentence collection | CC0-1.0 | test words, word counts, some vowelled Arabic, plain Arabic for the net | 38,113 of the Arabic sentences have no vowels. An earlier, larger net of ours added them (`data/label.py`). |
 | CMUdict | BSD-2-Clause | English | |
 | Viëtor, Deutsches Aussprachewörterbuch, 1921, transcribed as data | CC0-1.0 | German net and exceptions | Old pronunciations are changed to modern ones by our own code. |
 | OpenTaal word list 2.20.23 | BSD-3-Clause | Dutch net | Words only. Their pronunciations come from our own `training/ipa_nl.py`. |
