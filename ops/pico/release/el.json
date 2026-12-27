@@ -1,0 +1,43 @@
+{
+  "lang": "el",
+  "name": "Greek",
+  "step": 5000,
+  "datasets": [
+    "fsicoli/common_voice_17_0"
+  ],
+  "intro": "An early Greek checkpoint, made by fine-tuning the Spanish Kitten TTS 2 Pico. It is a reference to improve on, not a finished product.",
+  "voices": "The female voice is an average of three speakers, two of them audiobook readers. The male voice is an average of 26 volunteers. Neither copies one person.",
+  "examples": [
+    "Καλημέρα, τι κάνεις;",
+    "Σήμερα έχει ωραίο καιρό και πάμε βόλτα στη θάλασσα.",
+    "Η Αθήνα είναι μια πολύ παλιά πόλη."
+  ],
+  "score_header": [
+    "100 Greek sentences",
+    "word error rate"
+  ],
+  "scores": [
+    [
+      "Human recordings",
+      "PENDING"
+    ],
+    [
+      "This model, `female`",
+      "PENDING"
+    ],
+    [
+      "This model, `male`",
+      "PENDING"
+    ]
+  ],
+  "score_note": "Sentences are Common Voice sentences read by people whose recordings were kept out of training. The recogniser is Whisper large-v3-turbo. This measures whether words can be understood, not whether the voice sounds natural. No listeners have rated it yet.",
+  "limits": [
+    "Digits are skipped, so write numbers as words.",
+    "Foreign names and words, and anything in Latin letters, may be skipped or misread.",
+    "Write the stress marks: the model reads stress from the spelling.",
+    "More than half of the training speech is from old storybooks, so the female voice may sound like someone reading a tale.",
+    "The other training recordings come from volunteers' own microphones, so some room noise may carry over."
+  ],
+  "made": "Fine-tuned for 5,000 steps on 16.8 hours of Greek: 7.7 hours of Common Voice 17.0 (27 speakers, CC0) and 9.1 hours of LibriVox audiobooks (2 readers, public domain), mixed with synthetic Spanish from the base model. Room noise was removed from the pauses of one audiobook reader with DPDFNet2; the speech was left as recorded. Text becomes phonemes through our own rules. The sound-producing part is stored in 8 bits and the rest is packed smaller.",
+  "notice": "Greek text to speech\n\nThis model is a modified version of KittenML/kitten-tts-2-pico\n(revision a5632deac7d92f6178db814d933eba746a97f2dc), Apache License 2.0.\nChanges: the Spanish weights were fine-tuned on Greek speech, new voices were\nadded, and the model was exported again with smaller weights.\n\nTraining speech:\nCommon Voice 17.0 Greek, CC0 1.0, from fsicoli/common_voice_17_0\n(revision 8262c16bf297c87a9cd88c51997c4758ed7a8ba2).\n\nLibriVox readings by Rapunzelina and Penelope, public domain, of Project Gutenberg\ntexts 42962, 31865 and 31450."
+}
