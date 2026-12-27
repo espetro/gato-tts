@@ -1,0 +1,48 @@
+{
+  "lang": "pl",
+  "name": "Polish",
+  "step": 3500,
+  "datasets": [
+    "fsicoli/common_voice_17_0",
+    "czyzi0/the-mc-speech-dataset"
+  ],
+  "intro": "An early Polish checkpoint, made by fine-tuning the Russian Kitten TTS 2 Pico. It is a reference to improve on, not a finished product.",
+  "voices": "How each voice sounds comes from two of Kitten's Russian voices, averaged. Its rhythm and melody are an average of our Polish speakers. It copies nobody in particular.",
+  "examples": [
+    "Dzień dobry, jak się masz?",
+    "Dzisiaj jest ładna pogoda i pójdziemy na spacer do parku.",
+    "Kraków to bardzo stare miasto."
+  ],
+  "score_header": [
+    "100 Polish sentences",
+    "word error rate"
+  ],
+  "scores": [
+    [
+      "Human recordings",
+      "7.0%"
+    ],
+    [
+      "This model, `female`",
+      "5.0%"
+    ],
+    [
+      "This model, `male`",
+      "4.0%"
+    ],
+    [
+      "Piper `pl_PL-gosia-medium`, a 63 MB voice, for comparison",
+      "2.9%"
+    ]
+  ],
+  "score_note": "Sentences are Common Voice sentences read by people whose recordings were kept out of training. The recogniser is Whisper large-v3-turbo. This measures whether words can be understood, not whether the voice sounds natural. No listeners have rated it yet.",
+  "limits": [
+    "Digits are skipped, so write numbers as words.",
+    "Foreign names and words are read as if they were Polish.",
+    "The male voice sounds rougher and more robotic than the female one, although its words come out just as clearly.",
+    "Most of the training speech is male.",
+    "The training recordings come from volunteers' own microphones, so some room noise may carry over."
+  ],
+  "made": "Fine-tuned for 3,500 steps on 22.3 hours of Polish: Common Voice 17.0 (21 speakers, CC0) and The MC Speech Dataset (one speaker, CC0), mixed with synthetic speech from the Spanish Kitten TTS 2 Pico. We started from the Russian model because, after the same 1,000 steps, a start from the Spanish one got two to three times as many words wrong. Text becomes phonemes through our own rules. Training had blurred the part that makes the sound, so it was averaged with the original again: 70% Kitten, 30% ours. It is stored in 8 bits and the rest is packed smaller.",
+  "notice": "Polish text to speech\n\nThis model is a modified version of KittenML/kitten-tts-2-pico\n(revision a5632deac7d92f6178db814d933eba746a97f2dc), Apache License 2.0.\nChanges: the Russian weights were fine-tuned on Polish speech, the sound decoder\nwas averaged with the original one, new voices were made partly from the released\nones, and the model was exported again with smaller weights.\n\nTraining speech:\nCommon Voice 17.0 Polish, CC0 1.0, from fsicoli/common_voice_17_0\n(revision 8262c16bf297c87a9cd88c51997c4758ed7a8ba2).\n\nThe MC Speech Dataset, CC0 1.0, from czyzi0/the-mc-speech-dataset\n(revision f963f8199cf8d4b4a0e828adc4d112f7b6bde04b)."
+}

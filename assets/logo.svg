@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 120" role="img" aria-label="GatoTTS: a cat whose voice leaves as sound waves">
+  <path d="M28 104V34l22 18h30l22-18v70a10 10 0 0 1-10 10H38a10 10 0 0 1-10-10z" fill="#f28c28"/>
+  <circle cx="52" cy="76" r="5" fill="#2b1d0e"/>
+  <circle cx="78" cy="76" r="5" fill="#2b1d0e"/>
+  <path d="M60 87h10l-5 6z" fill="#2b1d0e"/>
+  <g stroke="#f28c28" stroke-width="8" stroke-linecap="round">
+    <path d="M124 80v12M142 68v36M160 48v76M178 62v48M196 74v24M214 82v8" transform="translate(0 -4)"/>
+  </g>
+</svg>

@@ -1,0 +1,18 @@
+{
+ "item": "danishtales_2103_librivox",
+ "text": "31450.txt",
+ "text_url": "https://www.gutenberg.org/ebooks/31450",
+ "text_sha256": "01032d743d42efe8920258fe0a45435fd8f606fae8bf2f7adbff9a924737df0a",
+ "speaker": "penelopef",
+ "chapters": [
+  ["danishtales_01_andersen_128kb.mp3", 112, 298],
+  ["danishtales_02_andersen_128kb.mp3", 300, 612],
+  ["danishtales_03_andersen_128kb.mp3", 614, 744],
+  ["danishtales_04_andersen_128kb.mp3", 746, 848],
+  ["danishtales_05_andersen_128kb.mp3", 850, 894],
+  ["danishtales_06_andersen_128kb.mp3", 896, 1089],
+  ["danishtales_07_andersen_128kb.mp3", 1091, 1232],
+  ["danishtales_08_andersen_128kb.mp3", 1234, 1379],
+  ["danishtales_09_andersen_128kb.mp3", 1381, 1865]
+ ]
+}
