@@ -1,6 +1,6 @@
-# tiny-g2p
+# gato-g2p
 
-Turns text into phones. One WASM file (0.46 MB, 0.17 MB gzipped) reads every language, and each language is a pack built from text files. A language is only data: the engine names none, so a new one needs no change to its code unless it asks for a kind of rule that no language has needed yet. Everything is ours or permissively licensed; there is no GPL or ShareAlike data in it. Where the data comes from, and what was turned down and why: `SOURCES.md`.
+Turns text into phones. G2P stands for grapheme-to-phoneme: from written letters to speech sounds. One WASM file (0.46 MB, 0.17 MB gzipped) reads every language, and each language is a pack built from text files. A language is only data: the engine names none, so a new one needs no change to its code unless it asks for a kind of rule that no language has needed yet. Everything is ours or permissively licensed; there is no GPL or ShareAlike data in it. Where the data comes from, and what was turned down and why: `SOURCES.md`.
 
 ## Use
 
@@ -9,7 +9,7 @@ Every binding has the same two steps: load the engine with a pack, then turn tex
 | Where | Binding | Engine |
 |---|---|---|
 | Browser, Node | `src/g2p.ts`, web standards only | `dist/g2p.wasm` |
-| Python | `py/tiny_g2p.py` | `dist/g2p.wasm` with the package `wasmtime`, or the native library with nothing else |
+| Python | `py/gato_g2p.py` | `dist/g2p.wasm` with the package `wasmtime`, or the native library with nothing else |
 | C and anything that calls C | `dist/g2p.h` | `dist/libg2p.dylib` or `.so`, 0.65 MB, from `engine/build.sh native` |
 
 The native library is tested on macOS (arm64) and Linux (x86_64). `test/native.py` checks that it reads every pack as the WASM file does.

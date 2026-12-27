@@ -3,5 +3,5 @@
 version = 4
 
 [[package]]
-name = "tiny-g2p-engine"
+name = "gato-g2p-engine"
 version = "0.1.0"

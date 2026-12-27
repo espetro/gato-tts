@@ -68,7 +68,7 @@ def sound(lang, ipa, speed):
 @cache
 def pack(lang):
     sys.path.insert(0, str(ROOT / "py"))
-    from tiny_g2p import G2P
+    from gato_g2p import G2P
     return G2P(ROOT / "dist/g2p.wasm", ROOT / f"dist/{lang}.pack")
 
 
