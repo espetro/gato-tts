@@ -41,11 +41,11 @@
     "code": "gl",
     "name": "Galician",
     "repo": "espetro/gato-tts-gl",
-    "revision": "6bd404848c49da1037c3f56958e40e5550d2c1db",
+    "revision": "fb0ea93c5471745779c230c8178686aa39efc469",
     "wer": {
       "human": "18.2%",
-      "female": "19.3%",
-      "male": "25.7%",
+      "female": "19.0%",
+      "male": "23.4%",
       "piper": null
     },
     "problems": "The male voice is clearly weaker and sometimes swaps or blurs consonants. The human recordings are by women only, so the male voice has no direct human comparison.",
