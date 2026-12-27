@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gato TTS</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <main>
+    <h1>Gato TTS</h1>
+    <p>Small text to speech voices that run on a CPU. The models are fine-tuned from <a href="https://huggingface.co/KittenML/kitten-tts-2-pico" target="_blank" rel="noopener">Kitten TTS 2 Pico</a>.</p>
+    <noscript><p>This page needs JavaScript: the voices run in your browser.</p></noscript>
+
+    <form id="form">
+      <div class="panel row">
+        <label class="field">Language <select id="language"></select></label>
+        <fieldset class="field">
+          <legend>Voice</legend>
+          <label class="choice"><input type="radio" name="voice" value="female" checked> female</label>
+          <label class="choice"><input type="radio" name="voice" value="male"> male</label>
+        </fieldset>
+      </div>
+      <div class="panel">
+        <label class="field">Text (up to 500 characters) <textarea id="text" rows="3" maxlength="500"></textarea></label>
+        <div class="field">
+          <div class="speed-head">
+            <label for="speed">Speed</label>
+            <span><input type="number" id="speed-number" min="0.5" max="2" step="0.05" value="1" aria-label="Speed value"><button type="button" id="speed-reset" title="Reset speed" aria-label="Reset speed">↺</button></span>
+          </div>
+          <input type="range" id="speed" min="0.5" max="2" step="0.05" value="1">
+        </div>
+      </div>
+      <button type="submit" id="speak" disabled>Speak</button>
+    </form>
+
+    <div id="loading" role="status"><span id="loading-text"></span><progress id="progress" max="100"></progress></div>
+
+    <div class="panel player">
+      <div class="player-head"><span>Audio</span><a id="download" download="gato-tts.wav" hidden>Download</a></div>
+      <canvas id="wave" aria-hidden="true"></canvas>
+      <audio id="audio" controls></audio>
+    </div>
+    <p id="info" role="status"></p>
+    <div class="panel">
+      <label class="field">Phonemes given to the model <textarea id="phonemes" rows="2" readonly></textarea></label>
+    </div>
+
+    <p>Example sentences</p>
+    <div id="examples"></div>
+
+    <h2>How well they work</h2>
+    <table>
+      <thead><tr><th>Language</th><th>Human</th><th>Female</th><th>Male</th><th>Piper</th></tr></thead>
+      <tbody id="results"></tbody>
+    </table>
+    <p>The table shows word error rates for human recordings, our two voices and Piper. Word error rate is the share of words a speech recogniser gets wrong when it writes down what it hears, so lower is better, and it makes mistakes on human recordings too. No listeners have rated these voices yet. Piper is another open text to speech system, with voices of 63 MB against about 5 MB here. Each language name links to its model page, which says how the numbers were measured.</p>
+
+    <h2>Known problems</h2>
+    <p>All voices skip digits and read foreign words as if they were native.</p>
+    <ul id="problems"></ul>
+
+    <p>Everything runs in your browser and your text is not sent anywhere. The first visit downloads the speech engine and the voice, and later visits use the copy your browser kept.</p>
+  </main>
+  <div id="toasts" aria-live="assertive"></div>
+</body>
+</html>
