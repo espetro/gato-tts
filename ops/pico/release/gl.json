@@ -21,18 +21,18 @@
     ],
     [
       "This model, `female`",
-      "PENDING"
+      "19.3%"
     ],
     [
       "This model, `male`",
-      "PENDING"
+      "25.7%"
     ]
   ],
-  "score_note": "The human recordings are by the same speakers the model learned from, but these sentences were kept out of training. The recogniser is Whisper large-v3-turbo. This measures whether words can be understood, not whether the voice sounds natural. No listeners have rated it yet.",
+  "score_note": "The human recordings are by Sabela and Icía, the two women the model learned from, but these sentences were kept out of training. There are none by the male reader, so his row has no direct human counterpart. Nine of them read out a phone number, a pattern that also occurs in training with other numbers. The recogniser is Whisper large-v3-turbo. This measures whether words can be understood, not whether the voice sounds natural. No listeners have rated it yet.",
   "limits": [
     "Digits are skipped, so write numbers as words.",
     "Foreign names and words are read as if they were Galician.",
-    "The male voice had about one hour of speech to learn from."
+    "The male voice is clearly weaker than the female one. It had about one hour of speech to learn from, and it sometimes swaps or blurs consonants."
   ],
   "made": "Fine-tuned for 5,000 steps on 16.2 hours of the CRPIH_UVigo-GL-Voices corpus (11,979 clips, 3 speakers, CC BY 4.0), mixed with synthetic Spanish from the base model. Room noise was removed from the pauses of two speakers, Icía and Iago, with DPDFNet2; their speech was left as recorded. Text becomes phonemes through our own rules. The sound-producing part is stored in 8 bits and the rest is packed smaller.",
   "notice": "Galician text to speech\n\nThis model is a modified version of KittenML/kitten-tts-2-pico\n(revision a5632deac7d92f6178db814d933eba746a97f2dc), Apache License 2.0.\nChanges: the Spanish weights were fine-tuned on Galician speech, new voices were\nadded, and the model was exported again with smaller weights.\n\nTraining speech:\nCRPIH_UVigo-GL-Voices, by CRPIH and the GTM group at atlanTTic, University of\nVigo, CC BY 4.0, https://doi.org/10.5281/zenodo.8027725. The speakers Sabela,\nIcía and Iago were used, resampled to 24 kHz and cut into sentences.\nRoom noise was removed from the pauses in Icía's and Iago's recordings."
