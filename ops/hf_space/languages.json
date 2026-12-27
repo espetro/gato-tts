@@ -3,11 +3,11 @@
     "code": "ca",
     "name": "Catalan",
     "repo": "espetro/gato-tts-ca",
-    "revision": "49625706e8205c5a5063743efd416b53527f5fea",
+    "revision": "84de361a1e9e5441248a63698032c01813208530",
     "wer": {
       "human": "17.3%",
-      "female": "18.2%",
-      "male": "20.0%",
+      "female": "20.8%",
+      "male": "20.3%",
       "piper": "18.6%"
     },
     "problems": "Abbreviations are not expanded, a personal article can run into the name after it, and only the Central accent was trained.",
