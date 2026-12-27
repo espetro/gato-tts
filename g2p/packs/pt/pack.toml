@@ -1,0 +1,20 @@
+language = "pt"
+dialect = "Brazilian Portuguese, s in all codas"
+status = "draft: not yet read by a native speaker"
+phones = "a ɐ e ɛ i o ɔ u j w ̃ p b t d k ɡ f v s z ʃ ʒ ʧ ʤ m n ɲ l ʎ ɾ ʁ ˈ"
+
+[[sources]]
+name = "rules, word lists and examples of our own"
+license = "Apache-2.0"
+used_for = "rules.txt"
+
+[[sources]]
+name = "Common Voice sentence collection, server/data/pt"
+license = "CC0-1.0"
+used_for = "words.txt: words to test with, not in the built pack"
+
+[[sources]]
+name = "CLDR, common/rbnf"
+license = "Unicode-3.0"
+text = "unicode.txt"
+used_for = "numbers.txt"

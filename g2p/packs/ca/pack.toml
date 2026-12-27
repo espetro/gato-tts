@@ -1,0 +1,19 @@
+language = "ca"
+dialect = "Central Catalan"
+phones = "a e ɛ i o ɔ u ə j w p b t d k ɡ f s z ʃ ʒ ʦ ʣ ʧ ʤ m n ɲ ŋ l ʎ ɾ r ˈ"
+
+[[sources]]
+name = "training/ipa_ca.py"
+license = "Apache-2.0"
+used_for = "all rules, words and examples; our own code, kept by decision of 2026-12-26 although it was tuned while looking at WikiPron, before the ShareAlike ban"
+
+[[sources]]
+name = "Common Voice 16.1 Catalan, xaviviro/common_voice_16_1_ca_up_5 at 3dd67d5c"
+license = "CC0-1.0"
+used_for = "frozen.tsv: words to test with"
+
+[[sources]]
+name = "CLDR, common/rbnf"
+license = "Unicode-3.0"
+text = "unicode.txt"
+used_for = "numbers.txt"

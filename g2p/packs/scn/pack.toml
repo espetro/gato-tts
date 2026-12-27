@@ -1,0 +1,15 @@
+language = "scn"
+dialect = "Sicilian, the literary language"
+status = "draft: not yet read by a native speaker"
+phones = "a ɛ i ɔ u j w p b t d ʈ ɖ k ɡ f v s z ʃ ʂ ʦ ʧ ʤ m n ɲ ŋ l ʎ r ɾ ɽ ː ˈ"
+
+[[sources]]
+name = "rules, number rules and examples of our own"
+license = "Apache-2.0"
+used_for = "rules.txt, numbers.txt"
+
+[[sources]]
+name = "Good Sicilian in the NLLB, Project Napizia"
+license = "ODC-By-1.0"
+credit = "https://www.napizia.com"
+used_for = "rules.txt: which words are written with an accent; words.txt: words to test with"

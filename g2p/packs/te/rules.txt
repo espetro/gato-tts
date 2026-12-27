@@ -1,0 +1,132 @@
+// Standard Telugu. Our own rules, not yet read by a native speaker.
+// The script is close to one letter per sound. A consonant letter carries an a unless a vowel sign or a virama follows.
+// The engine reads letters only, so [text] first writes ꞏ for the virama and turns each vowel sign into ꞏ and the full vowel. ఽ is the dot ం.
+
+[sets]
+Velar = క ఖ గ ఘ
+Palatal = చ ఛ జ ఝ
+Retroflex = ట ఠ డ ఢ
+Dental = త థ ద ధ న
+V = అ ఆ ఇ ఈ ఉ ఊ ఋ ౠ ఎ ఏ ఐ ఒ ఓ ఔ {a} {0}
+
+[rules]
+// A stray sign without its letter.
+ꞏꞏ -> ꞏ
+ꞏ -> 0 / #_
+క ఖ గ ఘ ఙ చ ఛ జ ఝ ఞ -> క{a} ఖ{a} గ{a} ఘ{a} ఙ{a} చ{a} ఛ{a} జ{a} ఝ{a} ఞ{a}
+ట ఠ డ ఢ ణ త థ ద ధ న -> ట{a} ఠ{a} డ{a} ఢ{a} ణ{a} త{a} థ{a} ద{a} ధ{a} న{a}
+ప ఫ బ భ మ య ర ఱ ల ళ వ -> ప{a} ఫ{a} బ{a} భ{a} మ{a} య{a} ర{a} ఱ{a} ల{a} ళ{a} వ{a}
+శ ష స హ -> శ{a} ష{a} స{a} హ{a} | కల kala, పని pani
+{a} -> 0 / _ꞏ               | మాట maːʈa, నేను neːnu
+ꞏ -> 0                         | అమ్మ amma, పుస్తకం pustakam
+// The dot ఽ takes the place of the next consonant.
+ఽ -> {ŋ} / _<Velar>            | రంగు ɾaŋɡu
+ఽ -> {ɲ} / _<Palatal>          | పంచ paɲʧa
+ఽ -> {ɳ} / _<Retroflex>        | పండు paɳɖu
+ఽ -> {n} / _<Dental>           | అందం andam
+జఞ -> గఞ                       | జ్ఞానం ɡɲaːnam
+// The engine wants a vowel in every word, so a consonant at the end gets {0}, which has no sound.
+క ఖ గ ఘ ఙ చ ఛ జ ఝ ఞ ట ఠ డ ఢ ణ త థ ద ధ న ప ఫ బ భ మ య ర ఱ ల ళ వ శ ష స హ ఽ -> క{0} ఖ{0} గ{0} ఘ{0} ఙ{0} చ{0} ఛ{0} జ{0} ఝ{0} ఞ{0} ట{0} ఠ{0} డ{0} ఢ{0} ణ{0} త{0} థ{0} ద{0} ధ{0} న{0} ప{0} ఫ{0} బ{0} భ{0} మ{0} య{0} ర{0} ఱ{0} ల{0} ళ{0} వ{0} శ{0} ష{0} స{0} హ{0} ఽ{0} / _#
+
+[sounds]
+ꞏ = 0
+{0} = ° / °
+అ {a} = a / a
+ఆ = aː / aː
+ఇ = i / i
+ఈ = iː / iː
+ఉ = u / u
+ఊ = uː / uː
+ఋ = ɾu / ɾu
+ౠ = ɾuː / ɾuː
+ఎ = e / e
+ఏ = eː / eː
+ఐ = aj / aj
+ఒ = o / o
+ఓ = oː / oː
+ఔ = aw / aw
+క = k
+ఖ = kʰ
+గ = ɡ
+ఘ = ɡʱ
+ఙ {ŋ} = ŋ
+చ = ʧ
+ఛ = ʧʰ
+జ = ʤ
+ఝ = ʤʱ
+ఞ {ɲ} = ɲ
+ట = ʈ
+ఠ = ʈʰ
+డ = ɖ
+ఢ = ɖʱ
+ణ {ɳ} = ɳ
+త = t
+థ = tʰ
+ద = d
+ధ = dʱ
+న {n} = n
+ప = p
+ఫ = f
+బ = b
+భ = bʱ
+మ ఽ = m
+య = j
+ర = ɾ
+ఱ = r
+ల = l
+ళ = ɭ
+వ = ʋ
+శ = ʃ
+ష = ʂ
+స = s
+హ = h
+
+[stress]
+none
+
+[letters]
+vowels = <V>
+
+[after]
+ꞏ -> 0
+
+[text]
+keep = .,;:?!-"'…%$€₹
+replace ా = ꞏఆ
+replace ి = ꞏఇ
+replace ీ = ꞏఈ
+replace ు = ꞏఉ
+replace ూ = ꞏఊ
+replace ృ = ꞏఋ
+replace ౄ = ꞏౠ
+replace ె = ꞏఎ
+replace ే = ꞏఏ
+replace ై = ꞏఐ
+replace ొ = ꞏఒ
+replace ో = ꞏఓ
+replace ౌ = ꞏఔ
+replace ం = ఽ
+replace ః = హꞏ
+replace ఁ =
+replace U+0C4D = ꞏ
+// Joiners only change the drawing.
+replace U+200C U+200D U+200B =
+replace ’ ‘ ` ´ = '
+replace “ ” « » = "
+replace — – = -
+replace । = .
+split = -
+
+[tests]
+తెలుగు teluɡu, భాష bʱaːʂa, చాలా ʧaːlaː, విద్యార్థి ʋidjaːɾtʰi, క్షమించు kʂamiɲʧu, ఐదు ajdu
+
+[numbers]
+cardinal = %spellout-numbering
+group = ,
+point . = పాయింట్
+minus = మైనస్
+unit % = శాతం
+unit ₹ = రూపాయి|రూపాయలు
+unit $ = డాలర్|డాలర్లు
+digits = ౦౧౨౩౪౫౬౭౮౯
+unit € = యూరో|యూరోలు

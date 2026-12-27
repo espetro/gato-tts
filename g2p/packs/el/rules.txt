@@ -1,0 +1,238 @@
+// Standard Modern Greek. Our own rules, not yet read by a native speaker.
+// letters of the table: αάβγδεέζηήθιίϊΐκλμνξοόπρσςτυύϋΰφχψωώ
+// {name} is a private letter: a decision that later rules and the sound table read. ṹ is an accented ου.
+
+[sets]
+V = α ά ε έ η ή ι ί ϊ ΐ ο ό υ ύ ϋ ΰ ω ώ {u} ṹ
+F = ε έ η ή ι ί ϊ ΐ υ ύ ϋ ΰ
+Back = α ά ο ό ω ώ {u} ṹ
+C = β γ δ ζ θ κ λ μ ν ξ π ρ σ τ φ χ ψ {b} {d} {g}
+Voiceless = θ κ ξ π σ ς τ φ χ ψ {ts}
+Voiced = β γ δ ζ μ {b} {d} {g} {ʝ}
+
+[rules]
+// Vowels written with two letters. An accent on the first one, or a dieresis, keeps them apart: τσάι, μαϊμού.
+ου ού -> {u} ṹ                  | μου mu
+αυ αύ ευ εύ ηυ ηύ -> α{υ} ά{υ} ε{υ} έ{υ} η{υ} ή{υ}
+{υ} -> {φ} / _<Voiceless>      | αυτός aftˈos, ευχαριστώ efxaɾistˈo
+{υ} -> {φ} / _#
+{υ} -> β                       | αύριο ˈavɾio, ευρώπη evɾˈopi
+β -> 0 / _β
+// ι before a vowel is mostly no syllable of its own in everyday words: παιδιά, σπίτια, ποιος, γιατί.
+οι -> {j} / π_ο                | ποιος pços
+οι -> {j} / π_α                | κάποια kˈapça
+// Pairs run in this order: εί gives ί, which must not join an ο or α before it.
+αι αί υι υί οι οί ει εί -> ε έ ι ί {οι} ί {ει} ί | είναι ˈine, και ce, εννοείς enoˈis
+γι -> {ʝ} / _<Back>            | για ʝa, γιορτή ʝoɾtˈi, άγιος ˈaʝos
+γυ -> {ʝ} / _α                 | γυαλί ʝalˈi
+γυ -> {ʝ} / _ά
+γ{ει} -> {ʝ} / #_α             | γεια ʝa
+γ{ει} -> {ʝ} / #_ά
+υ -> {j} / #δ_ο                | δυο ðʝo
+υ -> {j} / #δ_ό
+χι νι -> χ{j} ν{j} / _ό        | χιόνι çˈoni
+χι νι -> χ{j} ν{j} / _ώ
+ι {ει} -> {j} {j} / <C>_ά#     | παιδιά peðʝˈa, δουλειά ðuʎˈa
+ι {ει} -> {j} {j} / <C>_άς#
+ι {ει} -> {j} {j} / <C>_ές#
+ι -> {j} / <C>_ό#              | χωριό xoɾʝˈo
+ι -> {j} / <C>_ṹ#
+ι -> {j} / <C>_α#              | σπίτια spˈitça, χρόνια xɾˈoɲa
+// The same inside certain stems and endings; elsewhere ι keeps its syllable: ενθουσιασμός, αμέλεια.
+ι -> {j} / ήλ_ο                | ήλιος ˈiʎos
+ι -> {j} / ήλ_ας
+ι -> {j} / #γέλ_ο
+ι -> {j} / λ_άζ
+ι -> {j} / λ_άσ
+ι -> {j} / λ_ασμ
+ι -> {j} / λ_άδ
+ι -> {j} / κ_άζ
+ι -> {j} / κ_άσ
+ι -> {j} / χ_άζ
+ι -> {j} / χ_άσ
+ι -> {j} / ν_άρ
+ι -> {j} / #π_άσ
+ι -> {j} / #π_άν               | πιάνω pçˈano
+ι -> {j} / έπ_ασ
+ι -> {j} / #π_ασ
+ι -> {j} / έν_ω                | ένιωσε ˈeɲose
+ι -> {j} / #λ_ακ
+ι -> {j} / #λ_ω
+ι -> {j} / #λ_ώ
+ι -> {j} / έν_ο
+ι -> {j} / ίσ_ο
+ι -> {j} / _ṹντ
+ι -> {j} / _έται
+ι -> {j} / _έμαι
+ι -> {j} / _έσαι
+ι -> {j} / #δ_αβάζ             | διαβάζω ðʝavˈazo
+ι -> {j} / #δ_αβάσ
+ι -> {j} / #δ_άβασ
+{ει} -> {j} / δ_ασ
+{ει} -> {j} / δ_άσ
+{ει} -> {j} / δ_άζ
+{ει} -> {j} / δ_αζ
+{ει} -> {j} / δ_αν
+{οι} -> {j} / ν_άζ
+{οι} -> {j} / ν_αζ
+{οι} -> {j} / ν_άσ
+{j} -> ι / <C>ρ_               | κτίρια ktˈiɾia, άγρια ˈaɣɾia
+{j} -> ι / <V>σ_α#              | δημόσια ðimˈosia, κορίτσια koɾˈiʦça
+ι -> {j} / #ίσ_α#
+{j} -> ι / ήρ_                 | μυστήρια mistˈiɾia
+{j} -> ι / όρ_
+{j} -> ι / ύρ_
+{j} -> ι / κτίρ_
+{ει} {οι} -> ι
+// Stops and affricates written with two letters, with their nasal inside a word.
+μπ ντ γκ -> {b} {d} {g} / #_   | μπορώ boɾˈo, ντομάτα domˈata
+μπ -> μ{p} / _τ               | πέμπτη pˈempti
+γγ -> {ŋ}γ / _ρ                | συγγραφέας siŋɣɾafˈeas
+μπ ντ γκ γγ -> μ{b} ν{d} {ŋ}{g} {ŋ}{g} | πέντε pˈende, αγγλία aŋɡlˈia, λάμπα lˈamba
+γ -> {ŋ} / _χ
+γ -> {ŋ} / _ξ
+τσ τζ -> {ts} {dz}             | τσάι ʦˈai, τζάμι ʣˈami
+ββ γγ δδ ζζ θθ κκ λλ μμ νν ππ ρρ σσ ττ φφ -> β γ δ ζ θ κ λ μ ν π ρ σ τ φ | θάλασσα θˈalasa
+{φ}φ -> φ
+κ{j} χ{j} γ{j} {g}{j} λ{j} ν{j} -> {c} {ç} {ʝ} {ɟ} {ʎ} {ɲ}
+μ{j} -> μ{ɲ}
+{j} -> {ç} / <Voiceless>_
+{j} -> {ʝ}
+κ χ γ {g} -> {c} {ç} {ʝ} {ɟ} / _<F> | κύριος cˈiɾios, χέρι çˈeɾi, γη ʝi
+σ -> {z} / _<Voiced>           | κόσμος kˈozmos
+
+[sounds]
+α ά = a / a
+ε έ = e / e
+η ή ι ί ϊ ΐ υ ύ ϋ ΰ = i / i
+ο ό ω ώ = o / o
+{u} ṹ = u / u
+β = v
+γ = ɣ
+{ʝ} = ʝ
+δ = ð
+ζ {z} = z
+θ = θ
+κ = k
+{c} = c
+λ = l
+{ʎ} = ʎ
+μ = m
+ν = n
+{ɲ} = ɲ
+{ŋ} = ŋ
+ξ = k s
+π = p
+ρ = ɾ
+σ ς = s
+τ = t
+φ {φ} = f
+χ = x
+{ç} = ç
+ψ = p s
+{b} = b
+{p} = p
+{d} = d
+{g} = ɡ
+{ɟ} = ɟ
+{ts} = ʦ
+{dz} = ʣ
+
+[stress]
+// The written accent is the stress. Words of one syllable have none and lean on their neighbour: για, και, θα.
+accent ά έ ή ί ΐ ό ύ ΰ ώ ṹ
+none
+
+[links]
+s -> z / _ v ɣ ʝ ð z m b d ɡ ɟ
+
+[letters]
+vowels = <V>
+β = βήτα
+γ = γάμα
+δ = δέλτα
+ζ = ζήτα
+θ = θήτα
+κ = κάπα
+λ = λάμδα
+μ = μι
+ν = νι
+ξ = ξι
+π = πι
+ρ = ρο
+σ = σίγμα
+τ = ταυ
+φ = φι
+χ = χι
+ψ = ψι
+
+[words]
+κάποιοι = kˈapçi
+ποιοι = pçi
+ποιοί = pçˈi
+γιγαντιαία = ʝiɣandiˈea
+γιγαντιαίο = ʝiɣandiˈeo
+γιγαντιαίος = ʝiɣandiˈeos
+
+[text]
+keep = .,;:?!-"'…%$€
+// The Greek question mark is written like a semicolon.
+replace ; = ?
+replace · · = ;
+replace ό,τι = ότι
+replace ’ ‘ ` ´ ΄ = '
+// A word cut short is spoken as one with the next: τ' αριστερά, απ' το.
+replace U+0020τ'U+0020 U+0020τ' = U+0020τ
+replace U+0020σ'U+0020 U+0020σ' = U+0020σ
+replace U+0020θ'U+0020 U+0020θ' = U+0020θ
+replace U+0020ν'U+0020 U+0020ν' = U+0020ν
+replace U+0020μ'U+0020 U+0020μ' = U+0020μ
+replace U+0020απ'U+0020 U+0020απ' = U+0020απ
+replace U+0020γι'U+0020 U+0020γι' = U+0020γι
+replace U+0020κι'U+0020 U+0020κι' = U+0020κι
+replace U+0020κ'U+0020 U+0020κ' = U+0020κ
+replace U+0020δ'U+0020 U+0020δ' = U+0020δ
+replace U+0020αλλ'U+0020 U+0020αλλ' = U+0020αλλ
+replace U+0020παρ'U+0020 U+0020παρ' = U+0020παρ
+replace U+0020κατ'U+0020 U+0020κατ' = U+0020κατ
+replace U+0020μετ'U+0020 U+0020μετ' = U+0020μετ
+replace U+0020εφ'U+0020 U+0020εφ' = U+0020εφ
+replace U+0020αφ'U+0020 U+0020αφ' = U+0020αφ
+replace U+0020καθ'U+0020 U+0020καθ' = U+0020καθ
+replace U+0020υπ'U+0020 U+0020υπ' = U+0020υπ
+replace U+0020αντ'U+0020 U+0020αντ' = U+0020αντ
+replace U+0020ουτ'U+0020 U+0020ουτ' = U+0020ουτ
+replace U+0020ούτ'U+0020 U+0020ούτ' = U+0020ούτ
+replace U+0020όλ'U+0020 U+0020όλ' = U+0020όλ
+replace U+0020ειν'U+0020 U+0020ειν' = U+0020ειν
+replace U+0020είν'U+0020 U+0020είν' = U+0020είν
+replace U+0020έν'U+0020 U+0020έν' = U+0020έν
+replace U+0020τίποτ'U+0020 U+0020τίποτ' = U+0020τίποτ
+replace U+0020φέρ'U+0020 U+0020φέρ' = U+0020φέρ
+replace U+0020άσ'U+0020 U+0020άσ' = U+0020άσ
+replace U+0020δώσ'U+0020 U+0020δώσ' = U+0020δώσ
+replace U+0020κάν'U+0020 U+0020κάν' = U+0020κάν
+replace U+0020ήρθ'U+0020 U+0020ήρθ' = U+0020ήρθ
+replace U+0020θέλ'U+0020 U+0020θέλ' = U+0020θέλ
+replace “ ” « » = "
+replace — – = -
+split = -
+
+[tests]
+καλημέρα kalimˈeɾa, ελλάδα elˈaða, γλώσσα ɣlˈosa, εγκέφαλος eŋɟˈefalos, μαϊμού maimˈu, ψυχή psiçˈi, ξένος ksˈenos
+
+[numbers]
+cardinal = %spellout-numbering
+ordinal ος = %spellout-ordinal-masculine
+ordinal η = %spellout-ordinal-feminine
+ordinal ο = %spellout-ordinal-neuter
+before ιανουαρίου φεβρουαρίου μαρτίου απριλίου μαΐου μαίου ιουνίου ιουλίου αυγούστου σεπτεμβρίου οκτωβρίου νοεμβρίου δεκεμβρίου = %spellout-cardinal-feminine
+group = . U+00A0 U+202F
+point , = κόμμα
+minus = μείον
+unit % = τοις εκατό
+unit € = ευρώ
+unit $ = δολάριο|δολάρια
+
+[texts]
+Κάνε ό,τι θες. => kˈane ˈoti θes.

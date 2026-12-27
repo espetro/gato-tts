@@ -1,0 +1,26 @@
+language = "ur"
+dialect = "Standard Urdu of Pakistan"
+status = "draft: not yet read by a native speaker"
+phones = "a e i o u ə ɪ ʊ ɛ ɔ b d f ɡ h j k l m n ŋ p q r s t x z ɣ ɖ ʈ ɽ ʃ ʒ ʧ ʤ ʋ ʰ ʱ ː ˈ ̃"
+
+[[sources]]
+name = "own rules and words"
+license = "Apache-2.0"
+used_for = "rules.txt, data/ur_own.txt, net.bin, exceptions.tsv"
+
+[[sources]]
+name = "Common Voice sentence collection, server/data/ur and hi"
+license = "CC0-1.0"
+used_for = "net.bin; exceptions.tsv: which words are frequent; words.txt"
+
+[[sources]]
+name = "Aksharantar (AI4Bharat), Urdu and Hindi without the rows from Dakshina"
+license = "CC-BY-4.0"
+credit = "https://huggingface.co/datasets/ai4bharat/Aksharantar"
+used_for = "net.bin"
+
+[[sources]]
+name = "CLDR, common/rbnf"
+license = "Unicode-3.0"
+text = "unicode.txt"
+used_for = "numbers.txt"

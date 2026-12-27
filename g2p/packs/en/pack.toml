@@ -1,0 +1,26 @@
+language = "en"
+dialect = "General American"
+status = "draft: not yet read by a native speaker"
+phones = "æ ɑ ɔ ə ʌ ɛ ɜ ɪ i ʊ u a e o b d ð f ɡ h j k l m n ŋ p ɹ s ʃ t θ v w z ʒ ʤ ʧ ˈ ˌ"
+
+[[sources]]
+name = "CMUdict"
+license = "BSD-2-Clause"
+text = "cmudict.txt"
+used_for = "net.bin, exceptions.tsv"
+
+[[sources]]
+name = "own rules and words"
+license = "Apache-2.0"
+used_for = "rules.txt, data/en_own.txt"
+
+[[sources]]
+name = "Common Voice sentence collection, server/data/en"
+license = "CC0-1.0"
+used_for = "exceptions.tsv: which words are frequent; words.txt"
+
+[[sources]]
+name = "CLDR, common/rbnf"
+license = "Unicode-3.0"
+text = "unicode.txt"
+used_for = "numbers.txt"

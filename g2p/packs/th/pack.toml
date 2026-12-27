@@ -1,0 +1,30 @@
+language = "th"
+dialect = "Thai, Bangkok"
+status = "draft: not yet read by a native speaker"
+phones = "a e ɛ i o ɔ ɤ u ɯ ə ː b ʨ d f h k l m n ŋ p ʔ r s t w j ʰ ˥ ˦ ˧ ˨ ˩"
+
+[[sources]]
+name = "rules, spelling reader and irregular words of our own"
+license = "Apache-2.0"
+used_for = "rules.txt, data/th.py"
+
+[[sources]]
+name = "PyThaiNLP, corpus words_th.txt and syllables_th.txt"
+license = "CC0-1.0"
+used_for = "lexicon.tsv: which words and syllables exist"
+
+[[sources]]
+name = "PyThaiNLP, corpus tnc_freq.txt"
+license = "CC0-1.0"
+used_for = "lexicon.tsv: how often words are used"
+
+[[sources]]
+name = "Common Voice sentence collection, server/data/th"
+license = "CC0-1.0"
+used_for = "words.txt: sentences to test with, not in the built pack"
+
+[[sources]]
+name = "CLDR, common/rbnf"
+license = "Unicode-3.0"
+text = "unicode.txt"
+used_for = "numbers.txt"

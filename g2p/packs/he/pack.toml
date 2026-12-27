@@ -1,0 +1,32 @@
+language = "he"
+dialect = "Israeli Hebrew"
+status = "draft: not yet read by a native speaker"
+phones = "a e i o u b d f ɡ h χ j k l m n p ʁ s ʃ t v z ʦ ʧ ʤ ʒ ʔ ˈ"
+
+[[sources]]
+name = "Phonikud, knesset_nikud_v6 (sentences of the Knesset, vowelled with Dicta's tool and corrected by its authors)"
+license = "MIT"
+text = "phonikud.txt"
+credit = "https://github.com/thewh1teagle/phonikud"
+used_for = "net.bin"
+
+[[sources]]
+name = "IsraParlTweet, the text under it"
+license = "CC-BY-4.0"
+used_for = "net.bin"
+
+[[sources]]
+name = "own rules and words"
+license = "Apache-2.0"
+used_for = "rules.txt"
+
+[[sources]]
+name = "CLDR, common/rbnf"
+license = "Unicode-3.0"
+text = "unicode.txt"
+used_for = "numbers.txt"
+
+[[sources]]
+name = "Common Voice sentence collection, server/data/he"
+license = "CC0-1.0"
+used_for = "words.txt"

@@ -1,0 +1,20 @@
+language = "ko"
+dialect = "Korean, Seoul"
+status = "draft: not yet read by a native speaker"
+phones = "a ɛ e i o u ɯ ʌ j w ɰ k t p b d ɡ ʨ ʥ s ɕ h m n ŋ l ɾ ʰ ͈"
+
+[[sources]]
+name = "rules, word lists and examples of our own"
+license = "Apache-2.0"
+used_for = "rules.txt"
+
+[[sources]]
+name = "Common Voice sentence collection, server/data/ko"
+license = "CC0-1.0"
+used_for = "words.txt: words to test with, not in the built pack"
+
+[[sources]]
+name = "CLDR, common/rbnf"
+license = "Unicode-3.0"
+text = "unicode.txt"
+used_for = "numbers.txt"

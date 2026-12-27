@@ -1,0 +1,100 @@
+// Standard Malay. Extends Indonesian: only the differences stand here.
+
+[rules]
+e -> {e} / b_za                | beza bˈezə
+// A stem's last a stays ə before an ending: katanya, gunakan. {a} is that vowel; unlike e it can carry the stress.
+a -> {o} / #h_{ny}a
+a -> {o} / #t_{ny}a
+a -> {o} / #bert_{ny}a
+a -> {o} / #dit_{ny}a
+a -> {o} / #pert_{ny}a
+a -> {a} / _{ny}a#             | katanya katˈəɲə, hanya hˈaɲə, bertanya bəɾtˈaɲə
+a -> {a} / _kah#               | apakah apˈəkah
+a -> {a} / _pun#
+a -> {a} / #ad_lah             | adalah adˈəlah, masalah masˈalah
+a -> {a} / #i_lah
+a -> {a} / #di_lah
+a -> {a} / ap_lah
+a -> {a} / ad_kan#
+a -> {a} / gun_kan#             | gunakan ɡunˈəkan, makan mˈakan
+a -> {a} / kat_kan#
+a -> {a} / nam_kan#
+a -> {a} / {ny}al_kan#
+a -> {a} / sedi_kan#
+a -> {a} / bicar_kan#
+a -> {a} / cerit_kan#
+a -> {a} / kerj_kan#
+a -> {a} / lup_kan#
+a -> {a} / baw_kan#
+a -> {a} / buk_kan#
+a -> {a} / suk_kan#
+a -> {a} / ras_kan#
+a -> {a} / kir_kan#
+a -> {a} / jag_kan#
+a -> {a} / percay_kan#
+a -> {a} / penjar_kan#
+a -> {a} / laksan_kan#
+a -> {a} / mul_kan#
+a -> {a} / utam_kan#
+a -> {a} / ken_kan#
+a -> {a} / binas_kan#
+a -> {a} / rencan_kan#
+// A stem's last a and the ending -i are two vowels.
+a{-i} -> {A}i / harg_#
+a{-i} -> {A}i / suk_#
+a{-i} -> {A}i / {ny}uk_#        | menyukai məɲukˈai, dihargai dihaɾɡˈai, sampai sˈampaj
+a{-i} -> {A}i / luk_#
+a{-i} -> {A}i / cint_#
+a{-i} -> {A}i / tand_#
+a{-i} -> {A}i / puny_#
+a{-i} -> {A}i / percay_#
+a{-i} -> {A}i / tany_#
+a{-i} -> {A}i / dar_#
+a{-i} -> {A}i / jump_#
+a{-i} -> {A}i / warn_#
+a{-i} -> {A}i / nam_#
+{o} -> a
+a -> e / _#                    | saya sˈajə, kata kˈatə
+
+[sounds]
+{a} = ə / ə
+{A} = a / a
+v = v
+
+[words]
+ya = jˈa
+
+[letters]
+b = bi
+c = si
+d = di
+f = éf
+g = ji
+h = héc
+j = jé
+k = ké
+l = él
+m = ém
+n = én
+p = pi
+q = kiu
+r = ar
+s = és
+t = ti
+v = vi
+w = dabliu
+x = éks
+y = wai
+z = zéd
+
+[tests]
+rumah rˈumah, besar bəsˈaɾ, tidak tˈidaʔ, negara nəɡˈaɾə, video vidˈeo
+
+[numbers]
+cardinal = %spellout-numbering
+group = , U+00A0
+point . = perpuluhan
+minus = negatif
+unit % = peratus
+unit € = euro
+unit $ = dolar

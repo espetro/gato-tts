@@ -1,0 +1,385 @@
+// Standard Indonesian. Our own rules, not yet read by a native speaker.
+// letters of the table: abcdefghijklmnopqrstuvwxyz
+// The one thing the spelling hides is e: ə (written e here) or e (written {e}). It is ə unless a rule or stem says otherwise.
+
+[sets]
+V = a e i o u {e} {O}
+E = e {e}
+C = b c d f g h j k l m n p q s t v w x y z {ng} {ny} {sy} {kh}
+K = b c d f g h j k l m n p q r s t v w x z
+
+[rules]
+// Foreign names and loans.
+sh ch ph th ck -> {sy} c f t k  | sheriff ʃəɾˈif
+o -> {O} / #k_operas
+o -> {O} / #k_ord             | koordinasi kooɾdinˈasi
+o -> {O} / rk_ord
+o -> {O} / dik_ord
+o -> {O} / engk_ord
+o -> {O} / #z_ol
+oo -> u / <K>_                 | mood mˈut
+e -> {E} / #k_e
+e -> {E} / #s_e
+e -> {E} / dik_e
+ee -> i / <K>_                 | speed spˈit
+{E} -> e
+y -> i / <K>_#                 | brandy bɾˈandi
+y -> i / <K>_<K>              
+é è ê -> {e}
+// Stems with e, wherever they stand in the word: berbeda, perbedaan.
+e -> {e} / b_da
+e -> {e} / fr_k
+e -> {e} / b_bas
+e -> {e} / b_sok
+e -> {e} / b_lok
+e -> {e} / pemb_la
+e -> {e} / memb_la
+e -> {e} / b_nteng
+e -> {e} / b_res
+e -> {e} / b{e}r_s
+e -> {e} / b_cak
+e -> {e} / #d_sanya
+e -> {e} / ped_sa
+e -> {e} / #d_wa
+e -> {e} / d_mo
+e -> {e} / d_kade
+e -> {e} / d_ret
+e -> {e} / d{e}r_t
+e -> {e} / d_presi
+e -> {e} / d_sain
+e -> {e} / d_tail
+e -> {e} / g_ser
+e -> {e} / ger_ja
+e -> {e} / h_bat
+e -> {e} / h_mat
+e -> {e} / h_ran
+e -> {e} / h_wan
+e -> {e} / j_lek
+e -> {e} / j{e}l_k
+e -> {e} / j_nderal
+e -> {e} / #k_cap
+e -> {e} / kec_wa
+e -> {e} / kem_ja
+e -> {e} / ker_ta
+e -> {e} / k_ren#
+e -> {e} / k{e}r_n#
+e -> {e} / s_lebr
+e -> {e} / s{e}l_br
+e -> {e} / l_bar#
+e -> {e} / l_her
+e -> {e} / #l_wat
+e -> {e} / mel_wat
+e -> {e} / m_ja
+e -> {e} / m_rah
+e -> {e} / mer_ka
+e -> {e} / m_ski
+e -> {e} / m_wah
+e -> {e} / m_ter
+e -> {e} / m_dia
+e -> {e} / m_dis
+e -> {e} / m_dan
+e -> {e} / merd_ka
+e -> {e} / n_nek
+e -> {e} / p_ndek
+e -> {e} / #p_sta
+e -> {e} / p_nsil
+e -> {e} / r_la
+e -> {e} / r_maja
+e -> {e} / s_wa
+e -> {e} / s_hat
+e -> {e} / sep_da
+e -> {e} / s_nior
+e -> {e} / s_rius
+e -> {e} / #s_si
+e -> {e} / s_ks
+e -> {e} / s_tor
+e -> {e} / s_tan
+e -> {e} / t_mpo
+e -> {e} / t_lepon
+e -> {e} / t{e}l_pon
+e -> {e} / t_levisi
+e -> {e} / t{e}l_visi
+e -> {e} / t_nda
+e -> {e} / t_rompet
+e -> {e} / t_tes
+e -> {e} / p_rak#
+e -> {e} / pr_
+e -> {e} / r_kor
+e -> {e} / n_tral
+e -> {e} / m_tod
+e -> {e} / p_riod
+e -> {e} / s_kretaris
+e -> {e} / akad_mi
+e -> {e} / pol_mi
+e -> {e} / probl_m
+e -> {e} / sist_m
+e -> {e} / mat_mati
+e -> {e} / kam_ra
+e -> {e} / kom_di
+e -> {e} / kol_ga
+e -> {e} / komp_ti
+e -> {e} / id_nti
+e -> {e} / ag_nda
+e -> {e} / b_nsin
+e -> {e} / g_nera
+e -> {e} / g{e}n_ra
+e -> {e} / ns_p
+e -> {e} / s_ntral
+e -> {e} / m_ntal
+e -> {e} / c_k
+e -> {e} / l_vel
+e -> {e} / t_knologi
+e -> {e} / t_knik
+e -> {e} / t_ks
+e -> {e} / r_storan
+e -> {e} / r_publik
+e -> {e} / r_alis
+e -> {e} / r_volusi
+e -> {e} / r_ligi
+e -> {e} / r_formasi
+e -> {e} / r_gional
+e -> {e} / d_mokra
+e -> {e} / d_partemen
+e -> {e} / d{e}part_men
+e -> {e} / d_finisi
+e -> {e} / d_legasi
+e -> {e} / el_ktr
+e -> {e} / el_ktro
+e -> {e} / _lemen
+e -> {e} / {e}l_men
+e -> {e} / en_rgi
+e -> {e} / k_mah
+e -> {e} / l_le
+e -> {e} / l{e}l_
+e -> {e} / t_ma#
+e -> {e} / sk_ma
+e -> {e} / _konome
+e -> {e} / {e}konom_
+e -> {e} / t_legram
+e -> {e} / t{e}l_gram
+e -> {e} / s_rem
+e -> {e} / s{e}r_m
+e -> {e} / mod_rn
+e -> {e} / int_rnet
+e -> {e} / t_ori
+e -> {e} / t_ater
+e -> {e} / h_likopter
+e -> {e} / kal_ng
+e -> {e} / g_ng
+e -> {e} / r_solusi
+e -> {e} / _spres
+e -> {e} / _kspr
+e -> {e} / {e}kspr_s
+e -> {e} / univ_rsitas
+e -> {e} / v_rsi
+e -> {e} / kons_rvatif
+e -> {e} / p_rsonal
+e -> {e} / p_simis
+e -> {e} / sel_ra
+e -> {e} / c_rewet
+e -> {e} / c{e}r_wet
+e -> {e} / b_ken
+e -> {e} / m_mo
+e -> {e} / #b_mo
+e -> {e} / s_nat
+e -> {e} / k_ramik
+e -> {e} / p_ntas
+e -> {e} / domp_t
+e -> {e} / n_gatif
+e -> {e} / kaf_
+e -> {e} / sor_
+e -> {e} / an_h
+e -> {e} / bat_rai
+e -> {e} / bon_ka
+e -> {e} / d_klar
+e -> {e} / jend_la
+e -> {e} / mac_t
+e -> {e} / kom_ntar
+e -> {e} / kr_dit
+e -> {e} / kak_k
+e -> {e} / bol_h
+e -> {e} / id_nya#
+e -> {e} / k_mpes
+e -> {e} / k{e}mp_s
+e -> {e} / h_lm
+e -> {e} / d_stin
+e -> {e} / int{e}rn_t
+e -> {e} / d_wasa
+e -> {e} / bend_ra               | bendera bəndˈeɾa
+e -> {e} / _ksi                  | koleksi kolˈeksi
+e -> {e} / _nsi                  | frekuensi fɾekuˈensi
+// Beside another vowel, but not after the prefixes ke- and se-.
+e -> {e} / i_
+e -> {e} / o_
+e -> {e} / u_
+e -> {e} / a_
+e -> {e} / _a                  | ideal idˈeal
+e -> {e} / _o                  | video fidˈeo
+{e} -> e / #k_a                | keadaan kəadˈaʔan
+{e} -> e / #s_a
+{e} -> e / #k_o
+{e} -> e / #s_o                | seorang səˈoɾaŋ
+// At the start e is mostly e (enak, ekonomi), but not in the old words empat, emas, enam, engkau, entah.
+e -> {e} / #_                  | enak ˈenaʔ, ekor ˈekoɾ
+{e} -> e / #_mp                | empat əmpˈat
+{e} -> e / #_mb
+{e} -> e / #_mas               | emas əmˈas
+{e} -> e / #_nam               | enam ənˈam
+{e} -> e / #_ng
+{e} -> e / #_nt
+{e} -> e / #_nd
+{e} -> e / #_ny
+{e} -> e / #_rat
+{e} -> e / #_lang
+e -> {e} / _#                  | sore sˈoɾe, kode kˈode
+ng ny sy kh -> {ng} {ny} {sy} {kh} | nyanyi ɲˈaɲi, tanggal tˈaŋɡal, syarat ʃˈaɾat
+x -> s / #_
+// The last syllable has e before one consonant, except -er: tiket, sumber.
+e -> {e} / _<C>#               | tiket tˈiket, sumber sˈumbəɾ
+e -> {e} / _<C>{ny}a#           | kakeknya kakˈeʔɲa
+e -> {e} / _<C>ku#
+e -> {e} / _<C>mu#
+e -> {e} / _<C>kah#
+e -> {e} / _<C>lah#
+{e} -> e / #ba{ng}_t           | banget bˈaŋət
+{e} -> e / #ka{ng}_n
+{e} -> e / #mac_m
+n -> {n} / _kan#               | menurunkan mənuɾˈunkan
+n -> {n} / _kan{ny}a#
+n -> {n} / _kanku#
+n -> {n} / _kanmu#
+n -> {n} / _kah#
+n -> {n} / _ku#                 | denganku dəŋˈanku
+n -> {ng} / _k                 | bangku bˈaŋku
+k -> {ʔ} / _{ny}a#
+k -> {ʔ} / _lah#
+k -> {ʔ} / _kan#                | masukkan masˈuʔkan
+k -> 0 / _k                    | anakku anˈaku
+// Voiced stops lose their voice at the end of a stem.
+b d g -> p t k / _#            | jawab ʤˈawap, murid mˈuɾit
+b d g -> p t k / _{ny}a#
+b d g -> p t k / _lah#
+b d g -> p t k / _kah#
+b d g -> p t k / _ku#
+b d g -> p t k / _mu#
+bb cc dd ff gg jj kk ll mm nn pp rr ss tt zz -> b c d f g j k l m n p r s t z
+// A diphthong at the end of the word or before a suffix.
+ai au oi -> a{-i} a{-u} o{-i} / _# | pantai pˈantaj, pulau pˈulaw
+ai -> a{-i} / _an#             | pakaian pakˈajan
+ai -> a{-i} / p_kan#             | sampaikan sampˈajkan
+ai -> a{-i} / d_kan#
+ai -> a{-i} / g_kan#
+ai -> a{-i} / s_kan#
+ai -> a{-i} / l_kan#
+ai -> a{-i} / m_kan#
+ai -> a{-i} / t_kan#
+ai -> a{-i} / r_kan#
+au -> a{-u} / _kan#
+ai au -> a{-i} a{-u} / _{ny}a#
+ei -> {e}{-i} / _#             | survei sˈuɾfej
+aa -> a{ʔ}a                    | maaf mˈaʔaf
+ee -> e{ʔ}{e}
+{e}e e{e} -> e{ʔ}{e} e{ʔ}{e}   | seekor səʔˈekoɾ
+r -> {r} / #_                  | rumah rˈumah
+k -> {ʔ} / _#                  | tidak tˈidaʔ
+
+[sounds]
+a = a / a
+e = ə / ə
+{e} = e / e
+i = i / i
+o {O} = o / o
+u = u / u
+{-i} y = j
+{-u} w = w
+b = b
+c = ʧ
+d = d
+f v = f
+g = ɡ
+h = h
+j = ʤ
+k q = k
+{kh} = x
+l = l
+m = m
+n {n} = n
+{ng} = ŋ
+{ny} = ɲ
+p = p
+r = ɾ
+{r} = r
+s = s
+{sy} = ʃ
+t = t
+x = k s
+z = z
+{ʔ} = ʔ
+
+[stress]
+// The last vowel but one, or the last one when that is ə: besar.
+second                         | rumah rˈumah, bicara biʧˈaɾa
+avoid e                        | besar bəsˈaɾ, bekerja bəkəɾʤˈa
+
+[unstressed]
+di ke dan yang dari pada untuk dengan atau si para per
+
+[words]
+ke = kə
+yg = @yang
+dgn = @dengan
+utk = @untuk
+tdk = @tidak
+krn = kaɾˈena
+pd = @pada
+dr = @dari
+bela = @b{e}la
+desa = @d{e}sa
+keju = @k{e}ju
+merek = @m{e}rek
+teh = @t{e}h
+seri = @s{e}ri
+peta = @p{e}ta
+
+[letters]
+vowels = a e i o u é {e}
+b = bé
+c = cé
+d = dé
+f = éf
+g = gé
+h = ha
+j = jé
+k = ka
+l = él
+m = ém
+n = én
+p = pé
+q = ki
+r = ér
+s = és
+t = té
+v = vé
+w = wé
+x = éks
+y = yé
+z = zét
+
+[text]
+keep = .,;:?!-"'…%$€
+replace ’ ‘ ` ´ = '
+replace “ ” « » = "
+replace — – = -
+split = -
+
+[tests]
+beda bˈeda, berbeda bəɾbˈeda, dia dˈia, presiden pɾesˈiden, sekolah səkˈolah, terima təɾˈima, mereka məɾˈeka
+
+[numbers]
+cardinal = %spellout-numbering
+group = . U+00A0
+point , = koma
+minus = minus
+unit % = persen
+unit € = euro
+unit $ = dolar

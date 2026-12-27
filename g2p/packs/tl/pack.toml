@@ -1,0 +1,25 @@
+language = "tl"
+dialect = "Filipino, five vowels, stress from a book that marks it, guessed for other words"
+status = "draft: not yet read by a native speaker"
+phones = "a e i o u w j p b t d k ɡ ʔ f v s z ʃ h ʧ ʤ m n ɲ ŋ l ɾ ˈ"
+
+[[sources]]
+name = "own rules"
+license = "Apache-2.0"
+used_for = "all rules, words and examples"
+
+[[sources]]
+name = "Common Voice sentence collection, server/data/tl"
+license = "CC0-1.0"
+used_for = "words.txt: words to test with, not in the built pack"
+
+[[sources]]
+name = "CLDR, common/rbnf"
+license = "Unicode-3.0"
+text = "unicode.txt"
+used_for = "numbers.txt"
+
+[[sources]]
+name = "Noli Me Tangere, Tagalog translation by P. H. Poblete, 1909 (Gutenberg 20228)"
+license = "public-domain"
+used_for = "exceptions.tsv: the stress and last glottal stop of 2,000 words"

@@ -1,0 +1,600 @@
+// Standard Italian. Our own rules, not yet read by a native speaker.
+// The spelling hides four things: where the stress falls (parlano, italiano), open or closed e and o under stress,
+// ts or dz for z, and whether i is heard (farmacia, ciao). Endings and lists of stems decide them, in this order:
+// glides, then the stressed vowel (à {E} ì {O} ù), then {E} and {O} become è or é, ò or ó, then the consonants.
+
+[sets]
+V = a e i o u
+A = à è é ì ò ó ù {E} {O}
+T = à è é ì ò ó ù
+VA = a e i o u à è é ì ò ó ù {E} {O}
+VG = a e i o u à è é ì ò ó ù {E} {O} {j} {w}
+F = e i è é ì {E} {j}
+B = b d g l m n r v
+C = b c d f g h j k l m n p q r s t v w x z {j} {w} {-i} {-u} {ɲ}
+End = a e i o ano ono
+No = ano ono
+Pl = e i
+Oai = o a i
+Cut = av pot vol dov sap ved
+// Words in -ia, -ie with the stress on i: what stands before it.
+Ia = strateg cors pend ferrov sagrest sacrest cantor giur #reg #roman ttav agenz fattor #mar log graf sof nom tom fon metr iatr arch erg urg rag mag nostalg bug farmac craz abbaz garanz poliz puliz gelos fantas poes cortes ipocris eres malatt compagn simpat empat antipat apat terap ortodoss galass signor teor categor allegor melod parod pazz foll sinton armon iron agon mman alleg osp er lombard epidem anem alchim anatom autops biops dinast sinfon tiran
+IaNot = mat mater miser arter #ser #fer iber siber niger alger batter #aer
+Io = add obl mormor frusc brus pend legg calp pigol
+// Stems with the stress on the last vowel but one before endings that otherwise have it one earlier.
+Ico = pend am nem ant enr feder form fat rubr ombel mend pud lombr #un #d #f #m mastr #nutr vesc benedd contradd lud
+Ido = #ucc #n gr #gu sf confl aff strid dec div cond #r corr sorr recid incid coinc suic
+Olo = #s #v #g par pist spagn cons inv ass #m usign p<V>st {j} {w} caprì carri fagi fig
+Imo = #reg pr st cl #c opp espr impr repr subl #r #m #l
+Ero = v #n #s int sinc sev imp mist austr legg {j} davv #z cl alt imb disp temp zinc ch emisf atmosf gal sf prima buf cimit #p #cr cav pant ghep imper prosp sp nottet
+Ano = {j} um rom #m lont #str #s #p #n mil capit ottom vulc americ afric messic vatic #v inv gr sult dioces cappell urb urban quotid tosc sicil venez roman ch osped sovr germ gitt settim capit balc pag camp or metropolit vill vall altop nort pakist artig cattolic gabb<V> #c mond silv domenic repubblic befan fontan lont mur
+Ono = #b #s #d #t #tr perd abband #st patr mat ciclam cr cor cl #n ers razi mil
+Ine = conf giard bamb cug cuc coll reg vic rov ru vet mar latt cant off pisc dottr farf matt tr cort
+Ere = ved av pot vol dov sap ten #men cad god p{j}ac t<V>c g{j}ac par val tem sed uad man sost
+Dact = ico ica ici iche ido ida idi ide olo ola oli ole ulo ula uli ule imo ima imi ime
+Fix = bile bili vole voli simo sima simi sime gneo gnea gnei gnee gine gini mine mini mina mino ndolo ndola ndoli ndole ndosi ndomi ndoti ndoci ndovi ndone rsene rsela rcela rcelo rtelo rmelo rselo ogo oghi ere ero ano ono
+// Stems after which stressed e or o is open, by what follows the vowel.
+Ett = asp eff #s #l #p isp risp perf dir corr prog ogg sogg conc dif ins #<C>{j} #sosp aff el soff cons all obb
+Ezzo = m p pr spr
+Ess = ad succ proc ingr congr espr inter pr s conn acc progr regr
+Er = #<C>{j} mist imp sev austr leggi legg z sf atmosf primav gal #op cav alt crit crat
+Es = t chi
+Et = po prof atl compl concr di q{w}i pr #m pian q{w}{j} est
+Ot = n f m d pil t rem dev ign b c r qu
+
+[rules]
+j -> {j} / _<V>
+j y -> i i
+á í ú -> à ì ù
+â ä ã å ê ë î ï ô ö õ û ü ç ñ -> a a a a e e i i o o o u u s {ɲ}
+qq -> cq
+// i with stress before a vowel, in the endings of Ia and in short words.
+i -> ì / #_<V>#                          | io ˈio
+i -> ì / #<C>_<V>#                       | zio ʦˈio, mia mˈia, via vˈia
+i -> ì / #<C><C>_<V>#                    | spia spˈia
+i -> ì / <Ia>_a#                         | biologia bjoloʤˈia, farmacia farmaʧˈia, libreria librerˈia
+i -> ì / <Ia>_e#
+ì -> i / <IaNot>_a#                      | materia matˈɛrja
+ì -> i / <IaNot>_e#                      | serie sˈɛrje
+i -> ì / #batter_a#
+i -> ì / <Io>_o#                         | addio adːˈio
+i -> ì / #s_ano#                         | siano sˈiano
+i -> ì / rr_a#
+// Before a vowel i is a glide, and u is one after q and g and in uo.
+i -> {j} / _<VA>                         | italiano italjˈano, storia stˈɔrja
+u -> {w} / q_                            | quando kwˈando
+u -> {w} / g_<VA>                        | guerra ɡwˈɛrːa
+u -> {w} / <C>_o<C>                      | scuola skwˈɔla, nuovo nwˈɔvo
+u -> {w} / #_o<C>                        | uomo wˈɔmo
+u -> {w} / _ò                            | può pwˈɔ
+u -> {w} / _oi#                          | tuoi twˈɔj
+{w} -> u / t_os<End>#
+// The second vowel of a diphthong: causa, Europa. Not in egoista, cocaina, paura.
+i -> {-i} / <V>_<C>
+i -> {-i} / <V>_#
+{-i} -> ì / <V>_n<End>#                  | cocaina kokaˈina
+{-i} -> ì / <V>_st<End>#                 | egoista eɡoˈista
+{-i} -> ì / <V>_sm<End>#
+{-i} -> ì / <V>_t<End>#
+{-i} -> ì / <V>_d<End>#
+{-i} -> ì / e_col<End>#
+{-i} -> i / #re_
+{-i} -> i / #pre_
+u -> {-u} / a_<C>                        | causa kˈawza, laurea lˈawrea
+u -> {-u} / à_<C>
+u -> {-u} / è_<C>
+u -> {-u} / e_<C>                        | europa ewrˈɔpa
+{-u} -> ù / pa_r<End>#                   | paura paˈura
+
+// The last vowel but one, against the endings below.
+i -> {I} / <Ico>_c<End>#                   | amico amˈiko
+i -> {I} / <Ico>_ch<End>#
+i -> {I} / <Ido>_d<End>#                   | guida ɡwˈida
+o -> {O} / <Olo>_l<End>#                 | parola parˈɔla
+i -> {I} / <Imo>_m<End>#                   | primo prˈimo
+e -> {E} / <Ero>_r<Oai>#                 | pensiero pensjˈɛro, davvero davːˈero
+a -> {A} / <Ano>_n<End>#                   | americano amerikˈano
+o -> {O} / <Ono>_no#                     | dono dˈono
+i -> {I} / <Ine>_n<End>#                   | cucina kuʧˈina
+e -> {E} / #v_re#
+e -> {E} / <Ere>_re#                     | vedere vedˈere, piacere pjaʧˈere
+o -> {O} / {w}_go#                       | luogo lwˈɔɡo
+e -> {E} / {j}_re#                      | quartiere kwartjˈɛre
+i -> {I} / tr_c<Pl>#                     | attrice atːrˈiʧe
+// Not in a word whose accent is written.
+{E} {O} {I} {A} -> e o i a / <T><^T>*_
+{I} {A} -> ì à
+// The last vowel but two.
+a -> à / #<^A>*_ne<V>#                   | contemporaneo kontemporˈaneo
+a -> à / #<^A>*_ce<V>#
+a e i o u -> à {E} ì {O} ù / #<^A>*_<C>*ic<No># | indicano ˈindikano
+a e i o u -> à {E} ì {O} ù / #<^A>*_<C>*<Dact># | classico klˈasːiko, tavolo tˈavolo, rapido rˈapido
+u o -> ù {O} / _din<Pl>#
+u o -> ù {O} / _rdin<Pl>#                  | ordine ˈordine, abitudine abitˈudine
+a e i o u -> à {E} ì {O} ù / #<^A>*_<C>*<Fix># | immagine imːˈaʤine, numero nˈumero, parlano pˈarlano
+a e i o u -> à {E} ì {O} ù / #<^A>*_<^V>*ific<V>#
+a e i o u -> à {E} ì {O} ù / #<^A>*_<C>*u<V>#  | statua stˈatua, continuo kontˈinuo
+a e o -> à {E} {O} / #<^A>*_{-i}#         | ormai ormˈaj, europei ewropˈɛj
+// Shortened words: aver, valor, nessun. Foreign ones in -er are not.
+a e i o u -> à {E} ì {O} ù / #<^A>*<Cut>_r# | aver avˈer, maggior maʤːˈor
+a i o u -> à ì {O} ù / #<^A>*_r#
+u -> ù / #<^A>*_n#                       | nessun nesːˈun
+
+// Else the last vowel but one, or the only one.
+a e i o u -> à {E} ì {O} ù / #<^A>*_<C>*<V><C>*#
+a e i o u -> à {E} ì {O} ù / #<^A>*_<C>*#
+
+// Open or closed e and o. The endings that keep them closed three syllables from the end, then the open rest.
+{E} -> é / _vol<End>#                    | piacevole pjaʧˈevole
+{E} -> é / _vano#                        | avevano avˈevano
+{E} -> é / _rono#
+{E} -> é / <C>_ssero#
+{E} -> é / _ssimo#
+{E} -> é / m_tt<End>r<End>#              | mettere mˈetːere
+{E} -> é / v_nd<End>r<End>#
+{E} -> é / _nnero#
+{E} -> é / sc_nd<End>re#
+{E} -> é / cr_<^V>*<End>re#
+{E} -> é / _gliere#
+{E} -> é / ric_v<End>re#
+{E} -> é / _cero#
+{O} -> ó / r_mp<End>re#
+{O} -> ó / c_rrere#                      | correre kˈorːere
+{O} -> ó / _scere#                       | conoscere konˈoʃere
+{O} -> ó / sp_nd<End>re#                 | rispondere rispˈondere
+{O} -> ó / sc_nd<End>re#
+{O} -> ó / _rdin<End>#                   | ordine ˈordine
+{E} -> é / m_nt<End>#                    | momento momˈento, veramente veramˈente
+{E} -> è / #_r<End>#                     | era ˈɛra
+{E} -> é / #v_nti#
+{E} -> é / tr_nta#
+{E} -> è / _nt<End>#                     | presidente prezidˈɛnte
+{E} -> è / _ns<End>#
+{E} -> è / _nc<End>#
+{E} -> è / _mm<End>#
+{E} -> è / t_c<End>#
+{E} -> è / t_ch<End>#
+{E} -> è / m_tr<End>#
+{E} -> è / #l_gg<End>re#
+{E} -> è / #_cco#
+{E} -> è / #int_r<End>#
+{E} -> è / minist_r<End>#
+{E} -> è / passegg_r<End>#
+{E} -> è / _nz<End>#                     | scienza ʃˈɛnʦa
+{E} -> è / _nz{j}<End>#
+{E} -> é / v_nd<End>#
+{E} -> è / _nd<End>#                     | tenda tˈɛnda
+{E} -> é / #q{w}_ll<End>#                  | quello kwˈelːo
+{E} -> é / #st_ll<End>#
+{E} -> é / cap_ll<End>#
+{E} -> è / _ll<End>#                     | bello bˈɛlːo
+{E} -> é / f_rm<End>#
+{E} -> é / c_rc<End>#
+{E} -> é / v_rd<End>#
+{E} -> è / _rr<End>#                     | terra tˈɛrːa
+{E} -> è / _r<C><End>#                   | verso vˈɛrso, inverno invˈɛrno
+{E} -> è / _r<C><C><End>#
+{E} -> é / q{w}_st<End>#                   | questo kwˈesto
+{E} -> è / _st<End>#                     | festa fˈɛsta, resto rˈɛsto
+{E} -> è / _str<End>#
+{E} -> è / t_mp<End>#                   | tempo tˈɛmpo
+{E} -> è / s_mpre#
+{E} -> è / _mp{j}<End>#
+{E} -> è / _mbre#
+{E} -> è / m_mbr<End>#
+{E} -> è / c_ntr<End>#                   | centro ʧˈɛntro
+{E} -> è / v_ntr<End>#
+{E} -> è / <Ett>_tt<End>#                | aspetto aspˈɛtːo, sette sˈɛtːe, biglietto biʎˈetːo
+{E} -> è / <Ezzo>_zz<End>#               | mezzo mˈɛʣːo, bellezza belːˈeʦːa
+{E} -> è / <Ess>_ss<End>#                | successo suʧːˈɛsːo, stesso stˈesːo
+{E} -> è / v_cch{j}<End>#                | vecchio vˈɛkːjo
+{E} -> è / sp_cch{j}<End>#
+{E} -> è / _bb<End>#
+{E} -> è / _nn<End>#
+{E} -> é / v_nn<End>#
+{E} -> é / t_nn<End>#
+{E} -> è / m_gl{j}<End>#                 | meglio mˈɛʎo
+{E} -> è / <Er>_r<End>#                  | mistero mistˈɛro, vero vˈero
+{E} -> è / _r{j}<End>#
+{E} -> è / _<C>{j}<End>#                 | premio prˈɛmjo
+{E} -> è / {j}_<C><End>#                 | ieri jˈɛri, chiesa kjˈɛza
+{E} -> è / {j}_<C>#
+{E} -> è / {j}_tr<End>#
+{E} -> è / t_s<End>#                     | tesi tˈɛzi
+{E} -> è / <Et>_t<End>#                  | poeta poˈɛta
+{E} -> è / b_ne#                         | bene bˈɛne
+{E} -> è / tr_n<End>#
+{E} -> è / sc_n<End>#
+{E} -> è / _ma#                          | problema problˈɛma
+{E} -> è / _mi#
+{E} -> è / _go#
+{E} -> é / _l<End>#
+{E} -> è / d_l<End>#
+{E} -> è / _<V>#                         | idea idˈɛa, europeo ewropˈɛo
+{E} -> è / s_{-i}#
+{E} -> è / s_d<End>#
+{E} -> è / er_d<End>#
+{E} -> è / c_d<End>#
+{E} -> è / br_v<End>#
+{E} -> è / gr_c<End>#                    | greco ɡrˈɛko
+{E} -> è / _gg<End>#
+{E} -> é / <Cut>_r#
+{E} -> é / q{w}_l#
+{E} -> è / _<C><C>*#                     | per per, tre trˈe
+{O} -> ò / _tt<End>#                     | notte nˈɔtːe
+ò -> ó / s_tt<End>#                      | sotto sˈotːo
+ò -> ó / d_tt<End>#                      | prodotto prodˈotːo
+ò -> ó / r_tt<End>#
+{O} -> ó / b_cc<End>#
+{O} -> ò / _cc<End>#
+{O} -> ò / _cch{j}<End>#                 | occhio ˈɔkːjo
+{O} -> ò / _cch{j}#
+{O} -> ò / _cchi#
+{O} -> ó / r_ss<End>#                    | rosso rˈosːo
+{O} -> ó / #f_ss<End>#
+{O} -> ò / _ss<End>#                     | posso pˈɔsːo
+{O} -> ò / c_st<End>#                    | costo kˈɔsto
+{O} -> ò / t_st<End>#
+{O} -> ò / #n_str<End>#                  | nostro nˈɔstro
+{O} -> ò / #v_str<End>#
+{O} -> ò / c_pr<End>#
+{O} -> ò / pr_pr<End>#
+{O} -> ò / tr_ll<End>#
+{O} -> ò / s_ld<End>#
+{O} -> ò / c_pp{j}<End>#
+{O} -> ò / _#                            | no nˈɔ, ho ˈɔ
+{O} -> ò / b_sc<End>#
+{O} -> ò / c_ll<End>#                    | collo kˈɔlːo
+{O} -> ò / d_nn<End>#                    | donna dˈɔnːa
+{O} -> ò / n_nn<End>#
+{O} -> ò / v_lt<End>#                    | volta vˈɔlta
+ò -> ó / #v_lto#
+{O} -> ò / c_lt<End>#
+ò -> ó / asc_lt<End>#
+{O} -> ò / t_lt<End>#
+{O} -> ò / f_rt<End>#                    | forte fˈɔrte
+{O} -> ò / p_rt<End>#                    | porta pˈɔrta
+{O} -> ò / m_rt<End>#
+{O} -> ò / t_rt<End>#
+{O} -> ò / s_rt<End>#
+{O} -> ò / _rz<End>#                     | forza fˈɔrʦa
+{O} -> ò / c_rd<End>#
+{O} -> ò / c_rp<End>#                    | corpo kˈɔrpo
+{O} -> ò / #n_rm<End>#
+{O} -> ò / tr_pp<End>#
+{O} -> ò / #_gg<End>#                    | oggi ˈɔʤːi
+{O} -> ó / m_gl{j}e#                     | moglie mˈoʎe
+{O} -> ò / _gl{j}<End>#                  | foglio fˈɔʎo
+{O} -> ò / _gl{j}#
+{O} -> ò / _gli#
+{O} -> ò / _<C>{j}<End>#                 | studio stˈudjo, odio ˈɔdjo
+{O} -> ó / {w}_<C>{j}<End>#
+{O} -> ò / {w}_<C><End>#                 | buono bwˈɔno, cuore kwˈɔre
+{O} -> ò / {w}_{-i}#
+{O} -> ó / #n_{-i}#                      | noi nˈoj
+{O} -> ó / #v_{-i}#
+{O} -> ò / _{-i}#                        | poi pˈɔj
+{O} -> ò / p_c<End>#                     | poco pˈɔko
+{O} -> ò / p_ch<End>#
+{O} -> ò / g{j}_c<End>#                  | gioco ʤˈɔko
+{O} -> ò / g{j}_ch<End>#
+{O} -> ò / c_s<End>#                    | cosa kˈɔza
+{O} -> ò / #r_s<End>#
+{O} -> ó / p_se#
+{O} -> ó / p_sero#
+{O} -> ò / p_s<End>#
+{O} -> ò / d_se#
+{O} -> ò / sc_po#                        | scopo skˈɔpo, dopo dˈopo
+{O} -> ò / r_p<End>#
+{O} -> ó / #r_ma#                        | roma rˈoma
+{O} -> ò / _ma#                          | diploma diplˈɔma
+{O} -> ò / d_m<End>#
+{O} -> ò / n_ve#                         | nove nˈɔve
+{O} -> ò / pr_v<End>#                    | prova prˈɔva
+{O} -> ò / tr_v<End>#
+{O} -> ò / {j}_v<End>#
+{O} -> ò / n_n<End>#
+{O} -> ò / #z_n<End>#                     | zona ʣˈɔna
+{O} -> ò / #t_n<End>#
+{O} -> ó / cost_ro#
+{O} -> ó / l_ro#                        | loro lˈoro
+{O} -> ò / _ro#                          
+ò -> ó / av_ro#                          | lavoro lavˈoro
+{O} -> ò / par_l<End>#
+{O} -> ò / st_l<End>#
+{O} -> ò / gn_l<End>#
+{O} -> ò / {j}_l<End>#
+{O} -> ò / <Ot>_t<End>#                  | foto fˈɔto, voto vˈoto
+{O} -> ó / #c_d<End>#
+{O} -> ò / _d<End>#                      | modo mˈɔdo
+{O} -> ò / _g<End>#
+{O} -> ò / _<V>#
+{O} -> ò / {w}_n#
+{O} -> ó / _n#
+{O} -> ó / _r#
+{O} -> ò / _<C><C>*#
+{E} {O} -> é ó / _<C>*<No>#
+{E} {O} -> è ò / _<C>*<V><C>*<V>#        | medico mˈɛdiko, popolo pˈɔpolo
+{E} {O} -> è ò / _<C>*<V><V>#
+{E} {O} -> é ó
+
+// Consonants. A doubled letter is a long one: {:}.
+zz -> {ʣ}{:} / m{E}_
+zz -> {ʣ}{:} / mè_
+zz -> {ʣ}{:} / mé_
+zz -> {ʣ}{:} / me_
+zz -> {ʣ}{:} / i_a                       | organizzare orɡaniʣːˈare
+zz -> {ʣ}{:} / i_à
+zz -> {ʣ}{:} / i_o
+zz -> {ʣ}{:} / i_ò
+zz -> {ʣ}{:} / i_{j}
+zz -> {ʣ}{:} / lì_
+zz -> {ʣ}{:} / nì_
+zz -> {ʦ}{:} / pì_
+zz -> {ʣ}{:} / a_urr
+zz -> {ʣ}{:} / à_urr
+zz -> {ʣ}{:} / a_ùrr                     | azzurro aʣːˈurːo
+zz -> {ʣ}{:} / g{j}a_
+zz -> {ʣ}{:} / maga_
+zz -> {ʣ}{:} / #ra_
+zz -> {ʣ}{:} / ri_ó
+zz -> {ʣ}{:} / ri_o
+zz -> {ʣ}{:} / biz_
+zz -> {ʣ}{:} / r{O}_
+zz -> {ʦ}{:}                             | pizza pˈiʦːa
+z -> {ʦ} / #_ìo
+z -> {ʦ} / #_ìa
+z -> {ʦ} / #_i
+z -> {ʦ} / #_u
+z -> {ʦ} / #_ù
+z -> {ʦ} / #_àmp
+z -> {ʦ} / #_òpp
+z -> {ʣ} / #_                            | zero ʣˈɛro
+z -> {ʣ} / #a_{j}è                     | azienda aʣjˈɛnda
+z -> {ʦ} / _i
+z -> {ʦ} / _ì
+z -> {ʣ} / <VA>_<VA>
+z -> {ʣ} / prà_
+z -> {ʣ} / pràn_                         | pranzo prˈanʣo
+z -> {ʣ} / pran_
+z -> {ʣ} / brón_
+z -> {ʣ} / màn_
+z -> {ʣ} / man_
+z -> {ʣ} / gàr_
+z -> {ʣ} / òr_o#
+z -> {ʦ} / fòr_
+z -> {ʦ}                                 | azione aʦjˈone, forza fˈɔrʦa
+sc -> {ʃ} / _<F>                         | scena ʃˈɛna, pesce pˈeʃe
+gn -> {ɲ}                                | signore siɲˈore
+gli -> {ʎ}i / #_#                        | gli ʎi
+gl -> {ʎ} / _i                           | figli fˈiʎi, famiglia famˈiʎa
+gl -> {ʎ} / _{j}
+gl -> {ʎ} / _ì
+{ʎ} -> gl / #_ic
+{ʎ} -> gl / #ne_ig
+{ʎ} -> gl / an_i
+ch gh -> {k} {g}                         | che ke, funghi fˈunɡi
+c{k} g{g} -> {k}{:} {g}{:}
+cc gg -> {ʧ}{:} {ʤ}{:} / _<F>            | faccia fˈaʧːa, oggi ˈɔʤːi
+c g -> {ʧ} {ʤ} / _<F>                    | ciao ʧˈao, giorno ʤˈorno
+{j} -> 0 / {ʧ}_
+{j} -> 0 / {ʤ}_
+{j} -> 0 / {ʧ}{:}_
+{j} -> 0 / {ʤ}{:}_
+{j} -> 0 / {ʃ}_
+{j} -> 0 / {ʎ}_
+{j} -> 0 / {ɲ}_
+cq -> k{:}                               | acqua ˈakːwa
+bb cc dd ff gg ll mm nn pp rr ss tt vv kk -> b{:} c{:} d{:} f{:} g{:} l{:} m{:} n{:} p{:} r{:} {s}{:} t{:} v{:} k{:}
+// Between vowels and before a voiced consonant s is z.
+s -> {z} / <VA>_<VG>                     | casa kˈaza
+s -> {z} / {-u}_<VG>
+s -> {z} / {-i}_<VG>
+s -> {z} / _<B>                          | sbaglio zbˈaʎo
+{:} -> 0 / #<C>_
+
+[sounds]
+a = a / a
+à = a / a
+e = e / e
+{E} é = e / e
+è = e / ɛ
+i ì = i / i
+o = o / o
+{O} ó = o / o
+ò = o / ɔ
+u ù = u / u
+{j} {-i} = j
+{w} {-u} = w
+b = b
+c k q {k} = k
+d = d
+f = f
+g {g} = ɡ
+h = 0
+l = l
+m = m
+n = n
+p = p
+r = r
+s {s} = s
+t = t
+v w = v
+x = k s
+z {ʦ} = ʦ
+{ʣ} = ʣ
+{z} = z
+{ʧ} = ʧ
+{ʤ} = ʤ
+{ʃ} = ʃ
+{ɲ} = ɲ
+{ʎ} = ʎ
+{:} = ː
+
+[stress]
+accent <A>
+second
+
+[unstressed]
+il lo la i gli le un una di a da in con su per tra fra e ed o od che se ma non ne mi ti si ci vi né
+del dello della dei degli delle al allo alla ai agli alle dal dallo dalla dai dagli dalle
+nel nello nella nei negli nelle sul sullo sulla sui sugli sulle col coi
+
+[letters]
+vowels = <VA>
+b = bi
+c = ci
+d = di
+f = èffe
+g = gi
+h = àcca
+j = i
+k = kàppa
+l = èlle
+m = èmme
+n = ènne
+p = pi
+q = cu
+r = èrre
+s = èsse
+t = ti
+v = vu
+w = vu
+x = ics
+y = ìpsilon
+z = zéta
+
+[text]
+keep = .,;:?!-"'…%$€
+replace ’ ‘ ` ´ = '
+replace “ ” « » = "
+replace — – = -
+split = -
+join = '
+proclitics = l un d dell all nell sull dall coll c s m t v n quell quest bell sant grand buon nessun qualcun ciascun alcun anch tutt senz mezz com dov quand cos gl
+
+[words]
+è = ˈɛ
+c'è = ʧˈɛ
+cˑ = ʧ
+anchˑ = ˈaŋk
+quellˑ = kwel
+questˑ = kwest
+dellˑ = delː
+allˑ = alː
+nellˑ = nelː
+sullˑ = sulː
+dallˑ = dalː
+collˑ = kolː
+gˑ = ʤ
+glˑ = ʎ
+comˑ = kˈom
+dovˑ = dˈov
+quandˑ = kwˈand
+senzˑ = sˈɛnʦ
+mezzˑ = mˈɛʣː
+tuttˑ = tˈutː
+grandˑ = ɡrˈand
+bellˑ = bˈɛlː
+cosˑ = kˈɔz
+
+// Frequent foreign words.
+computer = kompjˈuter
+venni = vˈenːi
+venne = vˈenːe
+divenne = divˈenːe
+avvenne = avːˈenːe
+intervenne = intervˈenːe
+convenne = konvˈenːe
+software = sˈɔftwer
+hardware = ˈardwer
+internet = ˈinternet
+web = wˈɛb
+online = onlˈajn
+leader = lˈider
+team = tˈim
+league = lˈiɡ
+show = ʃˈɔw
+match = mˈɛʧ
+jazz = ʤˈɛʦ
+rock = rˈɔk
+black = blˈɛk
+manager = mˈanaʤer
+design = dizˈajn
+live = lˈajv
+street = strˈit
+streaming = strˈimiŋɡ
+marketing = mˈarketinɡ
+weekend = wikˈɛnd
+new = njˈu
+john = ʤˈɔn
+james = ʤˈɛjmz
+george = ʤˈɔrʤ
+charles = ʧˈarls
+michael = mˈajkol
+jack = ʤˈɛk
+joe = ʤˈo
+william = wˈilljam
+windows = wˈindoz
+google = ɡˈuɡol
+youtube = jutˈub
+facebook = fˈɛjsbuk
+washington = wˈɔʃinɡton
+chicago = ʧikˈaɡo
+school = skˈul
+college = kˈɔlːeʤ
+football = fˈutbol
+tour = tˈur
+world = wˈɔrld
+west = wˈɛst
+city = sˈiti
+bruxelles = bruksˈɛl
+festival = fˈɛstival
+
+[accented]
+risùlta risùltano istànte bùlgaro bùlgari nicòla èssere èsseri èsserci cornìci cornìce bàrbara àutobus islàmico islàmica alèssia prèsero milìta omicìdio omicìdi schèletro ingegnère ingegnèri ingegnère lucìa pùlpito sènior òscar benefìci benefìcio ripòsano sìnodo battistèro battistèri védova autònomo autònoma autònomi prèndersi arrèndersi comìnciano abbandòno colùi cristòforo superfìci antìcipo antìcipa inèditi inèdito mammìfero mammìferi effèttua effèttuano àquila cómpiere orlèans misericòrdia vìctor èuro rotóndo vòlano  ìsolano pèsaro vènere tèvere tèvero càmbiano stùdiano ricévere ricévono scrìvono vìvono lèggono lègge véngono téngono pòssono vògliono dévono dìcono 
+perìodo perìodi aèreo aèrea aèrei aèree andrèa contìnuano svìzzera svìzzero svìzzeri àbbiano vàriano inìziano mètodo mètodi giàcomo fenòmeno fenòmeni fòssile fòssili pàrroco pàrroci cèsare incàrico incàrichi caràttere caràtteri sìntomo sìntomi èstero èsteri pòstumo dibàttito intèrpreta intèrprete intèrpreti méttersi èssersi spònsor mèdico hotèl quàttro
+òpera òpere època èpoche òspite òspiti òspita òspitano tràmite àrea àree lìnea lìnee vìdeo cìnema prìncipe prìncipi edifìcio edifìci véscovo véscovi partécipa partécipano cadàvere cadàveri dìsputa ìndica ìndicano òccupa òccupano òvest diòcesi pàtria accadèmia parròcchia inclùde inclùdono fécero giòrgio lèader càpita benedétto consìdero pìccolo pìccola pìccoli pìccole festivàl
+làurea làuree sàbato fégato stòmaco stòmachi sùbito gómito gómiti dèbito dèbiti crèdito crèditi mèrito mèriti spìrito spìriti lìmite lìmiti àbito àbiti àbita àbitano cómpito cómpiti trànsito àmbito àmbiti depòsito depòsiti propòsito propòsiti èsito èsiti sòlito sòlita sòliti sòlite insòlito insòlita inèdito inèdita vòmito càpita mèrita mèritano èvita èvitano dùbito dùbita èsita rècita vìsita vìsite vìsitano pòpoli
+ànima ànime
+pàgina pàgine màcchina màcchine làmina fémmina fémmine àsino àsini vérgine vérgini òrgano òrgani òssigeno ìndice ìndici còdice còdici còmplice còmplici sémplice sémplici giùdice giùdici ùndici dódici trédici quattórdici quìndici sédici vèrtice vèrtici artéfice pòllice pòllici carnéfice càlice càlici fòrbici fòrbice vòrtice mèdici sàlice cìmice pòntefice radìci
+fàcile fàcili diffìcile diffìcili sìmile sìmili ùtile ùtili inùtile inùtili fèrtile fèrtili mòbile mòbili immòbile automòbile automòbili àbile àbili débole déboli òstile giòvane gióvane gióvani ùmile ùmili fràgile fràgili àgile àgili aprìle stèrile stérile missìle vìrgola dèbile stàbile stàbili nòbile nòbili
+sìndaco sìndaci mònaco mònaci fàrmaco fàrmaci pòrtico àttimo àttimi ùnico ùnica ùnici ùniche pùbblico
+càrica càrico còmico mònica òttico
+màrtiri àngelo àngeli vàngelo vangèlo gèmito cèlibe àbaco arcàngelo
+zùcchero zìngaro zìngari bàmbola 
+lèttera lèttere càmera càmere òpera òpere tèssera cènere cénere cèneri pólvere pólveri gènere gèneri vènere vìpera cèllula fòdera sùocera suòcera suòcero gàmbero nùvola
+àlbero àlberi lìbero lìbera lìberi lìbere nùmeri pòvero pòvera pòveri pòvere lìberano tènero tènera còllera  monàstero monastèro monastèri desidèrio desìdera desìderano consìdera consìderano gènera gènerano òperano sùpera sùperano rìcovero ricóvero ricóveri
+sèguito séguito perìmetro perìmetri chilòmetro chilòmetri termòmetro centìmetro centìmetri millìmetri mètrica diàmetro paràmetro paràmetri
+àfrica amèrica amèriche pàdova nàpoli gènova mòdena bèrgamo rìmini tàranto brìndisi èmpoli ìsole ìsola lèvito mànica màniche tràpani càgliari mèssico bèlgio ìstria ìndia lèvano ùngheria ungherìa turchìa  lìbano
+crìsi anàlisi ipòtesi sìntesi gènesi parèntesi òasi ènfasi tèsi fotosìntesi pròtesi èstasi quàsi paràlisi metamòrfosi diàgnosi prògnosi
+metàfora metàfore ànfora ìncora pìramide piràmide piràmidi làpide aspìde pòliza pòlizza pòlizze
+fàbbrica fàbbriche dimèntica dimènticano telèfona telèfono telèfoni cèlebre cèlebri cèlebra sèpara separàno prepàra elàbora collàbora vèndica nàviga òbbliga lìtiga èduca pròvoca pròvocano cérca sémina ròtola càlcola scìvola fòrmula artìcola régola régole régolano dètermina detèrmina detèrminano tèrmina tèrminano dòmina nòmina elìmina illùmina esàmina cammìna cammìno camìno destìno mattìno vicìno bambìno confìno giardìno vìno màrtina latìno latìna intestìno contadìno contadìna cantìna rapìna officìna medicìna medicìne pìscina piscìna
+giocàno caffè lìquido
+contìnua contìnuo contìnui contìnue ìndividuo indivìduo indivìdui àcqua vàcuo assìduo sùburra pèrpetuo ambìguo annùo ànnuo ànnua
+òggetto dìalogo oceàno ocèano ocèani catàlogo catàloghi diàlogo diàloghi pròlogo monòlogo epìlogo analògo anàlogo psicòlogo biòlogo teòlogo càrica
+ègizio égli élla éssi éssa ésse ésso légge rée
+bórsa fórse discórso discórsi córso córsi órso concórso ricórso percórso soccórso
+insième assième qualsìasi mercoledì colèra
+àlibi àrabo àrabi àvido làscito sèdici ìnfimo ìntimo lécito illécito lècito tàcito esplìcito implìcito sòffice cómplice plùrimo prèstito prèstiti tràffico
+stàto pèsca pésca attèggio dèi dèa còmputer sèmpre mèntre méntre déntro cóntro cóme nóme nómi cognóme insegnànte
+vèntola pèndola pètalo pètali scàndalo scàndali sàndalo sàndali vàndalo crìstallo ìstante cànapa sìllaba sìllabe cèntesimo lìbreria tènebre bùssola pèrdita pèrdite vèndita véndita véndite rèndita nàscita nàscite crèscita créscita uscìta èredità
+esèrcito esèrciti eccètera  ìntegro ìmpeto rèbus ànalogo pàscolo ùtero sòrgere pàntano sòffoca ìntegra àttico àcaro zìgomo
+
+[numbers]
+cardinal = %spellout-numbering
+ordinal º ° = %spellout-ordinal-masculine
+ordinal ª = %spellout-ordinal-feminine
+group = . U+00A0 U+202F
+point , = virgola
+point . = punto
+minus = meno
+unit % = per cento
+unit € = euro
+unit $ = dollaro|dollari
+counter € $ = %spellout-cardinal-masculine
+cents € $ = e||
+decimals = pairs
+roman-after emanuele umberto carlo luigi enrico federico filippo paolo giovanni benedetto pio leone = %spellout-ordinal-masculine
+roman-after elisabetta caterina = %spellout-ordinal-feminine
+roman-before secolo = %spellout-ordinal-masculine

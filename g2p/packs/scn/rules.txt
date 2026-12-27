@@ -1,0 +1,241 @@
+// Sicilian, as literary texts write it. Our own rules, not yet read by a native speaker.
+
+[sets]
+V = a e i o u à è ì ò ù {j} {w}
+Vo = a e i o u à è ì ò ù
+Ac = à è ì ò ù
+F = e i è ì {j}
+B = b d g l m n r v
+C = b c d f g h j k l m n p q r s t v z {ʃ} {ʧ} {ʤ} {ɲ} {ʎ} {ɖ} {k} {g} {tr} {str}
+
+[rules]
+á é í ó ú -> à è ì ò ù
+â ê î ô û -> à è ì ò ù                       // nâ, dî, ô: two words in one, with a full vowel
+ä ë ï ö ü ã å ç ñ -> a e i o u a a s gn
+ph w y -> f u i
+// The sound of beddu. Not in the prefix add-.
+ḍḍ -> {ɖ}
+ḍ -> {ɖ}
+dd -> {dd} / #a_                             | addumari adːumˈaɾi
+dd -> {dd} / #à_
+dd -> {ɖ}                                    | beddu bˈɛɖːu, chiddu kˈiɖːu
+str -> {str}                                 | strata ʂːˈata
+ttr -> {ttr}                                 | quattru kwˈaʈːɽu
+tr -> {tr}                                   | tri ʈɽˈi, matri mˈaʈɽi
+// i between vowels and before a vowel.
+j -> {j}
+{j} -> i / _<C>
+{j} -> i / _#
+i -> {j} / <Vo>_<Vo>                         | haiu ˈaju
+i -> {j} / <Vo>_#                            | mai mˈaj
+i -> {j} / <Ac>_<C>
+i -> i / <C>_<Vo>
+u -> {w} / <Ac>_<C>                          | àutru ˈawʈɽu
+u -> {w} / a_<C>
+u -> {w} / q_
+u -> {w} / g_<Vo>                            | guerra ɡwˈɛrːa
+i -> {j} / <C>_a
+i -> {j} / <C>_e
+i -> {j} / <C>_o
+i -> {j} / <C>_u
+i -> {j} / <C>_<Ac>
+{j} -> ì / #<C>_<Vo>#                        | mia mˈia, zia ʦˈia
+{j} -> ì / #<C><C>_<Vo>#
+u -> ù / #<C>_<Vo>#
+ì -> {j} / #c_ù#
+ì -> {j} / #cch_<Vo>#
+ì -> {j} / #ch_<Vo>#
+{w} -> u / _{w}
+{j} -> i / <C><C>r_
+
+// c g sc before e and i, with ch and gh for the hard ones.
+sci{j} sc{j} -> {ʃʃ} {ʃʃ} / _<Vo>
+sc -> {ʃʃ} / _<F>                            | canusciri kanˈuʃːiɾi
+x{j} x -> {ʃ} {ʃ}
+cc{j} c{j} -> {ʧʧ} {ʧ} / _<Vo>
+cc c -> {ʧʧ} {ʧ} / _<F>                      | dici dˈiʧi, facci fˈaʧːi
+gn{j} gn -> {ɲ} {ɲ}                          | signuri siɲːˈuɾi
+gl{j} -> {ʎ} / _<Vo>
+gl -> {ʎ} / _i
+gg{j} g{j} -> {ʤʤ} {ʤ} / _<Vo>
+gg g -> {ʤʤ} {ʤ} / _<F>                      | oggi ˈɔʤːi, genti ʤˈɛnti
+cch ch ggh gh -> {kk} {k} {gg} {g}           | cchiù kːjˈu, occhi ˈɔkːi, figghiu fˈiɡːju
+cq cc c q k ck -> {kk} {kk} {k} {k} {k} {k}
+gg g -> {gg} {g}
+h -> 0
+zz z -> {ʦʦ} {ʦ}                             | grazzi ɡɾˈaʦːi
+s -> {z} / _<B>                              | sbagghiu zbˈaɡːju
+s -> {z} / _{g}
+s -> {z} / _{ʤ}
+n -> {ŋ} / _{k}
+n -> {ŋ} / _{g}
+r -> {r} / #_
+r -> {r} / l_
+r -> {r} / n_
+bb dd ff ll mm nn pp rr ss tt vv jj -> {bb} {dd} {ff} {ll} {mm} {nn} {pp} {rr} {ss} {tt} {vv} {j}
+
+[sounds]
+a à = a / a
+e è = ɛ / ɛ
+i ì = i / i
+o ò = ɔ / ɔ
+u ù = u / u
+{j} = j
+{w} = w
+b = b
+d = d
+f = f
+{g} = ɡ
+{k} = k
+l = l
+m = m
+n = n
+{ŋ} = ŋ
+p = p
+r = ɾ
+{r} = r
+s = s
+{z} = z
+t = t
+v = v
+{ʦ} = ʦ
+{ʧ} = ʧ
+{ʤ} = ʤ
+{ʃ} = ʃ
+{ɲ} = ɲː
+{ʎ} = ʎː
+{ɖ} = ɖː
+{tr} = ʈɽ
+{ttr} = ʈːɽ
+{str} = ʂː
+{bb} = bː
+{dd} = dː
+{ff} = fː
+{ll} = lː
+{mm} = mː
+{nn} = nː
+{pp} = pː
+{rr} = rː
+{ss} = sː
+{tt} = tː
+{vv} = vː
+{kk} = kː
+{gg} = ɡː
+{ʦʦ} = ʦː
+{ʧʧ} = ʧː
+{ʤʤ} = ʤː
+{ʃʃ} = ʃː
+
+[stress]
+accent à è ì ò ù
+last if ends in {j} b d f l m n p r s t v
+second
+
+[unstressed]
+lu la li un na di a e i u o cu pi ca si mi ti ci vi nni ma nun
+
+[words]
+lˑ = l
+cˑ = ʧ
+dˑ = d
+nˑ = n
+mˑ = m
+tˑ = t
+sˑ = s
+vˑ = v
+
+[accented]
+abbannunàri abbannunàsti abbinìu abbàllanu abràhamu accadèmici acchiànanu acchiàppanu accissìbbili accittàbbili acrònimu addivinìu addivèntanu adriàticu affàccianu agghiùnciri agginzìa aggiustàri
+albanìa alfabbèticu alittrònica altitùddini altìssimu aminòcidu ammurràu ammìa amìa amìala ananìa anarchìa anatumìa anchiamènti andàvanu angòscia antimicrubbiàli antropoluggìa antìcipu anònimi anònimu
+appartinìa applicàrisi aprìa apòstuli apòstulu aramàicu architittònicu arcipèlacu aristòtili aritmàtica aritmètica armònichi arricanùsciri arricivìu arricrìa arricèvinu arriniscìu arrispunnìu
+arrispùnniri arrisòrbiri arrisòrviri arriturnàu arrètu arrìeri artìculi artìculu artìsticu assèdiu astiròidi astrofìsica astronumìa astronòmichi astrubbiuluggìa astrunumìa astrunòmica astrònumu
+asèrcitu asìstinu attròvanu atòmica atòmici atòmicu austrìaca austrìacu autumàtica autumàticu autunumìa autònuma autònumi autònumu averìa avìa avìamu avìanu avìssimu avìssiru azarìa badìa ballànu
+balìa battèsimu betsàida biografìa biografìi bioluggìa biològgica biològgici biuluggìa biutecnuluggìa britànnica britànnichi britànnici britànnicu brìnnisi bulgarìa buròcrati butànica bèniri bìa
+bùssula bùssuli cacòcciula cacòcciuli califòrgna calàbbria campìa canuscìa canùscinu canùsciri canùsciunu capuluòcu capìi capìscinu capìu capìvanu carattirìstica carattirìstichi cartugrafìa cartàggini
+carusìaddu caràttari caràttiri carìssimu categurìa catigurìa catigurìi cattòlica cchiùi chiancìa chiarìa chilòmitri chiàmanu chiànciri chiòviri chìmica chìmichi chìmici chìmicu ciclìstica cilìnnaru
+classìfica classìfichi creàu cridìa criscìu cristianèsimu cristòfuru crèdenu crèsia crìscinu crìsciri crìscita crìtica crònicu cuccìa cucìniera cuddurùni cugghìu culpèvuli culònia cummàttiri cumpagnìi
+cumpatìbbili cumprinnìu cumprènninu cumprènniri cumpàriri cuncìliu cunfunnìssi cunfùnniri cunnìti cuntimpurània cuntinuàrinni cuntribbuìu cuntèninu cuntèniri cuntènunu cuntìa cuntìnuanu cunzistìa
+cuprìu currìspunni custantinòpuli custòdia càdici càdiri càlculu càmmara càrrica càrrichi càrricu càuciu càudu càusi cèlibbri cèlluli cèltica cìnima cìnniri cìrculu còciri còdici cògghiri còmicu
+còmuda cùntanu danùbbiu davìdiu diciannuvèsimu diciarrènu dicidìu dicèmmiru dicìa dicìannu dicìanu dicìdiri dicìstivu diffìcili dilùviu dimografìa dimucrazzìa dimucràtica dimucràtici dimucràticu
+dimòniu dinastìa discrìviri discugràfica discìpuli discùtiri dispunìbbili distìnguiri disìu dividìu diàmitru dudicèsima dudicèsimi dudicèsimu dumannàri dumènica durmìa dàricci dàrimi dàriti dàtimi
+dàttuli dècada dèsiru dèttiru dìciri dìciunu dìrici dìssenu dìteli dòdeci dùnanu ebbràica ebbràicu echevarrìa eclìssi econumìa ecunòmica ecunòmichi ecunòmicu effattèla eliggìbbili enciclopedìa enirgìa
+esprìmiri esìstinu esìstunu etimoluggìa etnìa evulùtisi facènnunni facìa facìanu facìmu fallìu fantasìa favurèvuli filosufìa filusufìa filusòficu filòsufi filòsufu finèru finìa finìu finòmini finòminu
+firrìa fisioluggìa fotugrafìa fotugrafìi fotugràfici fotògrafi funziònanu funètica furrìanu fàcili fàciri fàricci fàrilu fàrimi fàriti fàvuli fèrtili fìcatu fìciru fìmmina fìmmini fìsica fìsichi
+fìsicu fòrmanu fùbbenu fùrmanu fùssimu fùssiru garcìa genèricu genìa ggìri ginèricu ginètica giografìa giogràfica giomitrìa girmànica girmànichi girmànicu giubbilèu giugrafìa giugràfica giumitrìa
+giurìa giùvini glorifìchi grafìa grannìssimu gràficu gràpiri guardàru guardàti gènira gèniri gènisi gènuva icònicu ideoluggìa idrògginu idìa idìi intèndesi ipòtisi islàmica islàmici istruìrisi ièssiri
+juncìu jìu jòcanu jòcura jùdici jùnciri lassàtila latitùdini liggìi linguìstica linguìstichi linìa liòpuli loncitùdini luncitùdini làbanu làuria làzaru lèggiri lèttiri lìbanu lìbbanu lìbbira lìbbiri
+lìbbiru lìmiti lìnii lìquidu lòcura lòggica lòggicu madìa maestrìa maggìa magnìficu magìa majurìa malatìa malincunìa malìa mancàu manicòmiu mannàri mantèniri manèri manìa matimàtica matimàtichi
+matimàtici matimàticu meditirràniu miccànica miditirrànii miditirràniu minàtu miràculi miràculu misericòrdia mituluggìa mmàggini mmàgina mmìa mmìazzu monarchìa morìu mplìcita mpussìbbili mulècula
+mulèculi munarchìa murìa murìri murìu musìu muvènnusi màchina màchini màncianu mànnanu màquina màrgini màrmuru mèdicu mèmmira mèmmiru mèntiri mèrica mèricana mèricanu mèritu mèssicu mèttiri mètudi
+mètudu mìsiru mòdulu mònacu mòriri mòviri mùsculi mùsculu mùstranu nanutecnuluggìa nascìa nascìu naturalìsticu natìa nciclupidìa ncignirìa nclùdiri ncusciàti ncàrricu ndivìdui nescìu neuroluggìa
+nfurmàtica nfurmàticu niscìu niàutri nsèmmula ntrascanciàbbili nturpidàtu nuiàtri nuiàutri numèrica numèricu nutèvuli nuvèmmiru nuàutri nzèmmula nàpuli nàsciri nèscinu nèsciri nìura nìuri nìuru nìvuru
+nòbbili nùcliu nùmmara nùmmari nùmmaru nùmmera nùmmira nùmmiru nùmmura nùmmuru nùtili oceanografìa oceanugrafìa ocèani ocèanu olìmpici olìmpicu omònima omònimu orìggini ottèniri paralìticu
+parapissiculoggìa partècipu partìa partìru partìu paràbula paràgrafu paràmetri paràmetru paràmitri parìa parìanu piacìu pigghiàrisi pillìcula pinìsula pirdìu pirifirìa pirmèttiri piràzi pirìculu
+pirìudi pirìudu pitagòrici pitàgura piàcinu potìmu prifirìu prisintazziòni pritènniri prumittìu prumòviri prupòsitu prutèggiri pruvèninu pràtica pràticu pràttica prìcisu prìncipi pseudònimu
+psichiatrìa psicoluggìa puisìa pulitècnicu pulìtica pulìtichi pulìtici pulìticu purtùsu pussìbbili putrìa putìa putìamu putìanu putìi putìmu putìssimu putìssiru pàggina pàggini pàmpini pàrranu pàrtiri
+pàulu pècura pècuri pèrsicu pìadi pìazzu pìgghianu pòpulazzioni pòpuli pòpulu pòttiru pòvira pòviri pùa pùazzu pùbblica pùbblici pùbblicu pùbbrica pùbbricu pùnica pùntanu qualsìvuli quantìstica
+quinnicèsimu quìnnici radiufònicu raggiunèvuli regìa ricivìu ricuprìu ricìviri rifirìscinu riflittìu rifèririsi riggìa righìannu riniscìu ripùbblica ripùbbrica rispundìu rispunnìa rispunzàbbili
+ritìranu rumanìa rumpìu ràdica ràdichi rèdditu règula règuli rènninu rènniri rèuli sabbatudìa samària sapìa sapìanu sapìrinni sarrìa sarìa satèlliti satìsfanu saziàri scadìu schifìu scinnìu scintìfica
+scintìficu sciugghìu scrivìu scrìvinu scrìviri scudìria scumparìu scuntàri scuprìu scurdàmu scàccia scègghiri scìnniri scìpparu semìtica sfèrichi siddìa siddìu signurìa signìfica sintìa sintìu
+sinònimu siquìu sirvìu sistimàticu sittèmmiru socioluggìa soviètica spicchìi spicìfica spicìficu spirìu spròvitu spàrtiri spènniri spìritu stabbilìu stapìa stasìra statìstica statìstichi studìa
+stàbbili stàvanu stènniri stòrica stòrichi stòrici stòricu succidìu succèri suggìriri suspèsu sustituìu suviètica suvièticu svintulìa svìzzira svìzziru sàbatu sàrvanu sàviu sèculi sèculu sècuta sècutu
+sèmplici sèntinu sèquitu sèrviri sèttimu sìammu sìculu sìcutu sìdici sìmmuli sìmmulu sìmplici sìmprici sìngula sìnguli sìngulu sìnnacu sìsmicu sòffriri sòggira sòlitu sònni sùbbitu sùbbutu sùpira
+sùrici talìa talìati talìu taràntuli tecnoluggìa tecnuluggìa televisiòni tenìa teocrazzìa ticnoluggìa ticnulòggicu timpuràniu timòteu tinìanu tittònica tiuluggìa tiurìa tiurìi tiòricu tradùciri
+trasfirìu trasmèttiri trasìu travagghiàu travàgghianu triluggìa trovàru truvarìamu tràmiti tràpani tràsinu tràsiri tròpicu tròvanu turìstichi tàulu tàuru tàvula tècnichi tècnici tèmpura tèniri tèniti
+tèrmini tìa tìampu tìempu tìnniru tìpicu tìtuli tìtulu tònaca tùmmina ucìanu ulìmpici ungàricu urganìsimi urganìsmi urgànica urìggini usàrilu usàvanu usàvunu utilizzàbbili utilìzzanu uttùviru valìa
+variàbbili venìa vergognàti veìculu vidièmu vidìa vigàta vincìu vintèsimu vinìa vinìamu vinìanu vinìti vivìa vivìriti volìa vossìa vuccirìa vulìa vulìanu vurrìa vuràggini vuàtri vuàutri vàlida vàlidi
+vànnali vèninu vèniri vènsenu vènunu vìdinu vìdiri vìnciri vìnniri vìnniru vìppita vìriri vìscuvu vìsiti vìttiru vìviri vòsiru vòtanu vùagliu zachària zùccaru àbbia àbbita àciti àiu àlencu àlgibbra
+àmmitu àppiru àpplica àrabba àrabbi àrabbu àrburu àrgibbra àrvulu àtumi àtumu àudiu àuta àuti àutra àutri àutru àutu àvutri èbbica èiu èliu èmegghiu èni èpuca èranu èrunu èsimu èsitu èsseri èssiri
+ètica ìndica ìnnica ìsula ìsuli òdia òi òmini òmunu òpira òpiri òrbita òrdini òrgani òrganu òspita òttica ùacchi ùnichi ùnici ùoggi ùora ùrtima ùrtimi ùrtimu ùsanu ùtili
+
+[letters]
+vowels = a e i o u à è ì ò ù â ê î ô û á é í ó ú y j ä ë ï ö ü ã å
+b = bi
+c = ci
+d = di
+f = effi
+g = gi
+h = acca
+k = cappa
+l = elli
+m = emmi
+n = enni
+p = pi
+q = cu
+r = erri
+s = essi
+t = ti
+v = vi
+w = vuduppiu
+x = icsi
+z = zeta
+
+[text]
+keep = ;:,.!?—…"()“”'%$€
+replace ’ ‘ ʼ = '
+join = '
+proclitics = l c d n m t s v
+
+[numbers]
+cardinal = %cardinal
+group = . U+00A0 U+202F
+point , = vìrgula
+point . = puntu
+minus = menu
+unit % = pi centu
+unit € = euru
+unit $ = dòllaru|dòllari
+unit km = chilòmitru|chilòmitri
+unit m = metru|metri
+unit cm = cintìmitru|cintìmitri
+unit kg = chilu|chila
+unit °c = gradi
+
+[texts]
+21 anni => vintˈunu ˈanːi
+1998 => mˈilːi nɔviʧˈɛntu nuvantˈɔtːu
+nun c'è nenti => nun ʧˈɛ nˈɛnti
+l'omu manciai => lˈɔmu manʧˈaj
+
+[tests]
+pòpulu pˈɔpulu, mùsica mˈusika, sicilia siʧˈilja, travagghiari ʈɽavaɡːjˈaɾi, quannu kwˈanːu, cità ʧitˈa, sintìa sintˈia

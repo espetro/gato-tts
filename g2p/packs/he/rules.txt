@@ -1,0 +1,121 @@
+// Hebrew as spoken in Israel. The net in net.bin reads whole sentences and gives each letter its phones, stress included:
+// see data/he.py. Points in the text are not read. A geresh (ג׳) belongs to its letter, and gershayim to initials (צה"ל).
+// Not yet read by a native speaker.
+
+[sounds]
+a = a
+e = e
+i = i
+o = o
+u = u
+b = b
+d = d
+f = f
+ɡ = ɡ
+h = h
+χ = χ
+j = j
+k = k
+l = l
+m = m
+n = n
+p = p
+ʁ = ʁ
+s = s
+ʃ = ʃ
+t = t
+v = v
+z = z
+ʦ = ʦ
+ʧ = ʧ
+ʤ = ʤ
+ʒ = ʒ
+ʔ = ʔ
+ˈ = ˈ
+
+[stress]
+none
+
+[letters]
+vowels = א ב ג ד ה ו ז ח ט י כ ך ל מ ם נ ן ס ע פ ף צ ץ ק ר ש ת
+
+[text]
+signs = ׳"
+keep = .,;:?!-"…%$€₪
+replace ״ “ ” „ « » = "
+replace ’ ‘ ` ´ ' = ׳
+replace U+0020׳ = U+0020
+replace ־ = U+0020
+replace – — = -
+replace U+200C U+200D U+200E U+200F U+202A U+202B U+202C =
+// Initials that are read as the words they stand for. Others (מנכ"ל) are read as a word by the net.
+replace ביהמ"ש = בית המשפט
+replace לפנה"ס = לפני הספירה
+replace ארה"ב = ארצות הברית
+replace ביה"ס = בית הספר
+replace אחה"צ = אחר הצהריים
+replace ביה"ח = בית החולים
+replace עו"ד = עורך דין
+replace יו"ר = יושב ראש
+replace בי"ס = בית ספר
+replace בי"ח = בית חולים
+replace עפ"י = על פי
+replace סה"כ = סך הכל
+replace אח"כ = אחר כך
+replace מו"מ = משא ומתן
+replace רה"מ = ראש הממשלה
+replace בד"כ = בדרך כלל
+replace אע"פ = אף על פי
+replace עי"ז = על ידי זה
+replace הנ"ל = הנזכר לעיל
+replace קמ"ש = קילומטר לשעה
+replace ח"כ = חבר כנסת
+replace ד"ר = דוקטור
+replace ת"א = תל אביב
+replace ע"י = על ידי
+replace ע"פ = על פי
+replace ש"ח = שקל חדש
+replace ק"מ = קילומטר
+replace ס"מ = סנטימטר
+replace מ"מ = מילימטר
+replace ק"ג = קילוגרם
+replace מ"ר = מטר רבוע
+replace ז"א = זאת אומרת
+replace כ"כ = כל כך
+replace ב"כ = בא כוח
+replace נ"ב = נזכר בסוף
+replace U+0020וכו׳ = U+0020וכולי
+replace U+0020וכד׳ = U+0020וכדומה
+replace U+0020וגו׳ = U+0020וגומר
+replace U+0020פרופ׳ = U+0020פרופסור
+replace U+0020גב׳ = U+0020גברת
+replace U+0020מס׳ = U+0020מספר
+replace U+0020עמ׳ = U+0020עמוד
+replace U+0020רח׳ = U+0020רחוב
+replace U+0020שד׳ = U+0020שדרות
+replace U+0020טל׳ = U+0020טלפון
+replace U+0020אונ׳ = U+0020אוניברסיטת
+replace U+0020חב׳ = U+0020חברת
+replace U+0020ר׳ = U+0020רבי
+replace U+0020דק׳ = U+0020דקות
+
+[words]
+ג׳ירפה = ʤiʁˈafa
+
+[numbers]
+cardinal = %spellout-numbering
+group = ,
+point . = נקודה
+minus = מינוס
+unit % = אחוז|אחוזים
+unit ₪ = שקל|שקלים
+unit $ = דולר|דולרים
+unit € = אירו
+
+[texts]
+שלום, אני ישראלי. => ʃalˈom, anˈi jisʁeʔelˈi.
+הילד קורא ספר. => hajˈeled koʁˈe sˈefeʁ.
+הוא קורא ספר => hˈu koʁˈe sˈefeʁ
+אני רוצה לשתות מים => anˈi ʁoʦˈe liʃtˈot mˈajim
+הבית בין העצים => habˈajit bˈejn haʔeʦˈim
+ג'ירפה => ʤiʁˈafa

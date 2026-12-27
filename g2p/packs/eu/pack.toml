@@ -1,0 +1,18 @@
+language = "eu"
+dialect = "Standard Basque (batua), central accent on the second syllable, z as s and s as ʂ"
+phones = "a e i o u j w p b t d k ɡ c ɟ f s ʂ ʃ ʦ ꭧ ʧ m n ɲ ŋ l ʎ ʝ ɾ r ˈ ‿"
+
+[[sources]]
+name = "training/ipa_eu.py"
+license = "Apache-2.0"
+used_for = "all rules, words and examples; our own code"
+
+[[sources]]
+name = "Common Voice sentence collection, server/data/eu"
+license = "CC0-1.0"
+used_for = "frozen.tsv: words and sentences to test with, not in the built pack"
+
+[[sources]]
+name = "number rules of our own"
+license = "Apache-2.0"
+used_for = "numbers.txt"

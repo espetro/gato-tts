@@ -1,0 +1,121 @@
+// Thai, Bangkok. Our own rules, not yet read by a native speaker.
+// The rules read the syllables that lexicon.tsv gives for every word: ภาษา is Paa0saa4. A capital is an aspirated
+// consonant (K C T P), ŋ (N) or an open vowel (E O U Q); the digit is the tone. data/th.py knows the spelling.
+
+[split]
+other = 25
+
+[rules]
+aa ee EE ii oo OO QQ uu UU -> {aa} {ee} {EE} {ii} {oo} {OO} {QQ} {uu} {UU}
+ia ua Ua -> {ia} {ua} {Ua}
+
+[sounds]
+a = a
+{aa} = aː
+e = e
+{ee} = eː
+E = ɛ
+{EE} = ɛː
+i = i
+{ii} = iː
+o = o
+{oo} = oː
+O = ɔ
+{OO} = ɔː
+Q = ɤ
+{QQ} = ɤː
+u = u
+{uu} = uː
+U = ɯ
+{UU} = ɯː
+{ia} = iə
+{ua} = uə
+{Ua} = ɯə
+b = b
+c = ʨ
+C = ʨʰ
+d = d
+f = f
+h = h
+k = k
+K = kʰ
+l = l
+m = m
+n = n
+N = ŋ
+p = p
+P = pʰ
+q = ʔ
+r = r
+s = s
+t = t
+T = tʰ
+w = w
+y = j
+0 = ˧
+1 = ˨˩
+2 = ˥˩
+3 = ˦˥
+4 = ˩˦
+
+[stress]
+none
+
+[text]
+keep = .,;:?!-"…
+signs = ะัาำิีึืฺุูเแโใไๅ็่้๊๋์ํๆ
+replace ํา = ำ
+replace เเ = แ
+replace ๅ = า
+replace U+0020ๆ = ๆ
+replace “ ” = "
+replace — – = -
+replace ก.ก. = กิโลกรัม
+replace พ.ศ. = พอศอ
+replace ค.ศ. = คอศอ
+replace ม.ค. = มกราคม
+replace ก.พ. = กุมภาพันธ์
+replace มี.ค. = มีนาคม
+replace เม.ย. = เมษายน
+replace พ.ค. = พฤษภาคม
+replace มิ.ย. = มิถุนายน
+replace ก.ค. = กรกฎาคม
+replace ส.ค. = สิงหาคม
+replace ก.ย. = กันยายน
+replace ต.ค. = ตุลาคม
+replace พ.ย. = พฤศจิกายน
+replace ธ.ค. = ธันวาคม
+replace พ.ร.บ. = พระราชบัญญัติ
+replace กทม. = กรุงเทพมหานคร
+replace ดร. = ด็อกเตอร์
+replace ส.ส. = สอสอ
+replace น.ส. = นางสาว
+replace ฯลฯ = และอื่นๆ
+replace ฯ = U+0020
+
+[numbers]
+cardinal = %spellout-cardinal
+digits = ๐๑๒๓๔๕๖๗๘๙
+solid
+group = ,
+point . = จุด
+minus = ลบ
+unit % = เปอร์เซ็นต์
+unit ฿ = บาท
+unit € = ยูโร
+unit $ = ดอลลาร์
+unit °c = องศา
+unit km กม. = กิโลเมตร
+unit m = เมตร
+unit cm ซม. = เซนติเมตร
+unit kg กก. = กิโลกรัม
+
+[texts]
+สวัสดีครับ => sa˨˩wat˨˩diː˧ kʰrap˦˥
+น้ำตาของเจ้า => nam˦˥taː˧ kʰɔːŋ˩˦ ʨaːw˥˩
+ทั่วไป => tʰuə˥˩paj˧
+จัดการศึกษา => ʨat˨˩ kaːn˧sɯk˨˩saː˩˦
+รูปธรรม รูปภาพ มังกร => ruːp˥˩pa˨˩tʰam˧ ruːp˥˩pʰaːp˥˩ maŋ˧kɔːn˧
+25 ธันวาคม พ.ศ. 2567 => jiː˥˩sip˨˩ haː˥˩ tʰan˧waː˧kʰom˧ pʰɔː˧ sɔː˩˦ sɔːŋ˩˦ pʰan˧ haː˥˩ rɔːj˦˥ hok˨˩ sip˨˩ ʨet˨˩
+ฉันรักประเทศไทยมากๆ => ʨʰan˩˦ rak˦˥ pra˨˩tʰeːt˥˩ tʰaj˧ maːk˥˩maːk˥˩
+3.5 กิโลเมตร => saːm˩˦ ʨut˨˩ haː˥˩ ki˨˩loː˧meːt˥˩

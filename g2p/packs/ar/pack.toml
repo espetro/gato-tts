@@ -1,0 +1,24 @@
+language = "ar"
+dialect = "Modern Standard Arabic"
+status = "draft: not yet read by a native speaker"
+phones = "a i u b t θ ʤ ħ x d ð r z s ʃ ʕ ɣ f q k l m n h p ʧ v ɡ ʒ ʔ w j ː ˤ ˈ"
+
+[[sources]]
+name = "own rules and words"
+license = "Apache-2.0"
+used_for = "rules.txt, numbers.txt"
+
+[[sources]]
+name = "Van Dyck Bible of 1865, vowelled text of ebible.org (arb-vd)"
+license = "public-domain"
+used_for = "net.bin"
+
+[[sources]]
+name = "Common Voice sentence collection, server/data/ar"
+license = "CC0-1.0"
+used_for = "net.bin, words.txt"
+
+[[sources]]
+name = "MSA-25k sentences (their text was written by GPT-4o-mini, the dataset says)"
+license = "CC-BY-4.0"
+used_for = "net.bin"

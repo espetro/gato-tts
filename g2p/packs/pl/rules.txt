@@ -1,0 +1,340 @@
+// Standard Polish with Warsaw voicing. Port of training/ipa_pl.py, whose output a trained voice depends on.
+// {name} is a private letter: a decision that later rules and the sound table read.
+
+[sets]
+V = a ą e ę i o ó u y {u}
+C = b c ć d f g h j k l ł m n ń p q r s ś t v w z ź ż {ch} {cz} {sz} {rz} {dz} {dż} {dź} {r} {s} {z} {k}
+Voiceless = p t k {k} f s {sz} ś c {cz} ć {ch} h
+Voiced = b d g z ż ź {dz} {dż} {dź}
+
+NotA = ą b c ć d e ę f g h i j k l ł m n ń o ó p q r s ś t u v w x y z ź ż
+NotRsc = a ą b ć d e ę f g h i j k l ł m n ń o ó p q ś t u v w x y z ź ż
+Tfdr = t f d r
+
+// Phones, for the changes between words.
+Dull = p t k f s ʂ ɕ ʦ ꭧ ʨ
+Buzz = b d ɡ v z ʒ ʑ ʣ ʤ ʥ
+
+[rules]
+// Stress on the third vowel from the end: loans in -yka and -ice, conditionals, past tenses in -śmy, some numerals.
+// Native words in -ik and -yk are regular: their k becomes {k}, which the endings below do not know.
+k -> {k} / ni_                 | pracownika praʦɔvɲˈika, języka jɛw̃zˈɨka
+{k} -> k / techni_
+{k} -> k / kroni_
+{k} -> k / chani_
+{k} -> k / troni_
+{k} -> k / botani_
+{k} -> k / #pani_
+{k} -> k / ˑpani_
+{k} -> k / klini_
+{k} -> k / harmoni_
+{k} -> k / eugeni_
+{k} -> k / weroni_
+{k} -> k / #moni_
+{k} -> k / ˑmoni_
+{k} -> k / organi_
+{k} -> k / sioni_
+{k} -> k / foni_
+k -> {k} / ci_
+k -> {k} / di_
+k -> {k} / si_
+k -> {k} / zi_
+k -> {k} / rzy_
+k -> {k} / szy_
+k -> {k} / czy_
+k -> {k} / ży_
+k -> {k} / języ_
+k -> {k} / cy_
+k -> {k} / ły_
+k -> {k} / my_
+k -> {k} / wy_
+k -> {k} / wi_
+k -> {k} / chomi_
+k -> {k} / #tomi_
+k -> {k} / ˑtomi_
+k -> {k} / poziomi_
+k -> {k} / króli_
+k -> {k} / stoli_
+k -> {k} / szali_
+k -> {k} / chochli_
+k -> {k} / kieli_
+k -> {k} / mętli_
+k -> {k} / pokoi_
+k -> {k} / słoi_
+k -> {k} / napoi_
+k -> {k} / #bory_
+k -> {k} / ˑbory_
+k -> {k} / #bary_
+k -> {k} / ˑbary_
+k -> {k} / scyzory_
+k -> {k} / wybry_
+k -> {k} / imbry_
+k -> {k} / #paty_
+k -> {k} / ˑpaty_
+k -> {k} / #moty_
+k -> {k} / ˑmoty_
+k -> {k} / #indy_
+k -> {k} / ˑindy_
+k -> {k} / czyby_
+k -> {k} / <NotA>bi_
+k -> {k} / #doty_
+k -> {k} / ˑdoty_
+k -> {k} / #poty_
+k -> {k} / ˑpoty_
+k -> {k} / #spoty_
+k -> {k} / ˑspoty_
+k -> {k} / #zaty_
+k -> {k} / ˑzaty_
+k -> {k} / #przyty_
+k -> {k} / ˑprzyty_
+k -> {k} / #wyty_
+k -> {k} / ˑwyty_
+k -> {k} / #uty_
+k -> {k} / ˑuty_
+k -> {k} / #naty_
+k -> {k} / ˑnaty_
+k -> {k} / #sty_
+k -> {k} / ˑsty_
+k -> {k} / #przety_
+k -> {k} / ˑprzety_
+k -> {k} / #zety_
+k -> {k} / ˑzety_
+k -> {k} / #niety_
+k -> {k} / ˑniety_
+k -> {k} / #napoty_
+k -> {k} / ˑnapoty_
+k -> {k} / #niedoty_
+k -> {k} / ˑniedoty_
+k -> {k} / #niespoty_
+k -> {k} / ˑniespoty_
+k -> {k} / #niepoty_
+k -> {k} / ˑniepoty_
+k -> {k} / #wsty_
+k -> {k} / ˑwsty_
+k -> {k} / #pozaty_
+k -> {k} / ˑpozaty_
+k -> {k} / #niezaty_
+k -> {k} / ˑniezaty_
+ika -> ika{3} / _#
+iki -> iki{3} / _#
+ikę -> ike{3} / _#
+iką -> iką{3} / _#
+iko -> iko{3} / _#
+iku -> iku{3} / _#
+ikom -> ikom{3} / _#
+ikach -> ikach{3} / _#
+ikiem -> ikiem{3} / _#
+yka -> yka{3} / _#
+yki -> yki{3} / _#
+ykę -> yke{3} / _#
+yką -> yką{3} / _#
+yko -> yko{3} / _#
+yku -> yku{3} / _#
+ykom -> ykom{3} / _#
+ykach -> ykach{3} / _#
+ykiem -> ykiem{3} / _#
+yce -> yce{3} / <Tfdr>_#      | fabryce fˈabrɨʦɛ
+yce -> yce{3} / <NotRsc>z_#
+ice -> ice{3} / publ_#
+ice -> ice{3} / techn_#
+ice -> ice{3} / klin_#
+ice -> ice{3} / kron_#
+ice -> ice{3} / botan_#
+ice -> ice{3} / chan_#
+ice -> ice{3} / tron_#
+ice -> ice{3} / log_#
+ice -> ice{3} / graf_#
+panice -> panice{3} / #_
+panice -> panice{3} / ˑ_
+ice -> ice{3} / harmon_#
+ice -> ice{3} / organ_#
+ice -> ice{3} / weron_#
+monice -> monice{3} / #_
+monice -> monice{3} / ˑ_
+ice -> ice{3} / bazyl_#
+o -> {o} / #żał_by
+o -> {o} / ˑżał_by
+łybyśmy libyśmy łybyście libyście -> łybyśmy{4} libyśmy{4} łybyście{4} libyście{4} / _# | chcielibyśmy xʨˈɛlibɨɕmɨ
+łby łbym łbyś łaby łabym łabyś łoby łobym łobyś łyby łybym łybyś liby libym libyś byśmy byście liśmy liście łyśmy łyście powinniśmy powinniście siedemset osiemset dziewięćset czterysta czterystu minimum maksimum optimum -> łby{3} łbym{3} łbyś{3} łaby{3} łabym{3} łabyś{3} łoby{3} łobym{3} łobyś{3} łyby{3} łybym{3} łybyś{3} liby{3} libym{3} libyś{3} byśmy{3} byście{3} liśmy{3} liście{3} łyśmy{3} łyście{3} powinniśmy{3} powinniście{3} siedemset{3} osiemset{3} dziewięćset{3} czterysta{3} czterystu{3} minimum{3} maksimum{3} optimum{3} / _# | zrobiliśmy zrɔbˈiliɕmɨ
+// The words w and z are read with the next word, but keep their own sound: z iskrą.
+z -> {z} / #_ˑ
+s -> {s} / #_ing               // foreign: no softening before i
+s -> {s} / ˑ_ing
+s -> {s} / #_inu
+s -> {s} / ˑ_inu
+z -> {z} / #_irk
+z -> {z} / ˑ_irk
+u -> {u} / #na_                | nauka naˈuka
+u -> {u} / ˑna_
+u -> {u} / #za_
+u -> {u} / ˑza_
+u -> {u} / #nie_
+u -> {u} / ˑnie_
+u -> {u} / #prze_
+u -> {u} / ˑprze_
+u -> {u} / _sz                 | tadeusz tadˈɛuʂ
+u -> {u} / _m#
+ˑ -> 0
+u -> {ł} / a_                  | auto ˈawtɔ
+u -> {ł} / e_
+r -> {r} / ma_zł               // r and z apart: marznąć, Tarzan
+r -> {r} / ma_zl
+r -> {r} / ma_zn
+r -> {r} / ma_za
+{r} -> r / ma_zann
+r -> {r} / ta_zan
+r -> {r} / mie_zł
+ch cz sz rz dz dź dż -> {ch} {cz} {sz} {rz} {dz} {dź} {dż} | rzeka ʒˈɛka
+// i softens the consonant before it, and is silent itself before a vowel.
+si zi ci {dz}i ni -> ś ź ć {dź} ń / _<V> | siedem ɕˈɛdɛm
+s z c {dz} n -> ś ź ć {dź} ń / _i | zima ʑˈima
+i -> {j} / <C>_<V>               | pies pjˈɛs
+x -> ks
+{r} {s} {z} q -> r s z k
+// The nasal vowels take the nasal of the next sound.
+ę -> e / _#
+ą ę -> om em / _p              | ząb zˈɔmp
+ą ę -> om em / _b
+ą ę -> o{ŋ} e{ŋ} / _k          | ręka rˈɛŋka
+ą ę -> o{ŋ} e{ŋ} / _{k}
+ą ę -> o{ŋ} e{ŋ} / _g
+ą ę -> oń eń / _ć              | pięć pjˈɛɲʨ
+ą ę -> oń eń / _{dź}
+ą ę -> on en / _t
+ą ę -> on en / _d
+ą ę -> on en / _c
+ą ę -> on en / _{dz}
+ą ę -> on en / _{cz}
+ą ę -> on en / _{dż}
+ą ę -> o e / _l
+ą ę -> o e / _ł                | zaczął zˈaꭧɔw
+ą ę -> o{~} e{~}    | są sˈɔw̃
+n -> ń / _ć                     | momencie mɔmˈɛɲʨɛ
+n -> ń / _{dź}
+n -> ń / _ń
+// rz and w follow a voiceless consonant before them, all else the one after them.
+{rz} w v -> {sz} f f / <Voiceless>_ | kwiat kfjˈat
+{rz} w v -> {sz} f f / <Voiceless>_
+w v -> f f / <Voiceless>r_     | trwać trfˈaʨ
+b d g w v z ż ź {dz} {dż} {dź} {rz} -> p t k f f s {sz} ś c {cz} ć {sz} / _# | chleb xlˈɛp
+b d g w v z ż ź {dz} {dż} {dź} {rz} -> p t k f f s {sz} ś c {cz} ć {sz} / _<Voiceless>
+b d g w v z ż ź {dz} {dż} {dź} {rz} -> p t k f f s {sz} ś c {cz} ć {sz} / _ł<Voiceless>
+p t k f s {sz} ś c {cz} ć -> b d g w z ż ź {dz} {dż} {dź} / _<Voiced>
+b d g w v z ż ź {dz} {dż} {dź} {rz} -> p t k f f s {sz} ś c {cz} ć {sz} / _<Voiceless>
+b d g w v z ż ź {dz} {dż} {dź} {rz} -> p t k f f s {sz} ś c {cz} ć {sz} / _ł<Voiceless>
+p t k f s {sz} ś c {cz} ć -> b d g w z ż ź {dz} {dż} {dź} / _<Voiced>
+b d g w v z ż ź {dz} {dż} {dź} {rz} -> p t k f f s {sz} ś c {cz} ć {sz} / _<Voiceless>
+b d g w v z ż ź {dz} {dż} {dź} {rz} -> p t k f f s {sz} ś c {cz} ć {sz} / _ł<Voiceless>
+p t k f s {sz} ś c {cz} ć -> b d g w z ż ź {dz} {dż} {dź} / _<Voiced>
+b d g w v z ż ź {dz} {dż} {dź} {rz} -> p t k f f s {sz} ś c {cz} ć {sz} / _<Voiceless>
+b d g w v z ż ź {dz} {dż} {dź} {rz} -> p t k f f s {sz} ś c {cz} ć {sz} / _ł<Voiceless>
+p t k f s {sz} ś c {cz} ć -> b d g w z ż ź {dz} {dż} {dź} / _<Voiced>
+
+[sounds]
+a = a / a
+e = ɛ / ɛ
+i = i / i
+o {o} = ɔ / ɔ
+u {u} ó = u / u
+y = ɨ / ɨ
+j {j} = j
+ł {ł} = w
+{~} = w ̃
+b = b
+c = ʦ
+ć = ʨ
+{ch} h = x
+{cz} = ꭧ
+d = d
+{dz} = ʣ
+{dź} = ʥ
+{dż} = ʤ
+f = f
+g = ɡ
+k {k} = k
+{3} {4} ˑ = 0
+l = l
+m = m
+n = n
+ń = ɲ
+{ŋ} = ŋ
+p = p
+r = r
+s = s
+ś = ɕ
+{sz} = ʂ
+t = t
+w v = v
+z = z
+ź = ʑ
+ż {rz} = ʒ
+
+[stress]
+fourth if ends in {4}
+third if ends in {3}           | fizyka fˈizɨka
+second                         | stolika stɔlˈika
+
+[links]
+// A final consonant is voiced before a voiced one of the next word: brat był.
+p t k f s ʂ ɕ ʦ ꭧ ʨ -> bdɡvzʒʑʣʤʥ / _ b d ɡ z ʒ ʑ ʣ ʤ ʥ
+
+[after]
+// The voicing goes on through the final consonants: most był. Names of letters are read as one word: km.
+<Dull> -> <Buzz> / _<Buzz>
+<Dull> -> <Buzz> / _<Buzz>
+_ -> 0
+ʥʥ -> ʥ
+
+[unstressed]
+i a o u we ze na do od po za ku by się że mi ci go mu ją je bo czy dla przy bez pod nad
+
+[words]
+w = f
+z = s
+
+[letters]
+vowels = <V>
+b = be
+c = ce
+ć = cie
+d = de
+f = ef
+g = gie
+h = ha
+j = jot
+k = ka
+l = el
+ł = eł
+m = em
+n = en
+ń = eń
+p = pe
+q = ku
+r = er
+s = es
+ś = eś
+t = te
+v = fał
+x = iks
+ź = ziet
+ż = żet
+w = wu
+z = zet
+
+[text]
+keep = .,;:?!-"'…%$€
+replace ’ ‘ ` ´ = '
+replace “ ” „ « » = "
+replace — – = -
+split = -
+attach = w z
+
+[numbers]
+cardinal = %spellout-numbering
+before roku r stycznia lutego marca kwietnia maja czerwca lipca sierpnia września października listopada grudnia = %spellout-ordinal-masculine-genitive
+group = . U+00A0 U+202F
+point , = przecinek
+minus = minus
+unit % = procent
+unit € = euro
+unit $ = dolar|dolarów

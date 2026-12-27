@@ -1,0 +1,20 @@
+language = "ml"
+dialect = "Standard Malayalam, no stress mark, k ʈ t voiced between vowels and after nasals"
+status = "draft: not yet read by a native speaker"
+phones = "a e i o u ə ɨ ː j w p b t d ʈ ɖ k ɡ ʰ ʱ f s ʃ ʂ h ʧ ʤ m n ɳ ɲ ŋ l ɭ ɾ r ɻ ʋ"
+
+[[sources]]
+name = "own rules"
+license = "Apache-2.0"
+used_for = "all rules, words and examples"
+
+[[sources]]
+name = "Common Voice sentence collection, server/data/ml"
+license = "CC0-1.0"
+used_for = "words.txt: words to test with, not in the built pack"
+
+[[sources]]
+name = "CLDR, common/rbnf"
+license = "Unicode-3.0"
+text = "unicode.txt"
+used_for = "numbers.txt"

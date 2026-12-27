@@ -1,0 +1,25 @@
+language = "de"
+dialect = "Standard German"
+status = "draft: not yet read by a native speaker"
+phones = "a ɛ e ə ɐ i ɪ o ɔ ø œ u ʊ y ʏ ɑ ̃ ː b ç d f ɡ h j k l m n ŋ p ʁ s ʃ t v x z ʒ ʔ ʦ ʧ ʤ ˈ ˌ"
+
+[[sources]]
+name = "Viëtor, Deutsches Aussprachewörterbuch (1921), transcribed as data"
+license = "CC0-1.0"
+used_for = "net.bin, exceptions.tsv"
+
+[[sources]]
+name = "own rules and words"
+license = "Apache-2.0"
+used_for = "rules.txt, data/de_own.txt"
+
+[[sources]]
+name = "Common Voice sentence collection, server/data/de"
+license = "CC0-1.0"
+used_for = "which forms and compounds are in use; words.txt"
+
+[[sources]]
+name = "CLDR, common/rbnf"
+license = "Unicode-3.0"
+text = "unicode.txt"
+used_for = "numbers.txt"
