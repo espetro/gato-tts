@@ -19,6 +19,8 @@ Words wrong on 100 sentences, for the voices that are on Hugging Face today:
 | Catalan | 17.3% | 20.8% / 20.3% | 18.6% |
 | Basque | 35.2% | 39.0% / 41.4% | 32.4% |
 | Galician | 18.2% | 19.0% / 23.4% | no voice |
+| Polish | 7.0% | 5.0% / 4.0% | 2.9% |
+| Dutch | 4.4% | 11.9% / 16.2% | 3.8% |
 
 Predicted rating on the first 50 of those sentences:
 
@@ -27,8 +29,10 @@ Predicted rating on the first 50 of those sentences:
 | Catalan | 2.46 | 2.52 / 2.66 | 1.43 / 1.26 | 3.40 |
 | Basque | 2.43 | 2.49 / 2.68 | 1.47 / 1.25 | 3.61 |
 | Galician | 3.77 | 2.68 / 3.04 | 1.85 / 1.24 | no voice |
+| Polish | 2.61 | 2.48 / 1.63 | none | 3.48 |
+| Dutch | 2.55 | 2.27 / 1.63 | none | 3.64 |
 
-The first releases were understandable but robotic. The current voices sound much less so, as [training.md](training.md#what-we-learned) explains. In Catalan they paid for it with some clarity: the female voice gets 2.7 points more words wrong than the first one did (95% range 0.3 to 5.2).
+The first releases were understandable but robotic. The current voices sound much less so, as [training.md](training.md#what-we-learned) explains. In Catalan they paid for it with some clarity: the female voice gets 2.7 points more words wrong than the first one did (95% range 0.3 to 5.2). Polish and Dutch have had only one release. Their male voices are the weakest we have: they sound rough and robotic.
 
 ## Other systems for these languages
 
@@ -52,19 +56,23 @@ We looked for every system that speaks the same language, open or not. "Not scor
 | Polish | [Supertonic 3](https://huggingface.co/Supertone/supertonic-3), 31 languages in one model | 400 MB | OpenRAIL-M | no |
 | Polish | [MMS](https://huggingface.co/facebook/mms-tts-pol) | 145 MB | CC BY-NC 4.0 | no |
 | Polish | [XTTS v2](https://huggingface.co/coqui/XTTS-v2) | 1.9 GB | Coqui licence, non-commercial | no |
+| Dutch | [Piper `pim`](https://huggingface.co/rhasspy/piper-voices/tree/main/nl/nl_NL/pim/medium) | 63 MB | Trained on CC0 recordings | yes |
+| Dutch | [Supertonic 3](https://huggingface.co/Supertone/supertonic-3) | 400 MB | OpenRAIL-M | no |
+| Dutch | [MMS](https://huggingface.co/facebook/mms-tts-nld) | 145 MB | CC BY-NC 4.0 | no |
+| Dutch | [XTTS v2](https://huggingface.co/coqui/XTTS-v2) | 1.9 GB | Coqui licence, non-commercial | no |
 
-Kitten TTS 2 itself speaks none of these four languages in its Pico size, which is why this project exists.
+Kitten TTS 2 itself speaks none of these five languages in its Pico size, which is why this project exists.
 
 ### Commercial services
 
 These run on somebody else's server and are paid by use. They are the bar for quality, and we have not scored them.
 
-| Service | Catalan | Basque | Galician | Polish |
-|---|---|---|---|---|
-| [Azure Speech](https://learn.microsoft.com/en-us/azure/ai-services/speech-service/language-support?tabs=tts) | Joana, Enric, Alba | Ainhoa, Ander | Sabela, Roi | Agnieszka, Marek, Zofia |
-| [Google Cloud](https://docs.cloud.google.com/text-to-speech/docs/list-voices-and-types) | one standard voice | one standard voice | one standard voice | Chirp 3 HD and others |
-| [Amazon Polly](https://docs.aws.amazon.com/polly/latest/dg/available-voices.html) | Arlet | none | none | Ola, Ewa, Maja, Jacek, Jan |
-| [ElevenLabs](https://elevenlabs.io/docs/overview/models) | v3 and v4 | v4 only | v3 and v4 | all models |
+| Service | Catalan | Basque | Galician | Polish | Dutch |
+|---|---|---|---|---|---|
+| [Azure Speech](https://learn.microsoft.com/en-us/azure/ai-services/speech-service/language-support?tabs=tts) | Joana, Enric, Alba | Ainhoa, Ander | Sabela, Roi | Agnieszka, Marek, Zofia | Fenna, Maarten, Colette |
+| [Google Cloud](https://docs.cloud.google.com/text-to-speech/docs/list-voices-and-types) | one standard voice | one standard voice | one standard voice | Chirp 3 HD and others | Chirp 3 HD and others |
+| [Amazon Polly](https://docs.aws.amazon.com/polly/latest/dg/available-voices.html) | Arlet | none | none | Ola, Ewa, Maja, Jacek, Jan | Laura, Lotte, Ruben |
+| [ElevenLabs](https://elevenlabs.io/docs/overview/models) | v3 and v4 | v4 only | v3 and v4 | all models | all models |
 
 Voices and models as listed on the linked pages on 2026-12-27.
 

@@ -5,7 +5,7 @@
 <h1 align="center">GatoTTS</h1>
 
 <p align="center"><b>Tiny voices for the languages that big releases skip.</b><br>
-Text to speech in Catalan, Basque, Galician and Polish. 5 MB per language, no GPU, no server.</p>
+Text to speech in Catalan, Basque, Galician, Polish and Dutch. 5 MB per language, no GPU, no server.</p>
 
 <p align="center">
   <a href="https://huggingface.co/spaces/espetro/gato-tts-demo"><img src="https://img.shields.io/badge/Demo-try%20it%20in%20your%20browser-orange" alt="Demo"></a>
@@ -28,7 +28,8 @@ Text to speech in Catalan, Basque, Galician and Polish. 5 MB per language, no GP
 | Catalan | [gato-tts-ca](https://huggingface.co/espetro/gato-tts-ca) | 5 MB | 20.8% / 20.3% | 17.3% | 18.6% |
 | Basque | [gato-tts-eu](https://huggingface.co/espetro/gato-tts-eu) | 5 MB | 39.0% / 41.4% | 35.2% | 32.4% |
 | Galician | [gato-tts-gl](https://huggingface.co/espetro/gato-tts-gl) | 5 MB | 19.0% / 23.4% | 18.2% | no voice |
-| Polish | soon | 5 MB | | 7.0% | 2.9% |
+| Polish | [gato-tts-pl](https://huggingface.co/espetro/gato-tts-pl) | 5 MB | 5.0% / 4.0% | 7.0% | 2.9% |
+| Dutch | [gato-tts-nl](https://huggingface.co/espetro/gato-tts-nl) | 5 MB | 11.9% / 16.2% | 4.4% | 3.8% |
 
 A speech recogniser writes down 100 sentences and we count its mistakes, so lower is better. It mishears people too, which is what the human column shows. [How we measured, how natural the voices sound, and how they compare with other open and commercial systems](docs/results.md).
 

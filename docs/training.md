@@ -2,7 +2,7 @@
 
 We don't train from scratch. Each voice starts from [Kitten TTS 2 Pico](https://huggingface.co/KittenML/kitten-tts-2-pico), a 7.24M parameter model in the StyleTTS 2 family with Apache-2.0 weights for eight languages, and learns a new language from 14 to 24 hours of openly licensed speech. The result is a 5 MB file.
 
-No GPU cluster was involved. Catalan was trained on an Apple M4 and the rest mostly on an M1 with 8 GB of memory, at about 3.7 seconds per step. Catalan took 9,000 steps, Basque and Galician 5,000, Polish 3,500.
+No GPU cluster was involved. Catalan was trained on an Apple M4 and the rest mostly on an M1 with 8 GB of memory, at about 3.7 seconds per step. Catalan took 9,000 steps, Basque, Galician and Dutch 5,000, Polish 3,500. Polish started from the Russian model and Dutch from the German one.
 
 The data side is in [data.md](data.md), the scores in [results.md](results.md). The code is in [`training/pico/`](../training/pico).
 
@@ -68,6 +68,6 @@ From step 4,000 on, two small critics also judge the sound. They start from zero
 ## What is still weak
 
 - Rhythm varies about 30% less than in human speech, so long sentences sound flat.
-- The sound comes from Kitten's Spanish and Russian speakers, so a slight accent is possible.
+- The sound comes from Kitten's Spanish, Russian and German speakers, so a slight accent is possible.
 - No native speaker has judged the voices yet. All numbers here come from machines.
 - Digits and abbreviations are not read out.

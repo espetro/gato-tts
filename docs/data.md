@@ -10,10 +10,11 @@ Every source below allows commercial use and lets us publish the weights under A
 | Basque | [Common Voice 17.0 Basque](https://huggingface.co/datasets/fsicoli/common_voice_17_0), revision `8262c16b` | CC0 1.0 | 13.8 h, 10,611 clips, 20 speakers |
 | Galician | [CRPIH_UVigo-GL-Voices](https://doi.org/10.5281/zenodo.8027725), by CRPIH and the GTM group at atlanTTic, University of Vigo | CC BY 4.0 | 16.2 h, 11,979 clips, 3 speakers |
 | Polish | [Common Voice 17.0 Polish](https://huggingface.co/datasets/fsicoli/common_voice_17_0), revision `8262c16b`, and [The MC Speech Dataset](https://huggingface.co/datasets/czyzi0/the-mc-speech-dataset), revision `f963f819` | CC0 1.0, both | 22.3 h, 22 speakers |
+| Dutch | [Common Voice 17.0 Dutch](https://huggingface.co/datasets/fsicoli/common_voice_17_0), revision `8262c16b` | CC0 1.0 | 21.8 h, 27 speakers |
 
 The Common Voice copies are third-party mirrors of Mozilla's releases. We check every downloaded archive against the checksum its host publishes.
 
-Common Voice 17.0 also has enough speech for Dutch (21.8 h from 27 speakers), Indonesian (24.3 h from 19) and Greek (7.7 h from 27, nearly all men). Those sets are prepared, but no voice is published yet.
+Common Voice 17.0 also has enough speech for Indonesian (24.3 h from 19) and Greek (7.7 h from 27, nearly all men). Those sets are prepared, but no voice is published yet.
 
 ## Models we build on
 
