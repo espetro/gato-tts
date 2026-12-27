@@ -28,6 +28,10 @@
     [
       "This model, `male`",
       "PENDING"
+    ],
+    [
+      "Piper `nl_NL-pim-medium`, a 63 MB voice, for comparison",
+      "3.8%"
     ]
   ],
   "score_note": "Sentences are Common Voice sentences read by people whose recordings were kept out of training. The recogniser is Whisper large-v3-turbo. This measures whether words can be understood, not whether the voice sounds natural. No listeners have rated it yet.",
