@@ -9,7 +9,7 @@ Words read wrong per 100 words, lower is better. The five languages are those of
 <!-- table -->
 | | licence of code | licence of data | to ship | Spanish | English | French | German | Mandarin | Hebrew |
 |---|---|---|---|---|---|---|---|---|---|
-| g2p (this repository) | Apache-2.0 | permissive, listed per pack | engine 176 kB, a language 3 to 1,300 kB | 1.80 | 4.77 | 3.87 | 7.35 | 2.20 | 35.0 |
+| g2p (this repository) | Apache-2.0 | permissive, listed per pack | engine 176 kB, a language 2 to 1,300 kB | 1.80 | 4.77 | 3.87 | 7.35 | 2.20 | 35.0 |
 | tinyg2p | MIT | not named in its README | 5.6 MB for 11 languages | 0.61 | 1.31 | 0.85 | 1.72 | 0.72 |  |
 | espeak-ng | GPL-3.0 | GPL-3.0 | 12.7 MB for all | 1.71 | 6.84 | 4.08 | 14.41 | 3.31 | 100.5 |
 | goruut | MIT | from WikiPron (ShareAlike) | 96 MB for all | 36.75 | 24.81 | 29.30 | 36.76 | 63.81 | 35.5 |

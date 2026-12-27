@@ -4,7 +4,7 @@ Small text-to-speech voices that run on a CPU and in the browser, and the engine
 
 | Folder | What it is |
 |---|---|
-| [`g2p/`](g2p/README.md) | Text to phonemes for 26 languages: one engine (176 kB gzipped) and a data pack per language, from 3 kB to 1.3 MB. For browsers, Node, Python and C |
+| [`g2p/`](g2p/README.md) | Text to phonemes for 26 languages: one engine (176 kB gzipped) and a data pack per language, from 2 kB to 1.3 MB. For browsers, Node, Python and C |
 | [`phonebench/`](phonebench/README.md) | A web app in which native speakers listen to our readings and correct them |
 | [`training/`](training) | The rule converters that voices were trained on, and the trainer for the small nets in some packs |
 | [`docs/g2p-alternatives.md`](docs/g2p-alternatives.md) | How the engine compares with other libraries: accuracy, size, licence |
