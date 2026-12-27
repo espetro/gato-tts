@@ -30,7 +30,7 @@ import torch.nn.functional as F  # noqa: E402
 import torchaudio  # noqa: E402
 from torch.nn.utils.parametrizations import weight_norm  # noqa: E402
 
-SEG = 64  # decoder stretch, in 25 ms frames
+SEG = 64  # decoder stretch, in 25 ms frames; --stretch changes it
 VOICED = {pico.VOCAB[c] for c in "aeiouəɛɔɪʊɨyøœɑʏAIOWYmnŋɲlʎrɾjwβðɣ" if c in pico.VOCAB}
 
 
@@ -38,11 +38,12 @@ class Period(nn.Module):
     def __init__(self, p, c=(16, 64, 128, 256)):
         super().__init__()
         self.p, ch = p, (1, *c)
-        self.c = nn.ModuleList(weight_norm(nn.Conv2d(a, b, (5, 1), (3, 1), (2, 0))) for a, b in zip(ch, c))
+        self.c = nn.ModuleList(weight_norm(nn.Conv2d(a, b, (5, 1), (1 if i == 4 else 3, 1), (2, 0)))
+                               for i, (a, b) in enumerate(zip(ch, c)))
         self.o = weight_norm(nn.Conv2d(c[-1], 1, (3, 1), 1, (1, 0)))
 
     def forward(self, x):
-        x = F.pad(x, (0, -x.shape[-1] % self.p)).reshape(len(x), 1, -1, self.p)
+        x = F.pad(x[:, None], (0, -x.shape[-1] % self.p), "reflect").reshape(len(x), 1, -1, self.p)
         fm = []
         for c in self.c:
             x = F.leaky_relu(c(x), 0.1)
@@ -69,9 +70,23 @@ class Spectral(nn.Module):
 
 
 class Critics(nn.Module):
-    def __init__(self):
+    """With `ready`, the period critics start as those of NVIDIA's BigVGAN v2 (MIT), which already
+    know what real 24 kHz sound looks like and can judge from the first step."""
+
+    def __init__(self, ready=None):
         super().__init__()
-        self.d = nn.ModuleList([Period(p) for p in (2, 3, 5, 7, 11)] + [Spectral(n) for n in (512, 1024, 2048)])
+        self.d = nn.ModuleList([Period(p, *([(32, 128, 512, 1024, 1024)] if ready else [])) for p in (2, 3, 5, 7, 11)]
+                               + [Spectral(n) for n in (512, 1024, 2048)])
+        if ready:
+            from safetensors.torch import load_file
+            sd = load_file(str(ready))
+            for i, d in enumerate(self.d[:5]):
+                for k, c in [(f"convs.{j}", c) for j, c in enumerate(d.c)] + [("conv_post", d.o)]:
+                    w, q = c.parametrizations.weight, f"discriminators.{i}.{k}."
+                    for x, n in ((w.original0, "weight_g"), (w.original1, "weight_v"), (c.bias, "bias")):
+                        x.data.copy_(sd.pop(q + n))
+            if sd:
+                raise SystemExit(f"critic weights left over: {sorted(sd)[:4]}")
 
     def forward(self, x):
         return [d(x) for d in self.d]
@@ -119,6 +134,8 @@ def load_sets(a):
     real, syn = pico.Rows(a.set), pico.Rows(a.replay)
     for r, line in zip(real.rows, (a.set / "dur.jsonl").open()):
         r["dur"] = trim(r, json.loads(line))
+    if a.speakers:
+        real.rows = [r for r in real.rows if r["spk"] in a.speakers]
     sets = [real, syn]
     for k, s in enumerate(sets):
         for r in s.rows:
@@ -167,12 +184,14 @@ class Trainer:
         base = {"f": k[:2], "m": k[2:]}
         init = [torch.stack([first[v].mean(0) for v in base.get(s[-1], k)]).mean(0) for s in self.spk]
         self.style = nn.Parameter(torch.stack(init).to(self.dev))
-        self.critics, self.melloss = Critics().to(self.dev), MelLoss().to(self.dev)
+        self.critics, self.melloss = Critics(a.critics).to(self.dev), MelLoss().to(self.dev)
         bert = [p for n, p in self.net.named_parameters() if n.startswith("bert.")]
-        rest = [p for n, p in self.net.named_parameters() if not n.startswith("bert.")]
+        dec = [p for n, p in self.net.named_parameters() if n.startswith("decoder.")]
+        rest = [p for n, p in self.net.named_parameters() if not n.startswith(("bert.", "decoder."))]
         self.og = torch.optim.AdamW([{"params": rest, "lr": a.lr}, {"params": bert, "lr": a.lr / 3},
+                                     {"params": dec, "lr": a.lr * a.decoder_lr, "weight_decay": 1e-4 * (a.decoder_lr > 0)},
                                      {"params": [self.style], "lr": a.lr * 5, "weight_decay": 0}], betas=(0.8, 0.99), weight_decay=1e-4)
-        self.od = torch.optim.AdamW(self.critics.parameters(), 2e-4, betas=(0.8, 0.99))
+        self.od = torch.optim.AdamW(self.critics.parameters(), 1e-4 if a.critics else 2e-4, betas=(0.8, 0.99))
         self.base = [g["lr"] for g in self.og.param_groups]
         self.ema = {k: v.detach().clone() for k, v in self.state().items()}
         self.step = 0
@@ -346,10 +365,19 @@ def main():
     ap.add_argument("--lr", type=float, default=1e-4)
     ap.add_argument("--critic-warmup", type=int, default=4000,
                     help="step at which the critics start to steer the sound; they train alone for 500 steps before")
+    ap.add_argument("--critics", type=Path, default=None,
+                    help="period critics to start from (critics/mpd24k.safetensors); use with --critic-warmup 0")
+    ap.add_argument("--decoder-lr", type=float, default=1.0, help="decoder learning rate as a share of --lr; 0 keeps Kitten's sound")
+    ap.add_argument("--stretch", type=int, default=64, help="length the decoder is trained on, in 25 ms frames")
+    ap.add_argument("--speakers", nargs="+", default=None, help="use only these speakers")
     ap.add_argument("--valid-every", type=int, default=500)
     ap.add_argument("--keep-every", type=int, default=5000)
     ap.add_argument("--device", default="mps" if torch.backends.mps.is_available() else "cuda" if torch.cuda.is_available() else "cpu")
     a = ap.parse_args()
+    if (a.run / "args").exists():  # a run may carry its own options; they win over the command line
+        a = ap.parse_args(sys.argv[1:] + (a.run / "args").read_text().split())
+    global SEG
+    SEG = a.stretch
     if a.piece and (a.piece < 2 or a.batch % a.piece):
         ap.error("--piece must be at least 2 and divide --batch")
     if a.max_gb and a.device == "mps":
