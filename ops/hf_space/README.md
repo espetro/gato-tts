@@ -9,6 +9,7 @@ models:
   - espetro/gato-tts-eu
   - espetro/gato-tts-gl
   - espetro/gato-tts-nl
+  - espetro/gato-tts-pl
 ---
 
 # Gato TTS
