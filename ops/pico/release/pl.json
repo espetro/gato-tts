@@ -6,7 +6,7 @@
     "fsicoli/common_voice_17_0",
     "czyzi0/the-mc-speech-dataset"
   ],
-  "intro": "An early Polish checkpoint, made by fine-tuning the Spanish Kitten TTS 2 Pico. It is a reference to improve on, not a finished product.",
+  "intro": "An early Polish checkpoint, made by fine-tuning the Russian Kitten TTS 2 Pico. It is a reference to improve on, not a finished product.",
   "voices": "Each voice is an average of several volunteers and copies nobody in particular.",
   "examples": [
     "Dzień dobry, jak się masz?",
@@ -42,6 +42,6 @@
     "Most of the training speech is male, so the female voice had less to learn from.",
     "The training recordings come from volunteers' own microphones, so some room noise may carry over."
   ],
-  "made": "Fine-tuned for 5,000 steps on 22.3 hours of Polish: Common Voice 17.0 (21 speakers, CC0) and The MC Speech Dataset (one speaker, CC0), mixed with synthetic Spanish from the base model. Text becomes phonemes through our own rules. The sound-producing part is stored in 8 bits and the rest is packed smaller.",
-  "notice": "Polish text to speech\n\nThis model is a modified version of KittenML/kitten-tts-2-pico\n(revision a5632deac7d92f6178db814d933eba746a97f2dc), Apache License 2.0.\nChanges: the Spanish weights were fine-tuned on Polish speech, new voices were\nadded, and the model was exported again with smaller weights.\n\nTraining speech:\nCommon Voice 17.0 Polish, CC0 1.0, from fsicoli/common_voice_17_0\n(revision 8262c16bf297c87a9cd88c51997c4758ed7a8ba2).\n\nThe MC Speech Dataset, CC0 1.0, from czyzi0/the-mc-speech-dataset\n(revision f963f8199cf8d4b4a0e828adc4d112f7b6bde04b)."
+  "made": "Fine-tuned for 5,000 steps on 22.3 hours of Polish: Common Voice 17.0 (21 speakers, CC0) and The MC Speech Dataset (one speaker, CC0), mixed with synthetic speech from the Spanish Kitten TTS 2 Pico. We started from the Russian model because, after the same 1,000 steps, a start from the Spanish one got two to three times as many words wrong. Text becomes phonemes through our own rules. The sound-producing part is stored in 8 bits and the rest is packed smaller.",
+  "notice": "Polish text to speech\n\nThis model is a modified version of KittenML/kitten-tts-2-pico\n(revision a5632deac7d92f6178db814d933eba746a97f2dc), Apache License 2.0.\nChanges: the Russian weights were fine-tuned on Polish speech, new voices were\nadded, and the model was exported again with smaller weights.\n\nTraining speech:\nCommon Voice 17.0 Polish, CC0 1.0, from fsicoli/common_voice_17_0\n(revision 8262c16bf297c87a9cd88c51997c4758ed7a8ba2).\n\nThe MC Speech Dataset, CC0 1.0, from czyzi0/the-mc-speech-dataset\n(revision f963f8199cf8d4b4a0e828adc4d112f7b6bde04b)."
 }
