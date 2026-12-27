@@ -31,6 +31,7 @@ import torchaudio  # noqa: E402
 from torch.nn.utils.parametrizations import weight_norm  # noqa: E402
 
 SEG = 64  # decoder stretch, in 25 ms frames
+VOICED = {pico.VOCAB[c] for c in "aeiouəɛɔɪʊɨyøœɑʏAIOWYmnŋɲlʎrɾjwβðɣ" if c in pico.VOCAB}
 
 
 class Period(nn.Module):
@@ -96,6 +97,24 @@ def trim(r, d, lead=15, trail=17):
     return d
 
 
+def mend(f0, tok, dur):
+    """Fill the holes the pitch tracker leaves inside vowels and other voiced sounds. The decoder
+    turns every hole into noise, so a voice trained with them stutters."""
+    f0, e = f0.copy(), np.cumsum([0] + dur) * 2
+    say = np.zeros(len(f0), bool)
+    for t, a, b in zip(tok, e, e[1:]):
+        if t in VOICED:
+            say[a:b] = True
+    ok = f0 > 10
+    if ok.sum() > 1:
+        mid = np.median(f0[ok])
+        ok &= (f0 > mid / 1.9) & (f0 < mid * 2.1)  # octave errors
+        hole = say & ~ok
+        x = np.arange(len(f0))
+        f0[hole] = np.exp(np.interp(x[hole], x[ok], np.log(f0[ok])))
+    return f0
+
+
 def load_sets(a):
     real, syn = pico.Rows(a.set), pico.Rows(a.replay)
     for r, line in zip(real.rows, (a.set / "dur.jsonl").open()):
@@ -119,7 +138,8 @@ def collate(rows, sets, mel, loud, rng):
     at = []
     for i, r in enumerate(rows):
         s, k = sets[r["set"]], sum(r["dur"])
-        w, p = torch.from_numpy(s.wav(r)), torch.from_numpy(s.f0(r))
+        w, p = torch.from_numpy(s.wav(r)), s.f0(r)
+        p = torch.from_numpy(mend(p, r["tok"], r["dur"]) if r["set"] == 0 else p)
         o["tok"][i, : len(r["tok"])], o["dur"][i, : len(r["tok"])] = torch.tensor(r["tok"]), torch.tensor(r["dur"])
         o["say"][i, : len(r["tok"])] = True
         if r["set"] == 0:  # how long a volunteer waits before and after speaking is not worth learning
