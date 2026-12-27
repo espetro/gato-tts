@@ -22,6 +22,8 @@ Words wrong on 100 sentences, for the voices that are on Hugging Face today:
 | Polish | 7.0% | 5.0% / 4.0% | 2.9% |
 | Dutch | 4.4% | 11.9% / 16.2% | 3.8% |
 
+We also ran Supertonic 3, a 400 MB model, on the Polish sentences. Its voices F1 and M1 got 1.1% and 1.2% of the words wrong, well ahead of ours and of Piper. It can't read the Polish opening quote mark, so we gave it a plain one.
+
 Predicted rating on the first 50 of those sentences:
 
 | Language | Human recordings | GatoTTS female / male | First release | Piper |
@@ -53,7 +55,7 @@ We looked for every system that speaks the same language, open or not. "Not scor
 | Galician | HiTZ [Sabela](https://huggingface.co/HiTZ/TTS-gl_sabela), [Iago](https://huggingface.co/HiTZ/TTS-gl_iago) and four more, some trained on the same recordings as ours | 60 MB each | Apache-2.0 | no |
 | Galician | Proxecto Nós [Celtia](https://huggingface.co/proxectonos/Nos_TTS-celtia-vits-graphemes) and others | 998 MB checkpoint | Apache-2.0, some behind a form | no |
 | Polish | [Piper `gosia`](https://huggingface.co/rhasspy/piper-voices/tree/main/pl/pl_PL/gosia/medium) | 63 MB | Trained on CC0 recordings | yes |
-| Polish | [Supertonic 3](https://huggingface.co/Supertone/supertonic-3), 31 languages in one model | 400 MB | OpenRAIL-M | no |
+| Polish | [Supertonic 3](https://huggingface.co/Supertone/supertonic-3), 31 languages in one model | 400 MB | OpenRAIL-M | yes |
 | Polish | [MMS](https://huggingface.co/facebook/mms-tts-pol) | 145 MB | CC BY-NC 4.0 | no |
 | Polish | [XTTS v2](https://huggingface.co/coqui/XTTS-v2) | 1.9 GB | Coqui licence, non-commercial | no |
 | Dutch | [Piper `pim`](https://huggingface.co/rhasspy/piper-voices/tree/main/nl/nl_NL/pim/medium) | 63 MB | Trained on CC0 recordings | yes |
