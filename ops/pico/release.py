@@ -37,7 +37,7 @@ base_model: KittenML/kitten-tts-2-pico
 datasets: [{', '.join(c['datasets'])}]
 tags: [text-to-speech, onnx, on-device]
 ---
-# {c['name']} text to speech, {mb:.1f} MB
+# gato-tts-{c['lang']}: {c['name']} text to speech, {mb:.1f} MB
 
 {c['intro']}
 
