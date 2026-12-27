@@ -33,7 +33,7 @@
       "18.6%"
     ]
   ],
-  "score_note": "Sentences are Common Voice test sentences kept out of training. The recogniser is Whisper large-v3-turbo. This measures whether words can be understood, not whether the voice sounds natural. No listeners have rated it yet.",
+  "score_note": "Sentences are Common Voice test sentences kept out of training. Many follow a pattern that also occurs in training (\"On Monday X goes to Y\"); on the 41 that share no four words in a row with it, the error rates are 11.1% for the human recordings, 10.1% for the female voice, 10.5% for the male voice and 9.2% for Piper. The recogniser is Whisper large-v3-turbo. This measures whether words can be understood, not whether the voice sounds natural. No listeners have rated it yet.",
   "limits": [
     "Digits are skipped, so write numbers as words. Abbreviations such as `Sr.` or `c/` are not expanded.",
     "Foreign names and words are read as if they were Catalan.",
