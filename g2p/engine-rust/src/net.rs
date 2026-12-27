@@ -209,6 +209,10 @@ impl Net {
         if signs == 1 || signs == 0 && vowels < 2 {
             return labels;
         }
+        // A language whose labels have no stress sign, such as Darija.
+        if !self.stressed.contains(&true) {
+            return labels;
+        }
         let with: Vec<_> = scores.iter().map(|y| best(y, |l| self.stressed[l])).collect();
         let without: Vec<_> = scores.iter().map(|y| best(y, |l| !self.stressed[l])).collect();
         let margin: Vec<f32> = with.iter().zip(&without).map(|(a, b)| a.1 - b.1).collect();

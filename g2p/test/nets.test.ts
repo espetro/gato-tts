@@ -32,3 +32,14 @@ for (const language of readdirSync(new URL("packs/", root))) {
     assert.deepEqual(differ, []);
   });
 }
+
+test("ary: a net without stressed labels keeps its first letter", async () => {
+  // The test above renames the labels, so it can not see what the engine does to give a word one stress.
+  const g = await G2P.load(wasm, readFileSync(new URL("dist/ary.pack", root)));
+  const byHand = new Set(readFileSync(new URL("packs/ary/exceptions.tsv", root), "utf8").split("\n").map((l) => l.split("\t")[0]));
+  const rows = readFileSync(new URL("packs/ary/sample.tsv", root), "utf8").trimEnd().split("\n").map((l) => l.split("\t") as [string, string])
+    .filter(([word]) => !byHand.has(word));
+  assert.ok(rows.length >= 300);
+  const differ = rows.filter(([word, line]) => g.ipa(word) !== line.split(" ").map((l) => (l === "-" ? "" : l)).join("")).map(([w]) => w);
+  assert.deepEqual(differ, []);
+});
