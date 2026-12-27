@@ -6,6 +6,7 @@
     python ops/pico/quiet.py apply SET PATCH
 
 make  writes PATCH.i16 and PATCH.jsonl and leaves SET alone. MODEL is DPDFNet2 48 kHz.
+      Run it again after a stop and it goes on from the last whole clip.
 apply puts the patch into SET/audio.i16. It refuses a set the patch was not made from
       and can be run twice. It needs nothing but Python, so it also runs on the training Mac.
 
@@ -56,19 +57,42 @@ def clean(job):
     return {"off": r["off"], "n": r["n"], "spk": r["spk"], "old": zlib.crc32(old), "new": zlib.crc32(new)}, new
 
 
+def finished(a, rows):
+    """How many of ROWS an earlier, stopped run already wrote; cuts whatever follows them off."""
+    k = size = text = 0
+    if os.path.exists(f"{a.patch}.i16") and os.path.exists(f"{a.patch}.jsonl"):
+        with open(f"{a.patch}.jsonl", "rb") as fr, open(f"{a.patch}.i16", "rb") as fa, (a.set / "audio.i16").open("rb") as f:
+            for r, line in zip(rows, fr):
+                try:
+                    d = json.loads(line)
+                except ValueError:
+                    break
+                f.seek(r["off"] * 2)
+                if [d[x] for x in ("off", "n", "spk")] != [r[x] for x in ("off", "n", "spk")] or not line.endswith(b"\n") \
+                        or zlib.crc32(f.read(r["n"] * 2)) != d["old"] or zlib.crc32(fa.read(r["n"] * 2)) != d["new"]:
+                    break
+                k, size, text = k + 1, size + r["n"] * 2, text + len(line)
+    for name, n in ((f"{a.patch}.i16", size), (f"{a.patch}.jsonl", text)):
+        with open(name, "ab") as f:
+            f.truncate(n)
+    return k
+
+
 def make(a):
     from concurrent.futures import ProcessPoolExecutor
     rows = [r for r in map(json.loads, (a.set / "rows.jsonl").open(encoding="utf-8")) if r["spk"] in a.speakers]
     if {r["spk"] for r in rows} != set(a.speakers):
         raise SystemExit("a speaker is not in the set")
-    jobs = [(str(a.set / "audio.i16"), r) for r in rows]
+    had = finished(a, rows)
+    print("already done", had, flush=True)
+    jobs = [(str(a.set / "audio.i16"), r) for r in rows[had:]]
     with ProcessPoolExecutor(a.workers, initializer=start, initargs=(str(a.model),)) as ex, \
-            open(f"{a.patch}.i16", "wb") as fa, open(f"{a.patch}.jsonl", "w") as fr:
-        for k, (r, new) in enumerate(ex.map(clean, jobs, chunksize=8), 1):
+            open(f"{a.patch}.i16", "ab") as fa, open(f"{a.patch}.jsonl", "a") as fr:
+        for k, (r, new) in enumerate(ex.map(clean, jobs, chunksize=8), had + 1):
             fa.write(new), fr.write(json.dumps(r) + "\n")
             if k % 500 == 0:
-                print(k, "/", len(jobs), flush=True)
-    print("MADE", len(jobs), flush=True)
+                print(k, "/", len(rows), flush=True)
+    print("MADE", len(rows), flush=True)
 
 
 def apply(a):
