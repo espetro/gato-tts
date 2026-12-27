@@ -8,7 +8,7 @@ Measured on 2026-12-27. Everything here comes from machines: no listener has rat
 
 **Predicted rating.** UTMOS22 guesses the score from 1 to 5 that listeners would give. It learned mostly from English, so compare systems within one language only. It rewards clean studio sound, and the human recordings are volunteers at home. That is why some systems beat the humans.
 
-We scored the ONNX file that people download, not the weights it was made from. [`score.py`](../training/pico/score.py) and [`natural.py`](../training/pico/natural.py) repeat both measurements.
+We scored the ONNX file that people download, not the weights it was made from. [`score.py`](../training/pico/score.py) and [`natural.py`](../training/pico/natural.py) repeat both measurements. A repeat does not land on exactly the same number: the Catalan female voice got 18.2%, then 18.1% from the same audio and 17.9% from newly made audio. Read a difference of less than a point as no difference.
 
 ## Results
 
