@@ -55,5 +55,24 @@
       "Podes dicirme onde está a estación de tren máis próxima?",
       "Pola tarde choveu moito, pero agora o ceo está despexado."
     ]
+  },
+  {
+    "code": "nl",
+    "name": "Dutch",
+    "repo": "espetro/gato-tts-nl",
+    "revision": "e6f5dddc687478c62e8595be31d11282bcb2d349",
+    "wer": {
+      "human": "4.4%",
+      "female": "11.9%",
+      "male": "16.2%",
+      "piper": "3.8%"
+    },
+    "problems": "An early checkpoint that gets far more words wrong than people or Piper do, the male voice more than the female one.",
+    "examples": [
+      "Goedemorgen! Vandaag schijnt de zon en we gaan wandelen op het strand.",
+      "Mijn oma maakt in de winter altijd heerlijke soep.",
+      "Waar is het dichtstbijzijnde treinstation?",
+      "Vanmiddag heeft het flink geregend, maar nu is de lucht weer helder."
+    ]
   }
 ]

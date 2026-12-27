@@ -3,11 +3,12 @@ title: Gato TTS
 sdk: static
 app_file: index.html
 license: apache-2.0
-short_description: Small voices for Catalan, Basque and Galician
+short_description: Small voices for Catalan, Basque, Galician and more
 models:
   - espetro/gato-tts-ca
   - espetro/gato-tts-eu
   - espetro/gato-tts-gl
+  - espetro/gato-tts-nl
 ---
 
 # Gato TTS

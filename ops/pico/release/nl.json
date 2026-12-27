@@ -5,8 +5,8 @@
   "datasets": [
     "fsicoli/common_voice_17_0"
   ],
-  "intro": "An early Dutch checkpoint, made by fine-tuning the Spanish Kitten TTS 2 Pico. It is a reference to improve on, not a finished product.",
-  "voices": "Each voice is an average of several volunteers and copies nobody in particular.",
+  "intro": "An early Dutch checkpoint, made by fine-tuning the German Kitten TTS 2 Pico. It is a reference to improve on, not a finished product.",
+  "voices": "How each voice sounds comes from two of Kitten's German voices, averaged. Its rhythm and melody are an average of our Dutch volunteers. It copies nobody in particular.",
   "examples": [
     "Goedemorgen, hoe gaat het met je?",
     "Het is vandaag mooi weer, dus we gaan wandelen in het park.",
@@ -23,11 +23,11 @@
     ],
     [
       "This model, `female`",
-      "PENDING"
+      "11.9%"
     ],
     [
       "This model, `male`",
-      "PENDING"
+      "16.2%"
     ],
     [
       "Piper `nl_NL-pim-medium`, a 63 MB voice, for comparison",
@@ -38,9 +38,9 @@
   "limits": [
     "Digits are skipped, so write numbers as words.",
     "Foreign names and words are often read as if they were Dutch.",
-    "Most of the training speech is male, so the female voice had less to learn from.",
+    "Most of the training speech is male. The male voice still gets more words wrong than the female one.",
     "The training recordings come from volunteers' own microphones, so some room noise may carry over."
   ],
-  "made": "Fine-tuned for 5,000 steps on 21.8 hours of Dutch from Common Voice 17.0 (27 speakers, CC0), mixed with synthetic Spanish from the base model. Text becomes phonemes through our own rules. The sound-producing part is stored in 8 bits and the rest is packed smaller.",
-  "notice": "Dutch text to speech\n\nThis model is a modified version of KittenML/kitten-tts-2-pico\n(revision a5632deac7d92f6178db814d933eba746a97f2dc), Apache License 2.0.\nChanges: the Spanish weights were fine-tuned on Dutch speech, new voices were\nadded, and the model was exported again with smaller weights.\n\nTraining speech:\nCommon Voice 17.0 Dutch, CC0 1.0, from fsicoli/common_voice_17_0\n(revision 8262c16bf297c87a9cd88c51997c4758ed7a8ba2)."
+  "made": "Fine-tuned for 5,000 steps on 21.8 hours of Dutch from Common Voice 17.0 (27 speakers, CC0), mixed with synthetic Spanish from the base model. Text becomes phonemes through our own rules. Training had blurred the part that makes the sound, so it was averaged with the original again: 60% Kitten, 40% ours. It is stored in 8 bits and the rest is packed smaller.",
+  "notice": "Dutch text to speech\n\nThis model is a modified version of KittenML/kitten-tts-2-pico\n(revision a5632deac7d92f6178db814d933eba746a97f2dc), Apache License 2.0.\nChanges: the German weights were fine-tuned on Dutch speech, the sound decoder\nwas averaged with the original one, new voices were made partly from the released\nones, and the model was exported again with smaller weights.\n\nTraining speech:\nCommon Voice 17.0 Dutch, CC0 1.0, from fsicoli/common_voice_17_0\n(revision 8262c16bf297c87a9cd88c51997c4758ed7a8ba2)."
 }
