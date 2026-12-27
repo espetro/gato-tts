@@ -78,6 +78,7 @@ The exported file, all 100 test sentences for word errors, 50 of them for the ra
 |---|---|---|---|---|---|---|
 | Catalan, 60% | 1.43 / 1.26 | 2.52 / 2.66 | 2.46 | 18.2% / 20.0% | 20.8% / 20.3% | 17.3% |
 | Galician, 70% | 1.85 / 1.24 | 2.68 / 3.04 | 3.77 | 19.3% / 25.7% | 19.0% / 23.4% | 18.2% |
+| Basque, 70% | 1.47 / 1.25 | 2.49 / 2.68 | 2.43 | 38.4% / 40.8% | 39.0% / 41.4% | 35.2% |
 
 The Catalan female voice lost some clarity: 2.7 points more words wrong (95% range 0.3 to 5.2). The male voice did not (+0.3, range -2.9 to +3.5). The 30 sentences used to pick the share had not shown that loss.
 

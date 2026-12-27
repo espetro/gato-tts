@@ -6,6 +6,7 @@ Public, Apache-2.0, on Hugging Face as `espetro/gato-tts-LANG`. "Gato" because e
 |---|---|---|---|
 | 2026-12-27 | Catalan | [espetro/gato-tts-ca](https://huggingface.co/espetro/gato-tts-ca) | `e3c04767`, first voices |
 | 2026-12-27 | Catalan, more natural voices | [espetro/gato-tts-ca](https://huggingface.co/espetro/gato-tts-ca) | `84de361a`, players added in `12418d4a` |
-| 2026-12-27 | Basque | [espetro/gato-tts-eu](https://huggingface.co/espetro/gato-tts-eu) | `1c65cafd` |
+| 2026-12-27 | Basque | [espetro/gato-tts-eu](https://huggingface.co/espetro/gato-tts-eu) | `1c65cafd`, first voices |
+| 2026-12-27 | Basque, more natural voices | [espetro/gato-tts-eu](https://huggingface.co/espetro/gato-tts-eu) | `32188593` |
 | 2026-12-27 | Galician | [espetro/gato-tts-gl](https://huggingface.co/espetro/gato-tts-gl) | `a8c6e34d`, first voices |
 | 2026-12-27 | Galician, more natural voices | [espetro/gato-tts-gl](https://huggingface.co/espetro/gato-tts-gl) | `fb0ea93c` |

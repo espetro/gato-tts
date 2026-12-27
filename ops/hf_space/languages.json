@@ -22,11 +22,11 @@
     "code": "eu",
     "name": "Basque",
     "repo": "espetro/gato-tts-eu",
-    "revision": "a00fc05f14e9f05ad6e2c71a991f81a04b338d9f",
+    "revision": "32188593579ae80f62edafeb4bedaca4f20ef870",
     "wer": {
       "human": "35.2%",
-      "female": "38.4%",
-      "male": "40.8%",
+      "female": "39.0%",
+      "male": "41.4%",
       "piper": "32.4%"
     },
     "problems": "Only central and Navarrese accents were trained. The speech recogniser is weak at Basque, so small differences in the table mean little.",
