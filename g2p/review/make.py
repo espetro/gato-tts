@@ -11,7 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "py"))
-from tiny_g2p import G2P  # noqa: E402
+from gato_g2p import G2P  # noqa: E402
 
 NAMES = dict(ar="Arabic", ary="Darija", ca="Catalan", de="German", el="Greek", en="English", es="Spanish", eu="Basque", fr="French", gl="Galician", he="Hebrew",
              id="Indonesian", it="Italian", ko="Korean", ml="Malayalam", ms="Malay", nl="Dutch", pl="Polish", pt="Portuguese", scn="Sicilian", te="Telugu", th="Thai",

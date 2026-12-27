@@ -10,7 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "py"))
-import tiny_g2p  # noqa: E402
+import gato_g2p  # noqa: E402
 
 p = argparse.ArgumentParser()
 p.add_argument("language")
@@ -34,7 +34,7 @@ for path in a.texts:
 table = ROOT / f"packs/{a.language}/exceptions.tsv"
 table.unlink(missing_ok=True)
 subprocess.run(["node", ROOT / "src/build.ts", a.language], check=True, stdout=subprocess.DEVNULL)
-g = tiny_g2p.G2P(ROOT / "dist/g2p.wasm", ROOT / f"dist/{a.language}.pack")
+g = gato_g2p.G2P(ROOT / "dist/g2p.wasm", ROOT / f"dist/{a.language}.pack")
 letters = set(re.search(r"^// letters of the table: (.+)$", (ROOT / f"packs/{a.language}/rules.txt").read_text(encoding="utf8"), re.M)[1])
 rows, seen, same = {}, 0, 0
 for w, n in count.items():

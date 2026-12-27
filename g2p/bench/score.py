@@ -64,7 +64,7 @@ def main():
         if lines:
             read = Path(lines).read_text(encoding="utf-8").split("\n")
         else:
-            from tiny_g2p import G2P
+            from gato_g2p import G2P
             g = G2P(ROOT / "dist/g2p.wasm", ROOT / f"dist/{lang}.pack")
             read = [g.ipa(t) for _, _, t in rows]
         use = [(group, kept[name], got) for (name, group, _), got in zip(rows, read) if name in kept and (release or zlib.crc32(name.encode()) % 2)]

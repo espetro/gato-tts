@@ -5,7 +5,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).parents[1]
 sys.path.insert(0, str(ROOT / "py"))
-from tiny_g2p import G2P  # noqa: E402
+from gato_g2p import G2P  # noqa: E402
 
 packs = sorted((ROOT / "dist").glob("*.pack"))
 assert len(packs) == len(list((ROOT / "packs").glob("*/pack.toml"))), "build all packs first: node src/build.ts"
@@ -20,7 +20,7 @@ for pack in packs:
         a, b = native.ipa(t), wasm.ipa(t)
         assert a == b, f"{pack.stem}: {t!r} is {a!r}, in WASM {b!r}"
     print(pack.stem, len(texts), "texts alike")
-bad = ROOT / "py" / "tiny_g2p.py"
+bad = ROOT / "py" / "gato_g2p.py"
 for engine in (sys.argv[1], ROOT / "dist" / "g2p.wasm"):
     try:
         G2P(engine, bad)

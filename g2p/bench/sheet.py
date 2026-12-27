@@ -13,7 +13,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path[:0] = [str(ROOT / "py"), str(ROOT / "review")]
 from make import HINTS, NAMES, same  # noqa: E402
-from tiny_g2p import G2P  # noqa: E402
+from gato_g2p import G2P  # noqa: E402
 
 VOWELS = set("aeiouyɑɐæʌəɜɛɪɔʊʏøœɨɯɤ")
 

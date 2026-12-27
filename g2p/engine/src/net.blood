@@ -220,6 +220,10 @@ priv fn Net.one_stress(own: Net, scores: [f32], move labels: Vec<u64>) -> Vec<u6
         if own.vowels[l] { vowels += 1 }
     }
     if signs == 1 || signs == 0 && vowels < 2 { return labels }
+    // A language whose labels have no stress sign, such as Darija.
+    let any = false
+    for x in own.stressed { any = any || x }
+    if !any { return labels }
     let wide = own.last.rows
     let out: Vec<u64> = []
     let at: u64 = 0
