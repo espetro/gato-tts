@@ -7,6 +7,7 @@ import types
 from pathlib import Path
 
 import numpy as np
+import packfmt
 import torch
 import torchaudio
 
@@ -93,7 +94,15 @@ class Mel(torch.nn.Module):
 
 
 class Rows:
-    """A prepared set on disk, read through memory maps."""
+    """A prepared set on disk, read through memory maps.
+
+    A format v1 pack carries audio, pitch and the rows. A format v2 pack adds
+    four per-frame tracks in their own files, plus the pause boundaries. Both
+    load here: the extra files are memory mapped when they exist and
+    `features()` returns empty tracks for a row that does not have them, so
+    every current pack keeps working and no caller has to ask which format it
+    has.
+    """
 
     def __init__(self, path, split=None):
         self.path = Path(path)
@@ -102,6 +111,13 @@ class Rows:
             self.rows = [r for r in self.rows if r["split"] == split]
         self.a = np.memmap(self.path / "audio.i16", "<i2", "r")
         self.f = np.memmap(self.path / "f0.f16", "<f2", "r")
+        self.extra = {}
+        for name in packfmt.TRACK_FILES:
+            p = self.path / name
+            if p.exists():
+                self.extra[name] = np.memmap(p, "<f2", "r")
+        # The pause boundaries, keyed by the offsets of the row they belong to.
+        self.pauses = packfmt.read_pauses(self.path)
 
     def __len__(self):
         return len(self.rows)
@@ -111,3 +127,25 @@ class Rows:
 
     def f0(self, r):
         return self.f[r["f0"]: r["f0"] + r["nf"]].astype("float32")
+
+    def features(self, r):
+        """The extra per-frame tracks and pause boundaries for a row.
+
+        A track the row does not have comes back empty rather than raising,
+        because a v1 pack has none of them and a caller asking for the
+        energy track of a v1 row should get "there is none", not an error.
+        The pauses come back empty for the same reason.
+        """
+        out = {}
+        for key, name in packfmt.FEATURE_FILES.items():
+            m = self.extra.get(name)
+            if m is None or name not in r:
+                out[key] = np.zeros(0, np.float32)
+                continue
+            off, n = r[name]
+            out[key] = m[off: off + n].astype("float32")
+        # The pause file is keyed by the row's own offsets, so the lookup
+        # works for a row read straight out of rows.jsonl as well as one read
+        # through this class.
+        pauses = self.pauses.get((r.get("off", -1), r.get("n", -1)), [])
+        return packfmt.Features(out["energy"], out["voiced"], out["tilt"], out["f0b"], pauses)
