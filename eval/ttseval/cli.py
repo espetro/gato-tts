@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import sys
+from pathlib import Path
 
 from ttseval.score import error_rate, metric_name, normalize
 from ttseval.suite import available_languages, load_suite
@@ -46,6 +47,8 @@ def main(argv: list[str] | None = None) -> int:
     p_matrix.add_argument("--no-artifacts", action="store_true", help="skip the evidence directory and write only central result rows")
     p_matrix.add_argument("--run-id", help="stable evidence id; generated when omitted")
     p_matrix.add_argument("--normalization-version", help="normalization artifact version; default latest")
+    p_matrix.add_argument("--no-naturalness", action="store_true", help="skip the naturalness probes (they are diagnostics, and skipping them makes the run incomparable)")
+    p_matrix.add_argument("--mos-device", default="cpu", help="device for the UTMOS22 predictor")
 
     p_rescore = sub.add_parser("rescore", help="re-score a run's stored hypotheses under a normalization version")
     p_rescore.add_argument("run_dir", nargs="?", help="run directory containing run.json and manifest.jsonl")
@@ -94,8 +97,6 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "matrix":
-        from pathlib import Path
-
         from ttseval.matrix import new_run_id, run_matrix
         from ttseval.report import DEFAULT_RUNS_DIR
         from ttseval.synth.base import load_synthesizer
@@ -123,18 +124,20 @@ def main(argv: list[str] | None = None) -> int:
             run_id=run_id,
             normalization_version=args.normalization_version,
             suite_name=args.suite,
+            naturalness=not args.no_naturalness,
+            mos_device=args.mos_device,
         )
         print(f"run_id: {summary['run_id']}")
         for lang, lang_summary in summary["languages"].items():
             for metric, agg in lang_summary["metrics"].items():
                 print(f"{synth.name} {lang} {metric}: {agg['mean']:.4f} (n={agg['n']}, max={agg['max']:.4f})")
+            for metric, agg in lang_summary.get("naturalness", {}).items():
+                print(f"{synth.name} {lang} {metric}: {agg['mean']:.4f} (n={agg['n']}) [diagnostic]")
         if out_dir:
             print(f"evidence: {out_dir}")
         return 0
 
     if args.command == "rescore":
-        from pathlib import Path
-
         from ttseval.rescore import rescore_from_db, rescore_run
 
         if bool(args.run_dir) == args.from_db:
@@ -166,8 +169,6 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "transcribe":
-        from pathlib import Path
-
         from ttseval.transcribe import transcribe_run
 
         out, count = transcribe_run(Path(args.run_dir), args.asr, Path(args.out) if args.out else None)
@@ -175,8 +176,6 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "ingest-asr":
-        from pathlib import Path
-
         from ttseval.ingest import ingest_transcripts
 
         summary = ingest_transcripts(
@@ -198,8 +197,6 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "gate":
-        from pathlib import Path
-
         from ttseval.gate import evaluate_gate, load_summary
 
         try:

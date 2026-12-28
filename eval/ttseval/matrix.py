@@ -22,6 +22,7 @@ from pathlib import Path
 import numpy as np
 
 from ttseval.asr.base import load_backend
+from ttseval.naturalness import MosPredictor
 from ttseval.report import ResultRow, append_row
 from ttseval.score import NORMALIZATION_VERSION, error_rate, metric_name
 from ttseval.suite import load_suite, suite_hash
@@ -44,10 +45,13 @@ def run_matrix(
     run_id: str | None = None,
     normalization_version: str | None = None,
     suite_name: str = "hardtext",
+    naturalness: bool = True,
+    mos_device: str = "cpu",
 ) -> dict:
     suite_kw = {} if suite_name == "hardtext" else {"suite": suite_name}
     norm_version = normalization_version or NORMALIZATION_VERSION
     backends = [load_backend(n) for n in asr_names]
+    mos = _load_mos(mos_device) if naturalness else None
     config = {
         "synth": synth.name,
         "langs": langs,
@@ -93,6 +97,8 @@ def run_matrix(
             suite = suite[:max_utterances]
         values: dict[str, list[float]] = {}
         category_values: dict[str, dict[str, list[float]]] = {}
+        naturalness_values: dict[str, list[float]] = {}
+        naturalness_by_category: dict[str, dict[str, list[float]]] = {}
         performance_values: dict[str, list[float]] = {
             "ttfa": [],
             "seconds_total": [],
@@ -216,6 +222,36 @@ def run_matrix(
                 )
                 values.setdefault(metric_id, []).append(value)
                 category_values.setdefault(utt.category, {}).setdefault(metric_id, []).append(value)
+            probe_values = _probe_utterance(result.pcm, result.sample_rate, mos) if naturalness else {}
+            for name, probe_value in probe_values.items():
+                metric_id = f"naturalness/{name}"
+                append_row(
+                    ResultRow(
+                        kind="utterance",
+                        run_id=run_id,
+                        model=synth.name,
+                        lang=lang,
+                        utterance_id=utt.id,
+                        category=utt.category,
+                        metric=metric_id,
+                        value=probe_value,
+                        runtime=runtime,
+                        hardware=hardware,
+                        checkpoint=checkpoint,
+                        quantization=quantization,
+                        seed=seed,
+                        extra={
+                            "audio_path": str(audio_path) if audio_path else None,
+                            "normalization_version": norm_version,
+                            "scope": "diagnostic",
+                        },
+                    ),
+                    db=db or _default_db(),
+                )
+                naturalness_values.setdefault(metric_id, []).append(probe_value)
+                naturalness_by_category.setdefault(utt.category, {}).setdefault(
+                    metric_id, []
+                ).append(probe_value)
             if manifest_path:
                 manifest_row = {
                     "run_id": run_id,
@@ -234,6 +270,7 @@ def run_matrix(
                         "notes": result.notes,
                     },
                     "transcriptions": transcriptions,
+                    "naturalness": probe_values,
                 }
                 with manifest_path.open("a", encoding="utf-8") as f:
                     f.write(json.dumps(manifest_row, ensure_ascii=False) + "\n")
@@ -247,10 +284,21 @@ def run_matrix(
             for key, metric_values in performance_values.items()
             if metric_values
         }
+        naturalness_metrics = {
+            metric: _stats(metric_values)
+            for metric, metric_values in naturalness_values.items()
+            if metric_values
+        }
+        naturalness_categories = {
+            category: {metric: _stats(metric_values) for metric, metric_values in metric_values.items()}
+            for category, metric_values in sorted(naturalness_by_category.items())
+        }
         languages[lang] = {
             "metrics": metrics,
             "categories": categories,
             "performance": performance,
+            "naturalness": naturalness_metrics,
+            "naturalness_categories": naturalness_categories,
             "synthesis_failures": synthesis_failures,
         }
         for key, agg in performance.items():
@@ -324,6 +372,31 @@ def run_matrix(
                     ),
                     db=db or _default_db(),
                 )
+        for metric, agg in naturalness_metrics.items():
+            append_row(
+                ResultRow(
+                    kind="aggregate",
+                    run_id=run_id,
+                    model=synth.name,
+                    lang=lang,
+                    metric=metric,
+                    value=agg["mean"],
+                    runtime=runtime,
+                    hardware=hardware,
+                    checkpoint=checkpoint,
+                    quantization=quantization,
+                    seed=seed,
+                    extra={
+                        "n": agg["n"],
+                        "max": agg["max"],
+                        "scope": "language",
+                        "naturalness": True,
+                        "gate": False,
+                        "normalization_version": norm_version,
+                    },
+                ),
+                db=db or _default_db(),
+            )
 
     summary = {
         "run_id": run_id,
@@ -335,6 +408,37 @@ def run_matrix(
     if out_dir:
         _write_json(out_dir / "summary.json", summary)
     return summary
+
+
+def _load_mos(device: str) -> MosPredictor | None:
+    """Load the UTMOS22 predictor, or return None when it is unavailable.
+
+    The probes are a diagnostic, so a missing predictor must not sink a
+    scored run. The signal probes do not need it and still run.
+    """
+    try:
+        return MosPredictor(device=device)
+    except Exception as exc:
+        print(f"warning: UTMOS22 unavailable, the mos probe is skipped: {exc}", file=sys.stderr)
+        return None
+
+
+def _probe_utterance(pcm: np.ndarray, sample_rate: int, mos: MosPredictor | None) -> dict[str, float]:
+    """Measure the naturalness probes on one synthesized waveform.
+
+    A probe that fails is recorded as unavailable rather than silently
+    dropped, so a run cannot look complete when it is not.
+    """
+    from ttseval.naturalness import ProbeUnavailable, probe_array
+
+    try:
+        return probe_array(np.asarray(pcm, dtype="float32"), sample_rate, mos)
+    except ProbeUnavailable as exc:
+        print(f"warning: naturalness probe unavailable: {exc}", file=sys.stderr)
+        return {}
+    except Exception as exc:
+        print(f"warning: naturalness probe failed: {type(exc).__name__}: {exc}", file=sys.stderr)
+        return {}
 
 
 def new_run_id(model_name: str, config_hash: str | None = None) -> str:

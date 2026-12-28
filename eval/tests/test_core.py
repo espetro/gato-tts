@@ -136,12 +136,19 @@ def test_matrix_writes_linked_evidence_and_gate(tmp_path, monkeypatch):
     assert len(manifest[0]["transcriptions"]) == 2
 
     rows = load_rows(db)
-    assert len(rows) == 11  # two utterance rows, five benchmark rows, four aggregate rows
+    # Two ASR utterance rows, five naturalness probe utterance rows, five
+    # benchmark rows, two WER aggregate rows and five naturalness aggregate
+    # rows.
+    assert len(rows) == 23
     assert {row["run_id"] for row in rows} == {"test-run"}
     metrics = summary["languages"]["en"]["metrics"]
     assert metrics["wer/exact-asr"]["mean"] == 0.0
     assert metrics["wer/bad-asr"]["mean"] > 0.0
     assert "numbers" in summary["languages"]["en"]["categories"]
+    # The naturalness probes ride along on every scored run, so a release
+    # cannot ship with a collapsed pitch range unnoticed.
+    assert "naturalness/pitch" in summary["languages"]["en"]["naturalness"]
+    assert summary["languages"]["en"]["naturalness"]["naturalness/pitch"]["n"] == 1
     performance = summary["languages"]["en"]["performance"]
     assert performance["rtf"]["mean"] == pytest.approx(0.02)
     assert performance["artifact_bytes"]["mean"] == 123.0

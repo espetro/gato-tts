@@ -6,6 +6,12 @@ requires-python = ">=3.11"
 dependencies = [
     "jiwer>=3.0",
     "numpy>=1.26",
+    # The naturalness probes need pitch tracking and audio resampling. pyworld
+    # imports pkg_resources, which setuptools 81 removed.
+    "pyworld>=0.3.5",
+    "setuptools<81",
+    "soundfile>=0.12.0",
+    "soxr>=0.3",
 ]
 
 [project.optional-dependencies]
@@ -13,7 +19,7 @@ whisper = ["openai-whisper"]
 faster-whisper = ["faster-whisper>=1.1,<2"]
 canary = []
 qwen = ["qwen-asr==0.0.6"]
-dev = ["pytest", "onnx"]
+dev = ["pytest", "onnx", "onnxruntime>=1.20"]
 # Training environment (fork overlay): python 3.13 only. moshi hard-pins
 # torch<2.10, and torch 2.9.x compile supports python <3.14; this is also
 # the Kaggle venue interpreter, so one matrix row covers both.

@@ -160,3 +160,17 @@ The plain suites are the real check that a suite is usable, because a plain sent
 No existing utterance was edited or removed, so no historical comparison is invalidated, which is the append-mostly rule. These are new ids only.
 
 This does not by itself gate the released packs: a suite is an input to a run, and no run on eu, nl, el or id has been scored here. What it removes is the excuse that those languages could not be gated at all.
+
+## 2026-12-28: the naturalness probes now run inside the harness, and they are diagnostics rather than gates
+
+The rule that nothing grades itself was being broken by the probes. `ops/pico/natural.py` computed UTMOS22 plus pitch, jump, flutter, roughness and high-band measurements on synthesized audio, outside `eval/ttseval`, so a release could ship with a collapsed pitch range and the harness would not have known. The measurements now live in `eval/ttseval/naturalness.py` and ride along on every scored run, as `naturalness/<probe>` rows in the same append-only database that holds the WER rows.
+
+The probes reproduce the previous measurements exactly. The values that `ops/pico/natural.py` had cached for the held-out Polish human recordings are pinned in `eval/tests/test_naturalness.py`, and the harness reproduces them to within 5e-3 on pitch, jumps, flutter, roughness and high band, with UTMOS22 matching to three decimals. Moving a probe cannot silently change what it measures, and `ops/pico/natural.py` now imports the measurement functions from the harness so the two cannot drift apart again.
+
+**They are diagnostics, and they stay diagnostics.** UTMOS22 is trained mostly on English, and arXiv 2609.13150 measured reference-free predictors at the human ceiling on artifact-rich speech and close to chance on clean synthetic speech. Absolute probe values do not compare across languages, and they do not compare across systems either. So the probes are recorded, never thresholded on an absolute value, and marked with `gate: false` in the database so no later gate picks them up as an acceptance criterion.
+
+**What the probes are read against is human speech in the same language.** `eval/ttseval/references/{ca,gl,pl}.json` holds the per-language reference distribution, built from 50 held-out human recordings per language by `python -m ttseval.naturalness_reference`. The Catalan pack sits 0.50 semitones below the human pitch spread, 2.5 dB quieter in the flutter band and 5.3 dB down in the high band, which is the kind of finding the probes exist to surface. Those are directions, not verdicts: the reference says which way a pack moved, and the shipping gate is paired listener preference.
+
+**A naturalness change is now measured the same way a WER change is.** `training/ptq_compare.py` grew a paired naturalness comparison that reports, per probe, the paired mean delta, the standard error, the 95% interval and the split of moved utterances, over the same sentences on both sides. The candidate is compared with the incumbent on the same sentences, which is the only comparison the probes support.
+
+One measurement dependency had to be fixed to make this work: `pyworld` imports `pkg_resources`, which setuptools 81 removed, so the probes could not run at all in the current environment until `setuptools<81` was pinned. The dependency is declared in `pyproject.toml` with the reason.
