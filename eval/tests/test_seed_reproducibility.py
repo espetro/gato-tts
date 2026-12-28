@@ -116,7 +116,7 @@ def test_different_seeds_give_different_draws(monkeypatch):
     assert a._model.draws != b._model.draws
 
 
-def test_matrix_runner_applies_the_seed_before_each_utterance(monkeypatch):
+def test_matrix_runner_applies_the_seed_before_each_utterance(tmp_path, monkeypatch):
     """The runner must call seed_synthesis per utterance, before synthesis."""
     from ttseval import matrix as matrix_mod
 
@@ -157,6 +157,7 @@ def test_matrix_runner_applies_the_seed_before_each_utterance(monkeypatch):
         runtime="test",
         hardware="test",
         seed=7,
+        db=tmp_path / "results.jsonl",
         out_dir=None,
     )
 
@@ -176,7 +177,7 @@ def _fake_suite():
     return [Utt("utt-1", "one"), Utt("utt-2", "two")]
 
 
-def test_matrix_runner_without_seed_does_not_seed(monkeypatch):
+def test_matrix_runner_without_seed_does_not_seed(tmp_path, monkeypatch):
     """Unseeded runs keep the old behavior (no seeding call), so existing
     runs stay comparable with each other."""
     from ttseval import matrix as matrix_mod
@@ -214,6 +215,7 @@ def test_matrix_runner_without_seed_does_not_seed(monkeypatch):
         runtime="test",
         hardware="test",
         seed=None,
+        db=tmp_path / "results.jsonl",
         out_dir=None,
     )
     assert calls == []
