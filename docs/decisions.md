@@ -146,3 +146,17 @@ VERIFIED: `ops/tests/test_packfmt.py` (17 tests) and `ops/tests/test_prepare_res
 The dependencies are declared in `pyproject.toml` under a new `pico` extra: `torchaudio==2.9.1` pinned to torch 2.9.1 exactly, `pyworld`, `soxr`, `praat-parselmouth`, and `setuptools<81` because `pyworld` imports `pkg_resources`, which setuptools 81 removed. The PyPI `parselmouth` package cannot be installed at all: its `googleads` dependency still uses the `setup.py test` command that modern setuptools removed, so the maintained `praat-parselmouth` fork is the one to use.
 
 This is a prerequisite for A4 and for the emotion work, and it changes nothing that ships: no released pack has been rewritten, and the current release is unaffected.
+
+## 2026-12-28: the released languages now have hard-text and plain suites
+
+A2 of the round plan asks for hard-text and plain suites for ca, eu, gl, nl, pl, el, id, matching the categories the iteration plan lists, because the shipped languages had no suite and so could not be gated by the harness at all. The ca, gl and pl suites were written by another worker in the main checkout. This change adds the four that were still missing: eu, nl, el, id.
+
+Each language gets a hard-text suite of 15 utterances covering all thirteen categories (numbers, dates, currency, ordinals, urls, emails, phones, abbreviations, homographs, names, longform, punctuation, codemix) and a plain suite of 40 prose utterances. The sentences are written for that language rather than translated word for word, because a homograph in one language is not a homograph in another, and a phone number or date has a shape the language actually uses.
+
+VERIFIED through the harness's own path, not by inspection: `ttseval suite list` reports all nine languages, `load_suite` parses every row, `test_all_suites_parse_and_have_categories` and `test_suite_longform_is_actually_long` pass on the new suites, and the whole eval suite is 363 passed, 1 skipped.
+
+The plain suites are the real check that a suite is usable, because a plain sentence must phonemize to nothing but known symbols. All 40 rows in all four new plain suites convert with `phonemes.LANGS[lang]` and `phonemes.unknown` returns empty for every one. The hard-text suites deliberately do not: numbers, dates, currency, ordinals, urls, emails and phones all carry digits and symbols that are not in the phoneme vocab, which is the whole point of those categories. The one remaining unknown-symbol row is `abbreviations`, which contains a clock time with a "5" in it, and that is identical to what the existing es suite does, so the new suites match the established pattern rather than introducing a new class of row.
+
+No existing utterance was edited or removed, so no historical comparison is invalidated, which is the append-mostly rule. These are new ids only.
+
+This does not by itself gate the released packs: a suite is an input to a run, and no run on eu, nl, el or id has been scored here. What it removes is the excuse that those languages could not be gated at all.
