@@ -192,6 +192,330 @@
       "id": "en-longform-001",
       "text": "The committee convened at dawn. By nine o'clock, seventeen witnesses had testified, and the evidence presented spanned nearly four decades of public records. The chairperson, visibly tired, called for a recess. Outside, reporters waited in the rain, microphones ready, cameras pointed at the courthouse steps. Nobody expected a verdict before the end of the week. The defense attorney, however, seemed unusually confident, and that confidence unsettled even the most seasoned observers in the gallery.",
       "verbalized": "The committee convened at dawn. By nine o'clock, seventeen witnesses had testified, and the evidence presented spanned nearly four decades of public records. The chairperson, visibly tired, called for a recess. Outside, reporters waited in the rain, microphones ready, cameras pointed at the courthouse steps. Nobody expected a verdict before the end of the week. The defense attorney, however, seemed unusually confident, and that confidence unsettled even the most seasoned observers in the gallery."
+    },
+    {
+      "lang": "ca",
+      "id": "ca-numbers-001",
+      "text": "El total és de 1.247 unitats a 38,5 euros cadascuna.",
+      "verbalized": "El total és de mil dos-centes quaranta-set unitats a trenta-vuit coma cinc euros cadascuna."
+    },
+    {
+      "lang": "ca",
+      "id": "ca-numbers-002",
+      "text": "La població va créixer de 2.403.118 a 2.511.006 en una dècada.",
+      "verbalized": "La població va créixer de dos milions quatre-cents tres mil cent divuit a dos milions cinc-cents onze mil sis en una dècada."
+    },
+    {
+      "lang": "ca",
+      "id": "ca-dates-001",
+      "text": "La reunió és el 3 de març de 2027 a les 9:45 del matí.",
+      "verbalized": "La reunió és el tres de març de dos mil vint-i-set a les nou i quaranta-cinc del matí."
+    },
+    {
+      "lang": "ca",
+      "id": "ca-currency-001",
+      "text": "La factura és de 1.099,99 euros, pagable en dòlars o en iens.",
+      "verbalized": "La factura és de mil noranta-nou euros amb noranta-nou cèntims, pagable en dòlars o en iens."
+    },
+    {
+      "lang": "ca",
+      "id": "ca-ordinals-001",
+      "text": "Va arribar en 1r lloc, ella en 2n, i van empatar al 3r lloc.",
+      "verbalized": "Va arribar en primer lloc, ella en segon, i van empatar al tercer lloc."
+    },
+    {
+      "lang": "ca",
+      "id": "ca-urls-001",
+      "text": "Descarrega'l de https://exemple.com/arxius/informe-2026.pdf abans de divendres.",
+      "verbalized": "Descarrega'l de e ics e ema pe ela e punt com barra a erra ics i u essa barra i ena efa o erra ema e guionet dos mil vint-i-sis punt pe de efa abans de divendres."
+    },
+    {
+      "lang": "ca",
+      "id": "ca-emails-001",
+      "text": "Escriu a dra.martinez-lopez@institut-recerca.cat per al conjunt de dades.",
+      "verbalized": "Escriu a de erra a punt ema a erra te i ena e zeta guionet ela o pe e zeta arrova i ena essa te i te u te guionet erra e ce e erra ce a punt ce a te per al conjunt de dades."
+    },
+    {
+      "lang": "ca",
+      "id": "ca-phones-001",
+      "text": "Truca al +34 935 55 01 32 o a l'extensió 4407 en horari d'oficina.",
+      "verbalized": "Truca al més tres quatre, nou tres cinc, cinc cinc, zero u, tres dos o a l'extensió quatre quatre zero set en horari d'oficina."
+    },
+    {
+      "lang": "ca",
+      "id": "ca-abbrev-001",
+      "text": "El Dr. García va arribar a l'Av. de la Constitució aproximadament a les 5 de la tarda.",
+      "verbalized": "El Dr. García va arribar a l'Av. de la Constitució aproximadament a les cinc de la tarda."
+    },
+    {
+      "lang": "ca",
+      "id": "ca-homographs-001",
+      "text": "Jo menjo com un rei, però el com del discurs no el va entendre ningú.",
+      "verbalized": "Jo menjo com un rei, però el com del discurs no el va entendre ningú."
+    },
+    {
+      "lang": "ca",
+      "id": "ca-names-001",
+      "text": "Ximena Gutiérrez i Joaquim Núñez van visitar la fleca de Yoshida a Guadalajara.",
+      "verbalized": "Ximena Gutiérrez i Joaquim Núñez van visitar la fleca de Yoshida a Guadalajara."
+    },
+    {
+      "lang": "ca",
+      "id": "ca-longform-001",
+      "text": "El comitè es va reunir a l'albada. A les nou, disset testimonis havien declarat, i les proves presentades abastaven gairebé quatre dècades de registres públics. La presidenta, visiblement cansada, va demanar un recés. Fora, els periodistes esperaven sota la pluja, amb els micròfons a punt i les càmeres apuntant a les escales del jutjat. Ningú no esperava un veredicte abans del cap de setmana. L'advocat defensor, però, semblava inusualment confiat, i aquesta confiança va inquietar fins i tot els observadors més experimentats de la sala.",
+      "verbalized": "El comitè es va reunir a l'albada. A les nou, disset testimonis havien declarat, i les proves presentades abastaven gairebé quatre dècades de registres públics. La presidenta, visiblement cansada, va demanar un recés. Fora, els periodistes esperaven sota la pluja, amb els micròfons a punt i les càmeres apuntant a les escales del jutjat. Ningú no esperava un veredicte abans del cap de setmana. L'advocat defensor, però, semblava inusualment confiat, i aquesta confiança va inquietar fins i tot els observadors més experimentats de la sala."
+    },
+    {
+      "lang": "ca",
+      "id": "ca-punctuation-001",
+      "text": "Espera... parles de debò? No, no, no! Això és exactament el que va dir: \"potser\". Bé, potser no és un sí.",
+      "verbalized": "Espera... parles de debò? No, no, no! Això és exactament el que va dir: \"potser\". Bé, potser no és un sí."
+    },
+    {
+      "lang": "ca",
+      "id": "ca-codemix-001",
+      "text": "El software es descarrega gratis, però el hardware costa un ull de la cara.",
+      "verbalized": "El software es descarrega gratis, però el hardware costa un ull de la cara."
+    },
+    {
+      "lang": "ca",
+      "id": "ca-extra-001",
+      "text": "Faltan 31 mil.",
+      "verbalized": "Faltan trenta-u mil."
+    },
+    {
+      "lang": "ca",
+      "id": "ca-extra-002",
+      "text": "Hi ha 21.000 persones i 21 euros.",
+      "verbalized": "Hi ha vint-i-un mil persones i vint-i-un euros."
+    },
+    {
+      "lang": "ca",
+      "id": "ca-extra-003",
+      "text": "Tinc 4 tasses de cafè i 4t de gener.",
+      "verbalized": "Tinc quatre tasses de cafè i quart de gener."
+    },
+    {
+      "lang": "ca",
+      "id": "ca-extra-004",
+      "text": "La 1ra vegada i la 2na vegada.",
+      "verbalized": "La primera vegada i la segona vegada."
+    },
+    {
+      "lang": "gl",
+      "id": "gl-numbers-001",
+      "text": "O total é de 1.247 unidades a 38,5 euros cada unha.",
+      "verbalized": "O total é de mil douscentas e corenta e sete unidades a trinta e oito coma cinc euros cada unha."
+    },
+    {
+      "lang": "gl",
+      "id": "gl-numbers-002",
+      "text": "A poboación medrou de 2.403.118 a 2.511.006 nunha década.",
+      "verbalized": "A poboación medrou de dous millóns catrocentos e tres mil cent e dezaoito a dous millóns cincentos e once mil seis nunha década."
+    },
+    {
+      "lang": "gl",
+      "id": "gl-dates-001",
+      "text": "A reunión é o 3 de marzo de 2027 ás 9:45 da mañá.",
+      "verbalized": "A reunión é o tres de marzo de dous mil vinte e sete ás nove e corenta e cinc da mañá."
+    },
+    {
+      "lang": "gl",
+      "id": "gl-currency-001",
+      "text": "A factura é de 1.099,99 euros, pagábel en dólares ou en iens.",
+      "verbalized": "A factura é de mil noventa e nove euros con noventa e nove céntimos, pagábel en dólares ou en iens."
+    },
+    {
+      "lang": "gl",
+      "id": "gl-ordinals-001",
+      "text": "Chegou en 1.º lugar, ela en 2.º, e empataron no 3.º lugar.",
+      "verbalized": "Chegou en primeiro lugar, ela en segundo, e empataron no terceiro lugar."
+    },
+    {
+      "lang": "gl",
+      "id": "gl-urls-001",
+      "text": "Descárgao de https://exemplo.com/arquivos/informe-2026.pdf antes do venres.",
+      "verbalized": "Descárgao de e ics e eme pe ele o ponto com barra a erre cu u i ve o ese barra i ene efe o erre eme e guion dous mil vinte e seis ponto pe de efe antes do venres."
+    },
+    {
+      "lang": "gl",
+      "id": "gl-emails-001",
+      "text": "Escribe a dra.martinez-lopez@instituto-investigacion.gal para o conxunto de datos.",
+      "verbalized": "Escribe a de erre a ponto eme a erre te i ene e zeta guion ele o pe e zeta arroba i ene ese te i te u te o guion i ene ve e ese te i gue a ce i o ene ponto gue a ele para o conxunto de datos."
+    },
+    {
+      "lang": "gl",
+      "id": "gl-phones-001",
+      "text": "Chama ao +34 981 55 01 32 ou á extensión 4407 en horario de oficina.",
+      "verbalized": "Chama ao máis tres catro, nove oito un, cinc cinc, zero un, tres dous ou á extensión catro catro zero sete en horario de oficina."
+    },
+    {
+      "lang": "gl",
+      "id": "gl-abbrev-001",
+      "text": "O Dr. García chegou á Av. da Constitución aproximadamente ás 5 da tarde.",
+      "verbalized": "O Dr. García chegou á Av. da Constitución aproximadamente ás cinc da tarde."
+    },
+    {
+      "lang": "gl",
+      "id": "gl-homographs-001",
+      "text": "Eu como como un rei, pero o como do discurso non o entendeu ninguén.",
+      "verbalized": "Eu como como un rei, pero o como do discurso non o entendeu ninguén."
+    },
+    {
+      "lang": "gl",
+      "id": "gl-names-001",
+      "text": "Ximena Gutiérrez e Xoaquín Núñez visitaron a panadaría de Yoshida en Guadalaxara.",
+      "verbalized": "Ximena Gutiérrez e Xoaquín Núñez visitaron a panadaría de Yoshida en Guadalaxara."
+    },
+    {
+      "lang": "gl",
+      "id": "gl-longform-001",
+      "text": "O comité reuniuse ao albor da mañá. Ás nove, dezasete testemuñas declararan, e as probas presentadas abranguían case catro décadas de rexistros públicos. A presidenta, visiblemente cansa, pediu un receso. Fóra, os xornalistas agardaban baixo a choiva, cos micrófonos listos e as cámaras apuntando ás escaleiras do xulgado. Ninguén esperaba un veredicto antes da fin de semana. O avogado defensor, con todo, parecía inusualmente confiado, e esa confianza inquietou incluso aos observadores máis experimentados da sala.",
+      "verbalized": "O comité reuniuse ao albor da mañá. Ás nove, dezasete testemuñas declararan, e as probas presentadas abranguían case catro décadas de rexistros públicos. A presidenta, visiblemente cansa, pediu un receso. Fóra, os xornalistas agardaban baixo a choiva, cos micrófonos listos e as cámaras apuntando ás escaleiras do xulgado. Ninguén esperaba un veredicto antes da fin de semana. O avogado defensor, con todo, parecía inusualmente confiado, e esa confianza inquietou incluso aos observadores máis experimentados da sala."
+    },
+    {
+      "lang": "gl",
+      "id": "gl-punctuation-001",
+      "text": "Agarda... falas en serio? Non, non, non! Iso foi exactamente o que dixo: \"quizais\". Ben, quizais non é un si.",
+      "verbalized": "Agarda... falas en serio? Non, non, non! Iso foi exactamente o que dixo: \"quizais\". Ben, quizais non é un si."
+    },
+    {
+      "lang": "gl",
+      "id": "gl-codemix-001",
+      "text": "O software descárgase de balde, pero o hardware custa un diñeiral.",
+      "verbalized": "O software descárgase de balde, pero o hardware custa un diñeiral."
+    },
+    {
+      "lang": "gl",
+      "id": "gl-extra-001",
+      "text": "Faltan 31 mil.",
+      "verbalized": "Faltan trinta e un mil."
+    },
+    {
+      "lang": "gl",
+      "id": "gl-extra-002",
+      "text": "Hai 21.000 persoas e 21 euros.",
+      "verbalized": "Hai vinte e un mil persoas e vinte e un euros."
+    },
+    {
+      "lang": "gl",
+      "id": "gl-extra-003",
+      "text": "A 1ª, a 2ª, o 3.º e o 4.º.",
+      "verbalized": "A primeira, a segunda, o terceiro e o cuarto."
+    },
+    {
+      "lang": "gl",
+      "id": "gl-extra-004",
+      "text": "Teño 4 cuncas de café e o 4º de xaneiro.",
+      "verbalized": "Teño catro cuncas de café e o cuarto de xaneiro."
+    },
+    {
+      "lang": "pl",
+      "id": "pl-numbers-001",
+      "text": "Razem to wynosi 1 247 jednostek po 38,5 euro każda.",
+      "verbalized": "Razem to wynosi tysiąc dwieście czterdzieści siedem jednostek po trzydzieści osiem przecinek pięć euro każda."
+    },
+    {
+      "lang": "pl",
+      "id": "pl-numbers-002",
+      "text": "Ludność wzrosła z 2 403 118 do 2 511 006 w ciągu dekady.",
+      "verbalized": "Ludność wzrosła z dwa miliony czterysta trzy tysiące sto osiemnaście do dwa miliony pięćset jedenaście tysięcy sześć w ciągu dekady."
+    },
+    {
+      "lang": "pl",
+      "id": "pl-dates-001",
+      "text": "Spotkanie jest 3 marca 2027 roku o 9:45 rano.",
+      "verbalized": "Spotkanie jest trzy marca dwa tysiące dwadzieścia siedem roku o dziewięć czterdzieści pięć rano."
+    },
+    {
+      "lang": "pl",
+      "id": "pl-currency-001",
+      "text": "Faktura wynosi 1 099,99 euro, płatna w dolarach albo w jenach.",
+      "verbalized": "Faktura wynosi tysiąc dziewięćdziesiąt dziewięć przecinek dziewięćdziesiąt dziewięć euro, płatna w dolarach albo w jenach."
+    },
+    {
+      "lang": "pl",
+      "id": "pl-ordinals-001",
+      "text": "Przybył na 1. miejsce, ona na 2. miejsce, a zremisowali na 3. miejscu.",
+      "verbalized": "Przybył na pierwsze miejsce, ona na drugie miejsce, a zremisowali na trzecie miejscu."
+    },
+    {
+      "lang": "pl",
+      "id": "pl-urls-001",
+      "text": "Pobierz to z https://przyklad.pl/pliki/raport-2026.pdf przed piątkiem.",
+      "verbalized": "Pobierz to z pe er zet igrek ka el a de kropka pe el ukośnik pe el i ka i ukośnik er a pe o er te myślnik dwa tysiące dwadzieścia sześć kropka pe de ef przed piątkiem."
+    },
+    {
+      "lang": "pl",
+      "id": "pl-emails-001",
+      "text": "Napisz do dra.martinez-lopez@instytut-badawczy.pl w sprawie zestawu danych.",
+      "verbalized": "Napisz do de er a kropka em a er te i en e zet myślnik el o pe e zet małpa i en es te igrek te u te myślnik be a de a wu ce zet igrek kropka pe el w sprawie zestawu danych."
+    },
+    {
+      "lang": "pl",
+      "id": "pl-phones-001",
+      "text": "Zadzwoń na +48 22 55 01 32 lub do numeru 4407 w godzinach pracy.",
+      "verbalized": "Zadzwoń na plus cztery osiem dwa dwa pięć pięć zero jeden trzy dwa lub do numeru cztery tysiące czterysta siedem w godzinach pracy."
+    },
+    {
+      "lang": "pl",
+      "id": "pl-abbrev-001",
+      "text": "Dr. García przybył na ul. Konstytucji około 5 po południu.",
+      "verbalized": "Dr. García przybył na ul. Konstytucji około pięć po południu."
+    },
+    {
+      "lang": "pl",
+      "id": "pl-homographs-001",
+      "text": "Ja jem jak król, ale tego jak w mowie nikt nie zrozumiał.",
+      "verbalized": "Ja jem jak król, ale tego jak w mowie nikt nie zrozumiał."
+    },
+    {
+      "lang": "pl",
+      "id": "pl-names-001",
+      "text": "Ximena Gutiérrez i Joanna Nowak odwiedziła piekarnię Yoshida w Guadalajarze.",
+      "verbalized": "Ximena Gutiérrez i Joanna Nowak odwiedziła piekarnię Yoshida w Guadalajarze."
+    },
+    {
+      "lang": "pl",
+      "id": "pl-longform-001",
+      "text": "Komitet zebrał się nad ranem. O dziewiątej siedemnaście świadków już złożyło zeznania, a przedstawione dowody obejmowały niemal cztery dekady rejestrów publicznych. Przewodnicząca, wyraźnie zmęczona, poprosiła o przerwę. Na zewnątrz dziennikarze czekali w deszczu, z mikrofonami gotowymi i kamerami skierowanymi na schody sądu. Nikt nie spodziewał się werdyktu przed końcem tygodnia. Obrońca jednak wydawał się niezwykle pewny siebie, a ta pewność zaniepokoiła nawet najbardziej doświadczonych obserwatorów sali.",
+      "verbalized": "Komitet zebrał się nad ranem. O dziewiątej siedemnaście świadków już złożyło zeznania, a przedstawione dowody obejmowały niemal cztery dekady rejestrów publicznych. Przewodnicząca, wyraźnie zmęczona, poprosiła o przerwę. Na zewnątrz dziennikarze czekali w deszczu, z mikrofonami gotowymi i kamerami skierowanymi na schody sądu. Nikt nie spodziewał się werdyktu przed końcem tygodnia. Obrońca jednak wydawał się niezwykle pewny siebie, a ta pewność zaniepokoiła nawet najbardziej doświadczonych obserwatorów sali."
+    },
+    {
+      "lang": "pl",
+      "id": "pl-punctuation-001",
+      "text": "Poczekaj... mówisz poważnie? Nie, nie, nie! To było dokładnie to, co powiedział: \"może\". Cóż, może to nie jest tak.",
+      "verbalized": "Poczekaj... mówisz poważnie? Nie, nie, nie! To było dokładnie to, co powiedział: \"może\". Cóż, może to nie jest tak."
+    },
+    {
+      "lang": "pl",
+      "id": "pl-codemix-001",
+      "text": "Oprogramowanie pobiera się za darmo, ale sprzęt kosztuje fortunę.",
+      "verbalized": "Oprogramowanie pobiera się za darmo, ale sprzęt kosztuje fortunę."
+    },
+    {
+      "lang": "pl",
+      "id": "pl-extra-001",
+      "text": "Brakuje 31 tysięcy.",
+      "verbalized": "Brakuje trzydzieści jeden tysięcy."
+    },
+    {
+      "lang": "pl",
+      "id": "pl-extra-002",
+      "text": "Jest 21 000 ludzi i 21 euro.",
+      "verbalized": "Jest dwadzieścia jeden tysięcy ludzi i dwadzieścia jeden euro."
+    },
+    {
+      "lang": "pl",
+      "id": "pl-extra-003",
+      "text": "Firma ma 2 mld i 5 mln przychodu.",
+      "verbalized": "Firma ma dwa miliardy i pięć milionów przychodu."
+    },
+    {
+      "lang": "pl",
+      "id": "pl-extra-004",
+      "text": "Przychód 1,5 mln zł.",
+      "verbalized": "Przychód milion pięćset tysięcy zł."
     }
   ]
 }

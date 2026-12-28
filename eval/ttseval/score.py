@@ -96,6 +96,18 @@ def _normalize_v5(text: str, lang: str) -> str:
         from ttseval.ko_normalize_v2 import normalize as _ko
 
         return _ko(text)
+    if lang == "ca":
+        from ttseval.ca_normalize_v2 import normalize as _ca
+
+        return _ca(text)
+    if lang == "gl":
+        from ttseval.gl_normalize_v2 import normalize as _gl
+
+        return _gl(text)
+    if lang == "pl":
+        from ttseval.pl_normalize_v2 import normalize as _pl
+
+        return _pl(text)
     # English (and anything without a v2 module) is v4 unchanged.
     return _normalize_v4(text, lang)
 
