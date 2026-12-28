@@ -13,6 +13,7 @@ import argparse
 import sys
 from pathlib import Path
 
+from ttseval.listener import GATING_LANGUAGES, PAIRS_PER_LISTENER
 from ttseval.score import error_rate, metric_name, normalize
 from ttseval.suite import available_languages, load_suite
 
@@ -75,7 +76,68 @@ def main(argv: list[str] | None = None) -> int:
     p_gate.add_argument("--max-worst-error", type=float)
     p_gate.add_argument("--min-utterances", type=int, default=1)
 
+    p_listener = sub.add_parser(
+        "listener", help="build and score the paired listener-preference instrument"
+    )
+    lsub = p_listener.add_subparsers(dest="action", required=True)
+
+    p_build = lsub.add_parser("build", help="synthesize both sides and write a runnable instrument")
+    p_build.add_argument("--lang", required=True, choices=list(GATING_LANGUAGES))
+    p_build.add_argument("--baseline", help="baseline pack; defaults to the released pack for the language")
+    p_build.add_argument("--candidate", required=True, help="candidate pack directory or language code")
+    p_build.add_argument("--out", type=Path, required=True, help="output directory for the instrument")
+    p_build.add_argument("--suite", default="plain")
+    p_build.add_argument("--count", type=int, default=PAIRS_PER_LISTENER)
+    p_build.add_argument("--seed", type=int, default=7)
+    p_build.add_argument("--baseline-voice")
+    p_build.add_argument("--candidate-voice")
+    p_build.add_argument("--title")
+
+    p_score_listener = lsub.add_parser("score", help="score listener answers and apply the shipping gate")
+    p_score_listener.add_argument(
+        "--instrument", type=Path, action="append", required=True, help="one per language"
+    )
+    p_score_listener.add_argument("--responses", nargs="+", type=Path, required=True)
+    p_score_listener.add_argument("--out", type=Path)
+    p_score_listener.add_argument("--gate", action="store_true")
+
     args = parser.parse_args(argv)
+
+    if args.command == "listener":
+        if args.action == "build":
+            from ttseval.listener_runner import main as build_main
+
+            return build_main(
+                [
+                    "--lang",
+                    args.lang,
+                    "--candidate",
+                    args.candidate,
+                    "--out",
+                    str(args.out),
+                    "--suite",
+                    args.suite,
+                    "--count",
+                    str(args.count),
+                    "--seed",
+                    str(args.seed),
+                    *([ "--baseline", args.baseline ] if args.baseline else []),
+                    *([ "--baseline-voice", args.baseline_voice ] if args.baseline_voice else []),
+                    *([ "--candidate-voice", args.candidate_voice ] if args.candidate_voice else []),
+                    *([ "--title", args.title ] if args.title else []),
+                ]
+            )
+        from ttseval.listener_analysis import main as score_main
+
+        score_argv: list[str] = []
+        for instrument in args.instrument:
+            score_argv += ["--instrument", str(instrument)]
+        score_argv += ["--responses", *(str(p) for p in args.responses)]
+        if args.out:
+            score_argv += ["--out", str(args.out)]
+        if args.gate:
+            score_argv.append("--gate")
+        return score_main(score_argv)
 
     if args.command == "suite":
         if args.action == "list":
