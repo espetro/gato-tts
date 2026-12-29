@@ -45,7 +45,7 @@ function validPayload() {
       responseMs: 15000,
     },
     closing: {
-      lastUse: "past-month",
+      lastUse: "this-month",
       lastUseDetail: "video voiceover",
       lastTool: "system voice",
       wantsPanel: false,

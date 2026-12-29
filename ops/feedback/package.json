@@ -7,10 +7,14 @@
   "scripts": {
     "sync:runtime": "node scripts/sync-runtime.mjs",
     "dev": "pnpm sync:runtime && wrangler dev",
+    "dev:client": "vite build client --watch",
+    "build:client": "vite build client",
+    "build": "pnpm sync:runtime && vite build client",
     "test": "pnpm sync:runtime && node --test test/",
     "typecheck": "tsc --noEmit",
-    "deploy": "pnpm sync:runtime && wrangler deploy",
-    "deploy:dry": "pnpm sync:runtime && wrangler deploy --dry-run",
+    "check:client": "svelte-check --tsconfig client/tsconfig.json",
+    "deploy": "pnpm build && wrangler deploy",
+    "deploy:dry": "pnpm build && wrangler deploy --dry-run",
     "db:create": "wrangler d1 create gato-feedback",
     "db:generate": "drizzle-kit generate",
     "db:migrate:local": "wrangler d1 migrations apply gato-feedback --local",
@@ -18,12 +22,19 @@
     "export:local": "wrangler d1 execute gato-feedback --local --command"
   },
   "dependencies": {
-    "drizzle-orm": "0.44.6"
+    "@fontsource-variable/host-grotesk": "^6.0.0",
+    "@formisch/svelte": "^1.2.0",
+    "drizzle-orm": "0.44.6",
+    "valibot": "^1.6.0"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "5.20261217.1",
+    "@sveltejs/vite-plugin-svelte": "^7.4.0",
     "drizzle-kit": "0.31.5",
+    "svelte": "^5.63.0",
+    "svelte-check": "^4.8.2",
     "typescript": "5.9.3",
+    "vite": "^8.4.6",
     "wrangler": "4.176.0"
   }
 }

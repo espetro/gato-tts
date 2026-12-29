@@ -1,23 +1,55 @@
-import { integer, real, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { integer, real, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 
-export const feedbackSessions = sqliteTable("feedback_sessions", {
-  id: text("id").primaryKey(),
-  createdAt: integer("created_at").notNull(),
-  updatedAt: integer("updated_at").notNull(),
-  lang: text("lang").notNull(),
-  flowVersion: text("flow_version").notNull(),
-  speakerStatus: text("speaker_status"),
-  playbackDevice: text("playback_device"),
-  ttsUse: text("tts_use"),
-  lastUse: text("last_use"),
-  lastUseDetail: text("last_use_detail"),
-  lastTool: text("last_tool"),
-  contactEmail: text("contact_email"),
-  wantsPanel: integer("wants_panel", { mode: "boolean" }).notNull().default(false),
-  completed: integer("completed", { mode: "boolean" }).notNull().default(false),
-  userAgent: text("user_agent"),
-  cfCountry: text("cf_country"),
-});
+export const feedbackSessions = sqliteTable(
+  "feedback_sessions",
+  {
+    id: text("id").primaryKey(),
+    createdAt: integer("created_at").notNull(),
+    updatedAt: integer("updated_at").notNull(),
+    respondentId: text("respondent_id"),
+    lang: text("lang").notNull(),
+    flowVersion: text("flow_version").notNull(),
+    speakerStatus: text("speaker_status"),
+    playbackDevice: text("playback_device"),
+    ttsUse: text("tts_use"),
+    lastUse: text("last_use"),
+    lastUseDetail: text("last_use_detail"),
+    lastTool: text("last_tool"),
+    contactEmail: text("contact_email"),
+    wantsPanel: integer("wants_panel", { mode: "boolean" }).notNull().default(false),
+    completed: integer("completed", { mode: "boolean" }).notNull().default(false),
+    userAgent: text("user_agent"),
+    cfCountry: text("cf_country"),
+  },
+  (table) => ({
+    byRespondentLang: uniqueIndex("feedback_sessions_respondent_lang").on(
+      table.respondentId,
+      table.lang
+    ),
+  })
+);
+
+export const feedbackDrafts = sqliteTable(
+  "feedback_drafts",
+  {
+    id: text("id").primaryKey(),
+    respondentId: text("respondent_id").notNull(),
+    lang: text("lang").notNull(),
+    sessionId: text("session_id").notNull(),
+    step: text("step"),
+    clipIndex: integer("clip_index"),
+    stateJson: text("state_json").notNull(),
+    createdAt: integer("created_at").notNull(),
+    updatedAt: integer("updated_at").notNull(),
+    submittedAt: integer("submitted_at"),
+  },
+  (table) => ({
+    byRespondentLang: uniqueIndex("feedback_drafts_respondent_lang").on(
+      table.respondentId,
+      table.lang
+    ),
+  })
+);
 
 export const feedbackItems = sqliteTable("feedback_items", {
   id: integer("id").primaryKey({ autoIncrement: true }),

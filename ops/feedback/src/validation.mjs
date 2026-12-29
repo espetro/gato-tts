@@ -11,7 +11,7 @@ const ISSUES = new Set([
 const CATEGORIES = new Set(["ordinary-words", "numbers", "names-foreign-words", "punctuation"]);
 const SPEAKER = new Set(["native", "fluent", "learner"]);
 const DEVICES = new Set(["headphones", "phone-speaker", "computer-speaker"]);
-const LAST_USE = new Set(["never", "past-week", "past-month", "longer-ago", "prefer-not-to-say"]);
+const LAST_USE = new Set(["today", "this-week", "this-month", "longer-ago", "never", "prefer-not-to-say"]);
 const MAX_EVENT_AT = Date.UTC(2100, 0, 1);
 
 const fail = (errors, path, message) => {

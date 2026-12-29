@@ -1,6 +1,7 @@
+import { and, eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
-import { eq } from "drizzle-orm";
-import { feedbackEvents, feedbackItems, feedbackSessions } from "./schema";
+import { validateProgress } from "./progress.mjs";
+import { feedbackDrafts, feedbackEvents, feedbackItems, feedbackSessions } from "./schema";
 import { validateSubmission } from "./validation.mjs";
 
 export interface Env {
@@ -8,6 +9,7 @@ export interface Env {
   ASSETS: Fetcher;
   TURNSTILE_SECRET?: string;
   TURNSTILE_SITE_KEY?: string;
+  TURNSTILE_BYPASS?: string;
   ADMIN_TOKEN?: string;
   ENVIRONMENT?: string;
 }
@@ -17,8 +19,13 @@ const JSON_HEADERS = {
   "Cache-Control": "no-store",
 };
 
-function json(data: unknown, status = 200): Response {
-  return new Response(JSON.stringify(data), { status, headers: JSON_HEADERS });
+const RESPONDENT_COOKIE = "respondent_id";
+const COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
+
+function json(data: unknown, status = 200, extraHeaders?: Record<string, string>): Response {
+  const headers = new Headers(JSON_HEADERS);
+  for (const [key, value] of Object.entries(extraHeaders ?? {})) headers.set(key, value);
+  return new Response(JSON.stringify(data), { status, headers });
 }
 
 function withSecurityHeaders(response: Response): Response {
@@ -30,10 +37,37 @@ function withSecurityHeaders(response: Response): Response {
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
 }
 
+function respondentFrom(request: Request): string | null {
+  const header = request.headers.get("cookie") ?? "";
+  for (const part of header.split(";")) {
+    const [name, ...rest] = part.trim().split("=");
+    if (name === RESPONDENT_COOKIE) {
+      const value = rest.join("=").trim();
+      if (/^[A-Za-z0-9-]{8,80}$/.test(value)) return value;
+    }
+  }
+  return null;
+}
+
+function respondentCookie(request: Request, id: string): string {
+  const secure = new URL(request.url).protocol === "https:" ? "; Secure" : "";
+  return `${RESPONDENT_COOKIE}=${id}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${COOKIE_MAX_AGE}${secure}`;
+}
+
+function newRespondentId(): string {
+  return crypto.randomUUID();
+}
+
 async function verifyTurnstile(request: Request, env: Env, token: string | null): Promise<boolean> {
   if (!env.TURNSTILE_SECRET) {
     const hostname = new URL(request.url).hostname;
-    return hostname === "127.0.0.1" || hostname === "localhost" || hostname === "::1" || hostname === "[::1]" || hostname.endsWith(".localhost");
+    const local =
+      hostname === "127.0.0.1" ||
+      hostname === "localhost" ||
+      hostname === "::1" ||
+      hostname === "[::1]" ||
+      hostname.endsWith(".localhost");
+    return local || env.TURNSTILE_BYPASS === "true";
   }
   if (!token) return false;
   const body = new FormData();
@@ -50,11 +84,11 @@ async function verifyTurnstile(request: Request, env: Env, token: string | null)
   return result.success === true;
 }
 
-async function readJson(request: Request): Promise<unknown | null> {
+async function readJson(request: Request, maxBytes = 64 * 1024): Promise<unknown | null> {
   const length = Number(request.headers.get("content-length") ?? 0);
-  if (length > 64 * 1024) return null;
+  if (length > maxBytes) return null;
   const text = await request.text();
-  if (text.length > 64 * 1024) return null;
+  if (text.length > maxBytes) return null;
   try {
     return JSON.parse(text);
   } catch {
@@ -112,7 +146,110 @@ function chunks<T>(rows: T[], size: number): T[][] {
   return out;
 }
 
-async function submit(request: Request, env: Env): Promise<Response> {
+function parseState(stateJson: string): unknown {
+  try {
+    return JSON.parse(stateJson);
+  } catch {
+    return null;
+  }
+}
+
+async function getProgress(request: Request, env: Env, respondentId: string): Promise<Response> {
+  const url = new URL(request.url);
+  const lang = url.searchParams.get("lang") ?? "";
+  if (!/^[a-z]{2,3}$/.test(lang)) return json({ ok: false, error: "invalid_lang" }, 400);
+  const db = drizzle(env.DB);
+  const [draft, session] = await Promise.all([
+    db
+      .select()
+      .from(feedbackDrafts)
+      .where(and(eq(feedbackDrafts.respondentId, respondentId), eq(feedbackDrafts.lang, lang)))
+      .limit(1),
+    db
+      .select({ id: feedbackSessions.id })
+      .from(feedbackSessions)
+      .where(
+        and(
+          eq(feedbackSessions.respondentId, respondentId),
+          eq(feedbackSessions.lang, lang),
+          eq(feedbackSessions.completed, true)
+        )
+      )
+      .limit(1),
+  ]);
+  const row = draft[0];
+  const completed = Boolean(session.length) || Boolean(row?.submittedAt);
+  return json({
+    ok: true,
+    completed,
+    draft: row
+      ? {
+          sessionId: row.sessionId,
+          step: row.step,
+          clipIndex: row.clipIndex,
+          state: parseState(row.stateJson),
+          updatedAt: row.updatedAt,
+          submittedAt: row.submittedAt,
+        }
+      : null,
+  });
+}
+
+async function postProgress(request: Request, env: Env, respondentId: string): Promise<Response> {
+  const input = await readJson(request, 512 * 1024);
+  if (input === null) return json({ ok: false, error: "invalid_json" }, 400);
+  const parsed = validateProgress(input);
+  if (!parsed.ok) return json({ ok: false, error: "invalid_progress", details: parsed.errors }, 400);
+  const value: any = parsed.value;
+  const db = drizzle(env.DB);
+  const now = Date.now();
+  const existing = await db
+    .select()
+    .from(feedbackDrafts)
+    .where(and(eq(feedbackDrafts.respondentId, respondentId), eq(feedbackDrafts.lang, value.lang)))
+    .limit(1);
+  const row = existing[0];
+  if (row?.submittedAt) return json({ ok: true, ignored: "submitted" });
+  const stateJson = JSON.stringify(value.state);
+  if (row) {
+    await db
+      .update(feedbackDrafts)
+      .set({
+        sessionId: value.sessionId,
+        step: value.step,
+        clipIndex: value.clipIndex,
+        stateJson,
+        updatedAt: now,
+      })
+      .where(eq(feedbackDrafts.id, row.id));
+  } else {
+    await db.insert(feedbackDrafts).values({
+      id: `${respondentId}:${value.lang}:${now}`,
+      respondentId,
+      lang: value.lang,
+      sessionId: value.sessionId,
+      step: value.step,
+      clipIndex: value.clipIndex,
+      stateJson,
+      createdAt: now,
+      updatedAt: now,
+    });
+  }
+  return json({ ok: true });
+}
+
+async function stats(request: Request, env: Env): Promise<Response> {
+  const db = drizzle(env.DB);
+  const rows = await db
+    .select({ lang: feedbackSessions.lang })
+    .from(feedbackSessions)
+    .where(eq(feedbackSessions.completed, true));
+  const counts: Record<string, number> = {};
+  for (const row of rows) counts[row.lang] = (counts[row.lang] ?? 0) + 1;
+  return json({ ok: true, counts });
+}
+
+async function submit(request: Request, env: Env, respondentId: string): Promise<Response> {
   if (request.method !== "POST") return json({ ok: false, error: "method_not_allowed" }, 405);
   const input = await readJson(request);
   if (input === null) return json({ ok: false, error: "invalid_json" }, 400);
@@ -130,12 +267,25 @@ async function submit(request: Request, env: Env): Promise<Response> {
     .where(eq(feedbackSessions.id, value.sessionId))
     .limit(1);
   if (existing.length) return json({ ok: true, duplicate: true });
+  const prior = await db
+    .select({ id: feedbackSessions.id })
+    .from(feedbackSessions)
+    .where(
+      and(
+        eq(feedbackSessions.respondentId, respondentId),
+        eq(feedbackSessions.lang, value.lang),
+        eq(feedbackSessions.completed, true)
+      )
+    )
+    .limit(1);
+  if (prior.length) return json({ ok: true, duplicate: true });
 
   const now = Date.now();
   const session = {
     id: value.sessionId,
     createdAt: now,
     updatedAt: now,
+    respondentId,
     lang: value.lang,
     flowVersion: value.flowVersion,
     speakerStatus: value.context.speakerStatus,
@@ -170,6 +320,12 @@ async function submit(request: Request, env: Env): Promise<Response> {
     payloadJson: "{}",
   });
   for (const rows of chunks<any>(eventRows, 10)) statements.push(db.insert(feedbackEvents).values(rows));
+  statements.push(
+    db
+      .update(feedbackDrafts)
+      .set({ submittedAt: now, updatedAt: now })
+      .where(and(eq(feedbackDrafts.respondentId, respondentId), eq(feedbackDrafts.lang, value.lang)))
+  );
   try {
     await db.batch(statements as [any, ...any[]]);
   } catch (error) {
@@ -186,22 +342,24 @@ async function exportResponses(request: Request, env: Env): Promise<Response> {
   const auth = request.headers.get("authorization") ?? "";
   if (auth !== `Bearer ${env.ADMIN_TOKEN}`) return json({ ok: false, error: "unauthorized" }, 401);
   const db = drizzle(env.DB);
-  const [sessions, items, events] = await Promise.all([
+  const [sessions, items, events, drafts] = await Promise.all([
     db.select().from(feedbackSessions).limit(1000),
     db.select().from(feedbackItems).limit(5000),
     db.select().from(feedbackEvents).limit(10000),
+    db.select().from(feedbackDrafts).limit(2000),
   ]);
   if (new URL(request.url).searchParams.get("format") === "jsonl") {
     const lines = [
       ...sessions.map((row) => JSON.stringify({ table: "sessions", row })),
       ...items.map((row) => JSON.stringify({ table: "items", row })),
       ...events.map((row) => JSON.stringify({ table: "events", row })),
+      ...drafts.map((row) => JSON.stringify({ table: "drafts", row })),
     ];
     return new Response(`${lines.join("\n")}\n`, {
       headers: { "Content-Type": "application/x-ndjson; charset=utf-8", "Cache-Control": "no-store" },
     });
   }
-  return json({ ok: true, sessions, items, events });
+  return json({ ok: true, sessions, items, events, drafts });
 }
 
 async function feedbackConfig(request: Request, env: Env): Promise<Response> {
@@ -211,11 +369,44 @@ async function feedbackConfig(request: Request, env: Env): Promise<Response> {
   return json({ ...config, turnstileSiteKey: env.TURNSTILE_SITE_KEY ?? config.turnstileSiteKey ?? "" });
 }
 
+function respondentContext(request: Request): { id: string; isNew: boolean } {
+  const existing = respondentFrom(request);
+  if (existing) return { id: existing, isNew: false };
+  return { id: newRespondentId(), isNew: true };
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
     if (url.pathname === "/api/health") return withSecurityHeaders(json({ ok: true, service: "gato-tts-feedback" }));
-    if (url.pathname === "/api/feedback") return withSecurityHeaders(await submit(request, env));
+    if (url.pathname === "/api/stats" && request.method === "GET") {
+      return withSecurityHeaders(await stats(request, env));
+    }
+    if (url.pathname === "/api/progress") {
+      const { id, isNew } = respondentContext(request);
+      const response =
+        request.method === "GET"
+          ? await getProgress(request, env, id)
+          : request.method === "POST"
+            ? await postProgress(request, env, id)
+            : json({ ok: false, error: "method_not_allowed" }, 405);
+      if (isNew && response.ok) {
+        const headers = new Headers(response.headers);
+        headers.set("Set-Cookie", respondentCookie(request, id));
+        return withSecurityHeaders(new Response(response.body, { status: response.status, headers }));
+      }
+      return withSecurityHeaders(response);
+    }
+    if (url.pathname === "/api/feedback") {
+      const { id, isNew } = respondentContext(request);
+      const response = await submit(request, env, id);
+      if (isNew && response.ok) {
+        const headers = new Headers(response.headers);
+        headers.set("Set-Cookie", respondentCookie(request, id));
+        return withSecurityHeaders(new Response(response.body, { status: response.status, headers }));
+      }
+      return withSecurityHeaders(response);
+    }
     if (url.pathname === "/api/export") return withSecurityHeaders(await exportResponses(request, env));
     if (url.pathname === "/feedback-config.json") return withSecurityHeaders(await feedbackConfig(request, env));
     if (url.pathname.startsWith("/api/")) return withSecurityHeaders(json({ ok: false, error: "not_found" }, 404));
