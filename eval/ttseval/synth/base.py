@@ -81,12 +81,19 @@ def load_synthesizer(spec: str) -> Synthesizer:
         from ttseval.synth.pack_adapter import PackSynth, _pack_root
 
         # The spec must name one pack: 'pack:ca' resolves under the release
-        # cache, and 'pack:<dir>' points at a pack folder directly.
+        # cache, and 'pack:<dir>' points at a pack folder directly. A trailing
+        # ':postfilter=<alpha>' applies the cepstral post-filter at synthesis,
+        # the zero-training test of the over-smoothing diagnosis.
+        postfilter = None
+        if "postfilter=" in arg:
+            head, _, tail = arg.rpartition(":postfilter=")
+            postfilter = float(tail)
+            arg = head
         if not arg:
             raise ValueError("pack: spec requires a language or a pack directory, e.g. pack:ca")
         candidate = Path(arg).expanduser()
         pack_dir = candidate if candidate.exists() else _pack_root() / arg
-        return PackSynth(pack_dir)
+        return PackSynth(pack_dir, postfilter=postfilter)
     if kind == "phonon":
         from ttseval.synth.phonon_adapter import PhononSynth
 

@@ -64,6 +64,7 @@ class PackSynth:
         voice: str | None = None,
         threads: int = 2,
         seed: int | None = None,
+        postfilter: float | None = None,
     ):
         import onnxruntime as ort
 
@@ -92,6 +93,7 @@ class PackSynth:
         if not self._voices:
             raise ValueError(f"{self.dir / 'voices.npz'} has no voices")
 
+        self._postfilter = postfilter
         self._voice = voice or next(iter(self._voices))
         if self._voice not in self._voices:
             raise ValueError(
@@ -102,6 +104,8 @@ class PackSynth:
         self._ipa = self._phonemes.LANGS[self.lang]
         self.languages = [self.lang]
         self.name = f"pack-{self.lang}"
+        if postfilter:
+            self.name = f"pack-{self.lang}-pf{postfilter:g}"
         self._artifact = (self.dir / "model.onnx").stat().st_size
 
     def seed_synthesis(self, seed: int, key: str) -> None:
@@ -179,7 +183,12 @@ class PackSynth:
             for p in parts
             for y in (self._part(p, voice, style, speed), np.zeros(3600, np.float32))
         ]
-        return np.concatenate(chunks[:-1]) if chunks else np.zeros(0, np.float32)
+        out = np.concatenate(chunks[:-1]) if chunks else np.zeros(0, np.float32)
+        if self._postfilter:
+            from ttseval.postfilter import postfilter
+
+            out = postfilter(out, self.sample_rate, self._postfilter)
+        return out
 
     def synth(self, text: str, lang: str, voice: str | None = None) -> SynthResult:
         if lang != self.lang:
