@@ -41,6 +41,14 @@ Current: M0 (harness and baselines). The baseline matrix (Kitten Pico/Nano, Phon
 
 M1 first slice landed 2026-12-22: `runtime/` holds the WASM worker runtime (pnpm, onnxruntime-web), C ABI scaffold and parity tooling; results and blockers in `docs/research/2026-12-22-m1-runtime-slice.md`. Browser G2P prototype (text input in the worker, 90% exact on hardtext-en, no BART): `docs/research/2026-12-22-m1-g2p.md`. Runtime tests: `cd runtime/web && pnpm test` and `.venv/bin/pytest eval/tests/test_runtime_m1.py`.
 
+## Public listener feedback app
+
+`ops/feedback` is the self-contained Cloudflare Workers, Static Assets and D1 app for localized public listener feedback. It is a discovery and recruitment instrument, not the shipping gate. Do not feed its self-selected responses directly into release decisions.
+
+Useful commands: `cd ops/feedback && pnpm dev`, `pnpm test`, `pnpm typecheck` and `pnpm deploy:dry`. The browser synthesis runtime is copied from `ops/hf_space` by `pnpm sync:runtime`; edit the source files there, not `public/vendor`.
+
+The fixed clips in `ops/feedback/public/clips` are immutable feedback assets with hashes and model revisions in `manifest.json`. Regenerate them only when intentionally changing the instrument, using `ops/feedback/scripts/generate_clips.py` against a local `ops/hf_space` static server.
+
 ## Training glue
 
 - When our code replaces a loop from the pinned fork, diff it against upstream's loop line by line. Upstream splits responsibilities between objects and the loop (the optimizer has no lr until the loop writes it).

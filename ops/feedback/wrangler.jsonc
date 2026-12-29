@@ -1,0 +1,25 @@
+{
+  // Production setup: set TURNSTILE_SITE_KEY as a var, and TURNSTILE_SECRET plus ADMIN_TOKEN as secrets.
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "gato-tts-feedback",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-29",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*", "/feedback-config.json", "/ca", "/gl", "/pl"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "gato-feedback",
+      // Replace this placeholder with the id printed by `pnpm db:create` before deploying.
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "observability": {
+    "enabled": true
+  }
+}

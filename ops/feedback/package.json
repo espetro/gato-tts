@@ -1,0 +1,29 @@
+{
+  "name": "tiny-tts-feedback",
+  "private": true,
+  "type": "module",
+  "version": "0.0.0",
+  "license": "Apache-2.0",
+  "scripts": {
+    "sync:runtime": "node scripts/sync-runtime.mjs",
+    "dev": "pnpm sync:runtime && wrangler dev",
+    "test": "pnpm sync:runtime && node --test test/",
+    "typecheck": "tsc --noEmit",
+    "deploy": "pnpm sync:runtime && wrangler deploy",
+    "deploy:dry": "pnpm sync:runtime && wrangler deploy --dry-run",
+    "db:create": "wrangler d1 create gato-feedback",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate:local": "wrangler d1 migrations apply gato-feedback --local",
+    "db:migrate:remote": "wrangler d1 migrations apply gato-feedback --remote",
+    "export:local": "wrangler d1 execute gato-feedback --local --command"
+  },
+  "dependencies": {
+    "drizzle-orm": "0.44.6"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "5.20261217.1",
+    "drizzle-kit": "0.31.5",
+    "typescript": "5.9.3",
+    "wrangler": "4.176.0"
+  }
+}
