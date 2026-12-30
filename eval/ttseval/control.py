@@ -5,11 +5,18 @@ emotion is. The honest way to answer is to measure the response rather than
 argue about it, so this sweeps the controls a pack exposes and records what
 moves.
 
-Kitten's exported graph takes a 256-dim style vector and splits it in half:
-`style[0:128]` drives the duration, F0 and energy predictors, and
-`style[128:256]` drives the decoder's AdaIN layers, so the first half is
-prosody and the second is timbre. The graph also takes a `speed` scalar.
-Those are the three controls this sweeps.
+Kitten's exported graph takes a 256-dim style vector and splits it in half.
+Hybrid-voice measurements on the released Catalan pack (one half of the
+vector transplanted between the female and male voices) show the first
+half, `style[0:128]`, carrying the voice: the spectral envelope follows
+the first-half donor decisively, and the pitch level leans after it as
+voice identity. The second half, `style[128:256]`, carries the timing:
+utterance duration follows the second-half donor almost exactly. So the
+first half is timbre and the second is prosody, which is also how
+`ops/pico/blend.py` builds the shipped voices. The pitch level is not a
+clean prosody control: it is entangled with the voice half, so a hybrid
+speaks nearer the pitch of the voice it sounds like. The graph also takes
+a `speed` scalar. Those are the three controls this sweeps.
 
 **How the style vector is swept matters.** Scaling the vector by a scalar
 is not a control: it moves every dimension at once, including the ones the
@@ -39,12 +46,14 @@ import numpy as np
 
 from ttseval.naturalness import prepare, prosody_probes
 
-# The style vector is split in half by the exported graph: the first half is
-# prosody (duration, F0 and energy predictors) and the second is timbre (the
-# decoder's AdaIN modulation). Measured on the released Catalan pack, where
-# the graph's Slice nodes cut at 128.
-PROSODY_SLICE = slice(0, 128)
-TIMBRE_SLICE = slice(128, 256)
+# The style vector is split in half by the exported graph. Hybrid-voice
+# transplants on the released Catalan pack measured the wiring: the first
+# half carries the voice (timbre envelope decisively, pitch level through
+# voice identity) and the second half carries the timing. The labels here
+# follow that measurement; an earlier reading of the graph had them
+# inverted, and the correction is recorded in docs/decisions.md.
+PROSODY_SLICE = slice(128, 256)
+TIMBRE_SLICE = slice(0, 128)
 
 # The speed scalar's useful range. Below 1.0 the model speaks slower, above
 # 1.0 faster. The exported packs accept anything positive, but the useful

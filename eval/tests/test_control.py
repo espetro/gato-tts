@@ -34,8 +34,10 @@ def _style(seed: int = 0) -> np.ndarray:
 
 
 def test_the_style_vector_splits_in_half():
-    assert PROSODY_SLICE == slice(0, 128)
-    assert TIMBRE_SLICE == slice(128, 256)
+    # Hybrid-voice transplants measured the first half carrying the voice
+    # and the second carrying the timing; the slices pin that wiring.
+    assert PROSODY_SLICE == slice(128, 256)
+    assert TIMBRE_SLICE == slice(0, 128)
 
 
 def test_blending_moves_only_the_named_half():

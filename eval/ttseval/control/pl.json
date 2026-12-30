@@ -1,7 +1,7 @@
 {
   "points": [
     {
-      "control": "prosody",
+      "control": "timbre",
       "value": 0.0,
       "measurements": {
         "pitch": 2.875816912052679,
@@ -14,7 +14,7 @@
       }
     },
     {
-      "control": "prosody",
+      "control": "timbre",
       "value": 0.25,
       "measurements": {
         "pitch": 2.653149820252014,
@@ -27,7 +27,7 @@
       }
     },
     {
-      "control": "prosody",
+      "control": "timbre",
       "value": 0.5,
       "measurements": {
         "pitch": 2.2443921636855855,
@@ -40,7 +40,7 @@
       }
     },
     {
-      "control": "prosody",
+      "control": "timbre",
       "value": 0.75,
       "measurements": {
         "pitch": 3.18275316183885,
@@ -53,7 +53,7 @@
       }
     },
     {
-      "control": "prosody",
+      "control": "timbre",
       "value": 1.0,
       "measurements": {
         "pitch": 4.056656744527807,
@@ -66,7 +66,7 @@
       }
     },
     {
-      "control": "timbre",
+      "control": "prosody",
       "value": 0.0,
       "measurements": {
         "pitch": 2.883545522389206,
@@ -79,7 +79,7 @@
       }
     },
     {
-      "control": "timbre",
+      "control": "prosody",
       "value": 0.25,
       "measurements": {
         "pitch": 2.867101707965449,
@@ -92,7 +92,7 @@
       }
     },
     {
-      "control": "timbre",
+      "control": "prosody",
       "value": 0.5,
       "measurements": {
         "pitch": 2.644645154837634,
@@ -105,7 +105,7 @@
       }
     },
     {
-      "control": "timbre",
+      "control": "prosody",
       "value": 0.75,
       "measurements": {
         "pitch": 2.0652341097773577,
@@ -118,7 +118,7 @@
       }
     },
     {
-      "control": "timbre",
+      "control": "prosody",
       "value": 1.0,
       "measurements": {
         "pitch": 1.6874500388491438,
@@ -197,7 +197,7 @@
     }
   ],
   "response": {
-    "prosody": {
+    "timbre": {
       "flutter": 1.6368,
       "high": 5.8385,
       "jumps": 1.9481,
@@ -206,7 +206,7 @@
       "rough": 0.9455,
       "speech_rate": 0.0
     },
-    "timbre": {
+    "prosody": {
       "flutter": 2.2348,
       "high": 1.4399,
       "jumps": 1.25,
@@ -226,7 +226,7 @@
     }
   },
   "monotonicity": {
-    "prosody": {
+    "timbre": {
       "flutter": 0.75,
       "high": 0.5,
       "jumps": 0.75,
@@ -234,7 +234,7 @@
       "rms": 0.75,
       "rough": 0.5
     },
-    "timbre": {
+    "prosody": {
       "flutter": 0.5,
       "high": 0.5,
       "jumps": 0.75,
@@ -253,12 +253,12 @@
     }
   },
   "labels": {
-    "prosody": "out-of-range",
-    "timbre": "in-range",
+    "timbre": "out-of-range",
+    "prosody": "in-range",
     "speed": "in-range"
   },
   "out_of_range": {
-    "prosody": [
+    "timbre": [
       {
         "measurement": "rough",
         "swept": [
