@@ -1,0 +1,30 @@
+[Unit]
+Description=tiny-tts feedback TTS service (Python onnxruntime)
+After=network-online.target
+StartLimitIntervalSec=60
+StartLimitBurst=5
+
+[Service]
+Type=simple
+User=web-services
+Group=web-services
+WorkingDirectory=/opt/feedback/app/server
+EnvironmentFile=/opt/feedback/tts.env
+ExecStart=/opt/feedback/venv/bin/python tts.py
+Restart=on-failure
+RestartSec=3
+
+MemoryHigh=2500M
+MemoryMax=3G
+
+KillSignal=SIGTERM
+TimeoutStopSec=30
+
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/opt/feedback/tts-cache
+
+[Install]
+WantedBy=multi-user.target

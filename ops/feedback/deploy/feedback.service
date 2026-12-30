@@ -12,7 +12,7 @@ Group=web-services
 WorkingDirectory=/opt/feedback/app
 EnvironmentFile=/opt/feedback/app.env
 Environment=NODE_ENV=production
-ExecStart=/usr/bin/env node server/index.mjs
+ExecStart=/usr/bin/env node client/build
 Restart=on-failure
 RestartSec=3
 
