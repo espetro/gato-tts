@@ -1,25 +1,9 @@
-import type { ProgressDraft } from "../types";
+import type { ProgressDraft } from "./types";
 
 async function getJson<T>(url: string): Promise<T> {
   const response = await fetch(url, { cache: "no-store", credentials: "same-origin" });
   if (!response.ok) throw new Error(`${response.status} ${url}`);
   return (await response.json()) as T;
-}
-
-export function fetchConfig() {
-  return getJson<{ flowVersion: string; turnstileSiteKey?: string }>("/feedback-config.json");
-}
-
-export function fetchClipManifest() {
-  return getJson<{ languages: { lang: string; clips: import("../types").Clip[] }[] }>("/clips/manifest.json");
-}
-
-export function fetchLanguages() {
-  return getJson<import("../types").DemoLanguage[]>("/vendor/languages.json");
-}
-
-export function fetchStats() {
-  return getJson<{ ok: boolean; counts: Record<string, number> }>("/api/stats");
 }
 
 export function fetchProgress(lang: string) {
@@ -59,4 +43,30 @@ export async function submitFeedback(payload: Record<string, unknown>): Promise<
   const result = (await response.json().catch(() => ({}))) as { ok?: boolean; duplicate?: boolean; error?: string };
   if (!response.ok || !result.ok) throw new Error(result.error ?? `HTTP ${response.status}`);
   return { ok: true, duplicate: result.duplicate === true };
+}
+
+export interface SynthResult {
+  audio: Blob;
+  seconds: number | null;
+}
+
+export async function synthesizeSpeech(input: {
+  code: string;
+  voice: string;
+  text: string;
+  speed: number;
+}): Promise<SynthResult> {
+  const response = await fetch("/api/tts", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+    credentials: "same-origin",
+  });
+  if (!response.ok) throw new Error(`tts ${response.status}`);
+  const secondsHeader = response.headers.get("x-tts-seconds");
+  const seconds = secondsHeader == null ? null : Number(secondsHeader);
+  return {
+    audio: await response.blob(),
+    seconds: Number.isFinite(seconds) ? seconds : null,
+  };
 }

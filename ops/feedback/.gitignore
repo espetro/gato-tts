@@ -1,7 +1,10 @@
 node_modules/
 .wrangler/
-public/vendor/
+client/static/vendor/
 .dev.vars
+build/
+.svelte-kit/
+data/
 
 # immutable feedback clips; generated once and shipped as static assets
-!public/clips/*.wav
+!client/static/clips/*.wav

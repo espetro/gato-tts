@@ -67,5 +67,51 @@
         "text": "Gdzie jest najbliższy dworzec kolejowy, ten w Krakowie?"
       }
     ]
+  },
+  {
+    "lang": "eu",
+    "clips": [
+      {
+        "id": "eu-plain-01",
+        "voice": "female",
+        "kind": "plain",
+        "text": "Egun on! Gaur eguzki ederra dago eta promenara joango gara."
+      },
+      {
+        "id": "eu-numbers-01",
+        "voice": "male",
+        "kind": "numbers",
+        "text": "Bilera urtarrilaren 23an izango da 17:30etan eta 12,50 euro kostatuko du."
+      },
+      {
+        "id": "eu-question-01",
+        "voice": "female",
+        "kind": "question",
+        "text": "Esan al didazu non dago Bilboko tren geltoki gertuena?"
+      }
+    ]
+  },
+  {
+    "lang": "nl",
+    "clips": [
+      {
+        "id": "nl-plain-01",
+        "voice": "female",
+        "kind": "plain",
+        "text": "Goedemorgen! Vandaag schijnt de zon en we gaan wandelen langs het strand."
+      },
+      {
+        "id": "nl-numbers-01",
+        "voice": "male",
+        "kind": "numbers",
+        "text": "De vergadering is op 23 januari om 17:30 uur en kost 12,50 euro."
+      },
+      {
+        "id": "nl-question-01",
+        "voice": "female",
+        "kind": "question",
+        "text": "Kun je me vertellen waar het dichtstbijzijnde treinstation is, het station in Utrecht?"
+      }
+    ]
   }
 ]

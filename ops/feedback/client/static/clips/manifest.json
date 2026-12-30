@@ -1,0 +1,228 @@
+{
+  "generatedAt": "2026-12-30T00:20:22.370472+00:00",
+  "generator": "ops/feedback/scripts/generate_clips_server.py",
+  "sourceDemo": "ops/feedback/server/tts.py",
+  "note": "The vocoder is stochastic. These files are immutable feedback assets; regenerate only when intentionally changing the instrument.",
+  "languages": [
+    {
+      "lang": "ca",
+      "clips": [
+        {
+          "id": "ca-plain-01",
+          "voice": "female",
+          "kind": "plain",
+          "text": "Bon dia! Avui fa un sol esplèndid i anirem a passejar per la platja.",
+          "file": "clips/ca-plain-01.wav",
+          "sha256": "a91df611eaa332959b0d1cb6afd82a8a34922f3cc545fae1bcd031ba5f77bf18",
+          "seconds": 4.775,
+          "model": {
+            "repo": "espetro/gato-tts-ca",
+            "revision": "84de361a1e9e5441248a63698032c01813208530"
+          }
+        },
+        {
+          "id": "ca-numbers-01",
+          "voice": "male",
+          "kind": "numbers",
+          "text": "La reunió serà el 23 de gener a les 17.30 i costarà 12,50 euros.",
+          "file": "clips/ca-numbers-01.wav",
+          "sha256": "a742d465e770992ba06fa22e82faea9357417d64536ad1ace583f1243007b79b",
+          "seconds": 4.35,
+          "model": {
+            "repo": "espetro/gato-tts-ca",
+            "revision": "84de361a1e9e5441248a63698032c01813208530"
+          }
+        },
+        {
+          "id": "ca-question-01",
+          "voice": "female",
+          "kind": "question",
+          "text": "Em pots dir on és l'estació de tren més propera, la de Sants?",
+          "file": "clips/ca-question-01.wav",
+          "sha256": "f29d2ac8d30d0a67d2cc59feb95e275e6c07a32fff5387630c88924adc15e2f2",
+          "seconds": 4.375,
+          "model": {
+            "repo": "espetro/gato-tts-ca",
+            "revision": "84de361a1e9e5441248a63698032c01813208530"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "eu",
+      "clips": [
+        {
+          "id": "eu-plain-01",
+          "voice": "female",
+          "kind": "plain",
+          "text": "Egun on! Gaur eguzki ederra dago eta promenara joango gara.",
+          "file": "clips/eu-plain-01.wav",
+          "sha256": "b901f0cc78227a8714108fba8b10051eec3fe5019ac9b303740f718732d043d0",
+          "seconds": 4.05,
+          "model": {
+            "repo": "espetro/gato-tts-eu",
+            "revision": "32188593579ae80f62edafeb4bedaca4f20ef870"
+          }
+        },
+        {
+          "id": "eu-numbers-01",
+          "voice": "male",
+          "kind": "numbers",
+          "text": "Bilera urtarrilaren 23an izango da 17:30etan eta 12,50 euro kostatuko du.",
+          "file": "clips/eu-numbers-01.wav",
+          "sha256": "156eb858c511d35e2e96b6cbaa57c64387eac9e1d0a0313c9b88e28502331bc9",
+          "seconds": 4.825,
+          "model": {
+            "repo": "espetro/gato-tts-eu",
+            "revision": "32188593579ae80f62edafeb4bedaca4f20ef870"
+          }
+        },
+        {
+          "id": "eu-question-01",
+          "voice": "female",
+          "kind": "question",
+          "text": "Esan al didazu non dago Bilboko tren geltoki gertuena?",
+          "file": "clips/eu-question-01.wav",
+          "sha256": "d26368a152ab7c6c681087700f66cebdd006121d0917c5d23c22b5e3edcf147e",
+          "seconds": 3.975,
+          "model": {
+            "repo": "espetro/gato-tts-eu",
+            "revision": "32188593579ae80f62edafeb4bedaca4f20ef870"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "gl",
+      "clips": [
+        {
+          "id": "gl-plain-01",
+          "voice": "female",
+          "kind": "plain",
+          "text": "Bos días! Hoxe vai un sol estupendo e imos pasear pola praia.",
+          "file": "clips/gl-plain-01.wav",
+          "sha256": "881e84a76442500e8817e029a141496767499d01c9ae0a2bb0b0d09d37ae57c6",
+          "seconds": 4.35,
+          "model": {
+            "repo": "espetro/gato-tts-gl",
+            "revision": "fb0ea93c5471745779c230c8178686aa39efc469"
+          }
+        },
+        {
+          "id": "gl-numbers-01",
+          "voice": "male",
+          "kind": "numbers",
+          "text": "A reunión será o 23 de xaneiro ás 17:30 e custará 12,50 euros.",
+          "file": "clips/gl-numbers-01.wav",
+          "sha256": "9c7417fd97942f9d945290146486733c73934935584c21d3d47ee3ff695b5d5b",
+          "seconds": 3.525,
+          "model": {
+            "repo": "espetro/gato-tts-gl",
+            "revision": "fb0ea93c5471745779c230c8178686aa39efc469"
+          }
+        },
+        {
+          "id": "gl-question-01",
+          "voice": "female",
+          "kind": "question",
+          "text": "Podes dicirme onde está a estación de tren máis próxima, a de Vigo?",
+          "file": "clips/gl-question-01.wav",
+          "sha256": "8db0994d1ff24da8ab2639cae3aaf8eb59d34ee0926887e167d19f56c4421ed5",
+          "seconds": 4.55,
+          "model": {
+            "repo": "espetro/gato-tts-gl",
+            "revision": "fb0ea93c5471745779c230c8178686aa39efc469"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "nl",
+      "clips": [
+        {
+          "id": "nl-plain-01",
+          "voice": "female",
+          "kind": "plain",
+          "text": "Goedemorgen! Vandaag schijnt de zon en we gaan wandelen langs het strand.",
+          "file": "clips/nl-plain-01.wav",
+          "sha256": "9597b4234b517d1759c2b391ee6eab9b48edaec9302a153681ea594f67e41d83",
+          "seconds": 4.825,
+          "model": {
+            "repo": "espetro/gato-tts-nl",
+            "revision": "e6f5dddc687478c62e8595be31d11282bcb2d349"
+          }
+        },
+        {
+          "id": "nl-numbers-01",
+          "voice": "male",
+          "kind": "numbers",
+          "text": "De vergadering is op 23 januari om 17:30 uur en kost 12,50 euro.",
+          "file": "clips/nl-numbers-01.wav",
+          "sha256": "b619e6cf71583d2cd6d1c261bb4da30663305747ea366cc94907df81fb13dcde",
+          "seconds": 4.225,
+          "model": {
+            "repo": "espetro/gato-tts-nl",
+            "revision": "e6f5dddc687478c62e8595be31d11282bcb2d349"
+          }
+        },
+        {
+          "id": "nl-question-01",
+          "voice": "female",
+          "kind": "question",
+          "text": "Kun je me vertellen waar het dichtstbijzijnde treinstation is, het station in Utrecht?",
+          "file": "clips/nl-question-01.wav",
+          "sha256": "3756bb0b90cf797a101ac03666c9729e81d1605db9d7b7c212f5ca1af66b9517",
+          "seconds": 5.325,
+          "model": {
+            "repo": "espetro/gato-tts-nl",
+            "revision": "e6f5dddc687478c62e8595be31d11282bcb2d349"
+          }
+        }
+      ]
+    },
+    {
+      "lang": "pl",
+      "clips": [
+        {
+          "id": "pl-plain-01",
+          "voice": "female",
+          "kind": "plain",
+          "text": "Dzień dobry! Dzisiaj świeci słońce i pójdziemy na spacer nad rzekę.",
+          "file": "clips/pl-plain-01.wav",
+          "sha256": "f3c7c9574ebff4bd414e6fd99382c33ef73d58f36b105864d8506f383cc996ed",
+          "seconds": 4.425,
+          "model": {
+            "repo": "espetro/gato-tts-pl",
+            "revision": "643b9f461a977b13d18aecf2348f055239407046"
+          }
+        },
+        {
+          "id": "pl-numbers-01",
+          "voice": "male",
+          "kind": "numbers",
+          "text": "Spotkanie odbędzie się 23 stycznia o 17:30 i będzie kosztować 12,50 euro.",
+          "file": "clips/pl-numbers-01.wav",
+          "sha256": "bbef1e80424227c860ebb7ac651f073915606aecc615fe7021123fee9661bdc3",
+          "seconds": 4.675,
+          "model": {
+            "repo": "espetro/gato-tts-pl",
+            "revision": "643b9f461a977b13d18aecf2348f055239407046"
+          }
+        },
+        {
+          "id": "pl-question-01",
+          "voice": "female",
+          "kind": "question",
+          "text": "Gdzie jest najbliższy dworzec kolejowy, ten w Krakowie?",
+          "file": "clips/pl-question-01.wav",
+          "sha256": "136c0a00c09c862b2693d051cc1d3535f68e8fe57c142f036709d7477e6a5290",
+          "seconds": 3.725,
+          "model": {
+            "repo": "espetro/gato-tts-pl",
+            "revision": "643b9f461a977b13d18aecf2348f055239407046"
+          }
+        }
+      ]
+    }
+  ]
+}
