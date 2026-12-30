@@ -85,15 +85,22 @@ def load_synthesizer(spec: str) -> Synthesizer:
         # ':postfilter=<alpha>' applies the cepstral post-filter at synthesis,
         # the zero-training test of the over-smoothing diagnosis.
         postfilter = None
+        valleys = 1.0
         if "postfilter=" in arg:
             head, _, tail = arg.rpartition(":postfilter=")
-            postfilter = float(tail)
+            # '1.25' scales peaks and valleys alike; '1.25v0' sharpens the
+            # peaks and leaves the valleys alone.
+            if "v" in tail:
+                alpha_text, _, v_text = tail.partition("v")
+                postfilter, valleys = float(alpha_text), float(v_text)
+            else:
+                postfilter = float(tail)
             arg = head
         if not arg:
             raise ValueError("pack: spec requires a language or a pack directory, e.g. pack:ca")
         candidate = Path(arg).expanduser()
         pack_dir = candidate if candidate.exists() else _pack_root() / arg
-        return PackSynth(pack_dir, postfilter=postfilter)
+        return PackSynth(pack_dir, postfilter=postfilter, valleys=valleys)
     if kind == "phonon":
         from ttseval.synth.phonon_adapter import PhononSynth
 

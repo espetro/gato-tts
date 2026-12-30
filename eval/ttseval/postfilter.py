@@ -36,12 +36,24 @@ def _cepstrum(logmag: np.ndarray) -> np.ndarray:
     return np.fft.irfft(logmag, axis=-1)
 
 
-def sharpen_frame(magnitude: np.ndarray, alpha: float, lifter: int = LIFTER) -> np.ndarray:
+def sharpen_frame(
+    magnitude: np.ndarray,
+    alpha: float,
+    lifter: int = LIFTER,
+    valleys: float = 1.0,
+) -> np.ndarray:
     """The multiplicative gain for one frame's magnitude spectrum.
 
     The returned gain has the same length as `magnitude` and is exactly 1.0
     everywhere when alpha is 1.0, because the scaled part is the envelope with
-    its own mean removed.
+    its own mean removed. `valleys` is the fraction of the scaling applied to
+    the negative half of the envelope deviation: 1.0 scales peaks and valleys
+    symmetrically, 0.0 sharpens the formant peaks without deepening the
+    valleys at all. The symmetric form is what the paper scaled inside its
+    acoustic model, but a post-filter cannot regenerate excitation the way
+    their decoder does, and the measurement showed the symmetric form
+    attenuates the high-band frication energy that lives in the valleys of
+    the tilted envelope.
     """
     eps = 1e-12
     logmag = np.log(np.maximum(magnitude, eps))
@@ -53,10 +65,17 @@ def sharpen_frame(magnitude: np.ndarray, alpha: float, lifter: int = LIFTER) -> 
     env[..., 1:n] = c[..., 1:n]
     envelope = np.fft.rfft(env, n=(magnitude.shape[-1] - 1) * 2, axis=-1).real
     envelope = envelope - envelope.mean(axis=-1, keepdims=True)
-    return np.exp((alpha - 1.0) * envelope)
+    deviation = np.where(envelope > 0, envelope, envelope * valleys)
+    return np.exp((alpha - 1.0) * deviation)
 
 
-def postfilter(x: np.ndarray, sr: int, alpha: float, lifter: int = LIFTER) -> np.ndarray:
+def postfilter(
+    x: np.ndarray,
+    sr: int,
+    alpha: float,
+    lifter: int = LIFTER,
+    valleys: float = 1.0,
+) -> np.ndarray:
     """Sharpen the spectral envelope of `x`, a mono float waveform.
 
     Alpha 1.0 returns the input essentially unchanged (perfect reconstruction
@@ -73,7 +92,7 @@ def postfilter(x: np.ndarray, sr: int, alpha: float, lifter: int = LIFTER) -> np
         x, fs=sr, window=win, nperseg=WINDOW, noverlap=WINDOW - HOP,
         nfft=NFFT, padded=True, boundary="even",
     )
-    gain = sharpen_frame(np.abs(Z).T, alpha, lifter).T
+    gain = sharpen_frame(np.abs(Z).T, alpha, lifter, valleys).T
     _, out = istft(
         Z * gain, fs=sr, window=win, nperseg=WINDOW, noverlap=WINDOW - HOP,
         nfft=NFFT, input_onesided=True,

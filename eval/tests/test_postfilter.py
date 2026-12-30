@@ -97,3 +97,48 @@ def test_the_spec_reaches_the_adapter(tmp_path, monkeypatch):
     monkeypatch.setattr(pa, "PackSynth", FakePack)
     synth = base.load_synthesizer(spec)
     assert constructed.get("postfilter") == 1.25
+
+
+def test_peaks_only_never_attenuates():
+    """valleys=0 must leave the valley floor untouched: no gain below 1."""
+    rng = np.random.default_rng(0)
+    noise = rng.standard_normal(24000)
+    x = noise * np.sin(np.linspace(0, 60 * np.pi, 24000)) ** 2
+    sr, nfft, hop = 24000, 1024, 256
+    frames = []
+    for start in range(0, len(x) - nfft, hop):
+        w = np.hanning(nfft)
+        frames.append(np.abs(np.fft.rfft(x[start : start + nfft] * w)))
+    mag = np.stack(frames)
+    sym = sharpen_frame(mag, 1.5)
+    peaks = sharpen_frame(mag, 1.5, valleys=0.0)
+    assert sym.min() < 1.0
+    assert peaks.min() >= 1.0 - 1e-9
+    assert peaks.max() > 1.0
+    # alpha 1.0 stays bit-identical regardless of the valleys setting
+    assert np.array_equal(postfilter(x, 24000, 1.0, valleys=0.0), x)
+
+
+def test_the_spec_parses_the_valleys_suffix(tmp_path, monkeypatch):
+    """'postfilter=1.25v0' must pass alpha and the valleys fraction separately."""
+    import json
+
+    import ttseval.synth.pack_adapter as pa
+    import ttseval.synth.base as base
+
+    pack = tmp_path / "ca"
+    pack.mkdir()
+    (pack / "model.json").write_text(json.dumps({"lang": "ca", "vocab": {}, "sample_rate": 24000}))
+    (pack / "model.onnx").write_bytes(b"not-onnx")
+    np.savez(pack / "voices.npz", female=np.zeros(256, np.float32))
+
+    constructed = {}
+
+    class FakePack:
+        def __init__(self, pack_dir, **kw):
+            constructed.update(kw)
+
+    monkeypatch.setattr(pa, "PackSynth", FakePack)
+    synth = base.load_synthesizer(f"pack:{pack}:postfilter=1.25v0")
+    assert constructed.get("postfilter") == 1.25
+    assert constructed.get("valleys") == 0.0
