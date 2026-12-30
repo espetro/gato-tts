@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { notifySignup } from "../api";
   import { LANGUAGE_NAMES } from "../i18n";
 
   interface LanguageOption {
@@ -8,12 +9,12 @@
 
   interface Props {
     languages: LanguageOption[];
-    counts: Record<string, number>;
     suggested?: string;
+    uiLang: string;
     t: (key: string, params?: Record<string, string | number>) => string;
   }
 
-  let { languages, counts, suggested, t }: Props = $props();
+  let { languages, suggested, uiLang, t }: Props = $props();
 
   const options = $derived(
     languages.map((lang) => ({
@@ -22,15 +23,33 @@
     }))
   );
 
-  const total = $derived(Object.values(counts).reduce((sum, n) => sum + n, 0));
   let selected = $state("");
+  let email = $state("");
+  let emailError = $state("");
+  let submitting = $state(false);
   $effect(() => {
     if (!selected) {
       selected = options.some((lang) => lang.code === suggested) ? suggested! : (options[0]?.code ?? "ca");
     }
   });
 
-  function start() {
+  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+  async function start() {
+    const trimmed = email.trim();
+    if (trimmed && !EMAIL_RE.test(trimmed)) {
+      emailError = t("notifyEmailInvalid");
+      return;
+    }
+    emailError = "";
+    submitting = true;
+    if (trimmed) {
+      try {
+        await notifySignup({ email: trimmed, lang: selected, uiLang });
+      } catch {
+        // Notification signup is best-effort; never block the feedback flow.
+      }
+    }
     location.href = `/${selected}`;
   }
 </script>
@@ -45,10 +64,6 @@
       <span class="fact fact-time">
         <strong>{t("landingTimeBadge")}</strong>
         <span>{t("landingTimeHint")}</span>
-      </span>
-      <span class="fact">
-        <strong>{total}</strong>
-        <span>{t("landingTotalResponses")}</span>
       </span>
     </div>
 
@@ -66,7 +81,7 @@
     <form
       onsubmit={(event) => {
         event.preventDefault();
-        start();
+        void start();
       }}
     >
       <label class="field-label" for="landing-language">{t("landingLanguageLabel")}</label>
@@ -76,19 +91,24 @@
         {/each}
       </select>
 
-      <div class="landing-stats" aria-label={t("landingCountsNote")}>
-        {#each options as lang (lang.code)}
-          <span class="stat">
-            <strong>{lang.name}</strong>
-            {" · "}
-            {counts[lang.code] ?? 0}
-          </span>
-        {/each}
-      </div>
-      <p class="fineprint">{t("landingCountsNote")}</p>
+      <label class="field-label" for="landing-email">{t("notifyEmailLabel")}</label>
+      <input
+        id="landing-email"
+        type="email"
+        inputmode="email"
+        autocomplete="email"
+        bind:value={email}
+        placeholder={t("notifyEmailPlaceholder")}
+        aria-invalid={emailError ? "true" : undefined}
+        aria-describedby="landing-email-hint{emailError ? ' landing-email-error' : ''}"
+      />
+      <p class="fineprint" id="landing-email-hint">{t("notifyEmailHint")}</p>
+      {#if emailError}
+        <p class="field-error" id="landing-email-error" role="alert">{emailError}</p>
+      {/if}
 
       <div class="actions">
-        <button class="primary" type="submit">{t("landingStart")}</button>
+        <button class="primary" type="submit" disabled={submitting}>{t("landingStart")}</button>
       </div>
     </form>
   </section>
@@ -135,13 +155,12 @@
     gap: 16px;
     margin: 22px 0;
   }
-  .landing-stats {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin: 14px 0 6px;
-  }
   .actions {
     justify-content: flex-start;
+  }
+  .field-error {
+    color: var(--error);
+    font-size: var(--text-meta);
+    margin: 6px 0 0;
   }
 </style>

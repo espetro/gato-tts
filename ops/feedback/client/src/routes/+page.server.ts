@@ -1,6 +1,5 @@
 import type { PageServerLoad } from "./$types";
 import { config, feedbackLanguages } from "$lib/server/data";
-import { statsCounts } from "$lib/server/db";
 
 const FEEDBACK_CODES = new Set(feedbackLanguages.map((lang) => lang.code));
 
@@ -26,7 +25,6 @@ function preferredFeedbackLang(event: Parameters<PageServerLoad>[0]): string | u
 
 export const load: PageServerLoad = (event) => ({
   languages: feedbackLanguages,
-  counts: statsCounts(),
   suggested: preferredFeedbackLang(event),
   config,
 });

@@ -14,6 +14,7 @@ export const GET: RequestHandler = (event) => {
     items: q.exportItems.all(),
     events: q.exportEvents.all(),
     drafts: q.exportDrafts.all(),
+    notify: q.exportNotify.all(),
   };
   if (event.url.searchParams.get("format") === "jsonl") {
     const lines = [
@@ -21,6 +22,7 @@ export const GET: RequestHandler = (event) => {
       ...payload.items.map((row: any) => JSON.stringify({ table: "items", row })),
       ...payload.events.map((row: any) => JSON.stringify({ table: "events", row })),
       ...payload.drafts.map((row: any) => JSON.stringify({ table: "drafts", row })),
+      ...payload.notify.map((row: any) => JSON.stringify({ table: "notify", row })),
     ];
     return new Response(`${lines.join("\n")}\n`, {
       headers: { "Content-Type": "application/x-ndjson; charset=utf-8", "Cache-Control": "no-store" },

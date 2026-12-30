@@ -6,4 +6,4 @@
   const t = $derived(createT(data.locale));
 </script>
 
-<Landing languages={data.languages} counts={data.counts} suggested={data.suggested} {t} />
+<Landing languages={data.languages} suggested={data.suggested} uiLang={data.locale} {t} />

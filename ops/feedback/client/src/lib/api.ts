@@ -45,6 +45,21 @@ export async function submitFeedback(payload: Record<string, unknown>): Promise<
   return { ok: true, duplicate: result.duplicate === true };
 }
 
+export async function notifySignup(input: {
+  email: string;
+  lang: string;
+  uiLang: string;
+}): Promise<void> {
+  const response = await fetch("/api/notify", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+    credentials: "same-origin",
+    keepalive: true,
+  });
+  if (!response.ok) throw new Error(`notify ${response.status}`);
+}
+
 export interface SynthResult {
   audio: Blob;
   seconds: number | null;

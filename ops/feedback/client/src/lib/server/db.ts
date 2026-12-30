@@ -85,6 +85,12 @@ CREATE TABLE IF NOT EXISTS feedback_drafts (
 );
 CREATE UNIQUE INDEX IF NOT EXISTS feedback_drafts_respondent_lang ON feedback_drafts (respondent_id, lang);
 CREATE UNIQUE INDEX IF NOT EXISTS feedback_sessions_respondent_lang ON feedback_sessions (respondent_id, lang);
+CREATE TABLE IF NOT EXISTS notify_signups (
+  email text PRIMARY KEY NOT NULL,
+  lang text,
+  ui_lang text,
+  created_at integer NOT NULL
+);
 `);
 
 const sessionCols = (db.prepare("PRAGMA table_info(feedback_sessions)").all() as { name: string }[]).map(
@@ -145,6 +151,12 @@ export const q = {
   exportItems: db.prepare("SELECT * FROM feedback_items LIMIT 5000"),
   exportEvents: db.prepare("SELECT * FROM feedback_events LIMIT 10000"),
   exportDrafts: db.prepare("SELECT * FROM feedback_drafts LIMIT 2000"),
+  notifyInsert: db.prepare(
+    `INSERT INTO notify_signups (email, lang, ui_lang, created_at)
+     VALUES (?, ?, ?, ?)
+     ON CONFLICT(email) DO UPDATE SET lang = excluded.lang, ui_lang = excluded.ui_lang`
+  ),
+  exportNotify: db.prepare("SELECT * FROM notify_signups LIMIT 5000"),
 };
 
 export function statsCounts(): Record<string, number> {
