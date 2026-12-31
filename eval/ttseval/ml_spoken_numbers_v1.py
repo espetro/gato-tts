@@ -23,6 +23,7 @@ class NumberLang:
     articles: frozenset          # never fold alone: "un", "una", "ein", ...
     decimal_words: frozenset
     ordinal: Optional[Callable] = None  # (toks, i, previous output) -> (end, value) | None
+    billion: frozenset = frozenset()   # optional 10^9 scale; empty = not handled
 
 
 def _int_token(tok: Tok) -> Optional[int]:
@@ -55,8 +56,11 @@ def parse_number(toks: list, words: list, i: int, lang: NumberLang):
 
     total, j, scaled = 0, i, False
     g = group(j)
+    if lang.billion and g and g[1] and scale_at(g[0], lang.billion):
+        total, j, scaled = g[1] * 1_000_000_000, g[0] + 1, True
+        g = group(j)
     if g and g[1] and scale_at(g[0], lang.million):
-        total, j, scaled = g[1] * 1_000_000, g[0] + 1, True
+        total, j, scaled = total + g[1] * 1_000_000, g[0] + 1, True
         # `2 millions 403 118`: the engine has already joined the written remainder
         if j < n and toks[j][0] == "n" and toks[j][1].isdigit() and 4 <= len(toks[j][1]) <= 6 and toks[j][1][0] != "0":
             return j + 1, total + int(toks[j][1])
@@ -125,7 +129,7 @@ def fold_numbers(toks: list, lang: NumberLang, pieces: Optional[list] = None) ->
                 i, after_number = got[0], False
                 continue
         # a scale word right after a number could not compose with it: keep it literal
-        orphan = after_number and words[i] in (lang.thousand | lang.million)
+        orphan = after_number and words[i] in (lang.thousand | lang.million | lang.billion)
         got = None if orphan else parse_number(toks, words, i, lang)
         next_start = next(b for b in starts if b > i)
         if got and got[0] not in boundary:
@@ -552,6 +556,272 @@ def fold_fr(toks: list) -> list:
     return out
 
 
+# --- Galician ----------------------------------------------------------------
+# "e" joins the tens and the units ("vinte e un" = 21) and may also join the
+# hundreds and the rest ("cen e vinte e un"). "cen" never takes "un" ("cen" = 100,
+# "cen un" = 101), so there is no "cen-un" reading to reject.
+
+_GL_UNITS = {
+    "cero": 0, "un": 1, "ún": 1, "unha": 1, "dous": 2, "dúas": 2, "tres": 3,
+    "catro": 4, "cinco": 5, "seis": 6, "sete": 7, "oito": 8, "nove": 9,
+    # RAG spellings, which the fold now accepts alongside the older forms.
+    "zero": 0, "cinc": 5,
+}
+_GL_TEENS = {
+    "dez": 10, "once": 11, "doce": 12, "trece": 13, "catorce": 14, "quince": 15,
+    "dezaseis": 16, "dezasete": 17, "dezaoito": 18, "dezanove": 19,
+    # RAG spelling of 19, which the fold now accepts alongside "dezanove".
+    "dezenove": 19,
+}
+_GL_TENS = {
+    "vinte": 20, "trinta": 30, "corenta": 40, "cincuenta": 50, "sesenta": 60,
+    "setenta": 70, "oitenta": 80, "noventa": 90,
+}
+_GL_HUNDREDS = {
+    "douscentos": 200, "trescentos": 300, "catrocentos": 400, "cincocentos": 500,
+    "seiscentos": 600, "setecentos": 700, "oitocentos": 800, "novecentos": 900,
+    # RAG spelling of 500, which the fold now accepts alongside "cincocentos".
+    "cincentos": 500,
+    # Feminine forms agree with the noun: "douscentas unidades", "trescentas páxinas".
+    "douscentas": 200, "trescentas": 300, "catrocentas": 400, "cincocentas": 500,
+    "cincentas": 500, "seiscentas": 600, "setecentas": 700, "oitocentas": 800,
+    "novecentas": 900,
+}
+
+
+def _gl_below100(words: list, i: int):
+    w = _at(words, i)
+    if w in _GL_UNITS:
+        return i + 1, _GL_UNITS[w]
+    if w in _GL_TEENS:
+        return i + 1, _GL_TEENS[w]
+    if w in _GL_TENS:
+        unit = _GL_UNITS.get(_at(words, i + 2))
+        # "vinte e un" = 21: the unit follows the tens across the conjunction
+        if _at(words, i + 1) == "e" and unit:
+            return i + 3, _GL_TENS[w] + unit
+        return i + 1, _GL_TENS[w]
+    return None
+
+
+def _gl_below1000(words: list, i: int):
+    w = _at(words, i)
+    # "cent" is the RAG spelling of 100; "cen" is the older form. Both fold.
+    if w in ("cen", "cent"):
+        value, j = 100, i + 1
+    elif w in _GL_HUNDREDS:
+        value, j = _GL_HUNDREDS[w], i + 1
+    else:
+        return _gl_below100(words, i)
+    # the hundreds may join the rest with "e" ("cen e vinte e un")
+    if _at(words, j) == "e" and _at(words, j + 1) is not None:
+        rest = _gl_below100(words, j + 1)
+        if rest and rest[1]:
+            return rest[0], value + rest[1]
+    rest = _gl_below100(words, j)
+    # "cen un" = 101 and "cen vinte e un" = 121; a bare "cen" is exactly 100
+    if rest and rest[1]:
+        return rest[0], value + rest[1]
+    return j, value
+
+
+# Galician ordinals: 1..9 are simple words, 13..19 are two words ("decimo
+# terceiro"), the rest are single compounds.
+_GL_ORDINALS = {
+    "primeiro": 1, "primeira": 1,
+    "segundo": 2, "segunda": 2,
+    "terceiro": 3, "terceira": 3,
+    "cuarto": 4, "cuarta": 4,
+    "quinto": 5, "quinta": 5,
+    "sexto": 6, "sexta": 6,
+    "sétimo": 7, "sétima": 7,
+    "oitavo": 8, "oitava": 8,
+    "novo": 9, "nona": 9, "nono": 9,
+    "décimo": 10, "décima": 10,
+    "undécimo": 11, "undécima": 11,
+    "duodécimo": 12, "duodécima": 12,
+    "decimoterceiro": 13, "decimoterceira": 13,
+    "decimoquarto": 14, "decimoquarta": 14,
+    "decimoquinto": 15, "decimoquinta": 15,
+    "decimosexto": 16, "decimosexta": 16,
+    "decimosétimo": 17, "decimosétima": 17,
+    "decimooitavo": 18, "decimooitava": 18,
+    "decimonovo": 19, "decimonona": 19,
+    "vigésimo": 20, "vigésima": 20,
+    "trigésimo": 30, "trigésima": 30,
+}
+# the two-word tens ("decimo terceiro" = 13) and their unit
+_GL_DECIMO = frozenset({"decimo", "décimo"})
+_GL_ORDINAL_UNIT = frozenset({"terceiro", "terceira", "cuarto", "cuarta", "quinto", "quinta", "sexto", "sexta", "sétimo", "sétima", "oitavo", "oitava", "novo", "nona", "nono"})
+# homographs: "un segundo" is a time unit, "un cuarto" a room or a quarter
+_GL_TIME_HOMOGRAPHS = frozenset({"segundo", "segunda", "cuarto", "cuarta"})
+
+
+def _gl_ordinal(toks: list, i: int, previous):
+    kind, word = toks[i]
+    if kind != "w":
+        return None
+    if word in _GL_TIME_HOMOGRAPHS and previous and (previous[0] == "n" or previous == ("w", "un")):
+        return None
+    value = _GL_ORDINALS.get(word)
+    if value is not None:
+        return i + 1, value
+    if word in _GL_DECIMO and i + 1 < len(toks):
+        nxt_kind, nxt = toks[i + 1]
+        if nxt_kind == "w" and nxt in _GL_ORDINAL_UNIT:
+            return i + 2, 10 + _GL_ORDINALS[nxt]
+    return None
+
+
+GAL = NumberLang(
+    below1000=_gl_below1000,
+    thousand=frozenset({"mil"}),
+    million=frozenset({"millón", "millóns"}),
+    articles=frozenset({"un", "unha", "uns", "unhas"}),
+    decimal_words=frozenset({"coma"}),
+    ordinal=_gl_ordinal,
+)
+
+
+def fold_gl(toks: list) -> list:
+    out = merge_cents(
+        join_cued_digits(fold_numbers(toks, GAL), frozenset({"máis", "extensión"}), GAL.articles),
+        frozenset({"euros"}), frozenset({"con"}), frozenset({"céntimos", "céntimo", "centimos"}),
+    )
+    # "ás N e M" -> "ás N M" (clock times), same shape as the Spanish rule.
+    for i in range(len(out) - 4, -1, -1):
+        if (
+            _is_word(out[i], ("ás", "á")) and _is_int(out[i + 1], 0, 24)
+            and _is_word(out[i + 2], ("e",)) and _is_int(out[i + 3], 0, 59)
+        ):
+            del out[i + 2]
+    return out
+
+
+# --- Polish ------------------------------------------------------------------
+# Tens and units join with a bare space ("trzydzieści trzy" = 33); the conjunction
+# "i" never appears inside a number, so there is no connector to skip. Scale words
+# inflect: "tysiąc"/"tysiące"/"tysięcy", "milion"/"miliony"/"milionów".
+
+_PL_UNITS = {
+    "zero": 0, "jeden": 1, "jedna": 1, "jedno": 1, "dwa": 2, "dwie": 2, "trzy": 3,
+    "cztery": 4, "pięć": 5, "sześć": 6, "siedem": 7, "osiem": 8, "dziewięć": 9,
+}
+_PL_TEENS = {
+    "dziesięć": 10, "jedenaście": 11, "dwanaście": 12, "trzynaście": 13,
+    "czternaście": 14, "piętnaście": 15, "szesnaście": 16, "siedemnaście": 17,
+    "osiemnaście": 18, "dziewiętnaście": 19,
+}
+_PL_TENS = {
+    "dwadzieścia": 20, "trzydzieści": 30, "czterdzieści": 40, "pięćdziesiąt": 50,
+    "sześćdziesiąt": 60, "siedemdziesiąt": 70, "osiemdziesiąt": 80, "dziewięćdziesiąt": 90,
+}
+_PL_HUNDREDS = {
+    "sto": 100, "dwieście": 200, "trzysta": 300, "czterysta": 400, "pięćset": 500,
+    "sześćset": 600, "siedemset": 700, "osiemset": 800, "dziewięćset": 900,
+}
+
+
+def _pl_below100(words: list, i: int):
+    w = _at(words, i)
+    if w in _PL_UNITS:
+        return i + 1, _PL_UNITS[w]
+    if w in _PL_TEENS:
+        return i + 1, _PL_TEENS[w]
+    if w in _PL_TENS:
+        unit = _PL_UNITS.get(_at(words, i + 1))
+        # "dwadzieścia jeden" = 21: a unit follows the tens with no conjunction
+        if unit:
+            return i + 2, _PL_TENS[w] + unit
+        return i + 1, _PL_TENS[w]
+    return None
+
+
+def _pl_below1000(words: list, i: int):
+    w = _at(words, i)
+    if w in _PL_HUNDREDS:
+        rest = _pl_below100(words, i + 1)
+        # "sto jeden" = 101, but a bare "sto" is exactly 100
+        if rest and rest[1]:
+            return rest[0], _PL_HUNDREDS[w] + rest[1]
+        return i + 1, _PL_HUNDREDS[w]
+    return _pl_below100(words, i)
+
+
+# Polish ordinals, nominative masculine/feminine/neuter. Only the ones short
+# enough to be unambiguous; the composed teens/tens are left as words.
+_PL_ORDINALS = {
+    "pierwszy": 1, "pierwsza": 1, "pierwsze": 1,
+    "drugi": 2, "druga": 2, "drugie": 2,
+    "trzeci": 3, "trzecia": 3, "trzecie": 3,
+    "czwarty": 4, "czwarta": 4, "czwarte": 4,
+    "piąty": 5, "piąta": 5, "piąte": 5,
+    "szósty": 6, "szósta": 6, "szóste": 6,
+    "siódmy": 7, "siódma": 7, "siódme": 7,
+    "ósmy": 8, "ósma": 8, "ósme": 8,
+    "dziewiąty": 9, "dziewiąta": 9, "dziewiąte": 9,
+    "dziesiąty": 10, "dziesiąta": 10, "dziesiąte": 10,
+    "dwudziesty": 20, "dwudziesta": 20, "dwudzieste": 20,
+    "trzydziesty": 30, "trzydziesta": 30, "trzydzieste": 30,
+}
+
+
+def _pl_ordinal(toks: list, i: int, previous):
+    kind, word = toks[i]
+    if kind != "w":
+        return None
+    value = _PL_ORDINALS.get(word)
+    if value is None:
+        return None
+    # "drugi" / "druga" is also "second" the time unit when it follows a number
+    if value == 2 and previous and previous[0] == "n":
+        return None
+    return i + 1, value
+
+
+PL = NumberLang(
+    below1000=_pl_below1000,
+    thousand=frozenset({"tysiąc", "tysiące", "tysięcy"}),
+    million=frozenset({"milion", "miliony", "milionów"}),
+    billion=frozenset({"miliard", "miliardy", "miliardów"}),
+    articles=frozenset({"jeden", "jedna", "jedno", "jednych", "jednym"}),
+    decimal_words=frozenset({"przecinek"}),
+    ordinal=_pl_ordinal,
+)
+
+
+def _pl_bare_million(toks: list) -> list:
+    """A bare "milion" reads as 1000000, a bare "miliard" as 1000000000.
+
+    The generic engine only folds a bare thousand word (`tysiąc` = 1000); a bare
+    million or billion word needs a leading unit. Prepend "jeden" to a million or
+    billion word that no number group precedes, mirroring the thousand case. This
+    runs before the fold so the engine still composes any following groups
+    ("milion dwieście tysiące"). A scale word that follows another scale word is
+    an orphan, not a bare million: "dwa miliony miliony" keeps the second one.
+    """
+    out: list = []
+    for i, tok in enumerate(toks):
+        kind, word = tok
+        prev = toks[i - 1] if i else None
+        prev_is_number = prev is not None and (
+            prev[0] == "n" or (prev[0] == "w" and _pl_below1000([prev[1]], 0) is not None)
+        )
+        prev_is_scale = prev is not None and prev[0] == "w" and prev[1] in (PL.thousand | PL.million | PL.billion)
+        if kind == "w" and word in (PL.million | PL.billion) and not prev_is_number and not prev_is_scale:
+            out.append(("w", "jeden"))
+        out.append(tok)
+    return out
+
+
+def fold_pl(toks: list) -> list:
+    out = merge_cents(
+        join_cued_digits(fold_numbers(_pl_bare_million(toks), PL), frozenset({"plus", "wewnętrzny"}), PL.articles),
+        frozenset({"złotych", "złoty", "złote"}), frozenset({"i"}), frozenset({"groszy", "grosz", "grosze"}),
+    )
+    return out
+
+
 # --- Korean ------------------------------------------------------------------
 # Number syllables are also ordinary syllables (이 "this", 일 "day", 사 as in 회사),
 # so a span only folds when a counter anchors it.
@@ -772,4 +1042,165 @@ def fold_ko(toks: list) -> list:
         else:
             out.append(toks[i])
             i += 1
+    return out
+
+
+
+# --- Catalan ------------------------------------------------------------------
+# Catalan uses the long scale ("cent mil" = 100000), and the engine's tokenizer
+# splits on hyphens, so "dos-cents" arrives as ["dos", "cents"] and "vint-i-un"
+# as ["vint", "i", "un"]. The conjunction "i" joins tens and unit for 21-29
+# ("vint-i-dos" = 22), and may join the hundreds and the rest ("cent i un" =
+# 101). "cent" never takes "un" for exactly 100.
+
+_CA_UNITS = {
+    "zero": 0, "u": 1, "un": 1, "una": 1, "uns": 1, "unes": 1, "dos": 2, "tres": 3,
+    "quatre": 4, "cinc": 5, "sis": 6, "set": 7, "vuit": 8, "nou": 9,
+}
+_CA_TEENS = {
+    "deu": 10, "onze": 11, "dotze": 12, "tretze": 13, "catorze": 14, "quinze": 15,
+    "setze": 16, "disset": 17, "divuit": 18, "dinou": 19,
+}
+_CA_TENS = {
+    "vint": 20, "trenta": 30, "quaranta": 40, "cinquanta": 50, "seixanta": 60,
+    "setanta": 70, "vuitanta": 80, "noranta": 90,
+}
+_CA_HUNDREDS = {"cent": 100, "cents": 100}
+
+_CA_ORDINALS = {
+    "primer": 1, "primera": 1, "segon": 2, "segona": 2, "tercer": 3, "tercera": 3,
+    "quart": 4, "quarta": 4, "cinquè": 5, "cinquena": 5, "sisè": 6, "sisena": 6,
+    "setè": 7, "setena": 7, "vuitè": 8, "vuitena": 8, "novè": 9, "novena": 9,
+    "desè": 10, "desena": 10, "onzè": 11, "onzena": 11, "dotzè": 12, "dotzena": 12,
+    "tredzè": 13, "tredzena": 13, "catorzè": 14, "catorzena": 14, "quinzè": 15,
+    "quinzena": 15, "setzè": 16, "setzena": 16, "dissetè": 17, "dissetena": 17,
+    "divuitè": 18, "divuitena": 18, "dinovè": 19, "dinovena": 19, "vintè": 20,
+    "vintena": 20, "trentaè": 30, "trentaena": 30, "quarantaè": 40,
+    "quarantaena": 40, "cinquantaè": 50, "cinquantaena": 50, "seixantaè": 60,
+    "seixantaena": 60, "setantaè": 70, "setantaena": 70, "vuitantaè": 80,
+    "vuitantaena": 80, "norantaè": 90, "norantaena": 90, "centè": 100,
+    "centena": 100,
+}
+# The word that follows the ordinal suffix gives the cardinal to compose with.
+_CA_ORDINAL_BASE = {
+    "primer": "un", "primera": "un",
+    "segon": "dos", "segona": "dos",
+    "tercer": "tres", "tercera": "tres",
+    "quart": "quatre", "quarta": "quatre",
+    "cinquè": "cinc", "cinquena": "cinc",
+    "sisè": "sis", "sisena": "sis",
+    "setè": "set", "setena": "set",
+    "vuitè": "vuit", "vuitena": "vuit",
+    "novè": "nou", "novena": "nou",
+    "desè": "deu", "desena": "deu",
+    "onzè": "onze", "onzena": "onze",
+    "dotzè": "dotze", "dotzena": "dotze",
+    "tredzè": "tretze", "tredzena": "tretze",
+    "catorzè": "catorze", "catorzena": "catorze",
+    "quinzè": "quinze", "quinzena": "quinze",
+    "setzè": "setze", "setzena": "setze",
+    "dissetè": "disset", "dissetena": "disset",
+    "divuitè": "divuit", "divuitena": "divuit",
+    "dinovè": "dinou", "dinovena": "dinou",
+    "vintè": "vint", "vintena": "vint",
+    "trentaè": "trenta", "trentaena": "trenta",
+    "quarantaè": "quaranta", "quarantaena": "quaranta",
+    "cinquantaè": "cinquanta", "cinquantaena": "cinquanta",
+    "seixantaè": "seixanta", "seixantaena": "seixanta",
+    "setantaè": "setanta", "setantaena": "setanta",
+    "vuitantaè": "vuitanta", "vuitantaena": "vuitanta",
+    "norantaè": "noranta", "norantaena": "noranta",
+    "centè": "cent", "centena": "cent",
+}
+# "un segon" is a time unit (one second), not an ordinal.
+_CA_TIME_HOMOGRAPHS = frozenset({"segon", "segona"})
+
+
+def _ca_below100(words: list, i: int):
+    w = _at(words, i)
+    if w is None:
+        return None
+    if w in _CA_UNITS:
+        return i + 1, _CA_UNITS[w]
+    if w in _CA_TEENS:
+        return i + 1, _CA_TEENS[w]
+    if w in _CA_TENS:
+        base = _CA_TENS[w]
+        # "vint-un" (21) arrives as two tokens after hyphen splitting
+        unit = _CA_UNITS.get(_at(words, i + 1))
+        if unit is not None:
+            return i + 2, base + unit
+        # "vint-i-dos" (22): the conjunction "i" joins tens and unit
+        if _at(words, i + 1) == "i":
+            unit = _CA_UNITS.get(_at(words, i + 2))
+            if unit is not None:
+                return i + 3, base + unit
+        return i + 1, base
+    return None
+
+
+def _ca_below1000(words: list, i: int):
+    w = _at(words, i)
+    if w is None:
+        return None
+    # "dos-cents" = 200: the unit multiplies the hundreds word. The feminine
+    # "dos-centes" is the same number, so both spellings fold.
+    unit = _CA_UNITS.get(w)
+    if unit is not None and unit >= 2 and _at(words, i + 1) in ("cents", "centes"):
+        value, j = unit * 100, i + 2
+        rest = _ca_below100(words, j)
+        return (rest[0], value + rest[1]) if rest and rest[1] else (j, value)
+    if w in _CA_HUNDREDS:
+        value, j = _CA_HUNDREDS[w], i + 1
+        # the "i" may join the hundreds and the rest, but only when a rest follows
+        k = j + 1 if _at(words, j) == "i" else j
+        rest = _ca_below100(words, k)
+        if rest and rest[1]:
+            return rest[0], value + rest[1]
+        return j, value
+    return _ca_below100(words, i)
+
+
+def _ca_ordinal(toks: list, i: int, previous):
+    kind, word = toks[i]
+    if kind != "w":
+        return None
+    if word in _CA_TIME_HOMOGRAPHS and previous and (
+        previous[0] == "n" or previous in (("w", "un"), ("w", "una"), ("w", "u"))
+    ):
+        return None
+    # a multiplier before the ordinal word: "vint-i-dosè" -> 22
+    for j in range(i, min(i + 5, len(toks))):
+        base = _CA_ORDINAL_BASE.get(toks[j][1])
+        if base is None:
+            continue
+        words = [t if k == "w" else None for k, t in toks[i:j]] + [base]
+        got = _ca_below1000(words, 0)
+        if got and got[0] == len(words) and got[1] <= 999:
+            return j + 1, got[1]
+    return None
+
+
+CAT = NumberLang(
+    below1000=_ca_below1000,
+    thousand=frozenset({"mil", "miler"}),
+    million=frozenset({"milió", "milions"}),
+    articles=frozenset({"un", "una", "uns", "unes", "u"}),
+    decimal_words=frozenset({"coma"}),
+    ordinal=_ca_ordinal,
+)
+
+
+def fold_ca(toks: list) -> list:
+    out = merge_cents(
+        join_cued_digits(fold_numbers(toks, CAT), frozenset({"més"}), CAT.articles),
+        frozenset({"euros"}), frozenset({"amb"}), frozenset({"cèntims", "cèntim", "centims"}),
+    )
+    # "les N i M" -> "les N M" (clock times), same shape as the Spanish rule
+    for i in range(len(out) - 4, -1, -1):
+        if (
+            _is_word(out[i], ("les", "la")) and _is_int(out[i + 1], 0, 24)
+            and _is_word(out[i + 2], ("i",)) and _is_int(out[i + 3], 0, 59)
+        ):
+            del out[i + 2]
     return out

@@ -73,13 +73,21 @@ def test_dtype_rejects_unknown_device():
 # --- MPS policy ---
 
 def test_dtype_mps_is_fp32_no_scaler():
-    """The verified-by-measurement default: fp32 batch-1 trains on MPS
-    (M4 Air spike 2026-12-23, ~2 s/step); half precision is opt-in only."""
+    """The verified-by-measurement default: fp32 on MPS.
+
+    Measured 2026-12-28 on the real Kitten Pico decoder, forward and backward
+    at batch 16 and stretch 64: fp32 1188.3 ms against bf16 1408.0 ms, so bf16
+    is 0.84x. MPS has no native bf16 convolution kernel at useful widths and
+    this model is convolution-dominated, so a blanket autocast is a net loss.
+    The reason string must say so, so the policy is not re-litigated from the
+    earlier toy-Linear probe.
+    """
     choice = select_dtype("mps")
     assert choice.name == "fp32"
     assert not choice.use_grad_scaler
     assert choice.device_type == "mps"
-    assert "unverified" in choice.reason
+    assert "0.84x" in choice.reason
+    assert "convolution" in choice.reason
 
 
 def test_dtype_override_bf16_on_mps():

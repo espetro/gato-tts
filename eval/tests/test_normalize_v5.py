@@ -27,6 +27,11 @@ def test_v5_is_default():
 def test_english_is_v4_unchanged():
     for row in load_rows(DEFAULT_DB):
         if row["kind"] == "utterance" and row["lang"] == "en":
+            # A synthesis/error row records a failed synthesis, so it has a
+            # reference and an error but no hypothesis. Only the rows that
+            # carry a hypothesis have text to normalize.
+            if "hypothesis" not in row.get("extra", {}):
+                continue
             for key in ("reference", "hypothesis"):
                 text = row["extra"][key]
                 assert n5(text, "en") == normalize(text, "en", version="v4")
