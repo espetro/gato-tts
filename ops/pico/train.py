@@ -22,6 +22,8 @@ from pathlib import Path
 os.environ.setdefault("PYTORCH_ENABLE_MPS_FALLBACK", "1")
 sys.path.insert(0, str(Path(__file__).parent))
 import numpy as np  # noqa: E402
+import memguard  # noqa: E402
+import optim  # noqa: E402
 import phonemes  # noqa: E402
 import pico  # noqa: E402
 import torch  # noqa: E402
@@ -188,14 +190,17 @@ class Trainer:
         bert = [p for n, p in self.net.named_parameters() if n.startswith("bert.")]
         dec = [p for n, p in self.net.named_parameters() if n.startswith("decoder.")]
         rest = [p for n, p in self.net.named_parameters() if not n.startswith(("bert.", "decoder."))]
-        self.og = torch.optim.AdamW([{"params": rest, "lr": a.lr}, {"params": bert, "lr": a.lr / 3},
+        self.og = optim.build_adamw([{"params": rest, "lr": a.lr}, {"params": bert, "lr": a.lr / 3},
                                      {"params": dec, "lr": a.lr * a.decoder_lr, "weight_decay": 1e-4 * (a.decoder_lr > 0)},
                                      {"params": [self.style], "lr": a.lr * 5, "weight_decay": 0}], betas=(0.8, 0.99), weight_decay=1e-4)
-        self.od = torch.optim.AdamW(self.critics.parameters(), 1e-4 if a.critics else 2e-4, betas=(0.8, 0.99))
+        self.od = optim.build_adamw(self.critics.parameters(), 1e-4 if a.critics else 2e-4, betas=(0.8, 0.99))
         self.base = [g["lr"] for g in self.og.param_groups]
         self.ema = {k: v.detach().clone() for k, v in self.state().items()}
         self.step = 0
         self.mel = pico.Mel()
+        self.checkpoint = memguard.ActivationCheckpoint(self.net.decoder,
+                                                        enabled=bool(getattr(a, "checkpoint", False)))
+        self.offload = bool(getattr(a, "save_on_cpu", False))
 
     def start_new_sounds(self):
         with torch.no_grad():
@@ -229,7 +234,8 @@ class Trainer:
         i = b["at"][:, None] + torch.arange(SEG, device=self.dev)
         j = 2 * b["at"][:, None] + torch.arange(2 * SEG, device=self.dev)
         asr = (te @ al).gather(2, i[:, None].expand(-1, te.shape[1], -1))
-        w = net.decoder(asr, b["f0"].gather(1, j), b["n"].gather(1, j), st[:, :128]).reshape(len(rows), -1)
+        with memguard.save_on_cpu(self.offload):
+            w = self.checkpoint(asr, b["f0"].gather(1, j), b["n"].gather(1, j), st[:, :128]).reshape(len(rows), -1)
         return w, L
 
     def train_step(self, rows, b):
@@ -239,7 +245,10 @@ class Trainer:
         n, m = len(rows), self.a.piece or len(rows)
         order = [i for k in range(n // m) for i in range(k, n, n // m)]  # every piece gets its share of Spanish
         q = random.Random(self.step).randint(0, SEG // 2) * pico.FRAME
-        heard = (slice(self.step % 2, None, 2), slice(q, q + SEG // 2 * pico.FRAME))  # critics: every other row, 0.8 s
+        # The critics see every other row, but a piece of one row must still
+        # leave them something to judge, or the step's critic pass is empty.
+        heard = (slice(0, None, 2) if m == 1 else slice(self.step % 2, None, 2),
+                 slice(q, q + SEG // 2 * pico.FRAME))
         self.og.zero_grad(), self.od.zero_grad()
         out = {}
         for k in range(0, n, m):
@@ -282,8 +291,10 @@ class Trainer:
             L["match"] = sum((x - y).abs().mean() for (_, p), (_, q) in zip(dr, dg) for x, y in zip(p, q)) / len(dg)
             g = L["adv"] + 2 * L["match"]
         loss = 5 * L["mel"] + g + 0.5 * L["dur"] + 5 * L["bins"] + L["f0"] + 0.5 * L["loud"]
-        (loss * share).backward()
-        self.critics.requires_grad_(True)
+        try:
+            (loss * share).backward()
+        finally:
+            self.critics.requires_grad_(True)  # also after a failed step, so a retry can train them
         return {**L, "critic": ld}
 
     def batch(self, rows, seed):
@@ -362,6 +373,16 @@ def main():
     ap.add_argument("--piece", type=int, default=0,
                     help="split each batch into pieces of this many rows to save memory; 4 fits in 3 GB of GPU memory, 0 = whole batch")
     ap.add_argument("--max-gb", type=float, default=0, help="stop with an error rather than use more GPU memory than this")
+    ap.add_argument("--checkpoint", action="store_true",
+                    help="recompute each generator submodule in the backward pass instead of "
+                         "saving its activations: bit-identical gradients, 66% less peak memory "
+                         "at batch 16 and stretch 64, for about 1.3x compute")
+    ap.add_argument("--save-on-cpu", action="store_true",
+                    help="move saved activations to CPU memory: 20x less live memory at 9.7x "
+                         "wall-clock, a safety net rather than an optimization")
+    ap.add_argument("--memory-ladder", action="store_true",
+                    help="on an out-of-memory error, step down through checkpointing, piece, "
+                         "stretch, micro-batch and CPU offload instead of dying")
     ap.add_argument("--lr", type=float, default=1e-4)
     ap.add_argument("--critic-warmup", type=int, default=4000,
                     help="step at which the critics start to steer the sound; they train alone for 500 steps before")
@@ -399,10 +420,17 @@ def main():
         log.write(json.dumps(k) + "\n"), log.flush()
         print(json.dumps(k), flush=True)
 
-    say(event="start", step=t.step, real=len(t.real), rehearse=len(t.syn), device=str(a.device), args={k: str(v) for k, v in vars(a).items()})
+    say(event="start", step=t.step, real=len(t.real), rehearse=len(t.syn), device=str(a.device),
+        optimizer=optim.optimizer_backend(), checkpoint=bool(a.checkpoint),
+        save_on_cpu=bool(a.save_on_cpu), memory_ladder=bool(a.memory_ladder),
+        args={k: str(v) for k, v in vars(a).items()})
     say(event="valid", step=t.step, **t.validate())
     t.net.train()
     stop = min(a.steps, a.stop_step or a.steps)
+    ladder = memguard.DegradationLadder(
+        state=memguard.LadderState(piece=a.piece, stretch=a.stretch, micro_batch=a.batch),
+        min_stretch=16, min_micro_batch=1,
+    )
     with ThreadPoolExecutor(3) as ex:
         def make(s):
             return ex.submit(t.sample, s)
@@ -411,7 +439,35 @@ def main():
         while t.step < stop:
             rows, b = q.pop(0).result()
             q.append(make(t.step + 4))
-            L = t.train_step(rows, t.to(b))
+            while True:
+                try:
+                    L = t.train_step(rows, t.to(b))
+                    break
+                except (RuntimeError, torch.OutOfMemoryError) as e:
+                    if not (a.memory_ladder and memguard.is_out_of_memory(e)):
+                        raise
+                    say(event="memory_oom", step=t.step, error=str(e)[:200], **ladder.state.as_dict())
+                    t.og.zero_grad(set_to_none=True), t.od.zero_grad(set_to_none=True)
+                    t.critics.requires_grad_(True)
+                    try:
+                        ladder.step_down()
+                    except RuntimeError as exhausted:
+                        say(event="memory_ladder_exhausted", step=t.step, error=str(exhausted)[:200])
+                        raise
+                    st = ladder.state
+                    # Re-shape the batch to the new micro-batch, keeping the
+                    # effective batch invariant: the accumulation count
+                    # compensates for the smaller chunk. `stretch` is assigned
+                    # through the module-level SEG, which main() already
+                    # declares global at its top.
+                    a.piece = memguard.clamp_piece(st.piece or st.micro_batch, st.micro_batch)
+                    a.stretch = st.stretch
+                    SEG = a.stretch
+                    t.checkpoint.set_enabled(st.checkpoint)
+                    t.offload = st.offload
+                    say(event="memory_ladder", step=t.step, **st.as_dict())
+                    if a.device == "mps":
+                        torch.mps.empty_cache()
             if t.step % 50 == 0 or t.step in (1, 10):
                 mem = torch.mps.driver_allocated_memory() / 1e9 if a.device == "mps" else 0
                 say(event="step", step=t.step, s_per_step=round((time.time() - t0) / (t.step - s0), 3), gb=round(mem, 1),

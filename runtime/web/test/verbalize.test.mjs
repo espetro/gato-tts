@@ -15,6 +15,38 @@ const byId = Object.fromEntries(languages.flatMap(suite).map((u) => [u.id, u]));
 
 // keys are suite ids or literal input prefixed by the language
 const PINNED = {
+  ca: {
+    'ca-numbers-001': 'El total és de mil dos-centes quaranta-set unitats a trenta-vuit coma cinc euros cadascuna.',
+    'ca-numbers-002': 'La població va créixer de dos milions quatre-cents tres mil cent divuit a dos milions cinc-cents onze mil sis en una dècada.',
+    'ca-dates-001': 'La reunió és el tres de març de dos mil vint-i-set a les nou i quaranta-cinc del matí.',
+    'ca-currency-001': 'La factura és de mil noranta-nou euros amb noranta-nou cèntims, pagable en dòlars o en iens.',
+    'ca-ordinals-001': 'Va arribar en primer lloc, ella en segon, i van empatar al tercer lloc.',
+    'ca-phones-001': "Truca al més tres quatre, nou tres cinc, cinc cinc, zero u, tres dos o a l'extensió quatre quatre zero set en horari d'oficina.",
+    'ca-urls-001': "Descarrega'l de e ics e ema pe ela e punt com barra a erra ics i u essa barra i ena efa o erra ema e guionet dos mil vint-i-sis punt pe de efa abans de divendres.",
+    'ca-emails-001': 'Escriu a de erra a punt ema a erra te i ena e zeta guionet ela o pe e zeta arrova i ena essa te i te u te guionet erra e ce e erra ce a punt ce a te per al conjunt de dades.',
+    'ca-abbrev-001': "El Dr. García va arribar a l'Av. de la Constitució aproximadament a les cinc de la tarda.",
+    'Faltan 31 mil.': 'Faltan trenta-u mil.',
+    'Hi ha 21.000 persones i 21 euros.': 'Hi ha vint-i-un mil persones i vint-i-un euros.',
+    'Va pagar 1 € el 12/03/1999 a la 1:00, amb un 100 % d\'IVA.': 'Va pagar un euro el dotze de març de mil nou-cents noranta-nou a la una, amb un cent per cent d\'IVA.',
+    'La 1ra, la 2na, el 3r i el 4t.': 'La primera, la segona, el tercer i el quart.',
+    'Tinc 4 tasses de cafè i 4t de gener.': 'Tinc quatre tasses de cafè i quart de gener.',
+  },
+  gl: {
+    'gl-numbers-001': 'O total é de mil douscentas e corenta e sete unidades a trinta e oito coma cinc euros cada unha.',
+    'gl-numbers-002': 'A poboación medrou de dous millóns catrocentos e tres mil cent e dezaoito a dous millóns cincentos e once mil seis nunha década.',
+    'gl-dates-001': 'A reunión é o tres de marzo de dous mil vinte e sete ás nove e corenta e cinc da mañá.',
+    'gl-currency-001': 'A factura é de mil noventa e nove euros con noventa e nove céntimos, pagábel en dólares ou en iens.',
+    'gl-ordinals-001': 'Chegou en primeiro lugar, ela en segundo, e empataron no terceiro lugar.',
+    'gl-phones-001': 'Chama ao máis tres catro, nove oito un, cinc cinc, zero un, tres dous ou á extensión catro catro zero sete en horario de oficina.',
+    'gl-urls-001': 'Descárgao de e ics e eme pe ele o ponto com barra a erre cu u i ve o ese barra i ene efe o erre eme e guion dous mil vinte e seis ponto pe de efe antes do venres.',
+    'gl-emails-001': 'Escribe a de erre a ponto eme a erre te i ene e zeta guion ele o pe e zeta arroba i ene ese te i te u te o guion i ene ve e ese te i gue a ce i o ene ponto gue a ele para o conxunto de datos.',
+    'gl-abbrev-001': 'O Dr. García chegou á Av. da Constitución aproximadamente ás cinc da tarde.',
+    'Faltan 31 mil.': 'Faltan trinta e un mil.',
+    'Hai 21.000 persoas e 21 euros.': 'Hai vinte e un mil persoas e vinte e un euros.',
+    'Pagou 1 € o 12/03/1999 á 1:00, cun 100 % de IVA.': 'Pagou un euro o doce de marzo de mil novecentos e noventa e nove á unha, cun cent por cento de IVA.',
+    'A 1ª, a 2ª, o 3.º e o 4.º.': 'A primeira, a segunda, o terceiro e o cuarto.',
+    'Teño 4 cuncas de café e o 4º de xaneiro.': 'Teño catro cuncas de café e o cuarto de xaneiro.',
+  },
   es: {
     'es-numbers-001': 'El total es mil doscientas cuarenta y siete unidades a treinta y ocho coma cinco euros cada una.',
     'es-numbers-002': 'La población creció de dos millones cuatrocientos tres mil ciento dieciocho a dos millones quinientos once mil seis en una década.',
@@ -78,6 +110,22 @@ const PINNED = {
     'en-urls-001': 'Download it from e x a m p l e dot com slash f i l e s slash r e p o r t dash two thousand and twenty-six dot p d f before Friday.',
     'en-emails-001': 'Write to d r dot m a r t i n e z dash l o p e z at r e s e a r c h dash i n s t i t u t e dot org for the dataset.',
     'en-abbrev-001': 'Dr. Smith met Prof. Lee on St. Louis Ave. at approximately five p.m.',
+  },
+  pl: {
+    'pl-numbers-001': 'Razem to wynosi tysiąc dwieście czterdzieści siedem jednostek po trzydzieści osiem przecinek pięć euro każda.',
+    'pl-numbers-002': 'Ludność wzrosła z dwa miliony czterysta trzy tysiące sto osiemnaście do dwa miliony pięćset jedenaście tysięcy sześć w ciągu dekady.',
+    'pl-dates-001': 'Spotkanie jest trzy marca dwa tysiące dwadzieścia siedem roku o dziewięć czterdzieści pięć rano.',
+    'pl-currency-001': 'Faktura wynosi tysiąc dziewięćdziesiąt dziewięć przecinek dziewięćdziesiąt dziewięć euro, płatna w dolarach albo w jenach.',
+    'pl-ordinals-001': 'Przybył na pierwsze miejsce, ona na drugie miejsce, a zremisowali na trzecie miejscu.',
+    'pl-phones-001': 'Zadzwoń na plus cztery osiem dwa dwa pięć pięć zero jeden trzy dwa lub do numeru cztery tysiące czterysta siedem w godzinach pracy.',
+    'pl-urls-001': 'Pobierz to z pe er zet igrek ka el a de kropka pe el ukośnik pe el i ka i ukośnik er a pe o er te myślnik dwa tysiące dwadzieścia sześć kropka pe de ef przed piątkiem.',
+    'pl-emails-001': 'Napisz do de er a kropka em a er te i en e zet myślnik el o pe e zet małpa i en es te igrek te u te myślnik be a de a wu ce zet igrek kropka pe el w sprawie zestawu danych.',
+    'pl-abbrev-001': 'Dr. García przybył na ul. Konstytucji około pięć po południu.',
+    'Brakuje 31 tysięcy.': 'Brakuje trzydzieści jeden tysięcy.',
+    'Jest 21 000 ludzi i 21 euro.': 'Jest dwadzieścia jeden tysięcy ludzi i dwadzieścia jeden euro.',
+    'Zapłacił 1 € dnia 12/03/1999 o 1:00, ze 100 % VAT.': 'Zapłacił jeden euro dnia dwanaście marca tysiąc dziewięćset dziewięćdziesiąt dziewięć o jeden, ze sto procent VAT.',
+    '1. miejsce, 2. raz, 3. część i 5. piętro.': 'pierwsze miejsce, drugi raz, trzecia część i piąte piętro.',
+    'Mam 4 filiżanki kawy i 4. rozdział.': 'Mam cztery filiżanki kawy i cztery. rozdział.',
   },
 };
 
@@ -149,6 +197,44 @@ function parser(values, scales, { hundred = [], skip = [], overAll = [] } = {}) 
 }
 
 const PARSE = {
+  ca: (text) => parser({
+    ...table('zero u dos tres quatre cinc sis set vuit nou deu onze dotze tretze catorze quinze setze disset divuit dinou'),
+    ...table('vint trenta quaranta cinquanta seixanta setanta vuitanta noranta', (i) => 20 + 10 * i),
+    ...table('cent', () => 100),
+    un: 1, una: 1,
+  }, { mil: 1e3, milió: 1e6, milions: 1e6, bilió: 1e12, bilions: 1e12 }, {
+    hundred: ['cents', 'centes'],
+    skip: ['i'],
+    overAll: ['milió', 'milions', 'bilió', 'bilions'],
+  })(text.replace(/-/g, ' ')),
+  gl: parser({
+    ...table('zero un dous tres catro cinc seis sete oito nove dez once doce trece catorce quince dezaseis dezasete dezaoito dezenove'),
+    ...table('vinte trinta corenta cincuenta sesenta setenta oitenta noventa', (i) => 20 + 10 * i),
+    ...table('cent douscentos trescentos catrocentos cincentos seiscentos setecentos oitocentos novecentos', (i) => 100 * (i + 1)),
+    unha: 1, dúas: 2, douscentas: 200, trescentas: 300, catrocentas: 400, cincentas: 500, seiscentas: 600,
+    setecentas: 700, oitocentas: 800, novecentas: 900,
+  }, { mil: 1e3, millón: 1e6, millóns: 1e6, billón: 1e12, billóns: 1e12 }, {
+    skip: ['e'],
+    overAll: ['millón', 'millóns', 'billón', 'billóns'],
+  }),
+  pl: (text) => {
+    // Polish joins tens and units with a space and has no conjunction, so the
+    // generic parser needs the scale words and the hundreds handled directly.
+    const ones = table('zero jeden dwa trzy cztery pięć sześć siedem osiem dziewięć dziesięć jedenaście dwanaście trzynaście czternaście piętnaście szesnaście siedemnaście osiemnaście dziewiętnaście');
+    const tens = table('dwadzieścia trzydzieści czterdzieści pięćdziesiąt sześćdziesiąt siedemdziesiąt osiemdziesiąt dziewięćdziesiąt', (i) => 20 + 10 * i);
+    const hundreds = { sto: 100, dwieście: 200, trzysta: 300, czterysta: 400, pięćset: 500, sześćset: 600, siedemset: 700, osiemset: 800, dziewięćset: 900 };
+    const scales = { tysiąc: 1e3, tysiące: 1e3, tysięcy: 1e3, milion: 1e6, miliony: 1e6, milionów: 1e6, miliard: 1e9, miliardy: 1e9, miliardów: 1e9 };
+    // "jeden tysiąc" is 1000, so a bare multiplier of one is absorbed by the scale word.
+    const one = (w) => (w === 'jeden' ? 1 : ones[w] ?? tens[w]);
+    let total = 0, group = 0;
+    for (const w of text.split(' ')) {
+      if (w in scales) { total += (group || 1) * scales[w]; group = 0; }
+      else if (w in hundreds) { group = (group || 1) * hundreds[w]; }
+      else if (one(w) !== undefined) { group += one(w); }
+      else assert.fail(`unreadable word "${w}" in "${text}"`);
+    }
+    return total + group;
+  },
   es: parser({
     ...table('cero uno dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince dieciséis diecisiete dieciocho diecinueve veinte veintiuno veintidós veintitrés veinticuatro veinticinco veintiséis veintisiete veintiocho veintinueve'),
     ...table('treinta cuarenta cincuenta sesenta setenta ochenta noventa', (i) => 30 + 10 * i),
@@ -212,7 +298,7 @@ test('round trip: words read back to the same cardinal', () => {
 });
 
 test('round trip: locale grouping reads the same as plain digits', () => {
-  const sep = { es: '.', de: '.', fr: ' ', ko: ',', en: ',' };
+  const sep = { ca: '.', es: '.', gl: '.', pl: ' ', de: '.', fr: ' ', ko: ',', en: ',' };
   for (const lang of languages) {
     for (const n of [1247, 20000, 999999, 2403118, 1000000000]) {
       const grouped = String(n).replace(/\B(?=(\d{3})+$)/g, sep[lang]);

@@ -17,7 +17,7 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 RUNNER = Path(__file__).resolve().with_name("verbalize_runner.mjs")
-KNOWN_LANGS = ("en", "es", "fr", "de", "ko")
+KNOWN_LANGS = ("ca", "en", "es", "fr", "de", "gl", "ko", "pl")
 
 
 class VerbalizeError(RuntimeError):

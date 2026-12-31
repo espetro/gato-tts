@@ -11,7 +11,9 @@ from __future__ import annotations
 
 import argparse
 import sys
+from pathlib import Path
 
+from ttseval.listener import GATING_LANGUAGES, PAIRS_PER_LISTENER
 from ttseval.score import error_rate, metric_name, normalize
 from ttseval.suite import available_languages, load_suite
 
@@ -46,6 +48,8 @@ def main(argv: list[str] | None = None) -> int:
     p_matrix.add_argument("--no-artifacts", action="store_true", help="skip the evidence directory and write only central result rows")
     p_matrix.add_argument("--run-id", help="stable evidence id; generated when omitted")
     p_matrix.add_argument("--normalization-version", help="normalization artifact version; default latest")
+    p_matrix.add_argument("--no-naturalness", action="store_true", help="skip the naturalness probes (they are diagnostics, and skipping them makes the run incomparable)")
+    p_matrix.add_argument("--mos-device", default="cpu", help="device for the UTMOS22 predictor")
 
     p_rescore = sub.add_parser("rescore", help="re-score a run's stored hypotheses under a normalization version")
     p_rescore.add_argument("run_dir", nargs="?", help="run directory containing run.json and manifest.jsonl")
@@ -72,7 +76,68 @@ def main(argv: list[str] | None = None) -> int:
     p_gate.add_argument("--max-worst-error", type=float)
     p_gate.add_argument("--min-utterances", type=int, default=1)
 
+    p_listener = sub.add_parser(
+        "listener", help="build and score the paired listener-preference instrument"
+    )
+    lsub = p_listener.add_subparsers(dest="action", required=True)
+
+    p_build = lsub.add_parser("build", help="synthesize both sides and write a runnable instrument")
+    p_build.add_argument("--lang", required=True, choices=list(GATING_LANGUAGES))
+    p_build.add_argument("--baseline", help="baseline pack; defaults to the released pack for the language")
+    p_build.add_argument("--candidate", required=True, help="candidate pack directory or language code")
+    p_build.add_argument("--out", type=Path, required=True, help="output directory for the instrument")
+    p_build.add_argument("--suite", default="plain")
+    p_build.add_argument("--count", type=int, default=PAIRS_PER_LISTENER)
+    p_build.add_argument("--seed", type=int, default=7)
+    p_build.add_argument("--baseline-voice")
+    p_build.add_argument("--candidate-voice")
+    p_build.add_argument("--title")
+
+    p_score_listener = lsub.add_parser("score", help="score listener answers and apply the shipping gate")
+    p_score_listener.add_argument(
+        "--instrument", type=Path, action="append", required=True, help="one per language"
+    )
+    p_score_listener.add_argument("--responses", nargs="+", type=Path, required=True)
+    p_score_listener.add_argument("--out", type=Path)
+    p_score_listener.add_argument("--gate", action="store_true")
+
     args = parser.parse_args(argv)
+
+    if args.command == "listener":
+        if args.action == "build":
+            from ttseval.listener_runner import main as build_main
+
+            return build_main(
+                [
+                    "--lang",
+                    args.lang,
+                    "--candidate",
+                    args.candidate,
+                    "--out",
+                    str(args.out),
+                    "--suite",
+                    args.suite,
+                    "--count",
+                    str(args.count),
+                    "--seed",
+                    str(args.seed),
+                    *([ "--baseline", args.baseline ] if args.baseline else []),
+                    *([ "--baseline-voice", args.baseline_voice ] if args.baseline_voice else []),
+                    *([ "--candidate-voice", args.candidate_voice ] if args.candidate_voice else []),
+                    *([ "--title", args.title ] if args.title else []),
+                ]
+            )
+        from ttseval.listener_analysis import main as score_main
+
+        score_argv: list[str] = []
+        for instrument in args.instrument:
+            score_argv += ["--instrument", str(instrument)]
+        score_argv += ["--responses", *(str(p) for p in args.responses)]
+        if args.out:
+            score_argv += ["--out", str(args.out)]
+        if args.gate:
+            score_argv.append("--gate")
+        return score_main(score_argv)
 
     if args.command == "suite":
         if args.action == "list":
@@ -94,8 +159,6 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "matrix":
-        from pathlib import Path
-
         from ttseval.matrix import new_run_id, run_matrix
         from ttseval.report import DEFAULT_RUNS_DIR
         from ttseval.synth.base import load_synthesizer
@@ -123,18 +186,20 @@ def main(argv: list[str] | None = None) -> int:
             run_id=run_id,
             normalization_version=args.normalization_version,
             suite_name=args.suite,
+            naturalness=not args.no_naturalness,
+            mos_device=args.mos_device,
         )
         print(f"run_id: {summary['run_id']}")
         for lang, lang_summary in summary["languages"].items():
             for metric, agg in lang_summary["metrics"].items():
                 print(f"{synth.name} {lang} {metric}: {agg['mean']:.4f} (n={agg['n']}, max={agg['max']:.4f})")
+            for metric, agg in lang_summary.get("naturalness", {}).items():
+                print(f"{synth.name} {lang} {metric}: {agg['mean']:.4f} (n={agg['n']}) [diagnostic]")
         if out_dir:
             print(f"evidence: {out_dir}")
         return 0
 
     if args.command == "rescore":
-        from pathlib import Path
-
         from ttseval.rescore import rescore_from_db, rescore_run
 
         if bool(args.run_dir) == args.from_db:
@@ -166,8 +231,6 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "transcribe":
-        from pathlib import Path
-
         from ttseval.transcribe import transcribe_run
 
         out, count = transcribe_run(Path(args.run_dir), args.asr, Path(args.out) if args.out else None)
@@ -175,8 +238,6 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "ingest-asr":
-        from pathlib import Path
-
         from ttseval.ingest import ingest_transcripts
 
         summary = ingest_transcripts(
@@ -198,8 +259,6 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "gate":
-        from pathlib import Path
-
         from ttseval.gate import evaluate_gate, load_summary
 
         try:

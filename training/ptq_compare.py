@@ -50,6 +50,73 @@ def run_config(run_dir: Path) -> dict:
     return json.loads((run_dir / "run.json").read_text(encoding="utf-8"))["config"]
 
 
+def load_naturalness_values(run_dir: Path) -> dict[str, dict[str, float]]:
+    """utterance_id -> {probe: value} from a run's manifest.
+
+    The naturalness probes ride along on every scored run, so a candidate is
+    compared with the incumbent on the same sentences, which is the only
+    comparison the probes support. Absolute values across languages mean
+    nothing.
+    """
+    values: dict[str, dict[str, float]] = {}
+    manifest = run_dir / "manifest.jsonl"
+    if not manifest.exists():
+        raise FileNotFoundError(f"no manifest in {run_dir}")
+    for line in manifest.read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        row = json.loads(line)
+        probes = row.get("naturalness") or {}
+        if probes:
+            values[row["utterance_id"]] = {
+                k: float(v) for k, v in probes.items() if v is not None
+            }
+    return values
+
+
+def compare_naturalness(baseline_dir: Path, candidate_dir: Path) -> dict:
+    """Paired per-probe comparison of two runs.
+
+    Each probe is reported with the paired mean delta, a 95% interval and a
+    sign test, so a naturalness claim carries the same evidence a WER claim
+    does. The direction of "better" depends on the probe, so the sign test is
+    reported as the raw worse/better split against the baseline and the
+    caller reads the direction from the probe's own meaning.
+    """
+    base = load_naturalness_values(baseline_dir)
+    cand = load_naturalness_values(candidate_dir)
+    shared = sorted(set(base) & set(cand))
+    if not shared:
+        return {"n_paired": 0, "probes": {}}
+
+    probes: dict[str, dict] = {}
+    names = sorted({k for i in shared for k in base[i]} & {k for i in shared for k in cand[i]})
+    for name in names:
+        deltas = [cand[i][name] - base[i][name] for i in shared if name in base[i] and name in cand[i]]
+        n = len(deltas)
+        if not n:
+            continue
+        mean = st.mean(deltas)
+        sd = st.stdev(deltas) if n > 1 else 0.0
+        se = sd / math.sqrt(n) if n else 0.0
+        base_mean = st.mean(base[i][name] for i in shared if name in base[i])
+        n_worse = sum(1 for d in deltas if d > 0)
+        n_better = sum(1 for d in deltas if d < 0)
+        probes[name] = {
+            "baseline_mean": round(base_mean, 4),
+            "candidate_mean": round(st.mean(cand[i][name] for i in shared if name in cand[i]), 4),
+            "delta_mean": round(mean, 4),
+            "delta_sd": round(sd, 4),
+            "delta_se": round(se, 4),
+            "delta_ci95": [round(mean - 1.96 * se, 4), round(mean + 1.96 * se, 4)],
+            "n": n,
+            "n_higher": n_worse,
+            "n_lower": n_better,
+            "n_tie": n - n_worse - n_better,
+        }
+    return {"n_paired": len(shared), "probes": probes}
+
+
 def _sign_test(n_worse: int, n_better: int) -> float:
     """Two-sided exact sign test over the non-tied utterances."""
     n = n_worse + n_better
@@ -153,6 +220,10 @@ def main(argv: list[str] | None = None) -> int:
     problems = _check_comparable(base_dir, cand_dir)
     result = compare(base_dir, cand_dir, backend=args.backend)
     result["comparability_warnings"] = problems
+    try:
+        result["naturalness"] = compare_naturalness(base_dir, cand_dir)
+    except FileNotFoundError:
+        result["naturalness"] = {"n_paired": 0, "probes": {}}
 
     if args.json:
         Path(args.json).parent.mkdir(parents=True, exist_ok=True)
@@ -172,6 +243,15 @@ def main(argv: list[str] | None = None) -> int:
     )
     for p in problems:
         print(f"WARNING: {p}")
+    naturalness = result.get("naturalness") or {}
+    if naturalness.get("probes"):
+        print(f"naturalness probes, paired over {naturalness['n_paired']} utterances:")
+        for name, stats in naturalness["probes"].items():
+            print(
+                f"  {name:8s} {stats['baseline_mean']:9.4f} -> {stats['candidate_mean']:9.4f} "
+                f"delta {stats['delta_mean']:+8.4f} "
+                f"(95% CI {stats['delta_ci95'][0]:+.4f}..{stats['delta_ci95'][1]:+.4f}, n={stats['n']})"
+            )
     return 0
 
 

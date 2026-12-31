@@ -13,6 +13,10 @@ high     energy over 6 kHz against 0.3-3 kHz, dB; hiss, or dullness when far bel
 
 DIR holds tarepan/SpeechMOS v1.2.0 under src/ and utmos22_strong.pt (both MIT).
 None of these replaces listening.
+
+The measurements themselves live in eval/ttseval/naturalness.py, because the
+harness has to run them on every scored run and two copies of a probe drift.
+This file is the ad-hoc folder comparison; the harness is the gate path.
 """
 import argparse
 import json
@@ -24,63 +28,34 @@ from pathlib import Path
 os.environ.setdefault("OMP_NUM_THREADS", "1")
 import numpy as np  # noqa: E402
 
-MOS = Path(os.environ.get("MOS_DIR", "/Volumes/KeVagiBe/agents/cache/tiny-tts/mos"))
-NAMES = ("mos", "pitch", "jumps", "flutter", "rough", "high")
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "eval"))
+from ttseval.naturalness import (  # noqa: E402
+    MOS_DIR as MOS,
+    PROBE_NAMES as NAMES,
+    MosPredictor,
+    prepare,
+    prosody_probes,
+)
+
+MOS = Path(os.environ.get("MOS_DIR", str(MOS)))
+NAMES = tuple(NAMES)
 
 
 def read(path):
     import soundfile as sf
     x, sr = sf.read(path, dtype="float32", always_2d=True)
-    x = x[:, 0]
-    if sr != 24000:
-        import soxr
-        x = soxr.resample(x, sr, 24000)
-    e = np.sqrt((x[: len(x) // 480 * 480].reshape(-1, 480) ** 2).mean(1))
-    on = np.flatnonzero(e > e.max() * 0.03)  # drop silence at both ends
-    x = x[on[0] * 480: (on[-1] + 1) * 480]
-    return x * 0.07 / (np.sqrt((x ** 2).mean()) + 1e-9)
+    return prepare(x[:, 0], sr)
 
 
 def probes(path):
-    import pyworld
-    x = read(path)
-    d = x.astype("float64")
-    f0, t = pyworld.dio(d, 24000, f0_floor=60, f0_ceil=500, frame_period=12.5)
-    f0 = pyworld.stonemask(d, f0, t, 24000)
-    v = f0 > 0
-    st = 12 * np.log2(np.where(v, f0, 1.0))
-    both = v[1:] & v[:-1]
-    jumps = (np.abs(np.diff(st))[both] > 3).sum() / (len(x) / 24000)
-    rough = []
-    for i in np.flatnonzero(v):
-        p, c = int(24000 / f0[i]), int(t[i] * 24000)
-        a, b = x[max(0, c - p): c], x[c: c + p]
-        if len(a) == len(b) == p:
-            r = float(a @ b / (np.sqrt((a @ a) * (b @ b)) + 1e-9))
-            rough.append(r < 0.76)  # 0.76 = 5 dB harmonic-to-noise
-    n = len(x) // 120
-    env = np.log(np.sqrt((x[: n * 120].reshape(-1, 120) ** 2).mean(1)) + 3e-3)
-    m = np.abs(np.fft.rfft((env - env.mean()) * np.hanning(n))) ** 2
-    hz = np.fft.rfftfreq(n, 0.005)
-    band = lambda s, f, lo, hi: s[(f >= lo) & (f < hi)].sum() + 1e-12  # noqa: E731
-    s, f = np.abs(np.fft.rfft(x)) ** 2, np.fft.rfftfreq(len(x), 1 / 24000)
-    return {"pitch": float(st[v].std()) if v.any() else 0.0, "jumps": float(jumps),
-            "flutter": float(10 * np.log10(band(m, hz, 12, 40) / band(m, hz, 2, 8))),
-            "rough": float(np.mean(rough)) if rough else 0.0,
-            "high": float(10 * np.log10(band(s, f, 6000, 12000) / band(s, f, 300, 3000)))}
+    return prosody_probes(read(path))
 
 
 def predictor(folder, device):
-    import torch
-    sys.path.insert(0, str(next((folder / "src").glob("SpeechMOS-*"))))
-    from speechmos.utmos22.strong.model import UTMOS22Strong
-    net = UTMOS22Strong()
-    net.load_state_dict(torch.load(folder / "utmos22_strong.pt", map_location="cpu", weights_only=True))
-    net.eval().to(device)
+    mos = MosPredictor(mos_dir=Path(folder), device=device)
 
-    @torch.inference_mode()
     def score(path):
-        return float(net(torch.from_numpy(read(path))[None].to(device), 24000))
+        return mos.score(read(path))
     return score
 
 

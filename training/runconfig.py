@@ -54,6 +54,7 @@ BATCH_CEILINGS: dict[tuple[DeviceKind, DtypeKind], int] = {
     ("mps", "fp16"): 2,
     ("cuda", "fp32"): 8,   # T4-class measured point in pocket.py
     ("cuda", "bf16"): 16,  # L4-class; T4 bf16 is ~4x slower, policy prefers fp32 there
+    ("cuda", "fp16"): 8,   # T4-class: dtypesel picks fp16 with a GradScaler at cc < 8.0
     ("cpu", "fp32"): 1,
 }
 
@@ -64,11 +65,18 @@ BATCH_CEILINGS: dict[tuple[DeviceKind, DtypeKind], int] = {
 # es-mps-scaleup-v1 attempt 658). Half-precision activations are the only
 # in-stack lever that lifts the memory ceiling; bf16 is numerically fine but
 # measured 2.7x slower steps on MPS (fallback ops), so fp16+GradScaler is the
-# allowed half-precision path. fp16 on cuda stays rejected: bf16 is strictly
-# better there (Ampere+ has native bf16, no scaler needed).
+# allowed half-precision path.
+#
+# Revised 2026-12-28: fp16 on CUDA is allowed, because it was never actually
+# rejected there on its merits. The old note claimed "bf16 is strictly better
+# on cuda (Ampere+ has native bf16)", which is true for Ampere and later and
+# irrelevant for the T4, which has no native bf16 and where bf16 measured
+# about 4x slower than fp16. training/dtypesel.py has always selected fp16
+# with a GradScaler for compute capability below 8.0, so a T4 run could not
+# be expressed in a config at all, and the T4 is the free-cloud venue.
 ALLOWED_DTYPES: dict[DeviceKind, tuple[DtypeKind, ...]] = {
     "mps": ("fp32", "bf16", "fp16"),
-    "cuda": ("fp32", "bf16"),
+    "cuda": ("fp32", "bf16", "fp16"),
     "cpu": ("fp32",),
 }
 
@@ -119,7 +127,7 @@ class RunConfig(BaseModel):
             if backend.dtype not in ALLOWED_DTYPES[backend.device]:
                 raise ValueError(
                     f"backend {label}: dtype {backend.dtype} not allowed on {backend.device} "
-                    f"(fp16 rejected project-wide; allowed: {ALLOWED_DTYPES[backend.device]})"
+                    f"(allowed: {ALLOWED_DTYPES[backend.device]}; see ALLOWED_DTYPES)"
                 )
             ceiling = BATCH_CEILINGS.get((backend.device, backend.dtype))
             if ceiling is not None and backend.micro_batch > ceiling:
