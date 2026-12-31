@@ -10,6 +10,7 @@ the comparison.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Protocol
 
 import numpy as np
@@ -65,17 +66,39 @@ def load_synthesizer(spec: str) -> Synthesizer:
     if kind == "kitten":
         from ttseval.synth.kitten_adapter import KittenSynth
 
+        # `graph=<path>` selects a custom exported ONNX graph instead of the
+        # model's own file. It is a flag rather than a positional, because
+        # the positional slots are the model, the weights and the voice.
+        graph = None
+        if "graph=" in arg:
+            head, _, tail = arg.rpartition("graph=")
+            graph = tail
+            arg = head.rstrip(":")
         parts = arg.split(":") if arg else ["pico"]
         prepack = True
-        if parts and parts[-1] == "noprepack":
+        while parts and parts[-1] == "noprepack":
             prepack = False
             parts.pop()
-        return KittenSynth(*parts, prepack=prepack)
+        return KittenSynth(*parts, prepack=prepack, graph=graph)
     if kind == "kitten-wasm":
         from ttseval.synth.kitten_wasm_adapter import KittenWasmSynth
 
         parts = arg.split(":") if arg else ["int4"]
         return KittenWasmSynth(*parts)
+    if kind == "pack":
+        from ttseval.synth.pack_adapter import PackSynth, _pack_root
+
+        # 'pack' -> the pack for the suite's language is not known here, so the
+        # spec must name one: 'pack:ca' or 'pack:<dir>'. The directory form
+        # wins when it exists on disk.
+        if not arg:
+            raise ValueError("pack: spec requires a language or a pack directory, e.g. pack:ca")
+        candidate = Path(arg).expanduser()
+        if candidate.exists():
+            pack_dir = candidate
+        else:
+            pack_dir = _pack_root() / arg
+        return PackSynth(pack_dir)
     if kind == "phonon":
         from ttseval.synth.phonon_adapter import PhononSynth
 

@@ -15,6 +15,7 @@ LANGUAGE_NAMES = {
     "fr": "French",
     "de": "German",
     "ko": "Korean",
+    "pl": "Polish",
 }
 
 MODELS = {
