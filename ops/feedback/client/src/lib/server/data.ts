@@ -2,6 +2,7 @@
 // per-language TTS metadata and the feedback config. JSON imports keep a
 // single source of truth with the files served from /static.
 
+import { base } from "$app/paths";
 import clipManifest from "../../../static/clips/manifest.json";
 import languagesJson from "../../../../server/languages.json";
 import { translations } from "../i18n";
@@ -24,7 +25,11 @@ export const feedbackLanguages: DemoLanguage[] = languages.filter(
 );
 
 export function clipsFor(lang: string): Clip[] {
-  return manifest.languages.find((group) => group.lang === lang)?.clips ?? [];
+  const clips = manifest.languages.find((group) => group.lang === lang)?.clips ?? [];
+  return clips.map((clip) => ({
+    ...clip,
+    file: `${base}/${clip.file.replace(/^\//, "")}`,
+  }));
 }
 
 export function langInfo(code: string): DemoLanguage | undefined {

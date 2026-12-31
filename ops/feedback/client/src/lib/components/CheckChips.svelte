@@ -1,5 +1,6 @@
 <script lang="ts">
   import { field as ff } from "../field.svelte";
+  import CheckboxGroup from "$lib/ui/checkbox-group.svelte";
 
   interface Option {
     value: string;
@@ -17,35 +18,21 @@
 
   let { form, path, legend, options, disabled = false, onchange }: Props = $props();
   const field = ff(form, path);
-  const name = $derived(String(Array.isArray(path) ? path.join(".") : path));
-  const selected = $derived(Array.isArray(field.input) ? field.input : []);
+  let value = $state<string[]>(Array.isArray(field.input) ? field.input : []);
 
-  function toggle(value: string) {
-    const next = selected.includes(value) ? selected.filter((item: string) => item !== value) : [...selected, value];
-    field.onInput(next);
-    onchange?.();
-  }
+  $effect(() => {
+    value = Array.isArray(field.input) ? field.input : [];
+  });
 </script>
 
-<fieldset {disabled}>
-  <legend>{legend}</legend>
-  <div class="chip-row">
-    {#each options as option (option.value)}
-      <label class="chip">
-        <input
-          type="checkbox"
-          {name}
-          value={option.value}
-          checked={selected.includes(option.value)}
-          disabled={disabled}
-          onfocus={field.props.onfocus}
-          onchange={() => toggle(option.value)}
-        />
-        <span>{option.label}</span>
-      </label>
-    {/each}
-  </div>
-  {#if field.errors}
-    <p class="field-error" role="alert">{field.errors[0]}</p>
-  {/if}
-</fieldset>
+<CheckboxGroup
+  {legend}
+  {options}
+  {disabled}
+  bind:value
+  error={field.errors?.[0] ?? ""}
+  onValueChange={(next) => {
+    field.onInput(next);
+    onchange?.();
+  }}
+/>

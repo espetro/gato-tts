@@ -2,18 +2,26 @@
   import "@fontsource-variable/host-grotesk";
   import "../app.css";
   import { onMount } from "svelte";
+  import { base } from "$app/paths";
   import { page } from "$app/state";
   import { createT } from "$lib/i18n";
+  import Select from "$lib/ui/select.svelte";
+  import type { Snippet } from "svelte";
 
-  let { data, children } = $props();
+  let {
+    data,
+    children,
+  }: {
+    data: { locale: string; locales: { code: string; name: string }[] };
+    children: Snippet;
+  } = $props();
   const t = $derived(createT(data.locale));
 
   onMount(() => {
     document.documentElement.lang = data.locale;
   });
 
-  function switchLocale(event: Event) {
-    const locale = (event.currentTarget as HTMLSelectElement).value;
+  function switchLocale(locale: string) {
     const url = new URL(page.url);
     url.searchParams.set("lang", locale);
     location.href = url.toString();
@@ -27,18 +35,21 @@
 
 <div class="page">
   <header class="site-header">
-    <div class="shell header-inner">
-      <a class="brand" href="/">
+    <div class="header-inner">
+      <a class="brand" href={`${base}/`}>
         <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
         <span class="brand-text">Gato TTS <em>research</em></span>
       </a>
       <label class="locale-picker">
         <span class="sr-only">{t("languageLabel")}</span>
-        <select aria-label={t("languageLabel")} value={data.locale} onchange={switchLocale}>
-          {#each data.locales as locale (locale.code)}
-            <option value={locale.code}>{locale.name}</option>
-          {/each}
-        </select>
+        <Select
+          items={data.locales.map((locale) => ({ value: locale.code, label: locale.name }))}
+          value={data.locale}
+          ariaLabel={t("languageLabel")}
+          class="w-28 rounded-lg"
+          compact
+          onValueChange={switchLocale}
+        />
       </label>
     </div>
   </header>
@@ -47,19 +58,22 @@
 
 <style>
   .page {
-    min-height: 100%;
+    min-height: 100dvh;
   }
   .site-header {
-    border-bottom: 1px solid var(--border);
-    background: var(--surface);
+    padding-top: 20px;
   }
   .header-inner {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 16px;
-    padding-top: 14px;
-    padding-bottom: 14px;
+    width: min(680px, calc(100% - 40px));
+    margin: 0 auto;
+    padding: 8px 10px 8px 16px;
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    box-shadow: 0 0 0 1px rgba(26, 26, 26, 0.06), 0 10px 30px rgba(26, 26, 26, 0.04);
   }
   .brand {
     display: inline-flex;
@@ -68,11 +82,16 @@
     color: var(--ink);
     text-decoration: none;
   }
+  .locale-picker {
+    width: 8.75rem;
+    flex: 0 0 auto;
+  }
   .brand-text {
     font-family: var(--font-display);
-    font-size: var(--text-lead);
-    font-weight: 700;
-    letter-spacing: -0.02em;
+    font-size: 1.05rem;
+    font-weight: 650;
+    letter-spacing: -0.03em;
+    white-space: nowrap;
   }
   .brand-text em {
     color: var(--accent-dark);
@@ -98,14 +117,17 @@
   .brand-mark i:nth-child(5) { height: 15px; opacity: 0.8; }
   .brand-mark i:nth-child(6) { height: 9px; opacity: 0.5; }
   .brand-mark i:nth-child(7) { height: 13px; opacity: 0.7; }
-  .locale-picker select {
-    width: auto;
-    padding: 7px 10px;
-    font-size: var(--text-meta);
-    font-weight: 600;
-    border-color: var(--border-strong);
-    background: #fff;
-    cursor: pointer;
+  @media (max-width: 620px) {
+    .header-inner {
+      width: min(100% - 24px, 680px);
+      padding: 6px 8px 6px 12px;
+    }
+    .brand-text {
+      font-size: 0.95rem;
+    }
+    .locale-picker {
+      width: 7.75rem;
+    }
   }
   .sr-only {
     position: absolute;

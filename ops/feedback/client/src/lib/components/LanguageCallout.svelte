@@ -1,4 +1,9 @@
 <script lang="ts">
+  import { base } from "$app/paths";
+  import Callout from "$lib/ui/callout.svelte";
+  import Label from "$lib/ui/label.svelte";
+  import Select from "$lib/ui/select.svelte";
+
   interface LanguageOption {
     code: string;
     name: string;
@@ -6,30 +11,26 @@
 
   interface Props {
     current: string;
-    currentName: string;
     languages: LanguageOption[];
     callout: string;
+    body: string;
     switchLabel: string;
     ariaLabel: string;
   }
 
-  let { current, currentName, languages, callout, switchLabel, ariaLabel }: Props = $props();
-
-  function switchLanguage(event: Event) {
-    const value = (event.currentTarget as HTMLSelectElement).value;
-    if (value && value !== current) location.href = `/${value}`;
-  }
+  let { current, languages, callout, body, switchLabel, ariaLabel }: Props = $props();
 </script>
 
-<div class="callout" role="note" aria-label={ariaLabel}>
-  <strong>{callout}</strong>
-  <span>{currentName}</span>
-  <label>
-    <span class="fineprint">{switchLabel}</span>
-    <select aria-label={ariaLabel} value={current} onchange={switchLanguage}>
-      {#each languages as lang (lang.code)}
-        <option value={lang.code} selected={lang.code === current}>{lang.name}</option>
-      {/each}
-    </select>
-  </label>
-</div>
+<Callout tone="info" title={callout} class="mb-5">
+  <p class="m-0 leading-[1.5]">{body}</p>
+  <Label class="mt-3.5 mb-2 text-[13px] font-semibold" for="language-switch">{switchLabel}</Label>
+  <Select
+    id="language-switch"
+    items={languages.map((lang) => ({ value: lang.code, label: lang.name }))}
+    value={current}
+    {ariaLabel}
+    onValueChange={(value) => {
+      if (value && value !== current) location.href = `${base}/${value}`;
+    }}
+  />
+</Callout>

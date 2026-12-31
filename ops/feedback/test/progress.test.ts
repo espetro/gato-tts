@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { validateProgress } from "../src/progress.mjs";
+import { validateProgress } from "../src/progress.ts";
 
 function validDraft() {
   return {

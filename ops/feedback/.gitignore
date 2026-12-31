@@ -8,3 +8,7 @@ data/
 
 # immutable feedback clips; generated once and shipped as static assets
 !client/static/clips/*.wav
+
+# generated runtime copies and TTS cache
+public/vendor/
+server/tts-cache/

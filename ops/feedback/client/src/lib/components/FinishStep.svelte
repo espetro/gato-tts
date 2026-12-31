@@ -1,6 +1,10 @@
 <script lang="ts">
   import { field } from "../field.svelte";
-  import LastUseRange from "./LastUseRange.svelte";
+  import Button from "$lib/ui/button.svelte";
+  import Label from "$lib/ui/label.svelte";
+  import Select from "$lib/ui/select.svelte";
+  import TextField from "$lib/ui/text-field.svelte";
+  import Checkbox from "$lib/ui/checkbox.svelte";
 
   interface Props {
     form: any;
@@ -13,6 +17,7 @@
 
   let { form, t, submitting, submitError, onsubmit, onback }: Props = $props();
 
+  const lastUse = field(form, ["closing", "lastUse"]);
   const detail = field(form, ["closing", "lastUseDetail"]);
   const tool = field(form, ["closing", "lastTool"]);
   const wantsPanel = field(form, ["closing", "wantsPanel"]);
@@ -33,67 +38,78 @@
     <p class="step-kicker">{t("stepFinish")}</p>
     <h2 id="finish-title">{t("closingTitle")}</h2>
 
-    <LastUseRange
-      {form}
-      path={["closing", "lastUse"]}
-      label={t("lastUseLabel")}
-      options={lastUseOptions}
-      emptyLabel={t("noAnswer")}
+    <div class="stack-fields">
+    <div class="field">
+    <Label for="closing-last-use">{t("lastUseLabel")}</Label>
+    <Select
+      id="closing-last-use"
+      items={lastUseOptions}
+      value={String(lastUse.input ?? "")}
+      placeholder={t("noAnswer")}
+      class="rounded-full!"
+      onValueChange={(next) => lastUse.onInput(next)}
     />
+    {#if lastUse.errors}
+      <p class="field-error" role="alert">{lastUse.errors[0]}</p>
+    {/if}
+    </div>
 
-    <label class="field-label" for="closing-detail">{t("lastUseDetailLabel")}</label>
-    <input
+    <div class="field">
+    <Label for="closing-detail">{t("lastUseDetailLabel")}</Label>
+    <TextField
       id="closing-detail"
-      type="text"
-      maxlength="300"
-      {...detail.props}
-      value={detail.input ?? ""}
+      maxlength={300}
+      value={String(detail.input ?? "")}
+      oninput={(event) => detail.onInput((event.currentTarget as HTMLInputElement).value)}
     />
+    </div>
 
-    <label class="field-label" for="closing-tool">{t("lastToolLabel")}</label>
-    <input
+    <div class="field">
+    <Label for="closing-tool">{t("lastToolLabel")}</Label>
+    <TextField
       id="closing-tool"
-      type="text"
-      maxlength="200"
-      {...tool.props}
-      value={tool.input ?? ""}
+      maxlength={200}
+      value={String(tool.input ?? "")}
+      oninput={(event) => tool.onInput((event.currentTarget as HTMLInputElement).value)}
     />
+    </div>
 
     <label class="share-text">
-      <input
-        type="checkbox"
+      <Checkbox
         checked={wantsPanel.input === true}
-        onfocus={wantsPanel.props.onfocus}
-        onchange={() => wantsPanel.onInput(!(wantsPanel.input === true))}
+        onCheckedChange={(next) => wantsPanel.onInput(next)}
       />
       <span>{t("panelLabel")}</span>
     </label>
 
     {#if wantsPanel.input === true}
-      <label class="field-label" for="closing-email">{t("emailLabel")}</label>
-      <input
-        id="closing-email"
-        type="email"
-        autocomplete="email"
-        maxlength="200"
-        {...email.props}
-        value={email.input ?? ""}
-      />
-      <p class="fineprint">{t("emailHelp")}</p>
-      {#if email.errors}
-        <p class="field-error" role="alert">{email.errors[0]}</p>
-      {/if}
+      <div class="field">
+        <Label for="closing-email">{t("emailLabel")}</Label>
+        <TextField
+          id="closing-email"
+          type="email"
+          autocomplete="email"
+          maxlength={200}
+          value={String(email.input ?? "")}
+          oninput={(event) => email.onInput((event.currentTarget as HTMLInputElement).value)}
+        />
+        <p class="fineprint">{t("emailHelp")}</p>
+        {#if email.errors}
+          <p class="field-error" role="alert">{email.errors[0]}</p>
+        {/if}
+      </div>
     {/if}
 
     {#if submitError}
       <p class="notice error" role="alert">{submitError}</p>
     {/if}
+    </div>
 
     <div class="actions">
-      <button type="button" class="secondary" onclick={onback} disabled={submitting}>{t("backButton")}</button>
-      <button type="button" class="primary" disabled={submitting} onclick={onsubmit}>
+      <Button variant="secondary" disabled={submitting} onclick={onback}>{t("backButton")}</Button>
+      <Button disabled={submitting} onclick={onsubmit}>
         {submitting ? t("submittingButton") : t("submitButton")}
-      </button>
+      </Button>
     </div>
   </div>
 </section>

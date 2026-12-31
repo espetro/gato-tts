@@ -5,6 +5,10 @@
   import ClipPlayer from "./ClipPlayer.svelte";
   import IssuePicker from "./IssuePicker.svelte";
   import RadioChips from "./RadioChips.svelte";
+  import Button from "$lib/ui/button.svelte";
+  import Callout from "$lib/ui/callout.svelte";
+  import Label from "$lib/ui/label.svelte";
+  import Textarea from "$lib/ui/textarea.svelte";
 
   interface Props {
     form: any;
@@ -43,6 +47,9 @@
 
   const unlocked = $derived((playCount.input ?? 0) > 0);
   const showQuestions = $derived(unlocked && understood.input != null);
+  const transcriptTone = $derived<"success" | "warning" | "danger">(
+    understood.input === "yes" ? "success" : understood.input === "partly" ? "warning" : "danger"
+  );
   const issueOptions = $derived(
     ISSUE_ORDER.map((value) => ({ value, label: t(issueLabels[value]) }))
   );
@@ -52,59 +59,63 @@
   <div class="card">
     <p class="step-kicker">{t("clipProgress", { current: index + 1, total })}</p>
     <h2 id="clip-title">{t("clipTitle")}</h2>
-    <p class="hint">{t("clipInstruction")}</p>
+    <p class="hint clip-lead">{t("clipInstruction")}</p>
 
-    <ClipPlayer
-      src={clip.file}
-      playLabel={unlocked ? t("replayClip") : t("playClip")}
-      stopLabel={t("stop")}
-      ariaLabel={t("clipTitle")}
-      onplay={onplay}
-      onended={onended}
-    />
+    <div class="player">
+      <ClipPlayer
+        src={clip.file}
+        playLabel={unlocked ? t("replayClip") : t("playClip")}
+        stopLabel={t("stop")}
+        ariaLabel={t("clipTitle")}
+        onplay={onplay}
+        onended={onended}
+      />
+    </div>
 
     {#if !unlocked}
       <p class="fineprint">{t("unlockHint")}</p>
-    {/if}
+    {:else}
+      <div class="stack-fields">
+        <RadioChips
+          {form}
+          path={["fixed", index, "understood"]}
+          legend={t("understoodLegend")}
+          options={[
+            { value: "yes", label: t("yes") },
+            { value: "partly", label: t("partly") },
+            { value: "no", label: t("no") },
+          ]}
+          onchange={onfieldchange}
+        />
 
-    {#if unlocked}
-      <RadioChips
-        {form}
-        path={["fixed", index, "understood"]}
-        legend={t("understoodLegend")}
-        options={[
-          { value: "yes", label: t("yes") },
-          { value: "partly", label: t("partly") },
-          { value: "no", label: t("no") },
-        ]}
-        onchange={onfieldchange}
-      />
-    {/if}
+        {#if showQuestions}
+          <Callout tone={transcriptTone} title={t("transcriptLabel")}>
+            <p class="m-0 text-[16px] leading-[1.5]">{clip.text}</p>
+          </Callout>
 
-    {#if showQuestions}
-      <div class="transcript">
-        <span>{t("transcriptLabel")}</span>
-        <p>{clip.text}</p>
+          <IssuePicker
+            {form}
+            path={["fixed", index, "issues"]}
+            legend={t("issuesLegend")}
+            options={issueOptions}
+            error={error}
+            onchange={onfieldchange}
+          />
+
+          <div class="field">
+            <Label for={`clip-comment-${index}`}>{t("commentLabel")}</Label>
+            <Textarea
+              id={`clip-comment-${index}`}
+              rows={3}
+              maxlength={1000}
+              placeholder={t("commentPlaceholder")}
+              value={String(comment.input ?? "")}
+              oninput={(event) => comment.onInput((event.currentTarget as HTMLTextAreaElement).value)}
+              onfocus={comment.props.onfocus}
+            />
+          </div>
+        {/if}
       </div>
-
-      <IssuePicker
-        {form}
-        path={["fixed", index, "issues"]}
-        legend={t("issuesLegend")}
-        options={issueOptions}
-        error={error}
-        onchange={onfieldchange}
-      />
-
-      <label class="field-label" for={`clip-comment-${index}`}>{t("commentLabel")}</label>
-      <textarea
-        id={`clip-comment-${index}`}
-        rows="2"
-        maxlength="1000"
-        placeholder={t("commentPlaceholder")}
-        {...comment.props}
-        value={comment.input ?? ""}
-      ></textarea>
     {/if}
 
     {#if error && !showQuestions}
@@ -113,27 +124,31 @@
 
     <div class="actions">
       <div class="actions-left">
-        <button type="button" class="secondary" onclick={onback}>{t("backButton")}</button>
+        <Button variant="secondary" onclick={onback}>{t("backButton")}</Button>
         {#if index > 0}
-          <button type="button" class="secondary" onclick={onpreviousclip}>{t("previousClip")}</button>
+          <Button variant="secondary" onclick={onpreviousclip}>{t("previousClip")}</Button>
         {/if}
       </div>
-      <button
-        type="button"
-        class="primary"
-        disabled={!unlocked || understood.input == null}
-        onclick={onsubmitclip}
-      >
+      <Button disabled={!unlocked || understood.input == null} onclick={onsubmitclip}>
         {index + 1 === total ? t("finishClips") : t("nextClip")}
-      </button>
+      </Button>
     </div>
   </div>
 </section>
 
 <style>
+  .clip-lead {
+    margin: 2px 0 0;
+    max-width: 38em;
+    line-height: 1.65;
+    color: var(--soft);
+  }
+  .player {
+    margin: 22px 0 8px;
+  }
   .actions-left {
     display: flex;
-    gap: 8px;
+    gap: 10px;
     flex-wrap: wrap;
   }
 </style>

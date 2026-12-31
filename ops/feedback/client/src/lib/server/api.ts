@@ -1,8 +1,8 @@
 import type { RequestEvent } from "@sveltejs/kit";
 import { json } from "@sveltejs/kit";
 import { q } from "./db";
-import { validateProgress } from "../../../../src/progress.mjs";
-import { validateSubmission } from "../../../../src/validation.mjs";
+import { validateProgress } from "../../../../src/progress";
+import { validateSubmission } from "../../../../src/validation";
 
 export { json };
 

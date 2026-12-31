@@ -1,4 +1,6 @@
 <script lang="ts">
+  import Button from "$lib/ui/button.svelte";
+
   interface Props {
     src?: string | null;
     playLabel: string;
@@ -38,10 +40,10 @@
 </script>
 
 <div class="clip-player">
-  <button
+  <Button
     type="button"
-    class="play-button"
-    class:playing
+    variant="secondary"
+    class={`play-button min-h-16 w-full gap-2.5 ${playing ? "playing border-accent bg-accent-soft text-accent-dark" : ""}`}
     aria-pressed={playing}
     aria-label={ariaLabel}
     {disabled}
@@ -49,10 +51,11 @@
   >
     <span class="play-icon" aria-hidden="true">{playing ? "■" : "▶"}</span>
     <span>{playing ? stopLabel : playLabel}</span>
-  </button>
+  </Button>
   <audio
     bind:this={audio}
     {src}
+    class="sr-only"
     preload="auto"
     onplay={() => {
       playing = true;
@@ -70,40 +73,9 @@
 
 <style>
   .clip-player {
+    position: relative;
     display: grid;
     gap: 10px;
-  }
-  .play-button {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    width: 100%;
-    min-height: 64px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-md);
-    color: var(--ink);
-    background: var(--surface);
-    font: inherit;
-    font-weight: 700;
-    cursor: pointer;
-    transition: border-color 160ms ease, background 160ms ease, transform 160ms var(--ease-spring);
-  }
-  .play-button:hover:not(:disabled) {
-    border-color: var(--accent);
-    background: var(--accent-soft);
-  }
-  .play-button:active:not(:disabled) {
-    transform: scale(0.99);
-  }
-  .play-button:disabled {
-    opacity: 0.55;
-    cursor: not-allowed;
-  }
-  .play-button.playing {
-    border-color: var(--accent);
-    color: var(--accent-dark);
-    background: var(--accent-soft);
   }
   .play-icon {
     display: grid;
@@ -116,7 +88,10 @@
     font-size: 14px;
   }
   audio {
-    width: 100%;
-    height: 40px;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
   }
 </style>

@@ -1,6 +1,11 @@
 <script lang="ts">
+  import { base } from "$app/paths";
   import { notifySignup } from "../api";
   import { LANGUAGE_NAMES } from "../i18n";
+  import Button from "$lib/ui/button.svelte";
+  import Label from "$lib/ui/label.svelte";
+  import Select from "$lib/ui/select.svelte";
+  import TextField from "$lib/ui/text-field.svelte";
 
   interface LanguageOption {
     code: string;
@@ -50,7 +55,7 @@
         // Notification signup is best-effort; never block the feedback flow.
       }
     }
-    location.href = `/${selected}`;
+    location.href = `${base}/${selected}`;
   }
 </script>
 
@@ -79,36 +84,42 @@
     </div>
 
     <form
+      class="stack-fields"
       onsubmit={(event) => {
         event.preventDefault();
         void start();
       }}
     >
-      <label class="field-label" for="landing-language">{t("landingLanguageLabel")}</label>
-      <select id="landing-language" bind:value={selected}>
-        {#each options as lang (lang.code)}
-          <option value={lang.code}>{lang.name}</option>
-        {/each}
-      </select>
+      <div class="field">
+        <Label for="landing-language">{t("landingLanguageLabel")}</Label>
+        <Select
+          id="landing-language"
+          items={options.map((lang) => ({ value: lang.code, label: lang.name }))}
+          bind:value={selected}
+          ariaLabel={t("landingLanguageLabel")}
+        />
+      </div>
 
-      <label class="field-label" for="landing-email">{t("notifyEmailLabel")}</label>
-      <input
-        id="landing-email"
-        type="email"
-        inputmode="email"
-        autocomplete="email"
-        bind:value={email}
-        placeholder={t("notifyEmailPlaceholder")}
-        aria-invalid={emailError ? "true" : undefined}
-        aria-describedby="landing-email-hint{emailError ? ' landing-email-error' : ''}"
-      />
-      <p class="fineprint" id="landing-email-hint">{t("notifyEmailHint")}</p>
-      {#if emailError}
-        <p class="field-error" id="landing-email-error" role="alert">{emailError}</p>
-      {/if}
+      <div class="field">
+        <Label for="landing-email">{t("notifyEmailLabel")}</Label>
+        <TextField
+          id="landing-email"
+          type="email"
+          inputmode="email"
+          autocomplete="email"
+          bind:value={email}
+          placeholder={t("notifyEmailPlaceholder")}
+          invalid={Boolean(emailError)}
+          describedby="landing-email-hint{emailError ? ' landing-email-error' : ''}"
+        />
+        <p class="fineprint" id="landing-email-hint">{t("notifyEmailHint")}</p>
+        {#if emailError}
+          <p class="field-error" id="landing-email-error" role="alert">{emailError}</p>
+        {/if}
+      </div>
 
       <div class="actions">
-        <button class="primary" type="submit" disabled={submitting}>{t("landingStart")}</button>
+        <Button type="submit" disabled={submitting}>{t("landingStart")}</Button>
       </div>
     </form>
   </section>
@@ -116,51 +127,64 @@
 
 <style>
   .landing {
-    padding-top: 40px;
+    padding-top: 36px;
+  }
+  .eyebrow {
+    margin-bottom: 10px;
+  }
+  h1 {
+    max-width: 14ch;
   }
   .lead {
+    max-width: 36em;
+    margin: 16px 0 0;
     font-size: var(--text-lead);
+    line-height: 1.6;
     color: var(--soft);
   }
   .landing-facts {
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
-    margin: 18px 0 4px;
+    margin: 28px 0 8px;
   }
   .fact {
     display: inline-flex;
     flex-direction: column;
-    gap: 2px;
-    padding: 10px 14px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
+    gap: 4px;
+    padding: 12px 16px;
+    border-radius: 14px;
     background: var(--elevated);
   }
   .fact strong {
     font-family: var(--font-display);
-    font-size: var(--text-lead);
-    line-height: 1.1;
+    font-size: 1.15rem;
+    line-height: 1.15;
+    letter-spacing: -0.03em;
   }
   .fact span {
     color: var(--muted-strong);
     font-size: var(--text-meta);
+    line-height: 1.35;
   }
   .fact-time {
-    border-color: var(--accent);
     background: var(--accent-soft);
   }
   .landing-grid {
     display: grid;
-    gap: 16px;
-    margin: 22px 0;
+    gap: 28px;
+    margin: 32px 0 8px;
+  }
+  .landing-grid p {
+    margin: 0;
   }
   .actions {
     justify-content: flex-start;
+    margin-top: 8px;
   }
   .field-error {
     color: var(--error);
     font-size: var(--text-meta);
-    margin: 6px 0 0;
+    margin: 4px 0 0;
   }
 </style>

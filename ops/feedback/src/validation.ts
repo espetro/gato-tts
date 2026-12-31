@@ -14,11 +14,18 @@ const DEVICES = new Set(["headphones", "phone-speaker", "computer-speaker"]);
 const LAST_USE = new Set(["today", "this-week", "this-month", "longer-ago", "never", "prefer-not-to-say"]);
 const MAX_EVENT_AT = Date.UTC(2100, 0, 1);
 
-const fail = (errors, path, message) => {
+type Issue = { path: string; message: string };
+
+const fail = (errors: Issue[], path: string, message: string) => {
   errors.push({ path, message });
 };
 
-const string = (value, path, errors, { max = 1000, required = false, pattern = null } = {}) => {
+const string = (
+  value: unknown,
+  path: string,
+  errors: Issue[],
+  { max = 1000, required = false, pattern = null as RegExp | null } = {},
+) => {
   if (value === undefined || value === null || value === "") {
     if (required) fail(errors, path, "required");
     return null;
@@ -43,7 +50,7 @@ const string = (value, path, errors, { max = 1000, required = false, pattern = n
   return trimmed || null;
 };
 
-const bool = (value, path, errors, fallback = false) => {
+const bool = (value: unknown, path: string, errors: Issue[], fallback = false) => {
   if (value === undefined || value === null) return fallback;
   if (typeof value !== "boolean") {
     fail(errors, path, "must be true or false");
@@ -52,19 +59,29 @@ const bool = (value, path, errors, fallback = false) => {
   return value;
 };
 
-const integer = (value, path, errors, { min = 0, max = Number.MAX_SAFE_INTEGER, required = false } = {}) => {
+const integer = (
+  value: unknown,
+  path: string,
+  errors: Issue[],
+  { min = 0, max = Number.MAX_SAFE_INTEGER, required = false } = {},
+) => {
   if (value === undefined || value === null) {
     if (required) fail(errors, path, "required");
     return null;
   }
-  if (!Number.isInteger(value) || value < min || value > max) {
+  if (typeof value !== "number" || !Number.isInteger(value) || value < min || value > max) {
     fail(errors, path, `must be an integer between ${min} and ${max}`);
     return null;
   }
   return value;
 };
 
-const number = (value, path, errors, { min, max, required = false }) => {
+const number = (
+  value: unknown,
+  path: string,
+  errors: Issue[],
+  { min, max, required = false }: { min: number; max: number; required?: boolean },
+) => {
   if (value === undefined || value === null) {
     if (required) fail(errors, path, "required");
     return null;
@@ -76,7 +93,13 @@ const number = (value, path, errors, { min, max, required = false }) => {
   return value;
 };
 
-const choice = (value, allowed, path, errors, { required = false } = {}) => {
+const choice = (
+  value: unknown,
+  allowed: Set<string>,
+  path: string,
+  errors: Issue[],
+  { required = false } = {},
+) => {
   if (value === undefined || value === null || value === "") {
     if (required) fail(errors, path, "required");
     return null;
@@ -88,13 +111,19 @@ const choice = (value, allowed, path, errors, { required = false } = {}) => {
   return value;
 };
 
-const stringList = (value, allowed, path, errors, { maxItems = 12 } = {}) => {
+const stringList = (
+  value: unknown,
+  allowed: Set<string>,
+  path: string,
+  errors: Issue[],
+  { maxItems = 12 } = {},
+) => {
   if (value === undefined || value === null) return [];
   if (!Array.isArray(value) || value.length > maxItems) {
     fail(errors, path, `must be a list of at most ${maxItems} choices`);
     return [];
   }
-  const out = [];
+  const out: string[] = [];
   for (const [index, item] of value.entries()) {
     if (typeof item !== "string" || !allowed.has(item)) {
       fail(errors, `${path}[${index}]`, "is not an allowed choice");
@@ -105,13 +134,13 @@ const stringList = (value, allowed, path, errors, { maxItems = 12 } = {}) => {
   return out;
 };
 
-const playback = (value, prefix, errors) => ({
+const playback = (value: any, prefix: string, errors: Issue[]) => ({
   playCount: integer(value?.playCount, `${prefix}.playCount`, errors, { min: 0, max: 100 }) ?? 0,
   completedPlayback: bool(value?.completedPlayback, `${prefix}.completedPlayback`, errors, false),
   responseMs: integer(value?.responseMs, `${prefix}.responseMs`, errors, { min: 0, max: 30 * 60 * 1000 }),
 });
 
-const model = (value, prefix, errors) => {
+const model = (value: any, prefix: string, errors: Issue[]) => {
   if (value === undefined || value === null) return null;
   if (typeof value !== "object" || Array.isArray(value)) {
     fail(errors, prefix, "must be an object");
@@ -122,34 +151,35 @@ const model = (value, prefix, errors) => {
   return repo || revision ? { repo, revision } : null;
 };
 
-export function validateSubmission(input) {
-  const errors = [];
+export function validateSubmission(input: unknown) {
+  const errors: Issue[] = [];
   if (!input || typeof input !== "object" || Array.isArray(input)) {
     return { ok: false, errors: [{ path: "$", message: "must be an object" }] };
   }
+  const body = input as Record<string, any>;
 
-  const sessionId = string(input.sessionId, "sessionId", errors, {
+  const sessionId = string(body.sessionId, "sessionId", errors, {
     required: true,
     max: 80,
     pattern: /^[A-Za-z0-9][A-Za-z0-9_-]{7,79}$/,
   });
-  const lang = string(input.lang, "lang", errors, {
+  const lang = string(body.lang, "lang", errors, {
     required: true,
     max: 3,
     pattern: /^[a-z]{2,3}$/,
   });
-  const flowVersion = string(input.flowVersion, "flowVersion", errors, { required: true, max: 80 });
-  const turnstileToken = string(input.turnstileToken, "turnstileToken", errors, { max: 4096 });
+  const flowVersion = string(body.flowVersion, "flowVersion", errors, { required: true, max: 80 });
+  const turnstileToken = string(body.turnstileToken, "turnstileToken", errors, { max: 4096 });
 
-  const contextInput = input.context && typeof input.context === "object" ? input.context : {};
+  const contextInput = body.context && typeof body.context === "object" ? body.context : {};
   const context = {
     speakerStatus: choice(contextInput.speakerStatus, SPEAKER, "context.speakerStatus", errors),
     playbackDevice: choice(contextInput.playbackDevice, DEVICES, "context.playbackDevice", errors),
     ttsUse: string(contextInput.ttsUse, "context.ttsUse", errors, { max: 300 }),
   };
 
-  const fixedInput = input.fixed === undefined ? [] : input.fixed;
-  const fixed = [];
+  const fixedInput = body.fixed === undefined ? [] : body.fixed;
+  const fixed: Record<string, unknown>[] = [];
   if (!Array.isArray(fixedInput) || fixedInput.length > 10) {
     fail(errors, "fixed", "must be a list of at most 10 clip answers");
   } else {
@@ -178,7 +208,7 @@ export function validateSubmission(input) {
     });
   }
 
-  const customInput = input.custom && typeof input.custom === "object" ? input.custom : {};
+  const customInput = body.custom && typeof body.custom === "object" ? body.custom : {};
   const attempted = bool(customInput.attempted, "custom.attempted", errors, false);
   const shareExactText = bool(customInput.shareExactText, "custom.shareExactText", errors, false);
   const customText = string(customInput.text, "custom.text", errors, { max: 500 });
@@ -207,7 +237,7 @@ export function validateSubmission(input) {
     fail(errors, "custom.issues", "at least one issue choice is required when custom synthesis succeeded");
   }
 
-  const closingInput = input.closing && typeof input.closing === "object" ? input.closing : {};
+  const closingInput = body.closing && typeof body.closing === "object" ? body.closing : {};
   const email = string(closingInput.email, "closing.email", errors, {
     max: 254,
     pattern: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
@@ -221,8 +251,8 @@ export function validateSubmission(input) {
   };
   if (closing.wantsPanel && !email) fail(errors, "closing.email", "required when joining the listener panel");
 
-  const eventsInput = input.events === undefined ? [] : input.events;
-  const events = [];
+  const eventsInput = body.events === undefined ? [] : body.events;
+  const events: { type: string; at: number; payloadJson: string }[] = [];
   if (!Array.isArray(eventsInput) || eventsInput.length > 100) {
     fail(errors, "events", "must be a list of at most 100 events");
   } else {
@@ -238,7 +268,7 @@ export function validateSubmission(input) {
         pattern: /^[A-Za-z0-9][A-Za-z0-9_.-]{1,59}$/,
       });
       const at = integer(event.at, `${prefix}.at`, errors, { min: 0, max: MAX_EVENT_AT, required: true });
-      let payloadJson = "{}";
+      let payloadJson: string | null = "{}";
       if (event.payload !== undefined) {
         try {
           payloadJson = JSON.stringify(event.payload);

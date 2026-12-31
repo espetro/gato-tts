@@ -6,6 +6,12 @@
   import ClipPlayer from "./ClipPlayer.svelte";
   import IssuePicker from "./IssuePicker.svelte";
   import RadioChips from "./RadioChips.svelte";
+  import Button from "$lib/ui/button.svelte";
+  import Label from "$lib/ui/label.svelte";
+  import Slider from "$lib/ui/slider.svelte";
+  import Checkbox from "$lib/ui/checkbox.svelte";
+  import Skeleton from "$lib/ui/skeleton.svelte";
+  import Textarea from "$lib/ui/textarea.svelte";
 
   interface Runtime {
     busy: boolean;
@@ -21,6 +27,7 @@
   interface Props {
     form: any;
     langInfo: DemoLanguage | undefined;
+    voiceStatus?: "idle" | "warming" | "ready" | "failed";
     runtime: Runtime;
     canContinue: boolean;
     t: (key: string, params?: Record<string, string | number>) => string;
@@ -35,6 +42,7 @@
   let {
     form,
     langInfo,
+    voiceStatus = "idle",
     runtime,
     canContinue,
     t,
@@ -60,6 +68,10 @@
   const textValue = $derived(String(text.input ?? ""));
   const speedValue = $derived(Number(speed.input ?? 1));
   const unlocked = $derived(succeeded.input === true && (playCount.input ?? 0) > 0);
+  let questionsShown = $state(false);
+  $effect(() => {
+    if (unlocked) questionsShown = true;
+  });
   const showLoading = $derived(runtime.loading || (!runtime.ready && !runtime.error));
   const issueOptions = $derived(ISSUE_ORDER.map((value) => ({ value, label: t(issueLabels[value]) })));
   const categoryOptions = $derived([
@@ -69,9 +81,6 @@
     { value: "punctuation", label: t("catPunctuation") },
   ]);
 
-  function chooseSpeed(event: Event) {
-    speed.onInput(Number((event.currentTarget as HTMLInputElement).value));
-  }
 </script>
 
 <section class="step step-active" aria-labelledby="custom-title">
@@ -80,68 +89,65 @@
     <h2 id="custom-title">{t("customTitle")}</h2>
     <p class="hint">{t("customBody")}</p>
 
-    {#if showLoading}
-      <div class="loading" role="status">
-        <span>{t("loadingVoice")}{runtime.progress ? ` ${runtime.progress}%` : ""}</span>
-        <progress max="100" value={runtime.progress}></progress>
-      </div>
+    {#if voiceStatus === "warming"}
+      <p class="voice-status" role="status"><span class="voice-dot warming" aria-hidden="true"></span>{t("voiceWarming")}</p>
+    {:else if voiceStatus === "ready"}
+      <p class="voice-status ready" role="status"><span class="voice-dot ready" aria-hidden="true"></span>{t("voiceReady")}</p>
+    {:else if voiceStatus === "failed"}
+      <p class="voice-status">{t("voiceWarmFailed")}</p>
     {/if}
 
-    <div class="two-col">
-      <RadioChips
-        {form}
-        path={["custom", "voice"]}
-        legend={t("voiceLabel")}
-        options={[
-          { value: "female", label: t("female") },
-          { value: "male", label: t("male") },
-        ]}
-      />
-      <div class="speed-control">
-        <label class="field-label" for="speed">{t("speedLabel")}</label>
-        <input
-          id="speed"
-          type="range"
-          min="0.5"
-          max="2"
-          step="0.05"
-          value={speedValue}
-          disabled={runtime.busy}
-          aria-describedby="speed-value"
-          oninput={chooseSpeed}
-          onfocus={speed.props.onfocus}
-          onblur={speed.props.onblur}
+    <div class="stack-fields">
+      <div class="two-col">
+        <RadioChips
+          {form}
+          path={["custom", "voice"]}
+          legend={t("voiceLabel")}
+          options={[
+            { value: "female", label: t("female") },
+            { value: "male", label: t("male") },
+          ]}
         />
-        <output id="speed-value" class="speed-value" for="speed">{Number(speedValue.toFixed(2))}×</output>
+        <div class="field speed-control">
+          <Label for="speed">{t("speedLabel")}</Label>
+          <Slider
+            min={0.5}
+            max={2}
+            step={0.05}
+            value={speedValue}
+            disabled={runtime.busy}
+            ariaLabel={t("speedLabel")}
+            ariaValuetext={`${Number(speedValue.toFixed(2))}×`}
+            onValueChange={(next) => speed.onInput(next)}
+          />
+          <output id="speed-value" class="speed-value">{Number(speedValue.toFixed(2))}×</output>
+        </div>
+      </div>
+
+      <div class="field">
+        <Label for="custom-text">{t("textLabel")}</Label>
+        <textarea
+          id="custom-text"
+          rows="3"
+          maxlength="500"
+          {...text.props}
+          value={textValue}
+        ></textarea>
       </div>
     </div>
 
-    <label class="field-label" for="custom-text">{t("textLabel")}</label>
-    <textarea
-      id="custom-text"
-      rows="3"
-      maxlength="500"
-      {...text.props}
-      value={textValue}
-    ></textarea>
-
     <div class="actions speak-actions">
-      <button
-        type="button"
-        class="primary"
-        disabled={runtime.busy || !runtime.ready || !textValue.trim()}
-        onclick={onspeak}
-      >
+      <Button disabled={runtime.busy || !runtime.ready || !textValue.trim()} onclick={onspeak}>
         {runtime.busy ? t("speakingButton") : t("speakButton")}
-      </button>
+      </Button>
     </div>
 
     {#if runtime.error}
       <p class="notice error" role="alert">{runtime.error}</p>
     {/if}
 
-    {#if runtime.audioUrl}
-      <div class="player-box">
+    <div class="player-box">
+      {#if runtime.audioUrl}
         <ClipPlayer
           src={runtime.audioUrl}
           playLabel={t("play")}
@@ -154,79 +160,113 @@
         {#if runtime.info}
           <p class="fineprint">{t("madeIn", runtime.info)}</p>
         {/if}
-      </div>
-    {/if}
+      {:else if runtime.busy || showLoading}
+        <div class="player-skeleton" role="status" aria-label={t("speakingButton")}>
+          <Skeleton class="h-16 w-full rounded-xl" />
+          {#if showLoading}
+            <p class="fineprint m-0">{t("loadingVoice")}{runtime.progress ? ` ${runtime.progress}%` : ""}</p>
+          {:else}
+            <Skeleton class="h-3 w-48" />
+          {/if}
+        </div>
+      {:else}
+        <p class="fineprint player-idle">{t("playerIdleHint")}</p>
+      {/if}
+    </div>
 
-    {#if succeeded.input === true && !unlocked}
-      <p class="fineprint">{t("customNextHint")}</p>
-    {/if}
+    <p class="fineprint" class:invisible={!(succeeded.input === true && !unlocked)}>
+      {succeeded.input === true && !unlocked ? t("customNextHint") : "\u00a0"}
+    </p>
 
-    {#if unlocked}
-      <RadioChips
-        {form}
-        path={["custom", "understood"]}
-        legend={t("understoodLegend")}
-        options={[
-          { value: "yes", label: t("yes") },
-          { value: "partly", label: t("partly") },
-          { value: "no", label: t("no") },
-        ]}
-      />
-      <CheckChips
-        {form}
-        path={["custom", "categories"]}
-        legend={t("categoriesLegend")}
-        options={categoryOptions}
-      />
-      <IssuePicker
-        {form}
-        path={["custom", "issues"]}
-        legend={t("issuesLegend")}
-        options={issueOptions}
-      />
-      <label class="field-label" for="custom-comment">{t("commentLabel")}</label>
-      <textarea
-        id="custom-comment"
-        rows="2"
-        maxlength="1000"
-        placeholder={t("commentPlaceholder")}
-        {...comment.props}
-        value={comment.input ?? ""}
-      ></textarea>
-      <label class="share-text">
-        <input
-          type="checkbox"
-          checked={share.input === true}
-          onfocus={share.props.onfocus}
-          onchange={() => share.onInput(!(share.input === true))}
+    {#if questionsShown}
+      <div class="stack-fields">
+        <RadioChips
+          {form}
+          path={["custom", "understood"]}
+          legend={t("understoodLegend")}
+          options={[
+            { value: "yes", label: t("yes") },
+            { value: "partly", label: t("partly") },
+            { value: "no", label: t("no") },
+          ]}
         />
-        <span>{t("shareTextLabel")}</span>
-      </label>
-      <p class="fineprint">{t("shareTextHelp")}</p>
+        <CheckChips
+          {form}
+          path={["custom", "categories"]}
+          legend={t("categoriesLegend")}
+          options={categoryOptions}
+        />
+        <IssuePicker
+          {form}
+          path={["custom", "issues"]}
+          legend={t("issuesLegend")}
+          options={issueOptions}
+        />
+        <div class="field">
+          <Label for="custom-comment">{t("commentLabel")}</Label>
+          <Textarea
+            id="custom-comment"
+            rows={2}
+            maxlength={1000}
+            placeholder={t("commentPlaceholder")}
+            value={String(comment.input ?? "")}
+            oninput={(event) => comment.onInput((event.currentTarget as HTMLTextAreaElement).value)}
+            onfocus={comment.props.onfocus}
+          />
+        </div>
+        <div class="field">
+          <label class="share-text">
+            <Checkbox
+              checked={share.input === true}
+              onCheckedChange={(next) => share.onInput(next)}
+            />
+            <span>{t("shareTextLabel")}</span>
+          </label>
+          <p class="fineprint">{t("shareTextHelp")}</p>
+        </div>
+      </div>
     {/if}
 
     <div class="actions">
       <div class="actions-left">
-        <button type="button" class="secondary" onclick={onback}>{t("backButton")}</button>
-        <button
-          type="button"
-          class="secondary"
-          onclick={onskip}
-          disabled={succeeded.input === true}
-        >{t("skipCustom")}</button>
+        <Button variant="secondary" onclick={onback}>{t("backButton")}</Button>
+        <Button variant="secondary" onclick={onskip} disabled={succeeded.input === true}>{t("skipCustom")}</Button>
       </div>
-      <button type="button" class="primary" disabled={!canContinue} onclick={oncontinue}>
-        {t("continueButton")}
-      </button>
+      <Button disabled={!canContinue} onclick={oncontinue}>{t("continueButton")}</Button>
     </div>
   </div>
 </section>
 
 <style>
-  .loading {
-    margin: 16px 0;
+  .voice-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: -8px 0 18px;
     color: var(--muted-strong);
     font-size: var(--text-meta);
+    font-weight: 600;
+  }
+  .voice-status.ready {
+    color: var(--live);
+  }
+  .voice-dot {
+    flex: 0 0 auto;
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--muted-strong);
+  }
+  .voice-dot.warming {
+    background: var(--accent);
+    animation: voice-pulse 1.2s ease-in-out infinite;
+  }
+  .voice-dot.ready {
+    background: var(--live);
+  }
+  @keyframes voice-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
   }
   .speak-actions {
     justify-content: flex-start;
@@ -237,9 +277,17 @@
     flex-wrap: wrap;
   }
   .player-box {
+    display: grid;
+    gap: 10px;
+    min-height: 130px;
+    align-content: start;
     margin: 18px 0;
     padding: 14px;
     border-radius: var(--radius-md);
     background: var(--accent-soft);
+  }
+  .player-skeleton {
+    display: grid;
+    gap: 10px;
   }
 </style>

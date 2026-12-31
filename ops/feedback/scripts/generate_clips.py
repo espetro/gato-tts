@@ -11,6 +11,7 @@ WAV files plus manifest.json with hashes, durations, voices, texts and model
 revisions. Generation is stochastic because the vocoder is stochastic; the
 manifest is the provenance record for the exact files that ship.
 """
+
 import argparse
 import base64
 import hashlib
@@ -21,7 +22,7 @@ import subprocess
 import sys
 import tempfile
 import wave
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 SPEAK_JS = """async page => {
@@ -64,8 +65,13 @@ def main() -> int:
     args = ap.parse_args()
 
     groups = json.loads(args.config.read_text(encoding="utf-8"))
-    languages = json.loads((here.parent.parent / "hf_space" / "languages.json").read_text(encoding="utf-8"))
-    revisions = {lang["code"]: {"repo": lang["repo"], "revision": lang["revision"]} for lang in languages}
+    languages = json.loads(
+        (here.parent.parent / "hf_space" / "languages.json").read_text(encoding="utf-8")
+    )
+    revisions = {
+        lang["code"]: {"repo": lang["repo"], "revision": lang["revision"]}
+        for lang in languages
+    }
     args.out.mkdir(parents=True, exist_ok=True)
     manifest_languages = []
     failures = []
@@ -74,22 +80,31 @@ def main() -> int:
         cli = ["playwright-cli", f"-s=gato-feedback-clips-{os.getpid()}"]
 
         def run(*cli_args: str) -> subprocess.CompletedProcess:
-            return subprocess.run([*cli, *cli_args], cwd=tmp, capture_output=True, text=True, timeout=600)
+            return subprocess.run(
+                [*cli, *cli_args], cwd=tmp, capture_output=True, text=True, timeout=600
+            )
 
         try:
             opened = run("open", args.url, f"--browser={args.browser}")
             if opened.returncode or "### Error" in opened.stdout:
-                raise SystemExit(f"could not open the demo page:\n{opened.stdout}{opened.stderr}")
+                raise SystemExit(
+                    f"could not open the demo page:\n{opened.stdout}{opened.stderr}"
+                )
             for group in groups:
                 lang = group["lang"]
                 entries = []
                 for clip in group["clips"]:
-                    payload = json.dumps({"code": lang, "voice": clip["voice"], "text": clip["text"]}, ensure_ascii=False)
+                    payload = json.dumps(
+                        {"code": lang, "voice": clip["voice"], "text": clip["text"]},
+                        ensure_ascii=False,
+                    )
                     script = SPEAK_JS.replace("ARGS", payload, 1)
                     Path(tmp, "speak.js").write_text(script, encoding="utf-8")
                     out = run("run-code", "--filename=speak.js").stdout
                     try:
-                        result = json.JSONDecoder().raw_decode(out.split("### Result", 1)[1].lstrip())[0]
+                        result = json.JSONDecoder().raw_decode(
+                            out.split("### Result", 1)[1].lstrip()
+                        )[0]
                         if "error" in result:
                             raise RuntimeError(result["error"])
                         data = base64.b64decode(result["wav"])
@@ -115,13 +130,15 @@ def main() -> int:
             run("close")
 
     manifest = {
-        "generatedAt": datetime.now(timezone.utc).isoformat(),
+        "generatedAt": datetime.now(UTC).isoformat(),
         "generator": "ops/feedback/scripts/generate_clips.py",
         "sourceDemo": "ops/hf_space",
         "note": "The vocoder is stochastic. These files are immutable feedback assets; regenerate only when intentionally changing the instrument.",
         "languages": manifest_languages,
     }
-    (args.out / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    (args.out / "manifest.json").write_text(
+        json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
     if failures:
         print(f"{len(failures)} clips failed", file=sys.stderr)
         return 1

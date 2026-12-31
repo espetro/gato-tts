@@ -5,12 +5,12 @@
   "version": "0.0.0",
   "license": "Apache-2.0",
   "scripts": {
-    "sync:runtime": "node scripts/sync-runtime.mjs",
+    "sync:runtime": "node --experimental-strip-types scripts/sync-runtime.ts",
     "dev": "pnpm -C client dev",
     "dev:tts": "python3 server/tts.py",
     "build": "pnpm sync:runtime && pnpm -C client build",
     "start": "node client/build",
-    "test": "pnpm sync:runtime && node --test test/",
+    "test": "pnpm sync:runtime && node --experimental-strip-types --test test/",
     "typecheck": "tsc --noEmit",
     "check": "pnpm -C client check",
     "deploy": "pnpm build && echo 'deploy via ops/feedback/deploy (VPS)' && exit 1",
@@ -24,9 +24,9 @@
     "drizzle-orm": "0.44.6"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "5.20261217.1",
+    "@types/node": "^24.10.1",
     "drizzle-kit": "0.31.5",
-    "typescript": "5.9.3",
+    "typescript": "catalog:",
     "wrangler": "4.176.0"
   }
 }

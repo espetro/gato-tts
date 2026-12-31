@@ -1,8 +1,8 @@
 import { and, eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
-import { validateProgress } from "./progress.mjs";
+import { validateProgress } from "./progress";
 import { feedbackDrafts, feedbackEvents, feedbackItems, feedbackSessions } from "./schema";
-import { validateSubmission } from "./validation.mjs";
+import { validateSubmission } from "./validation";
 
 export interface Env {
   DB: D1Database;

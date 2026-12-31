@@ -1,4 +1,7 @@
 <script lang="ts">
+  import { base } from "$app/paths";
+  import { replaceState } from "$app/navigation";
+  import { page } from "$app/state";
   import { onDestroy, onMount } from "svelte";
   import { createForm, getInput, setErrors, setInput } from "@formisch/svelte";
   import { feedbackSchema } from "../schema";
@@ -10,6 +13,7 @@
   import StartStep from "./StartStep.svelte";
   import Stepper from "./Stepper.svelte";
   import TryStep from "./TryStep.svelte";
+  import Button from "$lib/ui/button.svelte";
 
   interface Props {
     lang: string;
@@ -100,6 +104,8 @@
   let submitError = $state("");
   let clipError = $state("");
   let events = $state<FormEvent[]>([]);
+  let voiceWarm = $state<"idle" | "warming" | "ready" | "failed">("idle");
+  let warmStarted = false;
 
   const startDone = $derived(speakerStatus.input != null && playbackDevice.input != null);
   const clipDone = $derived(
@@ -127,6 +133,25 @@
     events = [...events, { type, at: Date.now(), payload }];
   }
 
+  function warmVoice() {
+    if (warmStarted || !langInfo) return;
+    warmStarted = true;
+    voiceWarm = "warming";
+    const text = String(clips[0]?.text ?? "Hello.").trim() || "Hello.";
+    synthesizeSpeech({ code: lang, voice: "female", text, speed: 1 })
+      .then(() => {
+        voiceWarm = "ready";
+      })
+      .catch(() => {
+        voiceWarm = "failed";
+        warmStarted = false;
+      });
+  }
+
+  $effect(() => {
+    if (section === "listen" || section === "try" || section === "finish") warmVoice();
+  });
+
   function currentInput(): any {
     return getInput(form as any) ?? {};
   }
@@ -146,9 +171,17 @@
     ).catch(() => {});
   }
 
+  function syncUrl(next: Section, index: number) {
+    const url = new URL(page.url);
+    url.searchParams.set("step", next);
+    url.searchParams.set("clip", String(index));
+    replaceState(url, page.state);
+  }
+
   function goTo(next: Section, index = clipIndex) {
     clipIndex = index;
     section = next;
+    syncUrl(next, index);
     persist();
     logEvent("step_view", { step: next, clipIndex: index });
   }
@@ -201,13 +234,6 @@
       if (clipIndex > 0) goTo("listen", clipIndex - 1);
       else goTo("start");
     }
-  }
-
-  function selectStep(id: string) {
-    if (id === "start" && startDone) goTo("start");
-    else if (id === "listen" && startDone) goTo("listen", firstOpenClip());
-    else if (id === "try" && listenDone) goTo("try");
-    else if (id === "finish" && listenDone && tryDone) goTo("finish");
   }
 
   function onClipPlay(index: number) {
@@ -453,13 +479,18 @@
         return;
       }
       const state = response.draft?.state as any;
+      const urlStep = page.url.searchParams.get("step");
+      const urlClip = page.url.searchParams.get("clip");
       if (state?.input) {
         const merged = mergeInput(state.input);
         setInput(form as any, { input: merged });
         events = Array.isArray(state.events) ? state.events : [];
         resumed = true;
-        restoreSection(response.draft?.step ?? state.step, response.draft?.clipIndex ?? state.clipIndex);
       }
+      const hasUrlState = urlStep != null && ["start", "listen", "try", "finish"].includes(urlStep);
+      const step = hasUrlState ? urlStep : (response.draft?.step ?? state?.step);
+      const clip = hasUrlState ? Number(urlClip) : (response.draft?.clipIndex ?? state?.clipIndex);
+      restoreSection(step, clip);
     } catch {
       // Progress restore is best-effort; the form still works without it.
     }
@@ -472,12 +503,42 @@
     if (runtime.audioUrl) URL.revokeObjectURL(runtime.audioUrl);
   });
 
-  const steps = $derived([
-    { id: "start", label: t("stepStart"), current: section === "start", done: startDone, enabled: true },
-    { id: "listen", label: t("stepListen"), current: section === "listen", done: listenDone, enabled: startDone },
-    { id: "try", label: t("stepTry"), current: section === "try", done: tryDone, enabled: listenDone },
-    { id: "finish", label: t("stepFinish"), current: section === "finish", done: alreadySubmitted, enabled: listenDone && tryDone },
+  const flowSteps = $derived([
+    { id: "start", label: t("stepStart") },
+    { id: "listen", label: t("stepListen") },
+    { id: "try", label: t("stepTry") },
+    { id: "finish", label: t("stepFinish") },
+  ] as const);
+  const flowIndex = $derived(Math.max(0, flowSteps.findIndex((step) => step.id === section)));
+  const stepStates = $derived([
+    { id: "start", label: t("stepStart"), enabled: true },
+    { id: "listen", label: t("stepListen"), enabled: startDone },
+    { id: "try", label: t("stepTry"), enabled: listenDone },
+    { id: "finish", label: t("stepFinish"), enabled: tryDone },
   ]);
+
+  function selectStep(index: number) {
+    const step = stepStates[index];
+    if (!step?.enabled) return;
+    if (step.id === "listen") goTo("listen", firstOpenClip());
+    else if (step.id === "start") goTo("start");
+    else goTo(step.id as Section);
+  }
+  const progressValue = $derived(
+    section === "listen" && clips.length
+      ? ((flowIndex + clipIndex / clips.length) / (flowSteps.length - 1)) * 100
+      : (flowIndex / (flowSteps.length - 1)) * 100
+  );
+  const progressDetail = $derived(
+    section === "listen"
+      ? t("progressDetailListen", {
+          step: flowIndex + 1,
+          steps: flowSteps.length,
+          current: clipIndex + 1,
+          total: clips.length,
+        })
+      : t("progressDetail", { current: flowIndex + 1, total: flowSteps.length })
+  );
 
   const currentClip = $derived(clips[clipIndex]);
   const canContinueTry = $derived(
@@ -494,21 +555,28 @@
 {#if alreadySubmitted && section === "thanks"}
   <main class="shell">
     <section class="card">
+      <p class="eyebrow lang-badge">{langInfo?.name ?? lang}</p>
       <h1>{t("thanksTitle")}</h1>
       <p>{t("thanksBody")}</p>
-      <p><a href="/">{t("landingStart")}</a></p>
+      <p><Button href={`${base}/`}>{t("landingStart")}</Button></p>
     </section>
   </main>
 {:else}
   <main class="shell">
     <header class="hero">
-      <div>
-        <p class="eyebrow">{langInfo?.name ?? lang}</p>
-        <h1>{t("pageTitle")}</h1>
-      </div>
+      <h1 class="flow-title">{t("pageTitle")}</h1>
     </header>
 
-    <Stepper steps={steps} onselect={selectStep} ariaLabel={t("progressLabel")} />
+    <Stepper
+      label={flowSteps[flowIndex]?.label ?? t("progressLabel")}
+      detail={progressDetail}
+      value={progressValue}
+      ariaLabel={t("progressLabel")}
+      badge={langInfo?.name ?? lang}
+      steps={stepStates}
+      currentIndex={flowIndex}
+      onselect={selectStep}
+    />
 
     {#if section === "start"}
       <StartStep
@@ -542,6 +610,7 @@
     {:else if section === "try"}
       <TryStep
         {form}
+        voiceStatus={voiceWarm}
         langInfo={langInfo}
         runtime={runtime}
         canContinue={canContinueTry}

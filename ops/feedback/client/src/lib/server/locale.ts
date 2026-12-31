@@ -2,6 +2,7 @@
 // Accept-Language. The feedback language lives in the URL path and is
 // independent of the UI locale.
 
+import { base } from "$app/paths";
 import type { RequestEvent } from "@sveltejs/kit";
 
 export const UI_LOCALES = ["en", "es", "ca", "gl", "pl", "eu", "nl"] as const;
@@ -43,6 +44,11 @@ export function detectLocale(event: RequestEvent): UiLocale {
 
 export function persistLocale(event: RequestEvent, locale: UiLocale): void {
   if (event.cookies.get(COOKIE) !== locale) {
-    event.cookies.set(COOKIE, locale, { path: "/", sameSite: "lax", maxAge: 60 * 60 * 24 * 365 });
+    event.cookies.set(COOKIE, locale, {
+      path: base || "/",
+      sameSite: "lax",
+      maxAge: 60 * 60 * 24 * 365,
+      secure: event.url.protocol === "https:",
+    });
   }
 }

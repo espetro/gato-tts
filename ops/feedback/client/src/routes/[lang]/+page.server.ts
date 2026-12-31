@@ -1,4 +1,5 @@
 import { error, redirect } from "@sveltejs/kit";
+import { base } from "$app/paths";
 import type { PageServerLoad } from "./$types";
 import { clipsFor, config, feedbackLanguages, langInfo } from "$lib/server/data";
 import { UI_LOCALES } from "$lib/server/locale";
@@ -9,7 +10,7 @@ export const load: PageServerLoad = ({ params }) => {
     // UI-only locales (en, es) have no feedback flow; send them to the
     // localized landing instead of a dead end.
     if ((UI_LOCALES as readonly string[]).includes(params.lang)) {
-      redirect(302, `/?lang=${params.lang}`);
+      redirect(302, `${base}/?lang=${params.lang}`);
     }
     error(404, "Unknown language");
   }

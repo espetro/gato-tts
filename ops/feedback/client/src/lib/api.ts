@@ -1,4 +1,9 @@
+import { base } from "$app/paths";
 import type { ProgressDraft } from "./types";
+
+function apiUrl(path: string): string {
+  return `${base}${path}`;
+}
 
 async function getJson<T>(url: string): Promise<T> {
   const response = await fetch(url, { cache: "no-store", credentials: "same-origin" });
@@ -11,7 +16,7 @@ export function fetchProgress(lang: string) {
     ok: boolean;
     completed?: boolean;
     draft: (ProgressDraft & { step?: string; clipIndex?: number }) | null;
-  }>(`/api/progress?lang=${encodeURIComponent(lang)}`);
+  }>(apiUrl(`/api/progress?lang=${encodeURIComponent(lang)}`));
 }
 
 export interface ProgressPayload {
@@ -24,7 +29,7 @@ export interface ProgressPayload {
 }
 
 export async function saveProgress(payload: ProgressPayload, keepalive = false): Promise<void> {
-  await fetch("/api/progress", {
+  await fetch(apiUrl("/api/progress"), {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
@@ -34,7 +39,7 @@ export async function saveProgress(payload: ProgressPayload, keepalive = false):
 }
 
 export async function submitFeedback(payload: Record<string, unknown>): Promise<{ ok: boolean; duplicate?: boolean }> {
-  const response = await fetch("/api/feedback", {
+  const response = await fetch(apiUrl("/api/feedback"), {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
@@ -50,7 +55,7 @@ export async function notifySignup(input: {
   lang: string;
   uiLang: string;
 }): Promise<void> {
-  const response = await fetch("/api/notify", {
+  const response = await fetch(apiUrl("/api/notify"), {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(input),
@@ -71,7 +76,7 @@ export async function synthesizeSpeech(input: {
   text: string;
   speed: number;
 }): Promise<SynthResult> {
-  const response = await fetch("/api/tts", {
+  const response = await fetch(apiUrl("/api/tts"), {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(input),

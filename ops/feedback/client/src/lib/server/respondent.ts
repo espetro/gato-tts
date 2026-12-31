@@ -1,3 +1,4 @@
+import { base } from "$app/paths";
 import type { RequestEvent } from "@sveltejs/kit";
 
 export const RESPONDENT_COOKIE = "respondent_id";
@@ -15,7 +16,7 @@ export function respondentId(event: RequestEvent): { id: string; isNew: boolean 
 
 export function setRespondentCookie(event: RequestEvent, id: string): void {
   event.cookies.set(RESPONDENT_COOKIE, id, {
-    path: "/",
+    path: base || "/",
     httpOnly: true,
     sameSite: "lax",
     secure: event.url.protocol === "https:",

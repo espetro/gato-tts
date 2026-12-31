@@ -1,5 +1,7 @@
 <script lang="ts">
   import { field as ff } from "../field.svelte";
+  import Label from "$lib/ui/label.svelte";
+  import Slider from "$lib/ui/slider.svelte";
 
   interface Option {
     value: string | undefined;
@@ -19,74 +21,58 @@
   let { form, path, label, options, emptyLabel = "", disabled = false, onchange }: Props = $props();
   const field = ff(form, path);
   const index = $derived(options.findIndex((option) => option.value === field.input));
-  const currentIndex = $derived(index);
   const current = $derived(index >= 0 ? options[index] : undefined);
   const thumbIndex = $derived(index >= 0 ? index : 0);
 
-  function choose(event: Event) {
-    const value = Number((event.currentTarget as HTMLInputElement).value);
-    field.onInput(options[value]?.value);
+  function selectIndex(next: number) {
+    field.onInput(options[next]?.value);
     onchange?.();
   }
+  const rows = $derived(options.length > 4 ? 3 : 2);
 </script>
 
-<div class="range-field" class:disabled class:unset={index < 0}>
-  <span class="field-label">{label}</span>
-  <input
-    type="range"
-    min="0"
-    max={Math.max(0, options.length - 1)}
-    step="1"
-    value={thumbIndex}
-    disabled={disabled}
-    aria-valuetext={current?.label ?? emptyLabel}
-    aria-label={label}
-    oninput={choose}
-    onfocus={field.props.onfocus}
-    onblur={field.props.onblur}
-  />
-  <div class="range-labels" aria-hidden="true">
+<div class={["field", disabled && "opacity-60"]}>
+  <Label>{label}</Label>
+  <div class={index < 0 ? "opacity-70" : ""}>
+    <Slider
+      min={0}
+      max={Math.max(0, options.length - 1)}
+      step={1}
+      value={thumbIndex}
+      {disabled}
+      ariaLabel={label}
+      ariaValuetext={current?.label ?? emptyLabel}
+      onValueChange={selectIndex}
+    />
+  </div>
+  <div class={rows === 3 ? "relative mt-2.5 h-16" : "relative mt-2.5 h-10"}>
     {#each options as option, optionIndex (optionIndex)}
-      <span class:active={optionIndex === currentIndex}>{option.label}</span>
+      {@const frac = options.length > 1 ? optionIndex / (options.length - 1) : 0.5}
+      {@const row = optionIndex % rows}
+      <button
+        type="button"
+        class={[
+          "absolute whitespace-nowrap bg-transparent p-0 text-[11px] font-medium leading-snug text-muted-strong",
+          optionIndex === 0
+            ? "-translate-x-0"
+            : optionIndex === options.length - 1
+              ? "-translate-x-full"
+              : "-translate-x-1/2",
+          row === 0 ? "top-0" : row === 1 ? "top-5" : "top-10",
+          optionIndex === index && "font-extrabold text-accent-dark",
+        ]}
+        style={`left: calc(8px + ${frac} * (100% - 16px))`}
+        disabled={disabled}
+        onclick={() => selectIndex(optionIndex)}
+      >
+        {option.label}
+      </button>
     {/each}
   </div>
-  {#if index < 0 && emptyLabel}
-    <p class="fineprint range-empty">{emptyLabel}</p>
+  {#if index < 0 && emptyLabel && !field.errors}
+    <p class="mt-1.5 text-[13px] text-muted-strong">{emptyLabel}</p>
   {/if}
   {#if field.errors}
-    <p class="field-error" role="alert">{field.errors[0]}</p>
+    <p class="mt-1.5 text-[13px] text-error" role="alert">{field.errors[0]}</p>
   {/if}
 </div>
-
-<style>
-  .range-field {
-    margin-top: 18px;
-  }
-  .range-field.disabled {
-    opacity: 0.6;
-  }
-  .range-field.unset input[type="range"] {
-    opacity: 0.55;
-  }
-  .range-empty {
-    margin: 6px 0 0;
-  }
-  .range-labels {
-    display: flex;
-    justify-content: space-between;
-    gap: 6px;
-    margin-top: 6px;
-    color: var(--muted-strong);
-    font-size: var(--text-micro);
-    font-weight: 650;
-    text-align: center;
-  }
-  .range-labels span {
-    flex: 1;
-    min-width: 0;
-  }
-  .range-labels span.active {
-    color: var(--accent-dark);
-    font-weight: 800;
-  }
-</style>

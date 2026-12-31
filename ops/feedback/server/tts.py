@@ -36,7 +36,6 @@ GATO_HOME = Path(os.environ.get("GATO_HOME", CACHE / "gato"))
 os.environ["GATO_HOME"] = str(GATO_HOME)
 sys.path.insert(0, str(HERE))
 import gato_glue  # noqa: E402
-
 import onnxruntime as ort  # noqa: E402
 
 PORT = int(os.environ.get("PORT", "3011"))
@@ -53,11 +52,11 @@ BY_CODE = {lang["code"]: lang for lang in LANGUAGES}
 FILES = ["model.onnx", "model.json", "voices.npz", "g2p/phonemes.py"]
 
 
-def lang_dir(code):
+def lang_dir(code: str) -> Path:
     return GATO_HOME / code
 
 
-def ensure_files(code):
+def ensure_files(code: str) -> None:
     lang = BY_CODE[code]
     base = lang_dir(code)
     paths = FILES + [f"g2p/ipa_{code}.py"]
@@ -68,14 +67,17 @@ def ensure_files(code):
         target.parent.mkdir(parents=True, exist_ok=True)
         url = HF.format(repo=lang["repo"], revision=lang["revision"], path=path)
         tmp = target.with_suffix(target.suffix + ".part")
-        with urllib.request.urlopen(url, timeout=120) as response, open(tmp, "wb") as out:
+        with (
+            urllib.request.urlopen(url, timeout=120) as response,
+            open(tmp, "wb") as out,
+        ):
             while chunk := response.read(1 << 20):
                 out.write(chunk)
         tmp.replace(target)
 
 
 class Language:
-    def __init__(self, code):
+    def __init__(self, code: str) -> None:
         self.code = code
         self.session = None
         self.voices = None
@@ -168,8 +170,8 @@ def wav_bytes(samples):
 
 
 class Handler(BaseHTTPRequestHandler):
-    def log_message(self, *args):
-        pass
+    def log_message(self, format: str, *args) -> None:
+        return
 
     def _send(self, status, body=b"", ctype="application/json", headers=None):
         self.send_response(status)
@@ -212,7 +214,9 @@ class Handler(BaseHTTPRequestHandler):
         try:
             samples, error, ipa, warning = synthesize(code, voice, text, speed)
         except Exception as exc:  # surface as 500 with detail for debugging
-            return self._send(500, json.dumps({"ok": False, "error": str(exc)}).encode())
+            return self._send(
+                500, json.dumps({"ok": False, "error": str(exc)}).encode()
+            )
         took_ms = int((time.monotonic() - started) * 1000)
         if error:
             return self._send(422, json.dumps({"ok": False, "error": error}).encode())
@@ -231,7 +235,9 @@ class Handler(BaseHTTPRequestHandler):
 def main():
     threading.Thread(target=sweep, daemon=True).start()
     server = ThreadingHTTPServer((HOST, PORT), Handler)
-    print(f"tts service on http://{HOST}:{PORT} cache={CACHE} ttl={IDLE_TTL}s", flush=True)
+    print(
+        f"tts service on http://{HOST}:{PORT} cache={CACHE} ttl={IDLE_TTL}s", flush=True
+    )
     server.serve_forever()
 
 

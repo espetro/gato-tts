@@ -1,5 +1,5 @@
 // Applies migrations/*.sql to a SQLite database for self-hosted deploys.
-// Usage: node server/migrate.mjs /path/to/feedback.db
+// Usage: node server/migrate.ts /path/to/feedback.db
 
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -8,7 +8,7 @@ import { DatabaseSync } from "node:sqlite";
 
 const dbPath = process.argv[2];
 if (!dbPath) {
-  console.error("usage: node server/migrate.mjs <db-path>");
+  console.error("usage: node server/migrate.ts <db-path>");
   process.exit(1);
 }
 
