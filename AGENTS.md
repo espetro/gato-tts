@@ -17,12 +17,13 @@ Never use pip directly; use uv.
 ## Hard rules
 
 1. **Nothing grades itself.** Eval results come only from the harness path (`eval/ttseval`). An agent may propose experiments and may read the results database, but may not write scores it computed outside the harness.
-2. **Provenance before use.** Any corpus, pretrained artifact, or voice enters `docs/provenance-register.md` with its license text reviewed before it touches training. `research-only` rows never enter a shipping training chain.
+2. **Provenance before use.** Any corpus, pretrained artifact, or voice enters `docs/provenance-register.md` with its license text reviewed before it touches training. `research-only` rows never enter a shipping training chain. Follow `~/rules/licensing.md`: MIT/Apache/BSD/ISC **weight** grants are usable (init, teachers, codecs, shipping derivatives). Do not block them because of the model's training-set licenses. GPL/NC/SA, OpenRAIL++, and output-training bars still never enter a shipping or training chain.
 3. **Paid compute is gated.** HF Jobs scripts print commands and cost ceilings; submission requires explicit user confirmation.
 4. **Normalization is versioned.** `eval/ttseval/score.py` normalization changes only with a migration note in `docs/`, because they invalidate cross-time comparisons.
 5. **Suite integrity.** Hard-text suites are append-mostly. Removing or editing an utterance invalidates historical comparisons for that id; prefer adding new ids.
 6. The Mac is orchestration-first, but trial-and-error and proof-scale training run locally on Apple Silicon MPS (user directive 2026-12-23): `python -m training.pilot --device mps` resolves the accelerator, fp32 batch-2 trains at ~1.6 s/step (M4 Air). Scale-up and venue-comparable runs still belong on Kaggle. Mind the thermal envelope: the Air has no fan, so sustained training throttles; batch and duration choices live in docs/research/2026-12-23-memory-efficient-training-playbook.md. CPU smoke tests stay tiny. Pin note (2026-12-24): `torchaudio` must match torch exactly (2.9.1 for torch 2.9.1) — uv resolves the latest torchaudio otherwise, and its abi3 binary fails to load; pin when installing speechbrain or other torchaudio dependents.
 7. **Eval independence.** `eval/ttseval` is the project-owned model-development harness. `assay` is a separate machine-wide effort; copy useful measurement discipline from it, but do not make tiny-tts evaluation depend on assay or turn `ttseval` into a general eval substrate.
+8. **Pool transcription is `b8p1`.** `transcribe-cli --batch-jsonl --batch-size 8` in one process. Measured 2026-12-31: 56.7x RTF, bit-identical to serial; 16/32 and a second process are slower. Follow `~/rules/asr-batch.md`. The es SSL pool run is coordinate job 1097 (`run-pool.sh` on sddhub).
 
 ## QAT and quantization (measured, 2026-12-24)
 
@@ -33,7 +34,7 @@ Evidence: `docs/research/2026-12-24-qat-from-scratch-spike-results.md`, code `tr
 - **Keep Muon under QAT.** Update norms are stable (2.607 fp vs 2.662 int4) and Muon beats AdamW under int4 (held-out 0.141 vs 0.232).
 - The fake-quant grid must match `training/sizecheck.py` byte-for-byte (symmetric per-output-row int4, fp16 scale). Pack parity is a blocking unit test, not a nice-to-have.
 - Scope is bounded: this was measured on the flow head alone with a synthetic teacher, so it does not establish backbone behavior, speech quality, or a size-scaling conclusion. Quality claims still come only from `eval/ttseval`.
-- **Gate 0 is still open:** no trained int4 checkpoint exists, so the actual PTQ tax is unmeasured. If int4 PTQ on a real checkpoint is near-lossless, the whole QAT question closes.
+- **Gate 0 closed on Pico (2026-12-28):** int4 PTQ on the shipping Kitten Pico artifact shows no measurable intelligibility tax, so the QAT branch closes. Evidence: `docs/research/2026-12-28-pico-int4-ptq-gate.md`. The older +0.14 to +0.18 WER tax was measured on the Pocket flow-head proof checkpoint `es-mps-proof-v3`, a different architecture, and does not transfer to Pico.
 
 ## Milestone position
 

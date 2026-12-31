@@ -42,9 +42,7 @@ GlotLID v4, Vendi) per project rule 2 before any of them touches a shard.
 
 ## Phase 1 — first scaled shard: Spanish from YODAS v3 (Kaggle/Colab-scale job)
 
-Corpus choice per ranked shortlist: YODAS v3 es is rank 1 (largest, newest,
-in-the-wild conversational, ungated anonymous HTTPS, word-level timestamps).
-VoxPopuli es (CC0) is the register complement and the only CC0 anchor.
+Corpus choice per ranked shortlist: YODAS v3 es is rank 1 (largest, newest, in-the-wild conversational, ungated anonymous HTTPS, word-level timestamps). VoxPopuli es is the register complement, with attribution and source URLs carried under the European Parliament legal notice.
 
 The acquisition path is a filtering pipeline, not a download: terabytes of
 shards pass through lattice A and yield a few hundred hours of admitted
@@ -77,9 +75,7 @@ YODAS/VoxPopuli core. Same lattices, no new tooling.
 
 1. Quota allocation: Phase 1 filtering is a Kaggle/Colab-scale CPU job
    (terabytes streamed, ASR + DNSMOS on samples). Confirm the spend.
-2. Held-out-domain source per language: MediaSpeech (small, broadcast,
-   CC-BY) vs a VoxPopuli held-out slice (large, formal, CC0). Default:
-   VoxPopuli held-out for scale, MediaSpeech as the second independent check.
+2. Held-out-domain source per language: MediaSpeech (small, broadcast, CC-BY) vs a VoxPopuli held-out slice (large, formal, attribution-bearing under the EP notice). Default: VoxPopuli held-out for scale, MediaSpeech as the second independent check.
 3. Whether synthetic-data augmentation (teacher-generated speech over diverse
    text) is in scope; the corpus doc flags it as coverage-not-diversity.
 
