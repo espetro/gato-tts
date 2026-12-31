@@ -1,0 +1,354 @@
+{
+  "points": [
+    {
+      "control": "prosody",
+      "value": 0.0,
+      "measurements": {
+        "pitch": 2.777435938152619,
+        "jumps": 0.0,
+        "flutter": -10.047197780027277,
+        "rough": 0.1038961038961039,
+        "high": -23.152023315429688,
+        "speech_rate": 0.4347826086956522,
+        "rms": 0.08905196934938431
+      }
+    },
+    {
+      "control": "prosody",
+      "value": 0.25,
+      "measurements": {
+        "pitch": 5.838948575559565,
+        "jumps": 1.7857142857142858,
+        "flutter": -9.213289690823165,
+        "rough": 0.12,
+        "high": -18.78238296508789,
+        "speech_rate": 0.4347826086956522,
+        "rms": 0.08290054649114609
+      }
+    },
+    {
+      "control": "prosody",
+      "value": 0.5,
+      "measurements": {
+        "pitch": 6.882613651900247,
+        "jumps": 1.1764705882352942,
+        "flutter": -11.26738791236869,
+        "rough": 1.0,
+        "high": -14.902885437011719,
+        "speech_rate": 0.4347826086956522,
+        "rms": 0.06927360594272614
+      }
+    },
+    {
+      "control": "prosody",
+      "value": 0.75,
+      "measurements": {
+        "pitch": 4.011048655867108,
+        "jumps": 0.5882352941176471,
+        "flutter": -12.308450729579386,
+        "rough": 0.3108108108108108,
+        "high": -18.141597747802734,
+        "speech_rate": 0.4347826086956522,
+        "rms": 0.11854777485132217
+      }
+    },
+    {
+      "control": "prosody",
+      "value": 1.0,
+      "measurements": {
+        "pitch": 4.009651041255151,
+        "jumps": 0.0,
+        "flutter": -13.006087412528444,
+        "rough": 0.24358974358974358,
+        "high": -18.095195770263672,
+        "speech_rate": 0.4347826086956522,
+        "rms": 0.16017714142799377
+      }
+    },
+    {
+      "control": "timbre",
+      "value": 0.0,
+      "measurements": {
+        "pitch": 2.776217029614867,
+        "jumps": 0.0,
+        "flutter": -10.085475022182035,
+        "rough": 0.1038961038961039,
+        "high": -23.199480056762695,
+        "speech_rate": 0.4347826086956522,
+        "rms": 0.08945514261722565
+      }
+    },
+    {
+      "control": "timbre",
+      "value": 0.25,
+      "measurements": {
+        "pitch": 2.6760725915449095,
+        "jumps": 0.0,
+        "flutter": -9.448278995768263,
+        "rough": 0.10144927536231885,
+        "high": -23.257884979248047,
+        "speech_rate": 0.4444444444444444,
+        "rms": 0.08419539034366608
+      }
+    },
+    {
+      "control": "timbre",
+      "value": 0.5,
+      "measurements": {
+        "pitch": 1.1795174220577418,
+        "jumps": 0.641025641025641,
+        "flutter": -9.63387655466753,
+        "rough": 0.203125,
+        "high": -21.03296661376953,
+        "speech_rate": 0.47058823529411764,
+        "rms": 0.06481407582759857
+      }
+    },
+    {
+      "control": "timbre",
+      "value": 0.75,
+      "measurements": {
+        "pitch": 1.057310304892343,
+        "jumps": 0.0,
+        "flutter": -11.648873795469608,
+        "rough": 0.17777777777777778,
+        "high": -20.015592575073242,
+        "speech_rate": 0.48192771084337344,
+        "rms": 0.057520121335983276
+      }
+    },
+    {
+      "control": "timbre",
+      "value": 1.0,
+      "measurements": {
+        "pitch": 1.6898201798079768,
+        "jumps": 2.0833333333333335,
+        "flutter": -11.85460365322528,
+        "rough": 0.4857142857142857,
+        "high": -20.208465576171875,
+        "speech_rate": 0.4938271604938272,
+        "rms": 0.052878238260746
+      }
+    },
+    {
+      "control": "speed",
+      "value": 0.8,
+      "measurements": {
+        "pitch": 3.710891140300504,
+        "jumps": 0.9615384615384615,
+        "flutter": -7.736249676537961,
+        "rough": 0.12631578947368421,
+        "high": -23.372468948364258,
+        "speech_rate": 0.3508771929824561,
+        "rms": 0.09058411419391632
+      }
+    },
+    {
+      "control": "speed",
+      "value": 0.9,
+      "measurements": {
+        "pitch": 3.32351436180133,
+        "jumps": 0.0,
+        "flutter": -10.823231917221337,
+        "rough": 0.20481927710843373,
+        "high": -23.1881160736084,
+        "speech_rate": 0.4166666666666667,
+        "rms": 0.08969206362962723
+      }
+    },
+    {
+      "control": "speed",
+      "value": 1.0,
+      "measurements": {
+        "pitch": 2.7957543532924043,
+        "jumps": 0.0,
+        "flutter": -10.068635391702616,
+        "rough": 0.09210526315789473,
+        "high": -23.209962844848633,
+        "speech_rate": 0.4347826086956522,
+        "rms": 0.08935976028442383
+      }
+    },
+    {
+      "control": "speed",
+      "value": 1.1,
+      "measurements": {
+        "pitch": 4.311322560625408,
+        "jumps": 0.0,
+        "flutter": -9.74265646806863,
+        "rough": 0.08450704225352113,
+        "high": -23.219654083251953,
+        "speech_rate": 0.46511627906976744,
+        "rms": 0.08913157135248184
+      }
+    },
+    {
+      "control": "speed",
+      "value": 1.2,
+      "measurements": {
+        "pitch": 3.219440407991765,
+        "jumps": 0.0,
+        "flutter": -12.922434645977535,
+        "rough": 0.13432835820895522,
+        "high": -23.536617279052734,
+        "speech_rate": 0.5128205128205129,
+        "rms": 0.09227880835533142
+      }
+    }
+  ],
+  "response": {
+    "prosody": {
+      "flutter": 3.7928,
+      "high": 8.2491,
+      "jumps": 1.7857,
+      "pitch": 4.1052,
+      "rms": 0.0909,
+      "rough": 0.8961,
+      "speech_rate": 0.0
+    },
+    "timbre": {
+      "flutter": 2.4063,
+      "high": 3.2423,
+      "jumps": 2.0833,
+      "pitch": 1.7189,
+      "rms": 0.0366,
+      "rough": 0.3843,
+      "speech_rate": 0.059
+    },
+    "speed": {
+      "flutter": 5.1862,
+      "high": 0.3485,
+      "jumps": 0.9615,
+      "pitch": 1.5156,
+      "rms": 0.0031,
+      "rough": 0.1203,
+      "speech_rate": 0.1619
+    }
+  },
+  "monotonicity": {
+    "prosody": {
+      "flutter": 0.75,
+      "high": 0.75,
+      "pitch": 0.5,
+      "rms": 0.5,
+      "rough": 0.5
+    },
+    "timbre": {
+      "flutter": 0.75,
+      "high": 0.5,
+      "jumps": 0.5,
+      "pitch": 0.75,
+      "rms": 1.0,
+      "rough": 0.5,
+      "speech_rate": 1.0
+    },
+    "speed": {
+      "flutter": 0.5,
+      "high": 0.75,
+      "jumps": 1.0,
+      "pitch": 0.75,
+      "rms": 0.25,
+      "rough": 0.5,
+      "speech_rate": 1.0
+    }
+  },
+  "labels": {
+    "prosody": "out-of-range",
+    "timbre": "out-of-range",
+    "speed": "out-of-range"
+  },
+  "out_of_range": {
+    "speed": [
+      {
+        "measurement": "pitch",
+        "swept": [
+          2.7958,
+          4.3113
+        ],
+        "human": [
+          1.4632,
+          3.2108
+        ]
+      }
+    ],
+    "prosody": [
+      {
+        "measurement": "pitch",
+        "swept": [
+          2.7774,
+          6.8826
+        ],
+        "human": [
+          1.4632,
+          3.2108
+        ]
+      },
+      {
+        "measurement": "rms",
+        "swept": [
+          0.0693,
+          0.1602
+        ],
+        "human": [
+          0.0328,
+          0.1126
+        ]
+      },
+      {
+        "measurement": "rough",
+        "swept": [
+          0.1039,
+          1.0
+        ],
+        "human": [
+          0.0564,
+          0.2156
+        ]
+      }
+    ],
+    "timbre": [
+      {
+        "measurement": "jumps",
+        "swept": [
+          0.0,
+          2.0833
+        ],
+        "human": [
+          0.0,
+          1.7857
+        ]
+      },
+      {
+        "measurement": "pitch",
+        "swept": [
+          1.0573,
+          2.7762
+        ],
+        "human": [
+          1.4632,
+          3.2108
+        ]
+      },
+      {
+        "measurement": "rough",
+        "swept": [
+          0.1014,
+          0.4857
+        ],
+        "human": [
+          0.0564,
+          0.2156
+        ]
+      }
+    ]
+  },
+  "content_dependent": [
+    "speech_rate"
+  ],
+  "pack": "gl",
+  "lang": "gl",
+  "voice": "female",
+  "other_voice": "male",
+  "text": "Bos d\u00edas, como est\u00e1s?",
+  "reference": "eval/ttseval/references/gl.json"
+}

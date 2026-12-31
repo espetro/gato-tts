@@ -1,0 +1,93 @@
+{
+  "lang": "gl",
+  "suite": "plain",
+  "seed": 7,
+  "n_pairs": 20,
+  "sample_rate": 24000,
+  "baseline_pack": "/Users/josocjoq/Documents/prjcts/_own/tiny-tts/6d_release/gl",
+  "candidate_pack": "/Users/josocjoq/Documents/prjcts/_own/tiny-tts/6d_candidates/gl_allint4",
+  "baseline_voice": null,
+  "candidate_voice": null,
+  "sentences": [
+    {
+      "id": "gl-prose-001",
+      "text": "A casa da miña avoa ten un patio cheo de flores."
+    },
+    {
+      "id": "gl-prose-002",
+      "text": "Mañá pola mañana iremos ao mercado comprar froita fresca."
+    },
+    {
+      "id": "gl-prose-005",
+      "text": "O can correu tras a pelota ata a beira do río."
+    },
+    {
+      "id": "gl-prose-007",
+      "text": "Na montaña o aire é máis limpo e as noites son máis tranquilas."
+    },
+    {
+      "id": "gl-prose-009",
+      "text": "A cociña cheira a pan recién feito e a café quente."
+    },
+    {
+      "id": "gl-prose-010",
+      "text": "A miña irmá estuda música no conservatorio da cidade."
+    },
+    {
+      "id": "gl-prose-014",
+      "text": "Esta noite cenamos fóra cos amigos de sempre."
+    },
+    {
+      "id": "gl-prose-015",
+      "text": "O mercado do barrio abre moi cedo e pecha a mediodía."
+    },
+    {
+      "id": "gl-prose-016",
+      "text": "Os pescadores saen de madruga cando o mar está calmo."
+    },
+    {
+      "id": "gl-prose-018",
+      "text": "A biblioteca ten fiestras altas e moita luz natural."
+    },
+    {
+      "id": "gl-prose-019",
+      "text": "Gústanos camiñar polo paseo marítimo cando fai bo tempo."
+    },
+    {
+      "id": "gl-prose-020",
+      "text": "O gato dorm enroscado no sofá mentres traballamos na casa."
+    },
+    {
+      "id": "gl-prose-021",
+      "text": "Plantaron árbores novos na rúa onde vivimos desde sempre."
+    },
+    {
+      "id": "gl-prose-022",
+      "text": "A festa do pobo dura toda a fin de semana e hai concertos."
+    },
+    {
+      "id": "gl-prose-023",
+      "text": "O profesor explica as cousas con moita paciencia e claridade."
+    },
+    {
+      "id": "gl-prose-028",
+      "text": "A fábrica antiga agora é un centro cultural con exposicións."
+    },
+    {
+      "id": "gl-prose-030",
+      "text": "A praia estaba baleira porque o tempo cambiara de golpe."
+    },
+    {
+      "id": "gl-prose-031",
+      "text": "As aves cantan de madrugada e desperten toda a casa."
+    },
+    {
+      "id": "gl-prose-038",
+      "text": "No inverno gostamos de estar ao lado da lareira."
+    },
+    {
+      "id": "gl-prose-039",
+      "text": "A praza do pobo enchedese de xente os días de mercado."
+    }
+  ]
+}

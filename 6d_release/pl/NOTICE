@@ -1,0 +1,14 @@
+Polish text to speech
+
+This model is a modified version of KittenML/kitten-tts-2-pico
+(revision a5632deac7d92f6178db814d933eba746a97f2dc), Apache License 2.0.
+Changes: the Russian weights were fine-tuned on Polish speech, the sound decoder
+was averaged with the original one, new voices were made partly from the released
+ones, and the model was exported again with smaller weights.
+
+Training speech:
+Common Voice 17.0 Polish, CC0 1.0, from fsicoli/common_voice_17_0
+(revision 8262c16bf297c87a9cd88c51997c4758ed7a8ba2).
+
+The MC Speech Dataset, CC0 1.0, from czyzi0/the-mc-speech-dataset
+(revision f963f8199cf8d4b4a0e828adc4d112f7b6bde04b).

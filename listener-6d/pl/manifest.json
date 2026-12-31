@@ -1,0 +1,93 @@
+{
+  "lang": "pl",
+  "suite": "plain",
+  "seed": 7,
+  "n_pairs": 20,
+  "sample_rate": 24000,
+  "baseline_pack": "/Users/josocjoq/Documents/prjcts/_own/tiny-tts/6d_release/pl",
+  "candidate_pack": "/Users/josocjoq/Documents/prjcts/_own/tiny-tts/6d_candidates/pl_allint4",
+  "baseline_voice": null,
+  "candidate_voice": null,
+  "sentences": [
+    {
+      "id": "pl-prose-001",
+      "text": "Dom babci ma podwórnik pełen kwiatów."
+    },
+    {
+      "id": "pl-prose-002",
+      "text": "Jutro rano pójdziemy na targ po świeże owoce."
+    },
+    {
+      "id": "pl-prose-005",
+      "text": "Pies biegł za piłką aż do brzegu rzeki."
+    },
+    {
+      "id": "pl-prose-007",
+      "text": "W górach powietrze jest czystsze, a noce spokojniejsze."
+    },
+    {
+      "id": "pl-prose-009",
+      "text": "W kuchni pachniało świeżym chlebem i gorącą kawą."
+    },
+    {
+      "id": "pl-prose-010",
+      "text": "Moja siostra studiuje muzykę w miejskiej uczelni muzycznej."
+    },
+    {
+      "id": "pl-prose-014",
+      "text": "Dziś wieczorem jemy kolację na dworze ze starymi przyjaciółmi."
+    },
+    {
+      "id": "pl-prose-015",
+      "text": "Targ w naszej dzielnicy otwiera się wcześnie, a zamyka w południe."
+    },
+    {
+      "id": "pl-prose-016",
+      "text": "Rybacki wychodzą o świcie, kiedy morze jest spokojne."
+    },
+    {
+      "id": "pl-prose-018",
+      "text": "Biblioteka ma wysokie okna i dużo naturalnego światła."
+    },
+    {
+      "id": "pl-prose-019",
+      "text": "Lubimy spacerować po molo, kiedy jest ładna pogoda."
+    },
+    {
+      "id": "pl-prose-020",
+      "text": "Kot śpi zwinięty na kanapie, kiedy pracujemy w domu."
+    },
+    {
+      "id": "pl-prose-021",
+      "text": "Posadzili nowe drzewa na ulicy, na której mieszkamy od zawsze."
+    },
+    {
+      "id": "pl-prose-022",
+      "text": "Święto wioski trwa cały weekend i są koncerty."
+    },
+    {
+      "id": "pl-prose-023",
+      "text": "Nauczyciel wyjaśnia wszystko z dużą cierpliwością i przejrzystością."
+    },
+    {
+      "id": "pl-prose-028",
+      "text": "Stara fabryka jest teraz centrum kultury z wystawami."
+    },
+    {
+      "id": "pl-prose-030",
+      "text": "Plaża była pusta, bo pogoda nagle się zmieniła."
+    },
+    {
+      "id": "pl-prose-031",
+      "text": "Ptaki śpiewają o świcie i budzą cały dom."
+    },
+    {
+      "id": "pl-prose-038",
+      "text": "Zimą lubimy siedzieć przy kominku w domu."
+    },
+    {
+      "id": "pl-prose-039",
+      "text": "Rynek w naszym mieście pełni się ludźmi w dni targowe."
+    }
+  ]
+}

@@ -1,0 +1,171 @@
+{
+  "lang": "pl",
+  "suite": "plain",
+  "seed": 7,
+  "baseline_pack": "/Users/josocjoq/Documents/prjcts/_own/tiny-tts/6d_release/pl",
+  "candidate_pack": "/Users/josocjoq/Documents/prjcts/_own/tiny-tts/6d_candidates/pl_allint4",
+  "baseline_voice": null,
+  "candidate_voice": null,
+  "pairs": [
+    {
+      "pair_id": "pl-prose-001-7-00",
+      "utterance_id": "pl-prose-001",
+      "text": "Dom babci ma podwórnik pełen kwiatów.",
+      "baseline_hash": "4924e7e0cc8ef16b36bb049e4e81e1908f84ba931ea3847ce021cdfa3003fcb9",
+      "candidate_hash": "5a46cc2501ad24933d46dea35eb037234807e85d2dc22f7cda905f8d45712f46",
+      "baseline_side": "B"
+    },
+    {
+      "pair_id": "pl-prose-002-7-01",
+      "utterance_id": "pl-prose-002",
+      "text": "Jutro rano pójdziemy na targ po świeże owoce.",
+      "baseline_hash": "0022d55a3d903c1069904ba163e9cc4c6a7ef7c62d451cb16948b759753a352e",
+      "candidate_hash": "58b5f4845f6faa3b5813ab31107a18d30aa8ed55fb1e441d675ccebd69cafab8",
+      "baseline_side": "B"
+    },
+    {
+      "pair_id": "pl-prose-005-7-02",
+      "utterance_id": "pl-prose-005",
+      "text": "Pies biegł za piłką aż do brzegu rzeki.",
+      "baseline_hash": "9cd9d2bf1510fd59d49013c4f3b75f8c974ffa07e07a1319f4e998f3d7ebd280",
+      "candidate_hash": "aca33aa198d1f396d4bbfacb5cec044bb057eb25b73c7118a8c5133312e0027a",
+      "baseline_side": "B"
+    },
+    {
+      "pair_id": "pl-prose-007-7-03",
+      "utterance_id": "pl-prose-007",
+      "text": "W górach powietrze jest czystsze, a noce spokojniejsze.",
+      "baseline_hash": "8f6c8782740330e83ee00c1870d1cebdc6c507541af3c0cbec1863834b62201c",
+      "candidate_hash": "45d8cbe575477e006f328242f23ee5162818f0074f98354b78de731d3b0a1974",
+      "baseline_side": "A"
+    },
+    {
+      "pair_id": "pl-prose-009-7-04",
+      "utterance_id": "pl-prose-009",
+      "text": "W kuchni pachniało świeżym chlebem i gorącą kawą.",
+      "baseline_hash": "b4485586297ebba9da590416ff7be90f989b27e898011b5ea438f1b42d99a0a2",
+      "candidate_hash": "6b849f49d895c6a4a36ebc90d66d9d248fd03c6c792a879906edeb3d72b52d7d",
+      "baseline_side": "A"
+    },
+    {
+      "pair_id": "pl-prose-010-7-05",
+      "utterance_id": "pl-prose-010",
+      "text": "Moja siostra studiuje muzykę w miejskiej uczelni muzycznej.",
+      "baseline_hash": "c1aacb3c347fcd92a19dcaeeea074cc6386e5671e5f64b6f6d5b925bf28d275d",
+      "candidate_hash": "84feda00e09a045aed9b3d1993440002ae1af6e1d19a5eacbe6254c74fd1efe6",
+      "baseline_side": "B"
+    },
+    {
+      "pair_id": "pl-prose-014-7-06",
+      "utterance_id": "pl-prose-014",
+      "text": "Dziś wieczorem jemy kolację na dworze ze starymi przyjaciółmi.",
+      "baseline_hash": "ec54d165fa2830af5f36740b6893b7fd09f3ce0aa33a7bd51340d2c8489cc178",
+      "candidate_hash": "a8a9b1ed26b1437de8708580f2f3759aaae10d6658c3faa11a017ffde30f474d",
+      "baseline_side": "A"
+    },
+    {
+      "pair_id": "pl-prose-015-7-07",
+      "utterance_id": "pl-prose-015",
+      "text": "Targ w naszej dzielnicy otwiera się wcześnie, a zamyka w południe.",
+      "baseline_hash": "fcb2dc293b28ecab00fef962ea3ca8719d59488e9b2e941ebe2baccc2cee6788",
+      "candidate_hash": "258f8806c8e6e3872a0d7284ba926fad3ca0c0a52c0b84ad05e3aaf73a97d6d1",
+      "baseline_side": "B"
+    },
+    {
+      "pair_id": "pl-prose-016-7-08",
+      "utterance_id": "pl-prose-016",
+      "text": "Rybacki wychodzą o świcie, kiedy morze jest spokojne.",
+      "baseline_hash": "4507de07d93efc7d98a395ef226fc6d92a9388afe7782295b819605de8993165",
+      "candidate_hash": "c169db17810cb7bd2f030a8d11824038e46eeec1d6ee3da6f12713b6fd0d0dea",
+      "baseline_side": "B"
+    },
+    {
+      "pair_id": "pl-prose-018-7-09",
+      "utterance_id": "pl-prose-018",
+      "text": "Biblioteka ma wysokie okna i dużo naturalnego światła.",
+      "baseline_hash": "0b6c915478fd83ba80e19a6ae2baa38fa370718b8e07113aca885bfa3985fe06",
+      "candidate_hash": "4e2ecd784299b49e81a1dcdb683a23cf789d556517544cdaecd925f3ec1fd94a",
+      "baseline_side": "A"
+    },
+    {
+      "pair_id": "pl-prose-019-7-10",
+      "utterance_id": "pl-prose-019",
+      "text": "Lubimy spacerować po molo, kiedy jest ładna pogoda.",
+      "baseline_hash": "0c5a5306e1c93c4b6b79f0836a64379fab77a17232eee0ecf3bed3ef938e1d6f",
+      "candidate_hash": "c95971df3c227b5250f2dc48b386a359789e28294471133ae81478e4142aa3ee",
+      "baseline_side": "A"
+    },
+    {
+      "pair_id": "pl-prose-020-7-11",
+      "utterance_id": "pl-prose-020",
+      "text": "Kot śpi zwinięty na kanapie, kiedy pracujemy w domu.",
+      "baseline_hash": "1f54ecd733e9c276b2ed5aea5c3d51840175e66f10d3aa89d6baa3ac0e3fe0e2",
+      "candidate_hash": "0c03c0511d66f151e7d6f6bc7e5b58f162410b9f2f892f834ee8f498c22d880e",
+      "baseline_side": "A"
+    },
+    {
+      "pair_id": "pl-prose-021-7-12",
+      "utterance_id": "pl-prose-021",
+      "text": "Posadzili nowe drzewa na ulicy, na której mieszkamy od zawsze.",
+      "baseline_hash": "e8109ec97fbe382f547df78948bcf0c2dfbc550397249b56d12d189ef8be73ad",
+      "candidate_hash": "8250dfb3546f87278b02727f8248a6db93f5e73834447f586530c30105a51aee",
+      "baseline_side": "A"
+    },
+    {
+      "pair_id": "pl-prose-022-7-13",
+      "utterance_id": "pl-prose-022",
+      "text": "Święto wioski trwa cały weekend i są koncerty.",
+      "baseline_hash": "68b3fa024acc0a1fc7e260c0b4faa4850f5c42c9eca4c5044f091c8b9d3d1676",
+      "candidate_hash": "ca4112f7537d788b91c86bc6af30ac51a9e2828cc471506f478ef52a65501bdc",
+      "baseline_side": "A"
+    },
+    {
+      "pair_id": "pl-prose-023-7-14",
+      "utterance_id": "pl-prose-023",
+      "text": "Nauczyciel wyjaśnia wszystko z dużą cierpliwością i przejrzystością.",
+      "baseline_hash": "43e7269b8ac1d61e81562b44ed4cd27bf08d3b4970005f975da1e8cbf1e56f9b",
+      "candidate_hash": "f1b476ddac9bbcdf51560675087fffc05da2a499998b37e6e4f110ead0647126",
+      "baseline_side": "B"
+    },
+    {
+      "pair_id": "pl-prose-028-7-15",
+      "utterance_id": "pl-prose-028",
+      "text": "Stara fabryka jest teraz centrum kultury z wystawami.",
+      "baseline_hash": "1c257839da6e13b85de6a73729779058369f7980d15b739c3501dacf713b9718",
+      "candidate_hash": "4cb5c6a16121cd56b7f5f5a130d72a3ec8fd601577f3b364f9c79f69da3b5039",
+      "baseline_side": "B"
+    },
+    {
+      "pair_id": "pl-prose-030-7-16",
+      "utterance_id": "pl-prose-030",
+      "text": "Plaża była pusta, bo pogoda nagle się zmieniła.",
+      "baseline_hash": "df5ea3f18f493a474ea3316badbe86a65cb2589d25fde9f92b869f7269b1778d",
+      "candidate_hash": "8f8716753c4433711d800292aaaaa64264ed539cc9e58901eb3086fa48bdd49d",
+      "baseline_side": "B"
+    },
+    {
+      "pair_id": "pl-prose-031-7-17",
+      "utterance_id": "pl-prose-031",
+      "text": "Ptaki śpiewają o świcie i budzą cały dom.",
+      "baseline_hash": "cfdc200818b69bb0d855c684ee2585261b064f488547319c9ec7f852fd17c1d8",
+      "candidate_hash": "778e5452e70e5b934a294f083a6efb3f9e5465f2f80f5fd2868959fa9f101062",
+      "baseline_side": "B"
+    },
+    {
+      "pair_id": "pl-prose-038-7-18",
+      "utterance_id": "pl-prose-038",
+      "text": "Zimą lubimy siedzieć przy kominku w domu.",
+      "baseline_hash": "c7cdca752681179b9ae61cae140e739b7fc8a109ca4ce4f0377ed05d3bc3e072",
+      "candidate_hash": "f1efa309d728e71eac16e7fbde60833f125f09923f773f9b7574ffbd847d46c4",
+      "baseline_side": "B"
+    },
+    {
+      "pair_id": "pl-prose-039-7-19",
+      "utterance_id": "pl-prose-039",
+      "text": "Rynek w naszym mieście pełni się ludźmi w dni targowe.",
+      "baseline_hash": "e38305847512161b473d9dcbf242d866996653b96830923e771b7d56ceedb456",
+      "candidate_hash": "cf82f68fb9399816c97cca0f00e110f94730d1ce83fed50b58ed00c05b9d0b5b",
+      "baseline_side": "B"
+    }
+  ]
+}

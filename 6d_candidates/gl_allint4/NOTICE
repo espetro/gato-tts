@@ -1,0 +1,13 @@
+Galician text to speech
+
+This model is a modified version of KittenML/kitten-tts-2-pico
+(revision a5632deac7d92f6178db814d933eba746a97f2dc), Apache License 2.0.
+Changes: the Spanish weights were fine-tuned on Galician speech, the sound decoder
+was averaged with the original one, new voices were made partly from the released
+ones, and the model was exported again with smaller weights.
+
+Training speech:
+CRPIH_UVigo-GL-Voices, by CRPIH and the GTM group at atlanTTic, University of
+Vigo, CC BY 4.0, https://doi.org/10.5281/zenodo.8027725. The speakers Sabela,
+Icía and Iago were used, resampled to 24 kHz and cut into sentences.
+Room noise was removed from the pauses in Icía's and Iago's recordings.

@@ -1,0 +1,171 @@
+{
+  "lang": "ca",
+  "suite": "plain",
+  "seed": 7,
+  "baseline_pack": "/Users/josocjoq/Documents/prjcts/_own/tiny-tts/6d_release/ca",
+  "candidate_pack": "/Users/josocjoq/Documents/prjcts/_own/tiny-tts/6d_candidates/ca_allint4",
+  "baseline_voice": null,
+  "candidate_voice": null,
+  "pairs": [
+    {
+      "pair_id": "ca-prose-001-7-00",
+      "utterance_id": "ca-prose-001",
+      "text": "La casa de la meva àvia té un pati ple de flors.",
+      "baseline_hash": "e9ac391b1389cb1099391183998be280582e95a827b7c7275c6ae0e955ae47aa",
+      "candidate_hash": "d96901e1e9ed288fd33829cf2fa6888cd8f7bea5cfefc95fdf871d32dea61779",
+      "baseline_side": "B"
+    },
+    {
+      "pair_id": "ca-prose-002-7-01",
+      "utterance_id": "ca-prose-002",
+      "text": "Demà al matí anirem al mercat a comprar fruita fresca.",
+      "baseline_hash": "1768061c6dee142992a032d04d498f680624fd179a4968a18dab058636989960",
+      "candidate_hash": "77c252781a26f980912f5da0bd226aab0605229a26c04c3b0b591443b462282b",
+      "baseline_side": "B"
+    },
+    {
+      "pair_id": "ca-prose-005-7-02",
+      "utterance_id": "ca-prose-005",
+      "text": "El gos va córrer darrere la pilota fins a la riba del riu.",
+      "baseline_hash": "7ed56f0222cde659623d25bc108af9d5ec864d5b977183c3171e2d60fe9380c7",
+      "candidate_hash": "18136ac21c33eb2deb23b1a96a21caa240a2a25846da7dd43f4d7a0d4299924a",
+      "baseline_side": "B"
+    },
+    {
+      "pair_id": "ca-prose-007-7-03",
+      "utterance_id": "ca-prose-007",
+      "text": "A la muntanya l'aire és més net i les nits són més tranquil·les.",
+      "baseline_hash": "f2a4e3e67c15e6fb877e0157632e63dee235eb4e4374884e23f7a0f3cc9a47f8",
+      "candidate_hash": "28327a648961fc19ca90070ada2fda54630e8a3d7e6615af76c131ed2d4888ab",
+      "baseline_side": "A"
+    },
+    {
+      "pair_id": "ca-prose-009-7-04",
+      "utterance_id": "ca-prose-009",
+      "text": "La cuina fa olor de pa acabat de fer i de cafè calent.",
+      "baseline_hash": "f62776732836dfd151dc079def6e8d86a5405856fa071e056553ace6b023be26",
+      "candidate_hash": "f1ae7f9cfd1080305c6026d019f415e3fea5380f844aa2c83dc25ce96429efc5",
+      "baseline_side": "A"
+    },
+    {
+      "pair_id": "ca-prose-010-7-05",
+      "utterance_id": "ca-prose-010",
+      "text": "La meva germana estudia música al conservatori de la ciutat.",
+      "baseline_hash": "8507e312f758f0d7db59c78e376e89bbd30f88554782adf6af31787d68b98b84",
+      "candidate_hash": "8d381d578cf2649ee244a5a70b796c3a6d55ed35451b4ea57be693924b87e501",
+      "baseline_side": "B"
+    },
+    {
+      "pair_id": "ca-prose-014-7-06",
+      "utterance_id": "ca-prose-014",
+      "text": "Aquest vespre soparem fora amb els amics de sempre.",
+      "baseline_hash": "ec581cc5d7e5626b2ff12d373dc8d18179fb1c35c3fe7b89d62aa4064a7a5a91",
+      "candidate_hash": "6db988fb4da4639753c50b2686252df8b8fc798d14e2ffaedd3424ff654969c2",
+      "baseline_side": "A"
+    },
+    {
+      "pair_id": "ca-prose-015-7-07",
+      "utterance_id": "ca-prose-015",
+      "text": "El mercat del barri obre molt d'hora i tanca al migdia.",
+      "baseline_hash": "36f4f807db2cdfae39956d546f2503bd78cae116fe5809b830f0953a1f35a620",
+      "candidate_hash": "be2f30e52cbd74cb11f0002072c19fd999c9d75742dc684d2435c0bced2dff9d",
+      "baseline_side": "B"
+    },
+    {
+      "pair_id": "ca-prose-016-7-08",
+      "utterance_id": "ca-prose-016",
+      "text": "Els pescadors surten de bon matí quan el mar està calmat.",
+      "baseline_hash": "61ab7a6964b52777d8b6bb76ae8c21f4cd2685e8b3d61ff78ca550ef8a01f822",
+      "candidate_hash": "0869fa7c702cce07e138e029f25cd38e25797373e0784d29a4d00a83e5097b51",
+      "baseline_side": "B"
+    },
+    {
+      "pair_id": "ca-prose-018-7-09",
+      "utterance_id": "ca-prose-018",
+      "text": "La biblioteca té finestres altes i molta llum natural.",
+      "baseline_hash": "250b3c20fdc5e1999ecfdf4dcee2c0ce68c99ef238dbd9cdf9e0c1954b442146",
+      "candidate_hash": "26f3d3b6e946c1f114d2a8098489247580aa62d1b5f055b7cb839ace0c7f63b6",
+      "baseline_side": "A"
+    },
+    {
+      "pair_id": "ca-prose-019-7-10",
+      "utterance_id": "ca-prose-019",
+      "text": "Ens agrada caminar pel passeig marítim quan fa bon temps.",
+      "baseline_hash": "35fdbf1b5ee425fbebd9be75594d4528017a5b19919245854be186adfc88230a",
+      "candidate_hash": "f9e54fca5d382bde1643e291aa00eb5923f32bfebeaad06e2170ac6dbd1783aa",
+      "baseline_side": "A"
+    },
+    {
+      "pair_id": "ca-prose-020-7-11",
+      "utterance_id": "ca-prose-020",
+      "text": "El gat dorm enrotllat al sofà mentre treballem a casa.",
+      "baseline_hash": "2f1837fd8b3ce5cc6a39c86e8f0b98c46d1f6fccdb2bf7ac3378eacbdc9ab995",
+      "candidate_hash": "1c28b577cbca651838495531106772c7c4acdfb34816ff5398252e0b49c3fdd6",
+      "baseline_side": "A"
+    },
+    {
+      "pair_id": "ca-prose-021-7-12",
+      "utterance_id": "ca-prose-021",
+      "text": "Han plantat arbres nous al carrer on vivim des de sempre.",
+      "baseline_hash": "1cae4fb2aaa97823d3c660aa84238bfe60a553e52794ba0863f07448b65ff906",
+      "candidate_hash": "d7ba781f897b1465b245bc028de6da7a751f9b7359968f7d03befdefb7573d4c",
+      "baseline_side": "A"
+    },
+    {
+      "pair_id": "ca-prose-022-7-13",
+      "utterance_id": "ca-prose-022",
+      "text": "La festa del poble dura tot el cap de setmana i hi ha concerts.",
+      "baseline_hash": "b332a57b8bf73089437bf54810a1818e29b29bce4a0b8a22a6863397913bba6a",
+      "candidate_hash": "ca435cea353620e198e0260d7626ab06a97f9bdd4a4379ae09448bead5cad9b7",
+      "baseline_side": "A"
+    },
+    {
+      "pair_id": "ca-prose-023-7-14",
+      "utterance_id": "ca-prose-023",
+      "text": "El professor explica les coses amb molta paciència i claredat.",
+      "baseline_hash": "7f58b249b63ade1bd861f3c4601db330660109aa675437a38b1b937d0464a41b",
+      "candidate_hash": "3930a3d20606fbda35de343724b955ededb14c22d15b7e478dec187b4130ec49",
+      "baseline_side": "B"
+    },
+    {
+      "pair_id": "ca-prose-028-7-15",
+      "utterance_id": "ca-prose-028",
+      "text": "La fàbrica antiga ara és un centre cultural amb exposicions.",
+      "baseline_hash": "8012d08303f410acfdc45d874516b49b235f633a99ccd11d33465a5ce7e59bfd",
+      "candidate_hash": "5e2e7589556d8400b5ee296b79e992a9b2da0b2cc9c0852b9c2ce460ea018633",
+      "baseline_side": "B"
+    },
+    {
+      "pair_id": "ca-prose-030-7-16",
+      "utterance_id": "ca-prose-030",
+      "text": "La platja estava buida perquè el temps havia canviat de sobte.",
+      "baseline_hash": "e145649706d4362a31052a54dfb1b810d8b85533d4e82462584068b85be51cef",
+      "candidate_hash": "256b3fdd67fbfa03324c2d83b7ae6fc2a7ae624c10cbbcfb6817066b89327115",
+      "baseline_side": "B"
+    },
+    {
+      "pair_id": "ca-prose-031-7-17",
+      "utterance_id": "ca-prose-031",
+      "text": "Els ocells canten d'hora i desperten tota la casa.",
+      "baseline_hash": "e97d9dd4c5c6f4fa7e16acaf3c2b02baa03bbae4e2acc861c567ed9e6b740b3b",
+      "candidate_hash": "edc6edec8b7fbd4274c624e3299145f19c9a659fb9fa320191e64a962439c538",
+      "baseline_side": "B"
+    },
+    {
+      "pair_id": "ca-prose-038-7-18",
+      "utterance_id": "ca-prose-038",
+      "text": "A l'hivern ens agrada estar al costat de la llar de foc.",
+      "baseline_hash": "4567e264a2a736449ba4fff34a0fd7f03da4886a95b781e4815bd19825669540",
+      "candidate_hash": "f435a83083b957e25fa88d5c1e0a8900ab30bf36d3150fe4a772f4ff061598b7",
+      "baseline_side": "B"
+    },
+    {
+      "pair_id": "ca-prose-039-7-19",
+      "utterance_id": "ca-prose-039",
+      "text": "La plaça del poble s'omple de gent els dies de mercat.",
+      "baseline_hash": "acc2fae2a7c9fb744c91bf8512ae504ff476690b893c0cf9a020bec61390c3e2",
+      "candidate_hash": "49263a4627b71a5085f66cf37ac22c26cda2a97e41a8e3c74717127e43f65b0b",
+      "baseline_side": "B"
+    }
+  ]
+}

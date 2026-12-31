@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which voice sounds better?</title>
+<style>
+:root {
+  color-scheme: light dark;
+  /* The page surface and its text, as two named values. The pressed button
+     fills with the text color and flips to the surface color, which is the
+     only inversion that stays readable in both light and dark mode. */
+  --surface: Canvas;
+  --ink: CanvasText;
+}
+body { font: 16px/1.5 system-ui, sans-serif; margin: 0; padding: 1rem;
+  background: var(--surface); color: var(--ink); }
+main { max-width: 40rem; margin: 0 auto; }
+h1 { font-size: 1.25rem; }
+p.hint { opacity: .8; }
+.pair { border: 1px solid currentColor; border-radius: .5rem; padding: .75rem; margin: 1rem 0; }
+.text { font-size: 1.1rem; margin: .25rem 0 .75rem; }
+audio { width: 100%; display: block; margin-bottom: .5rem; }
+.buttons { display: flex; gap: .5rem; flex-wrap: wrap; }
+button { flex: 1 1 8rem; padding: .75rem; font-size: 1rem; border-radius: .375rem;
+  border: 1px solid currentColor; background: transparent; color: inherit; cursor: pointer; }
+button[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+button:disabled { opacity: .5; cursor: default; }
+/* An answered pair keeps its chosen button at full strength: that button is
+   how the listener sees what they answered. */
+button[aria-pressed="true"]:disabled { opacity: 1; }
+button.playboth { flex: 1 1 100%; margin-bottom: .5rem; }
+progress { width: 100%; }
+#done { display: none; }
+#done p { font-size: 1.1rem; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<main>
+<h1>Which voice sounds better?</h1>
+<p class="hint">You will hear the same sentence read twice. Pick the one that sounds more
+like a person talking. If you cannot tell, press <em>Both the same</em>. That is a useful
+answer too.</p>
+<p class="hint"><progress id="progress" value="0" max="20"></progress>
+<span id="counter">0 of 20</span></p>
+<div id="pairs"></div>
+<div id="done">
+<h2>All done</h2>
+<p id="score"></p>
+<p><button id="download" type="button">Download your answers</button></p>
+</div>
+</main>
+<script>
+const PAIRS = [{"pair_id": "pl-prose-001-7-00", "utterance_id": "pl-prose-001", "text": "Dom babci ma podwórnik pełen kwiatów.", "a": {"side": "A", "src": "clips/pl-prose-001-7-00-A.wav", "hash": "5a46cc2501ad24933d46dea35eb037234807e85d2dc22f7cda905f8d45712f46"}, "b": {"side": "B", "src": "clips/pl-prose-001-7-00-B.wav", "hash": "4924e7e0cc8ef16b36bb049e4e81e1908f84ba931ea3847ce021cdfa3003fcb9"}}, {"pair_id": "pl-prose-002-7-01", "utterance_id": "pl-prose-002", "text": "Jutro rano pójdziemy na targ po świeże owoce.", "a": {"side": "A", "src": "clips/pl-prose-002-7-01-A.wav", "hash": "58b5f4845f6faa3b5813ab31107a18d30aa8ed55fb1e441d675ccebd69cafab8"}, "b": {"side": "B", "src": "clips/pl-prose-002-7-01-B.wav", "hash": "0022d55a3d903c1069904ba163e9cc4c6a7ef7c62d451cb16948b759753a352e"}}, {"pair_id": "pl-prose-005-7-02", "utterance_id": "pl-prose-005", "text": "Pies biegł za piłką aż do brzegu rzeki.", "a": {"side": "A", "src": "clips/pl-prose-005-7-02-A.wav", "hash": "aca33aa198d1f396d4bbfacb5cec044bb057eb25b73c7118a8c5133312e0027a"}, "b": {"side": "B", "src": "clips/pl-prose-005-7-02-B.wav", "hash": "9cd9d2bf1510fd59d49013c4f3b75f8c974ffa07e07a1319f4e998f3d7ebd280"}}, {"pair_id": "pl-prose-007-7-03", "utterance_id": "pl-prose-007", "text": "W górach powietrze jest czystsze, a noce spokojniejsze.", "a": {"side": "A", "src": "clips/pl-prose-007-7-03-A.wav", "hash": "8f6c8782740330e83ee00c1870d1cebdc6c507541af3c0cbec1863834b62201c"}, "b": {"side": "B", "src": "clips/pl-prose-007-7-03-B.wav", "hash": "45d8cbe575477e006f328242f23ee5162818f0074f98354b78de731d3b0a1974"}}, {"pair_id": "pl-prose-009-7-04", "utterance_id": "pl-prose-009", "text": "W kuchni pachniało świeżym chlebem i gorącą kawą.", "a": {"side": "A", "src": "clips/pl-prose-009-7-04-A.wav", "hash": "b4485586297ebba9da590416ff7be90f989b27e898011b5ea438f1b42d99a0a2"}, "b": {"side": "B", "src": "clips/pl-prose-009-7-04-B.wav", "hash": "6b849f49d895c6a4a36ebc90d66d9d248fd03c6c792a879906edeb3d72b52d7d"}}, {"pair_id": "pl-prose-010-7-05", "utterance_id": "pl-prose-010", "text": "Moja siostra studiuje muzykę w miejskiej uczelni muzycznej.", "a": {"side": "A", "src": "clips/pl-prose-010-7-05-A.wav", "hash": "84feda00e09a045aed9b3d1993440002ae1af6e1d19a5eacbe6254c74fd1efe6"}, "b": {"side": "B", "src": "clips/pl-prose-010-7-05-B.wav", "hash": "c1aacb3c347fcd92a19dcaeeea074cc6386e5671e5f64b6f6d5b925bf28d275d"}}, {"pair_id": "pl-prose-014-7-06", "utterance_id": "pl-prose-014", "text": "Dziś wieczorem jemy kolację na dworze ze starymi przyjaciółmi.", "a": {"side": "A", "src": "clips/pl-prose-014-7-06-A.wav", "hash": "ec54d165fa2830af5f36740b6893b7fd09f3ce0aa33a7bd51340d2c8489cc178"}, "b": {"side": "B", "src": "clips/pl-prose-014-7-06-B.wav", "hash": "a8a9b1ed26b1437de8708580f2f3759aaae10d6658c3faa11a017ffde30f474d"}}, {"pair_id": "pl-prose-015-7-07", "utterance_id": "pl-prose-015", "text": "Targ w naszej dzielnicy otwiera się wcześnie, a zamyka w południe.", "a": {"side": "A", "src": "clips/pl-prose-015-7-07-A.wav", "hash": "258f8806c8e6e3872a0d7284ba926fad3ca0c0a52c0b84ad05e3aaf73a97d6d1"}, "b": {"side": "B", "src": "clips/pl-prose-015-7-07-B.wav", "hash": "fcb2dc293b28ecab00fef962ea3ca8719d59488e9b2e941ebe2baccc2cee6788"}}, {"pair_id": "pl-prose-016-7-08", "utterance_id": "pl-prose-016", "text": "Rybacki wychodzą o świcie, kiedy morze jest spokojne.", "a": {"side": "A", "src": "clips/pl-prose-016-7-08-A.wav", "hash": "c169db17810cb7bd2f030a8d11824038e46eeec1d6ee3da6f12713b6fd0d0dea"}, "b": {"side": "B", "src": "clips/pl-prose-016-7-08-B.wav", "hash": "4507de07d93efc7d98a395ef226fc6d92a9388afe7782295b819605de8993165"}}, {"pair_id": "pl-prose-018-7-09", "utterance_id": "pl-prose-018", "text": "Biblioteka ma wysokie okna i dużo naturalnego światła.", "a": {"side": "A", "src": "clips/pl-prose-018-7-09-A.wav", "hash": "0b6c915478fd83ba80e19a6ae2baa38fa370718b8e07113aca885bfa3985fe06"}, "b": {"side": "B", "src": "clips/pl-prose-018-7-09-B.wav", "hash": "4e2ecd784299b49e81a1dcdb683a23cf789d556517544cdaecd925f3ec1fd94a"}}, {"pair_id": "pl-prose-019-7-10", "utterance_id": "pl-prose-019", "text": "Lubimy spacerować po molo, kiedy jest ładna pogoda.", "a": {"side": "A", "src": "clips/pl-prose-019-7-10-A.wav", "hash": "0c5a5306e1c93c4b6b79f0836a64379fab77a17232eee0ecf3bed3ef938e1d6f"}, "b": {"side": "B", "src": "clips/pl-prose-019-7-10-B.wav", "hash": "c95971df3c227b5250f2dc48b386a359789e28294471133ae81478e4142aa3ee"}}, {"pair_id": "pl-prose-020-7-11", "utterance_id": "pl-prose-020", "text": "Kot śpi zwinięty na kanapie, kiedy pracujemy w domu.", "a": {"side": "A", "src": "clips/pl-prose-020-7-11-A.wav", "hash": "1f54ecd733e9c276b2ed5aea5c3d51840175e66f10d3aa89d6baa3ac0e3fe0e2"}, "b": {"side": "B", "src": "clips/pl-prose-020-7-11-B.wav", "hash": "0c03c0511d66f151e7d6f6bc7e5b58f162410b9f2f892f834ee8f498c22d880e"}}, {"pair_id": "pl-prose-021-7-12", "utterance_id": "pl-prose-021", "text": "Posadzili nowe drzewa na ulicy, na której mieszkamy od zawsze.", "a": {"side": "A", "src": "clips/pl-prose-021-7-12-A.wav", "hash": "e8109ec97fbe382f547df78948bcf0c2dfbc550397249b56d12d189ef8be73ad"}, "b": {"side": "B", "src": "clips/pl-prose-021-7-12-B.wav", "hash": "8250dfb3546f87278b02727f8248a6db93f5e73834447f586530c30105a51aee"}}, {"pair_id": "pl-prose-022-7-13", "utterance_id": "pl-prose-022", "text": "Święto wioski trwa cały weekend i są koncerty.", "a": {"side": "A", "src": "clips/pl-prose-022-7-13-A.wav", "hash": "68b3fa024acc0a1fc7e260c0b4faa4850f5c42c9eca4c5044f091c8b9d3d1676"}, "b": {"side": "B", "src": "clips/pl-prose-022-7-13-B.wav", "hash": "ca4112f7537d788b91c86bc6af30ac51a9e2828cc471506f478ef52a65501bdc"}}, {"pair_id": "pl-prose-023-7-14", "utterance_id": "pl-prose-023", "text": "Nauczyciel wyjaśnia wszystko z dużą cierpliwością i przejrzystością.", "a": {"side": "A", "src": "clips/pl-prose-023-7-14-A.wav", "hash": "f1b476ddac9bbcdf51560675087fffc05da2a499998b37e6e4f110ead0647126"}, "b": {"side": "B", "src": "clips/pl-prose-023-7-14-B.wav", "hash": "43e7269b8ac1d61e81562b44ed4cd27bf08d3b4970005f975da1e8cbf1e56f9b"}}, {"pair_id": "pl-prose-028-7-15", "utterance_id": "pl-prose-028", "text": "Stara fabryka jest teraz centrum kultury z wystawami.", "a": {"side": "A", "src": "clips/pl-prose-028-7-15-A.wav", "hash": "4cb5c6a16121cd56b7f5f5a130d72a3ec8fd601577f3b364f9c79f69da3b5039"}, "b": {"side": "B", "src": "clips/pl-prose-028-7-15-B.wav", "hash": "1c257839da6e13b85de6a73729779058369f7980d15b739c3501dacf713b9718"}}, {"pair_id": "pl-prose-030-7-16", "utterance_id": "pl-prose-030", "text": "Plaża była pusta, bo pogoda nagle się zmieniła.", "a": {"side": "A", "src": "clips/pl-prose-030-7-16-A.wav", "hash": "8f8716753c4433711d800292aaaaa64264ed539cc9e58901eb3086fa48bdd49d"}, "b": {"side": "B", "src": "clips/pl-prose-030-7-16-B.wav", "hash": "df5ea3f18f493a474ea3316badbe86a65cb2589d25fde9f92b869f7269b1778d"}}, {"pair_id": "pl-prose-031-7-17", "utterance_id": "pl-prose-031", "text": "Ptaki śpiewają o świcie i budzą cały dom.", "a": {"side": "A", "src": "clips/pl-prose-031-7-17-A.wav", "hash": "778e5452e70e5b934a294f083a6efb3f9e5465f2f80f5fd2868959fa9f101062"}, "b": {"side": "B", "src": "clips/pl-prose-031-7-17-B.wav", "hash": "cfdc200818b69bb0d855c684ee2585261b064f488547319c9ec7f852fd17c1d8"}}, {"pair_id": "pl-prose-038-7-18", "utterance_id": "pl-prose-038", "text": "Zimą lubimy siedzieć przy kominku w domu.", "a": {"side": "A", "src": "clips/pl-prose-038-7-18-A.wav", "hash": "f1efa309d728e71eac16e7fbde60833f125f09923f773f9b7574ffbd847d46c4"}, "b": {"side": "B", "src": "clips/pl-prose-038-7-18-B.wav", "hash": "c7cdca752681179b9ae61cae140e739b7fc8a109ca4ce4f0377ed05d3bc3e072"}}, {"pair_id": "pl-prose-039-7-19", "utterance_id": "pl-prose-039", "text": "Rynek w naszym mieście pełni się ludźmi w dni targowe.", "a": {"side": "A", "src": "clips/pl-prose-039-7-19-A.wav", "hash": "cf82f68fb9399816c97cca0f00e110f94730d1ce83fed50b58ed00c05b9d0b5b"}, "b": {"side": "B", "src": "clips/pl-prose-039-7-19-B.wav", "hash": "e38305847512161b473d9dcbf242d866996653b96830923e771b7d56ceedb456"}}];
+const LANG = "pl";
+const listenerId = (new URLSearchParams(location.search).get("listener") || "").trim();
+const answers = [];
+
+const pairsEl = document.getElementById("pairs");
+const progressEl = document.getElementById("progress");
+const counterEl = document.getElementById("counter");
+
+function pick(pair, choice) {
+  if (pair.answered) return;
+  pair.choice = choice;
+  pair.answered = true;
+  for (const side of ["A", "B"]) {
+    const btn = pair.el.querySelector(`[data-side="${side}"]`);
+    btn.setAttribute("aria-pressed", String(choice === side));
+  }
+  const tie = pair.el.querySelector('[data-choice="tie"]');
+  tie.setAttribute("aria-pressed", String(choice === "tie"));
+  pair.el.querySelectorAll("button").forEach(b => (b.disabled = true));
+  answers.push({
+    pair_id: pair.pair_id,
+    listener_id: listenerId,
+    choice: choice,
+    a_hash: pair.a.hash,
+    b_hash: pair.b.hash,
+    seconds: pair.startedAt === null ? null : (Date.now() - pair.startedAt) / 1000,
+  });
+  progressEl.value = answers.length;
+  counterEl.textContent = `${answers.length} of ${PAIRS.length}`;
+  if (answers.length === PAIRS.length) finish();
+}
+
+function build(pair) {
+  const el = document.createElement("div");
+  el.className = "pair";
+  el.innerHTML = `
+    <div class="text"></div>
+    <button type="button" class="playboth">Play both</button>
+    <audio controls preload="none" src="${pair.a.src}"></audio>
+    <audio controls preload="none" src="${pair.b.src}"></audio>
+    <div class="buttons">
+      <button type="button" data-side="A">First sounds better</button>
+      <button type="button" data-side="B">Second sounds better</button>
+      <button type="button" data-choice="tie">Both the same</button>
+    </div>`;
+  el.querySelector(".text").textContent = pair.text;
+  pair.el = el;
+  pair.startedAt = null;
+  el.querySelector('[data-side="A"]').addEventListener("click", () => pick(pair, "A"));
+  el.querySelector('[data-side="B"]').addEventListener("click", () => pick(pair, "B"));
+  el.querySelector('[data-choice="tie"]').addEventListener("click", () => pick(pair, "tie"));
+  // "Play both" plays the two clips in order, so a listener on a phone is
+  // not asked to operate two players at once.
+  const audioA = el.querySelector("audio");
+  const audioB = el.querySelectorAll("audio")[1];
+  el.querySelector(".playboth").addEventListener("click", () => {
+    if (pair.startedAt === null) pair.startedAt = Date.now();
+    audioA.currentTime = 0;
+    audioB.currentTime = 0;
+    audioA.play();
+  });
+  audioA.addEventListener("ended", () => audioB.play());
+  pairsEl.appendChild(el);
+}
+
+function finish() {
+  document.getElementById("done").style.display = "block";
+  const ties = answers.filter(a => a.choice === "tie").length;
+  document.getElementById("score").textContent =
+    `You answered all ${answers.length} pairs. ${ties} were too close to call. Thank you.`;
+  document.getElementById("download").addEventListener("click", () => {
+    const blob = new Blob([JSON.stringify({
+      listener_id: listenerId,
+      lang: LANG,
+      responses: answers,
+    }, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `listener-${LANG}-${listenerId || "anonymous"}.json`;
+    a.click();
+  });
+}
+
+PAIRS.forEach(build);
+</script>
+</body>
+</html>

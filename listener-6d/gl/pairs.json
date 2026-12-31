@@ -1,0 +1,171 @@
+{
+  "lang": "gl",
+  "suite": "plain",
+  "seed": 7,
+  "baseline_pack": "/Users/josocjoq/Documents/prjcts/_own/tiny-tts/6d_release/gl",
+  "candidate_pack": "/Users/josocjoq/Documents/prjcts/_own/tiny-tts/6d_candidates/gl_allint4",
+  "baseline_voice": null,
+  "candidate_voice": null,
+  "pairs": [
+    {
+      "pair_id": "gl-prose-001-7-00",
+      "utterance_id": "gl-prose-001",
+      "text": "A casa da miña avoa ten un patio cheo de flores.",
+      "baseline_hash": "92f16dde3225a14ff2c2a1ede48ac1fac1b64b052ba42898d0b5fa590a545ac5",
+      "candidate_hash": "64ad8927a1225f571f2a78bfc8f8598e3cca4fe3093af1d2ddb95190f99b1b1b",
+      "baseline_side": "B"
+    },
+    {
+      "pair_id": "gl-prose-002-7-01",
+      "utterance_id": "gl-prose-002",
+      "text": "Mañá pola mañana iremos ao mercado comprar froita fresca.",
+      "baseline_hash": "2978e41933302077969762112cd12ea4677c612601af09b75d968b878dc1d7aa",
+      "candidate_hash": "34269dc8065a269a0f158152e11fce44d3967acf337cb501c46706d634f831c4",
+      "baseline_side": "B"
+    },
+    {
+      "pair_id": "gl-prose-005-7-02",
+      "utterance_id": "gl-prose-005",
+      "text": "O can correu tras a pelota ata a beira do río.",
+      "baseline_hash": "a6ac7becf45001c36099295ff6af3ef000a69bc08f4819085dca966360125987",
+      "candidate_hash": "09d08633643776d858e36c97e6eac6e8c7ed1dd586833edd6a2f34957d21e453",
+      "baseline_side": "B"
+    },
+    {
+      "pair_id": "gl-prose-007-7-03",
+      "utterance_id": "gl-prose-007",
+      "text": "Na montaña o aire é máis limpo e as noites son máis tranquilas.",
+      "baseline_hash": "0e6d66f3bdfc499696bcf21a7e511f63ce3fd6f33f11fb6d3973af82a8855653",
+      "candidate_hash": "d1a45494236140250b99643a7e773e3a266937c1da9515b895936d735e5e0888",
+      "baseline_side": "A"
+    },
+    {
+      "pair_id": "gl-prose-009-7-04",
+      "utterance_id": "gl-prose-009",
+      "text": "A cociña cheira a pan recién feito e a café quente.",
+      "baseline_hash": "f5042b2131efab78663edcab15206063126a0876af0a0a2e0ad71ac8f4d18d18",
+      "candidate_hash": "9623be8ea6e14c8fd2915a41188a89a3029d6af7e4b4db181c5a10ad25966c9c",
+      "baseline_side": "A"
+    },
+    {
+      "pair_id": "gl-prose-010-7-05",
+      "utterance_id": "gl-prose-010",
+      "text": "A miña irmá estuda música no conservatorio da cidade.",
+      "baseline_hash": "d9f9583f6f32dbecb25dda5743b53b1d75186441f41462b84d77374948f4fd38",
+      "candidate_hash": "60d189d7097986363874542c3791e44f304caaeba5cfde77e72e20b3f29a69b1",
+      "baseline_side": "B"
+    },
+    {
+      "pair_id": "gl-prose-014-7-06",
+      "utterance_id": "gl-prose-014",
+      "text": "Esta noite cenamos fóra cos amigos de sempre.",
+      "baseline_hash": "58f0acd13172f6122b405643ee8ae31c53e0f2d3eccb9723d3668b32ea878867",
+      "candidate_hash": "f8a6c969ed4c07a0bafd46f0300d423481fd0ed83dea5f4946fcdc364338f8f7",
+      "baseline_side": "A"
+    },
+    {
+      "pair_id": "gl-prose-015-7-07",
+      "utterance_id": "gl-prose-015",
+      "text": "O mercado do barrio abre moi cedo e pecha a mediodía.",
+      "baseline_hash": "a3764bdd0ef25b2a418a8a4157c9611354dbb5f307cadc6cbfe7d79186733872",
+      "candidate_hash": "115d93fbf37b2ceb20e701c7d77105b593ed8836a25a34a2d8dca4f553463b7e",
+      "baseline_side": "B"
+    },
+    {
+      "pair_id": "gl-prose-016-7-08",
+      "utterance_id": "gl-prose-016",
+      "text": "Os pescadores saen de madruga cando o mar está calmo.",
+      "baseline_hash": "67d3b15416096bcc01c74f1e81e55b4b4da6a75a7363fbd32e412acb361a11f4",
+      "candidate_hash": "af5648dab5eaece92a52da3730822fae8072f384f4f8c44dd4f494fc9991f12d",
+      "baseline_side": "B"
+    },
+    {
+      "pair_id": "gl-prose-018-7-09",
+      "utterance_id": "gl-prose-018",
+      "text": "A biblioteca ten fiestras altas e moita luz natural.",
+      "baseline_hash": "4165758b46dcbcee119c1faf6f4bf0ebc1db4b18ba2fc97c1b00edcb2d9fc516",
+      "candidate_hash": "1ef2dcd7d2ea8b4553fd397dad90428b9ce4c6582d5f6a70f473341ae42c8fd6",
+      "baseline_side": "A"
+    },
+    {
+      "pair_id": "gl-prose-019-7-10",
+      "utterance_id": "gl-prose-019",
+      "text": "Gústanos camiñar polo paseo marítimo cando fai bo tempo.",
+      "baseline_hash": "54d15789301fa42355f24ff5492c00cd60588cfebe3fcc5bc2e445a04434b6bc",
+      "candidate_hash": "46ab4a5493c0ebe381babae81c1670da8f97886ca8fba2eba1f35be39fc6868d",
+      "baseline_side": "A"
+    },
+    {
+      "pair_id": "gl-prose-020-7-11",
+      "utterance_id": "gl-prose-020",
+      "text": "O gato dorm enroscado no sofá mentres traballamos na casa.",
+      "baseline_hash": "c31634e543f8f3a8d9012871803e40b13fcec482304b235c24bc37d9e2ebbdf8",
+      "candidate_hash": "a49e0ab254265d521194d42e188b4e0e7315927da9b16df623990d0e579b837e",
+      "baseline_side": "A"
+    },
+    {
+      "pair_id": "gl-prose-021-7-12",
+      "utterance_id": "gl-prose-021",
+      "text": "Plantaron árbores novos na rúa onde vivimos desde sempre.",
+      "baseline_hash": "a5af824424e16ecf5f24c1b82169da921d2c63d209d6401261c8e42afad27cd8",
+      "candidate_hash": "ef1d87ddd1bd0eb279e0fcdf3dbfab691c30936dfea59d309139efc4ea57e7f4",
+      "baseline_side": "A"
+    },
+    {
+      "pair_id": "gl-prose-022-7-13",
+      "utterance_id": "gl-prose-022",
+      "text": "A festa do pobo dura toda a fin de semana e hai concertos.",
+      "baseline_hash": "96b4cb3d8587649134af444f94e99494083802e1746490968018fa56620c4238",
+      "candidate_hash": "7121c691953d1c0da53512a0a3df5086d9096c10a9822bda448056efcbb3dea6",
+      "baseline_side": "A"
+    },
+    {
+      "pair_id": "gl-prose-023-7-14",
+      "utterance_id": "gl-prose-023",
+      "text": "O profesor explica as cousas con moita paciencia e claridade.",
+      "baseline_hash": "a82d4fc9a2d93f9bb81a2137470138c9e3822bfabccc5143e2fa71cbbc2d8269",
+      "candidate_hash": "5e9ab50f9043991f0d03aed2b3517489df327cb5d12ee4fcc43859dce1382b65",
+      "baseline_side": "B"
+    },
+    {
+      "pair_id": "gl-prose-028-7-15",
+      "utterance_id": "gl-prose-028",
+      "text": "A fábrica antiga agora é un centro cultural con exposicións.",
+      "baseline_hash": "f8be090d3a21a9d285f617696c96c6a37708605d5e57817307504975950bc35f",
+      "candidate_hash": "3a937b9bab110fed7af04059d6559672fbfeffe646a02c17c1e72f4eb00f31a6",
+      "baseline_side": "B"
+    },
+    {
+      "pair_id": "gl-prose-030-7-16",
+      "utterance_id": "gl-prose-030",
+      "text": "A praia estaba baleira porque o tempo cambiara de golpe.",
+      "baseline_hash": "bc037d50c91925d0003a208e2b97862cd445c24263fd2a90ba98485be6993f05",
+      "candidate_hash": "33872d6862f6b8181aac439884b1bf19b598463b245ee71768dfeb88b4782c76",
+      "baseline_side": "B"
+    },
+    {
+      "pair_id": "gl-prose-031-7-17",
+      "utterance_id": "gl-prose-031",
+      "text": "As aves cantan de madrugada e desperten toda a casa.",
+      "baseline_hash": "8c6b2c61e7bdd5be2cd354cd9aa14f92e4f2807980e9fad68d49b7156b4c4375",
+      "candidate_hash": "f9cd2ce704293adb0ffa56d5c8c9aad81f89ac17a5385d6128e5a5d770df897f",
+      "baseline_side": "B"
+    },
+    {
+      "pair_id": "gl-prose-038-7-18",
+      "utterance_id": "gl-prose-038",
+      "text": "No inverno gostamos de estar ao lado da lareira.",
+      "baseline_hash": "6f45d6ad0a4d18b29d0461efdbe0ebab9eb0c02e6bea36055a52350d15928d85",
+      "candidate_hash": "ddad8c55f511c33987ea024ecba93128567d54aa90317596a925777d097f1216",
+      "baseline_side": "B"
+    },
+    {
+      "pair_id": "gl-prose-039-7-19",
+      "utterance_id": "gl-prose-039",
+      "text": "A praza do pobo enchedese de xente os días de mercado.",
+      "baseline_hash": "240dee5d201832f3da3151538811f28cdb9d2c2787c63a6721bc17cddf9e6bd3",
+      "candidate_hash": "1d1a2b1e354603bb054e729afe1fe25d670be316d73264e6107bbc23caac9c26",
+      "baseline_side": "B"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+Catalan text to speech
+
+This model is a modified version of KittenML/kitten-tts-2-pico
+(revision a5632deac7d92f6178db814d933eba746a97f2dc), Apache License 2.0.
+Changes: the Spanish weights were fine-tuned on Catalan speech, the sound decoder
+was averaged with the original one, new voices were made partly from the released
+ones, and the model was exported again with smaller weights.
+
+Training speech: Common Voice 16.1 Catalan, CC0 1.0, from
+xaviviro/common_voice_16_1_ca_up_5
+(revision 3dd67d5c2cf0a62f05138bae8a1f06c818a30d0e).

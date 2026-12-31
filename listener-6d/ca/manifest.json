@@ -1,0 +1,93 @@
+{
+  "lang": "ca",
+  "suite": "plain",
+  "seed": 7,
+  "n_pairs": 20,
+  "sample_rate": 24000,
+  "baseline_pack": "/Users/josocjoq/Documents/prjcts/_own/tiny-tts/6d_release/ca",
+  "candidate_pack": "/Users/josocjoq/Documents/prjcts/_own/tiny-tts/6d_candidates/ca_allint4",
+  "baseline_voice": null,
+  "candidate_voice": null,
+  "sentences": [
+    {
+      "id": "ca-prose-001",
+      "text": "La casa de la meva àvia té un pati ple de flors."
+    },
+    {
+      "id": "ca-prose-002",
+      "text": "Demà al matí anirem al mercat a comprar fruita fresca."
+    },
+    {
+      "id": "ca-prose-005",
+      "text": "El gos va córrer darrere la pilota fins a la riba del riu."
+    },
+    {
+      "id": "ca-prose-007",
+      "text": "A la muntanya l'aire és més net i les nits són més tranquil·les."
+    },
+    {
+      "id": "ca-prose-009",
+      "text": "La cuina fa olor de pa acabat de fer i de cafè calent."
+    },
+    {
+      "id": "ca-prose-010",
+      "text": "La meva germana estudia música al conservatori de la ciutat."
+    },
+    {
+      "id": "ca-prose-014",
+      "text": "Aquest vespre soparem fora amb els amics de sempre."
+    },
+    {
+      "id": "ca-prose-015",
+      "text": "El mercat del barri obre molt d'hora i tanca al migdia."
+    },
+    {
+      "id": "ca-prose-016",
+      "text": "Els pescadors surten de bon matí quan el mar està calmat."
+    },
+    {
+      "id": "ca-prose-018",
+      "text": "La biblioteca té finestres altes i molta llum natural."
+    },
+    {
+      "id": "ca-prose-019",
+      "text": "Ens agrada caminar pel passeig marítim quan fa bon temps."
+    },
+    {
+      "id": "ca-prose-020",
+      "text": "El gat dorm enrotllat al sofà mentre treballem a casa."
+    },
+    {
+      "id": "ca-prose-021",
+      "text": "Han plantat arbres nous al carrer on vivim des de sempre."
+    },
+    {
+      "id": "ca-prose-022",
+      "text": "La festa del poble dura tot el cap de setmana i hi ha concerts."
+    },
+    {
+      "id": "ca-prose-023",
+      "text": "El professor explica les coses amb molta paciència i claredat."
+    },
+    {
+      "id": "ca-prose-028",
+      "text": "La fàbrica antiga ara és un centre cultural amb exposicions."
+    },
+    {
+      "id": "ca-prose-030",
+      "text": "La platja estava buida perquè el temps havia canviat de sobte."
+    },
+    {
+      "id": "ca-prose-031",
+      "text": "Els ocells canten d'hora i desperten tota la casa."
+    },
+    {
+      "id": "ca-prose-038",
+      "text": "A l'hivern ens agrada estar al costat de la llar de foc."
+    },
+    {
+      "id": "ca-prose-039",
+      "text": "La plaça del poble s'omple de gent els dies de mercat."
+    }
+  ]
+}
