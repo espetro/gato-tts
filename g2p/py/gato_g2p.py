@@ -17,6 +17,10 @@ class G2P:
         if not self._pack:
             raise ValueError(f"pack refused: {self._x.take('g2p_error', data)}")
 
+    def words(self, text: str) -> str:
+        """A text in lower case with its numbers, dates and addresses in words."""
+        return self._x.take("g2p_words", text.encode(), self._pack)
+
     def ipa(self, text: str) -> str:
         """The phones of a text. Numbers are read where the pack has rules for them."""
         return self._x.take("g2p_ipa", text.encode(), self._pack)
@@ -27,7 +31,8 @@ class _Native:
         self._lib = ctypes.CDLL(str(Path(path).resolve()))
         data = [ctypes.c_char_p, ctypes.c_size_t]
         for name, args, result in (("g2p_load", data, ctypes.c_uint64), ("g2p_error", data * 2, ctypes.c_uint32),
-                                   ("g2p_ipa", [ctypes.c_uint64, *data, *data], ctypes.c_uint32)):
+                                   ("g2p_ipa", [ctypes.c_uint64, *data, *data], ctypes.c_uint32),
+                                   ("g2p_words", [ctypes.c_uint64, *data, *data], ctypes.c_uint32)):
             f = getattr(self._lib, name)
             f.argtypes, f.restype = args, result
 

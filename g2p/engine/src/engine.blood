@@ -146,13 +146,19 @@ priv fn whole(s: [u32]) -> Vec<u32> {
 
 priv fn clean(s: [u32]) -> Vec<u32> { g2p.unicode.nfc(g2p.unicode.lower(whole(s))) }
 
-priv fn Pack.tokens(p: Pack, text: str) -> Vec<Token> {
-    let t = p.head.text
+/// The text in lower case, with its numbers, dates and addresses in words, where the pack has rules for them.
+priv fn Pack.written(p: Pack, text: str) -> Vec<u32> {
     let s = clean(g2p.unicode.chars(text))
     if p.head.numbers is .Some(x) {
         s = clean(x.romans_in(whole(g2p.unicode.chars(text))))
         s = clean(g2p.unicode.chars(x.expand(s)))
     }
+    s
+}
+
+priv fn Pack.tokens(p: Pack, text: str) -> Vec<Token> {
+    let t = p.head.text
+    let s = p.written(text)
     if t.apart { s = g2p.unicode.nfd(s) }
     let whole = " ${g2p.unicode.text(s)} " // so that a replacement can ask for the start of a word: " dr."
     for r in t.replace { if whole.contains(r.a) { whole = whole.replace(r.a, r.b) } }
@@ -407,6 +413,14 @@ pub fn g2p_ipa(pack: u64, text: [u8], mut out: [u8]) -> u32 {
     hand_over(p.ipa(std.text.from_utf8_lossy(text)), mut out)
 }
 
+/// Writes a text with its numbers in words, for a host that turns words into phones itself. Lengths as in g2p_ipa.
+@export("g2p_words")
+pub fn g2p_words(pack: u64, text: [u8], mut out: [u8]) -> u32 {
+    let .Some(p) = std.hot.try_box_take<Pack>(pack) else { return 0u32 }
+    defer { std.hot.box_put<Pack>(pack, move p) }
+    hand_over(g2p.unicode.text(p.written(std.text.from_utf8_lossy(text))), mut out)
+}
+
 /// Keeps the exports alive: a library holds only what its root calls.
 @export("g2p_root")
 pub fn root(flag: u64) -> u64 {
@@ -414,5 +428,5 @@ pub fn root(flag: u64) -> u64 {
     let none: [u8; 1] = [0u8]
     let out: [u8; 1] = [0u8]
     let pack = g2p_load(none)
-    g2p_error(none, mut out).to_u64() + g2p_ipa(pack, none, mut out).to_u64() + g2p_unload(pack).to_u64()
+    g2p_error(none, mut out).to_u64() + g2p_ipa(pack, none, mut out).to_u64() + g2p_words(pack, none, mut out).to_u64() + g2p_unload(pack).to_u64()
 }

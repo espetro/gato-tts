@@ -468,6 +468,7 @@ ordinal a ª = %spellout-ordinal-feminine
 group = . U+00A0 U+202F
 point , = coma
 minus = menys
+plus = més
 unit % = per cent
 unit € = euro|euros
 unit $ = dòlar|dòlars

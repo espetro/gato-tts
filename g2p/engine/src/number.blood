@@ -47,6 +47,7 @@ pub struct Numbers {
     pub group: str
     pub point: Vec<Vec<str>>
     pub minus: str
+    pub plus: str
     /// Signs and their words, for one and for more, said after the number also when written before it: $5.
     /// A sign of letters counts only right after a number: 5 km. Longer signs come first.
     pub units: Vec<Vec<str>>
@@ -574,6 +575,11 @@ pub fn Numbers.expand(x: Numbers, text: [u32]) -> str {
         }
         if (c == '-' || c == 0x2212u32) && is_digit(s, i + 1) && x.minus.len() > 0 && x.bare(s, i) {
             x.say(mut out, x.minus, true)
+            i += 1
+            continue
+        }
+        if c == '+' && is_digit(s, i + 1) && x.plus.len() > 0 && x.bare(s, i) {
+            x.say(mut out, x.plus, true)
             i += 1
             continue
         }

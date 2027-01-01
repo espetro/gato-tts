@@ -151,6 +151,7 @@ group = . U+00A0 U+202F
 point , = coma
 point . = punto
 minus = menos
+plus = más
 unit % = por ciento
 unit € = euro|euros
 unit $ = dólar|dólares

@@ -102,7 +102,7 @@ def parse_numbers(r: Rules, source: str) -> dict:
         sets.append(rules)
 
     out: dict = {"sets": sets, "cardinal": -1, "year": None, "ordinals": [], "before": [], "counters": [], "group": "",
-                 "point": [], "minus": minus[0] if minus else "", "units": [], "cents": [], "ahead": [], "digits": [],
+                 "point": [], "minus": minus[0] if minus else "", "plus": "", "units": [], "cents": [], "ahead": [], "digits": [],
                  "solid": False}
     more: dict = {}  # left out of the pack where unused
     months: list[str] = []
@@ -129,8 +129,8 @@ def parse_numbers(r: Rules, source: str) -> dict:
             out["group"] = value.replace(" ", "").replace("space", " ", 1)
         elif word == "point":
             out["point"] += [[x, value] for x in rest]
-        elif key == "minus":
-            out["minus"] = value
+        elif key in ("minus", "plus"):
+            out[key] = value
         elif word == "unit":
             forms = _forms(value.split("|"))
             out["units"] += [[x, *forms] for x in rest]
