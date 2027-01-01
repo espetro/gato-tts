@@ -69,7 +69,16 @@ export function parseNumbers(r: Rules, source: string): Record<string, unknown> 
   for (const rules of sets) if (rules[0]?.base !== 0) rules.unshift({ base: 0, divisor: 1, parts: [] });
 
   type Roman = { word: string; after: boolean; set: number; upto: number; beyond: number };
-  const more: { last?: boolean; pairs?: boolean; romans?: Roman[] } = {}; // left out of the pack where unused
+  type Time = { after: string; hour: number; join: string; minute: number; zero: string };
+  type Dates = { day: number; join: string; year: number; months: string[] };
+  type Fraction = { of: number; set: number; forms: string[] };
+  const more: { last?: boolean; pairs?: boolean; romans?: Roman[]; after?: [string, number][]; times?: Time[]; dates?: Dates[]; spell?: [string, string][]; fractions?: Fraction[] } = {}; // left out of the pack where unused
+  let months: string[] = [];
+  // "one|more", or "one|few|many|fraction" as in Polish.
+  const forms = (texts: string[]): string[] => {
+    const [one = "", two = one, three, four = three] = texts;
+    return three === undefined ? [one, two] : [one, two, three, four!];
+  };
   const out = { sets, cardinal: -1, year: null as number[] | null, ordinals: [] as [string, number][], before: [] as [string, number][], counters: [] as [string, number][], group: "", point: [] as [string, string][], minus: minus[0] ?? "", units: [] as [string, string, string][], cents: [] as [string, string, string, string][], ahead: [] as [string, string][], digits: [] as string[], solid: false };
   for (const { line, key, value } of r.numbers) {
     const [word, ...rest] = key.split(/\s+/);
@@ -82,8 +91,24 @@ export function parseNumbers(r: Rules, source: string): Record<string, unknown> 
     else if (key === "group") out.group = value.replaceAll(" ", "").replace("space", " ");
     else if (word === "point") for (const x of rest) out.point.push([x, value]);
     else if (key === "minus") out.minus = value;
-    else if (word === "unit") { const [one, more = one] = value.split("|"); for (const x of rest) out.units.push([x, one!, more!]); }
-    else if (word === "cents") { const [and, one, more = one] = value.split("|"); for (const x of rest) out.cents.push([x, and!, one ?? "", more ?? ""]); }
+    else if (word === "unit") { const f = forms(value.split("|")); for (const x of rest) out.units.push([x, ...f] as [string, string, string]); }
+    else if (word === "cents") { const [and, ...f] = value.split("|"); for (const x of rest) out.cents.push([x, and!, ...forms(f)] as [string, string, string, string]); }
+    else if (word === "after") for (const x of rest) (more.after ??= []).push([x.normalize("NFC"), index(value)]);
+    else if (word === "time" || word === "time-after") {
+      const [hour, join = "", minute = hour, zero = ""] = value.split("|").map((x) => x.trim());
+      for (const after of word === "time" ? [""] : rest) (more.times ??= []).push({ after, hour: index(hour!), join, minute: index(minute || hour!), zero });
+    }
+    else if (key === "months") months = value.split("|").map((x) => x.trim());
+    else if (key === "date") {
+      const [day, join = "", year = day] = value.split("|").map((x) => x.trim());
+      if (months.length !== 12) throw new PackError(`line ${line}: a date needs twelve months before it`);
+      more.dates = [{ day: index(day!), join, year: index(year!), months }];
+    }
+    else if (word === "spell" && rest.length === 1) (more.spell ??= []).push([rest[0]!, value]);
+    else if (word === "fraction" && rest.length === 1) {
+      const [, set, names] = /^(%[\w-]+)\s+(.+)$/.exec(value) ?? fail();
+      (more.fractions ??= []).push({ of: Number(rest[0]), set: index(set!), forms: forms(names!.split("|")) });
+    }
     else if (key === "price" && value === "sign last") more.last = true;
     else if (key === "decimals" && value === "pairs") more.pairs = true;
     else if (word === "roman-after" || word === "roman-before") {

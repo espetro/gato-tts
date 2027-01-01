@@ -19,6 +19,18 @@ pub struct Rule { pub base: u64, pub divisor: u64, pub parts: Vec<Part> }
 @derive(std.Json)
 pub struct Roman { pub word: str, pub after: bool, pub set: u64, pub upto: u64, pub beyond: u64 }
 
+/// How to say a clock time, 21:30, and the word before it that calls for this way; "" for any other.
+@derive(std.Json)
+pub struct Time { pub after: str, pub hour: u64, pub join: str, pub minute: u64, pub zero: str }
+
+/// How to say a date, 03/05/2027: the day, the month, a word and the year.
+@derive(std.Json)
+pub struct Date { pub day: u64, pub join: str, pub year: u64, pub months: Vec<str> }
+
+/// A denominator: the set for the number above it and the forms of its name.
+@derive(std.Json)
+pub struct Fraction { pub of: u64, pub set: u64, pub forms: Vec<str> }
+
 @derive(std.Json)
 pub struct Numbers {
     pub sets: Vec<Vec<Rule>>
@@ -47,6 +59,13 @@ pub struct Numbers {
     /// Two decimals are read as one number: uno coma ochenta.
     pub pairs: bool = false
     pub romans: Vec<Roman> = []
+    /// Words before a number and the set that they call for: las 21.
+    pub after: Vec<g2p.data.Pair<str, u64>> = []
+    pub times: Vec<Time> = []
+    pub dates: Vec<Date> = []
+    /// Marks of an address and their words: @ is arroba.
+    pub spell: Vec<Vec<str>> = []
+    pub fractions: Vec<Fraction> = []
     /// Digits of other scripts, zero first.
     pub digits: Vec<str>
     /// Words stand without spaces around them.
@@ -124,8 +143,13 @@ pub fn Numbers.check(x: Numbers) -> bool {
     for c in x.before { if c.b >= n { return false } }
     for c in x.counters { if c.b >= n { return false } }
     for r in x.romans { if r.set >= n || r.beyond >= n { return false } }
-    for u in x.units { if u.len() != 3 { return false } }
-    for u in x.cents { if u.len() != 4 { return false } }
+    for u in x.units { if u.len() != 3 && u.len() != 5 { return false } }
+    for u in x.cents { if u.len() != 4 && u.len() != 6 { return false } }
+    for c in x.after { if c.b >= n { return false } }
+    for t in x.times { if t.hour >= n || t.minute >= n { return false } }
+    for d in x.dates { if d.day >= n || d.year >= n || d.months.len() != 12 { return false } }
+    for u in x.spell { if u.len() != 2 || u[0].len() == 0 { return false } }
+    for f in x.fractions { if f.set >= n || f.forms.len() != 2 && f.forms.len() != 4 { return false } }
     for u in x.ahead { if u.len() != 2 || g2p.data.only(u[0]) is .None { return false } }
     for u in x.point { if u.len() != 2 || g2p.data.only(u[0]) is .None { return false } }
     true
@@ -352,12 +376,179 @@ priv fn chained(s: [u32], words: [(u64, u64)], k: u64) -> Option<u64> {
     .None
 }
 
-/// The place of the words for one, or for more, after a sign.
-priv fn words_for(one: bool) -> u64 { if one { 1 } else { 2 } }
+/// The form of a counted word for n of it. Two forms are for one and for more. Four are for one, for few (2 to 4, but
+/// not 12 to 14), for many and for a fraction, as in Polish.
+priv fn form(forms: [str], n: u64, decimal: bool) -> str {
+    let k: u64 = if n == 1 && !decimal { 0 } else if forms.len() == 2 { 1 } else if decimal { 3 } else if n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) { 1 } else { 2 }
+    forms[k].clone()
+}
+
+/// The number written from `from` to `end`: its whole part, and whether a fraction follows.
+priv fn Numbers.amount(x: Numbers, s: [u32], from: u64, end: u64) -> (u64, bool) {
+    let n: u64 = 0
+    for i in from..end {
+        if is_digit(s, i) {
+            n = n * 10 + (s[i] - '0').to_u64()
+            // Only the last digits decide the form, but a large number must not become one.
+            if n >= 1_000_000_000 { n = n % 100 + 1_000_000 }
+        } else if x.group_at(s, i) is .None && x.point_at(s, i) is .Some(_) && is_digit(s, i + 1) {
+            return (n, true)
+        }
+    }
+    (n, false)
+}
+
+/// The word that ends just before i, with one space between.
+priv fn word_before(s: [u32], i: u64) -> str {
+    if i < 2 || s[i - 1] != ' ' { return "" }
+    let k = i - 1
+    while k > 0 && letter_at(s, k - 1) { k -= 1 }
+    g2p.unicode.text(s[k..i - 1])
+}
+
+priv fn Numbers.word(x: Numbers, set: u64, n: u64) -> str {
+    let w = ""
+    x.spell(set, n, 0, mut w)
+    w
+}
+
+/// Whether a number may start at i, not inside a longer one.
+priv fn starts(s: [u32], i: u64) -> bool {
+    i == 0 || !(is_digit(s, i - 1) || i > 1 && is_digit(s, i - 2) && (s[i - 1] == ':' || s[i - 1] == '/' || s[i - 1] == '.'))
+}
+
+/// Writes a clock time at i and returns the place after it.
+priv fn Numbers.clock(x: Numbers, s: [u32], i: u64, mut out: str) -> Option<u64> {
+    if x.times.len() == 0 || !starts(s, i) { return .None }
+    let h = digits_at(s, i)
+    if h > 2 || one_if(s, i + h, ':') == 0 || digits_at(s, i + h + 1) != 2 { return .None }
+    let end = i + h + 3
+    if one_if(s, end, ':') == 1 && is_digit(s, end + 1) { return .None }
+    let hour = value(s[i..i + h])
+    let minute = value(s[i + h + 1..end])
+    if hour > 23 || minute > 59 { return .None }
+    let before = word_before(s, i)
+    let k: Option<u64> = .None
+    for j in 0..x.times.len() {
+        if x.times[j].after == before { k = .Some(j); break }
+        if x.times[j].after.len() == 0 { k = .Some(j) }
+    }
+    let .Some(k) = k else { return .None }
+    let t = x.times[k]
+    let words: Vec<str> = []
+    words.push(x.word(t.hour, hour))
+    if minute > 0 {
+        words.push(t.join.clone())
+        if minute < 10 { words.push(t.zero.clone()) }
+        words.push(x.word(t.minute, minute))
+    }
+    words.retain({ w => w.len() > 0 })
+    x.say(mut out, x.join(words), letter_or_number_at(s, end))
+    .Some(end)
+}
+
+/// Writes a date at i, day month year or year-month-day, and returns the place after it.
+priv fn Numbers.calendar(x: Numbers, s: [u32], i: u64, mut out: str) -> Option<u64> {
+    if x.dates.len() == 0 || !starts(s, i) { return .None }
+    let a = digits_at(s, i)
+    if a != 1 && a != 2 && a != 4 { return .None }
+    let first = i + a
+    if first >= s.len() { return .None }
+    let mark = s[first]
+    if mark != '/' && mark != '.' && mark != '-' { return .None }
+    if a == 4 && mark != '-' { return .None }
+    let b = digits_at(s, first + 1)
+    if b < 1 || b > 2 { return .None }
+    let second = first + 1 + b
+    if second >= s.len() || s[second] != mark { return .None }
+    let c = digits_at(s, second + 1)
+    if a == 4 && c != 2 || a != 4 && c != 4 { return .None }
+    let end = second + 1 + c
+    if end + 1 < s.len() && s[end] == mark && is_digit(s, end + 1) { return .None }
+    let left = value(s[i..first])
+    let month = value(s[first + 1..second])
+    let right = value(s[second + 1..end])
+    let day = if a == 4 { right } else { left }
+    let year = if a == 4 { left } else { right }
+    if day < 1 || day > 31 || month < 1 || month > 12 { return .None }
+    let d = x.dates[0]
+    let words: Vec<str> = []
+    words.push(x.word(d.day, day))
+    words.push(d.months[month - 1].clone())
+    words.push(d.join.clone())
+    words.push(x.word(d.year, year))
+    words.retain({ w => w.len() > 0 })
+    x.say(mut out, x.join(words), letter_or_number_at(s, end))
+    .Some(end)
+}
+
+/// Writes a proper fraction at i, 3/4, and returns the place after it.
+priv fn Numbers.part_of(x: Numbers, s: [u32], i: u64, mut out: str) -> Option<u64> {
+    if x.fractions.len() == 0 || !starts(s, i) { return .None }
+    let a = digits_at(s, i)
+    if a > 2 || one_if(s, i + a, '/') == 0 { return .None }
+    let b = digits_at(s, i + a + 1)
+    if b < 1 || b > 2 { return .None }
+    let end = i + a + 1 + b
+    if one_if(s, end, '/') == 1 && is_digit(s, end + 1) { return .None }
+    let top = value(s[i..i + a])
+    let below = value(s[i + a + 1..end])
+    if top == 0 || top >= below { return .None }
+    let .Some(k) = x.fractions.find_index({ f => f.of == below }) else { return .None }
+    let f = x.fractions[k]
+    let words: Vec<str> = []
+    words.push(x.word(f.set, top))
+    words.push(form(f.forms[0..f.forms.len()], top, false))
+    x.say(mut out, x.join(words), letter_or_number_at(s, end))
+    .Some(end)
+}
+
+/// The text with the marks of email and web addresses in words, without the scheme of a web address.
+priv fn Numbers.addresses(x: Numbers, s: [u32]) -> Vec<u32> {
+    if x.spell.len() == 0 { return s.to_vec() }
+    let out: Vec<u32> = []
+    let i: u64 = 0
+    while i < s.len() {
+        if g2p.unicode.is_space(s[i]) {
+            out.push(s[i])
+            i += 1
+            continue
+        }
+        let end = i
+        while end < s.len() && !g2p.unicode.is_space(s[end]) { end += 1 }
+        let from = i
+        let web = false
+        for scheme in ["https://", "http://"] { if stands(s, from, scheme) is .Some(n) { from += n; web = true } }
+        if stands(s, from, "www.") is .Some(_) { web = true }
+        let mail = false
+        for k in from + 1..end { if s[k] == '@' && letter_or_number_at(s, k - 1) && letter_or_number_at(s, k + 1) { mail = true } }
+        if !web && !mail {
+            for k in i..end { out.push(s[k]) }
+            i = end
+            continue
+        }
+        // Marks at the end belong to the sentence.
+        let last = end
+        while last > from && !letter_or_number_at(s, last - 1) { last -= 1 }
+        for k in from..last {
+            let mark = g2p.unicode.text([s[k]])
+            if x.spell.find_index({ m => m[0] == mark }) is .Some(m) {
+                out.push(' ')
+                for c in g2p.unicode.chars(x.spell[m][1]) { out.push(c) }
+                out.push(' ')
+            } else {
+                out.push(s[k])
+            }
+        }
+        for k in last..end { if s[k] != '/' { out.push(s[k]) } }
+        i = end
+    }
+    out
+}
 
 /// The text with every number written in words.
 pub fn Numbers.expand(x: Numbers, text: [u32]) -> str {
-    let s: Vec<u32> = text.to_vec()
+    let s: Vec<u32> = x.addresses(text)
     for row in x.digits {
         let ten = g2p.unicode.chars(row)
         for i in 0..s.len() { for d in 0..ten.len() { if s[i] == ten[d] { s[i] = '0' + d.to_u32(); break } } }
@@ -365,7 +556,8 @@ pub fn Numbers.expand(x: Numbers, text: [u32]) -> str {
     let out = ""
     let i: u64 = 0
     let unit: Option<u64> = .None
-    let single = false
+    let count: u64 = 0
+    let decimal = false
     while i < s.len() {
         let c = s[i]
         if x.sign(s, i) is .Some((k, n)) {
@@ -375,7 +567,7 @@ pub fn Numbers.expand(x: Numbers, text: [u32]) -> str {
                 unit = .Some(k)
                 i = end + gap
             } else {
-                x.say(mut out, x.units[k][words_for(single)], letter_or_number_at(s, end))
+                x.say(mut out, form(x.units[k][1..x.units[k].len()], count, decimal), letter_or_number_at(s, end))
                 i = end
             }
             continue
@@ -391,6 +583,14 @@ pub fn Numbers.expand(x: Numbers, text: [u32]) -> str {
             i += 1
             continue
         }
+        let written = x.clock(s, i, mut out)
+        if written.is_none() { written = x.calendar(s, i, mut out) }
+        if written.is_none() { written = x.part_of(s, i, mut out) }
+        if written is .Some(end) {
+            unit = .None
+            i = end
+            continue
+        }
         let words: Vec<str> = []
         let start = i
         i = x.number(s, i, mut words)
@@ -399,8 +599,10 @@ pub fn Numbers.expand(x: Numbers, text: [u32]) -> str {
             i = end
             continue
         }
-        single = i == start + 1 && s[start] == '1'
-        if unit is .Some(k) { words.push(x.units[k][words_for(single)].clone()) }
+        let (n, fraction) = x.amount(s, start, i)
+        count = n
+        decimal = fraction
+        if unit is .Some(k) { words.push(form(x.units[k][1..x.units[k].len()], count, decimal)) }
         unit = .None
         let gap = one_if(s, i, ' ')
         for u in x.ahead {
@@ -456,17 +658,18 @@ priv fn Numbers.money(x: Numbers, s: [u32], start: u64, mut out: str) -> Option<
     // The sign may ask for a set of its own: un euro.
     if !x.last || small == 0 { for c in g2p.unicode.chars(x.cents[k][0]) { whole.push(c) } }
     x.number(whole, 0, mut words)
-    let one = point == start + 1 && s[start] == '1'
-    if !x.last { words.push(x.units[u][words_for(one)].clone()) }
+    let (n, _) = x.amount(s, start, point)
+    let names = x.units[u][1..x.units[u].len()]
+    if !x.last { words.push(form(names, n, false)) }
     if small > 0 {
         let w = ""
         x.spell(x.cardinal, small, 0, mut w)
         words.push(x.cents[k][1].clone())
         if x.last && small < 10 { x.one_by_one(['0'], mut words) }
         words.push(move w)
-        words.push(x.cents[k][1 + words_for(small == 1)].clone())
+        words.push(form(x.cents[k][2..x.cents[k].len()], small, false))
     }
-    if x.last { words.push(x.units[u][words_for(one && small == 0)].clone()) }
+    if x.last { words.push(form(names, if small == 0 { n } else { 2 }, false)) }
     words.retain({ w => w.len() > 0 })
     x.say(mut out, x.join(words), letter_or_number_at(s, end))
     .Some(end)
@@ -517,7 +720,7 @@ priv fn Numbers.number(x: Numbers, s: [u32], from: u64, mut words: Vec<str>) -> 
         return i
     }
     let n = value(digits)
-    let (set, skip, ordinal) = x.set_at(s, i, n, digits.len() == 4 && !grouped)
+    let (set, skip, ordinal) = x.set_at(s, from, i, n, digits.len() == 4 && !grouped)
     i += skip
     let w = ""
     x.spell(set, n, 0, mut w)
@@ -540,7 +743,7 @@ priv fn Numbers.number(x: Numbers, s: [u32], from: u64, mut words: Vec<str>) -> 
 
 /// The set for the number n that ends at i, how many letters after it are read with it, and whether they are the ending
 /// of an ordinal number.
-priv fn Numbers.set_at(x: Numbers, s: [u32], i: u64, n: u64, plain: bool) -> (u64, u64, bool) {
+priv fn Numbers.set_at(x: Numbers, s: [u32], from: u64, i: u64, n: u64, plain: bool) -> (u64, u64, bool) {
     for o in x.ordinals { if stands(s, i, o.a) is .Some(k) { if !letter_at(s, i + k) { return (o.b, k, true) } } }
     let dot = one_if(s, i, '.')
     if one_if(s, i + dot, ' ') == 1 {
@@ -551,6 +754,10 @@ priv fn Numbers.set_at(x: Numbers, s: [u32], i: u64, n: u64, plain: bool) -> (u6
         let .Some(k) = stands(s, i + gap, o.a) else { continue }
         let end = i + gap + k
         if !(k > 0 && latin(s, end - 1) && latin(s, end)) { return (o.b, 0, false) } // 1 m, not 1 mes
+    }
+    if x.after.len() > 0 {
+        let word = word_before(s, from)
+        for o in x.after { if o.a == word { return (o.b, 0, false) } }
     }
     if x.year is .Some(y) { if plain && n >= y[1] && n <= y[2] { return (y[0], 0, false) } }
     (x.cardinal, 0, false)

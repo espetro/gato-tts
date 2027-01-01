@@ -39,7 +39,11 @@ All of them read numbers. Most packs are drafts: they agree with our converters 
 
 - `rules.txt`: spelling rules, sounds, stress, word lists and examples. An example after `|` must hold or the build fails.
 - `pack.toml`: dialect, phones, and the source and licence of everything used. The build refuses a licence that is missing or not on its list. `text` names a file in `licences/` for licences that ask for their text to be passed on, and `credit` is the line that a source asks for.
-- `numbers.txt`: number rules in the notation of CLDR. The `[numbers]` section of `rules.txt` says which of them to use for years, ordinals, decimals and units. `price = sign last` says 3,75 € as "three euros seventy-five", `decimals = pairs` reads two decimals as one number, and `roman-after` and `roman-before` list the words beside which Roman numerals are numbers (`siglo XX`).
+- `numbers.txt`: number rules in the notation of CLDR. The `[numbers]` section of `rules.txt` says which of them to use for years, ordinals, decimals, units, clock times, dates and fractions. `price = sign last` says 3,75 € as "three euros seventy-five", `decimals = pairs` reads two decimals as one number, and `roman-after` and `roman-before` list the words beside which Roman numerals are numbers (`siglo XX`).
+  - `after <words> = %set` picks the set by the word before a number (`las` asks for the feminine in Spanish).
+  - `time = %hour|join|%minute|zero` reads `21:30`, and `time-after <words>` does so after those words. `date = %day|join|%year` reads `03/05/2027` and `2027-05-03`, with the twelve names in a `months` line above it.
+  - `spell @ = word` says the marks of email and web addresses. `fraction 4 = %set one|more` reads `3/4`.
+  - A unit or cent with four forms, `one|few|many|fraction`, follows the Polish rule for plurals.
 - `exceptions.tsv`: words that the rules or the net read wrong, with their phones.
 - `lexicon.tsv`: words with a price, to split text that has no spaces.
 - `net.json`, `net.bin`: a net that `training/tag.py` trained, stored in 8 bits, and `sample.tsv` with what it answered in training. The engine must repeat those answers.
@@ -88,6 +92,7 @@ Language authors need neither compiler, only `dist/g2p.wasm`. To build it, insta
 
 `test/known.tsv` lists the frozen inputs that differ, with the pack's answer.
 
+- Spanish: `8:45` is read with `y` between hour and minutes (`las ocho y cuarenta y cinco`).
 - Basque: n does not become m across a hyphen (`bikain-bikaina`).
 - Polish: letter names do not change each other's voicing (`tzw`), and `z` before a spelled word keeps its space (`z km`).
 - Three equal letters are read as one: `viii` is read as `vi`. Roman numerals have to be written out before this step.
