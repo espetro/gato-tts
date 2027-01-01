@@ -78,9 +78,9 @@ A pack should stay under 100 kB compressed with regular spelling, 500 kB with a 
 
 ## Build and test
 
-The engine is written in Blood 0.0.24 without any package. `engine/unicode.py` writes its Unicode tables. `engine-rust/` is the engine it was ported from: it has the same exports, and `test/engines.test.ts` checks that both read alike. A change to one belongs in both.
+The engine is written in Blood 0.0.24 without any package. `engine/unicode.py` writes its Unicode tables.
 
-Language authors need neither compiler, only `dist/g2p.wasm`. To build it, install Blood 0.0.24 and Clang 16 or later with `wasm-ld`, then run `engine/build.sh`. For the comparison, `rustup target add wasm32-unknown-unknown` once and `engine-rust/build.sh`. Then `pnpm install`, `node src/build.ts <languages>` and `pnpm test`. `node --test --test-name-pattern='^es:' 'test/*.test.ts'` tests one language.
+Language authors need neither compiler, only `dist/g2p.wasm`. To build it, install Blood 0.0.24 and Clang 16 or later with `wasm-ld`, then run `engine/build.sh`. Then `pnpm install`, `node src/build.ts <languages>` and `pnpm test`. `node --test --test-name-pattern='^es:' 'test/*.test.ts'` tests one language.
 
 ## Review sheets
 

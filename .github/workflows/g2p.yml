@@ -45,7 +45,6 @@ jobs:
           echo "BLOOD=$(find "$RUNNER_TEMP/blood" -name blood -type f -perm -u+x | head -1)" >> "$GITHUB_ENV"
       - run: engine/build.sh
       - run: engine/build.sh native
-      - run: rustup target add wasm32-unknown-unknown && engine-rust/build.sh
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
       - run: pnpm test
@@ -58,9 +57,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: g2p
-          path: |
-            g2p/dist
-            !g2p/dist/g2p-rust.wasm
+          path: g2p/dist
 
   phonebench:
     runs-on: ubuntu-24.04

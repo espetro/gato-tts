@@ -1,3 +1,0 @@
-# Every browser since 2023, node and wasmtime have SIMD. The nets run several times faster with it.
-[target.wasm32-unknown-unknown]
-rustflags = ["-C", "target-feature=+simd128"]
