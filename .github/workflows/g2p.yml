@@ -45,9 +45,13 @@ jobs:
           echo "BLOOD=$(find "$RUNNER_TEMP/blood" -name blood -type f -perm -u+x | head -1)" >> "$GITHUB_ENV"
       - run: engine/build.sh
       - run: engine/build.sh native
+      - name: Build the packs
+        run: uv run --no-project --python 3.13 python py/gato_build.py
+      - name: Test the engine and the packs
+        run: uv run --no-project --python 3.13 --with wasmtime --with pytest --with pytest-xdist python -m pytest -q -n 4 test
       - run: pnpm install --frozen-lockfile
-      - run: pnpm build
-      - run: pnpm test
+      - name: Test the browser binding
+        run: pnpm test
       - name: The native library reads like the WASM file
         run: uv run --no-project --python 3.13 --with wasmtime python test/native.py dist/libg2p.so
       - run: uv run --no-project --python 3.13 --with wasmtime python bench/test_bench.py

@@ -2,7 +2,7 @@
 
 Our rule for accepting data: the licence must allow commercial use and must not be copyleft. Attribution is fine. GPL, LGPL, ShareAlike and NonCommercial data stay out of packs, out of net training and out of everything we ship. Data without a clear licence counts as not allowed.
 
-What each pack uses is in its `pack.toml`, and `node src/build.ts` writes the notices to `dist/<language>.NOTICE`. This page adds the reasons, and lists what was turned down so that a decision can be reversed.
+What each pack uses is in its `pack.toml`, and `py/gato_build.py` writes the notices to `dist/<language>.NOTICE`. This page adds the reasons, and lists what was turned down so that a decision can be reversed.
 
 ## Used
 

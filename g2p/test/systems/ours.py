@@ -20,7 +20,7 @@ OTHER = str.maketrans({"ʣ": "dz", "ʨ": "tɕ", "ʥ": "dʑ", "ɫ": "l"})  # lett
 
 @functools.cache
 def reader(pack):
-    return subprocess.Popen(["node", os.environ["G2P"] + "/test/say.ts", pack], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, bufsize=1)
+    return subprocess.Popen(["uv", "run", "--no-project", "--with", "wasmtime", os.environ["G2P"] + "/test/say.py", pack], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, bufsize=1)
 
 
 def read_sentence(text, tag):

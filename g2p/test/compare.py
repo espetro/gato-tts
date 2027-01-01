@@ -51,7 +51,7 @@ def hebrew(checkout, work):
     shutil.copytree(checkout, work, ignore=shutil.ignore_patterns(".git"))
     data = work / "web" / "data"
     lines = [l.split("\t")[0] for l in (data / "phonikud.tsv").read_text(encoding="utf8").splitlines()]
-    said = subprocess.run(["node", HERE / "say.ts", "he"], input="\n".join(lines) + "\n", capture_output=True, text=True, check=True).stdout.splitlines()
+    said = subprocess.run(["uv", "run", "--no-project", "--with", "wasmtime", HERE / "say.py", "he"], input="\n".join(lines) + "\n", capture_output=True, text=True, check=True).stdout.splitlines()
     assert len(said) == len(lines)
     rows = []
     for line, ipa in zip(lines, said):

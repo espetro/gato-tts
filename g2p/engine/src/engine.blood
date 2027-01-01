@@ -5,7 +5,7 @@
 /// nothing here knows a language.
 namespace g2p.engine
 
-/// These three match src/rules.ts.
+/// These three match py/gato_rules.py.
 priv const CLITIC: str = "ˑ"
 priv const NO_SOUND: u32 = 0xb0u32 // °
 priv const GAP: str = "_"

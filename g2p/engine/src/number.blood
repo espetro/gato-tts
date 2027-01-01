@@ -1,4 +1,4 @@
-/// Numbers to words with the rule-based number formats of CLDR. src/numbers.ts turns their text into this data.
+/// Numbers to words with the rule-based number formats of CLDR. py/gato_numbers.py turns their text into this data.
 namespace g2p.number
 
 pub enum Part {

@@ -9,9 +9,10 @@ from pathlib import Path
 class G2P:
     """engine is dist/g2p.wasm (needs the package wasmtime) or a library that `engine/build.sh native` made (needs nothing)."""
 
-    def __init__(self, engine: str | Path, pack: str | Path) -> None:
+    def __init__(self, engine: str | Path, pack: str | Path | bytes) -> None:
+        """pack is the file of a pack, or what is in it."""
         self._x = (_Wasm if str(engine).endswith(".wasm") else _Native)(engine)
-        data = Path(pack).read_bytes()
+        data = pack if isinstance(pack, bytes) else Path(pack).read_bytes()
         self._pack = self._x.load(data)
         if not self._pack:
             raise ValueError(f"pack refused: {self._x.take('g2p_error', data)}")

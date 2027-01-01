@@ -16,7 +16,7 @@ The native library is tested on macOS (arm64) and Linux (x86_64). `test/native.p
 
 Try a language from the shell, with text on stdin:
 
-`echo "Hola, són les 3" | node test/say.ts ca`
+`echo "Hola, són les 3" | uv run --with wasmtime test/say.py ca`
 
 The engine needs WASM SIMD, which browsers have had since 2021 (Safari since 2023).
 
@@ -47,7 +47,7 @@ All of them read numbers. Most packs are drafts: they agree with our converters 
 - `exceptions.tsv`: words that the rules or the net read wrong, with their phones.
 - `lexicon.tsv`: words with a price, to split text that has no spaces.
 - `net.json`, `net.bin`: a net that `training/tag.py` trained, stored in 8 bits, and `sample.tsv` with what it answered in training. The engine must repeat those answers.
-- `words.txt`: words to compare the engine with the interpreter in `src/rules.ts`. They say nothing about whether the pronunciation is right.
+- `words.txt`: words to compare the engine with the interpreter in `py/gato_rules.py`. They say nothing about whether the pronunciation is right.
 - `frozen.tsv`: output of a Python converter in `training/` that voices were trained on, which the pack must repeat: Spanish, Catalan, Galician, Basque and Polish. `test/freeze.py` writes it; when a converter changes, freeze again and change the pack.
 
 ## Writing rules
@@ -64,11 +64,11 @@ All of them read numbers. Most packs are drafts: they agree with our converters 
 - `extends = "id"` in `pack.toml` starts from another pack, as Malay does from Indonesian.
 - Indic scripts: the engine drops combining signs, so `[text]` turns each vowel sign into a full letter after the marker `ꞏ`. See `packs/te/rules.txt`.
 
-`src/rules.ts` is a plain interpreter that defines what the rules mean. The engine in `engine/` ([Blood](https://blood-lang.org/)) must agree with it on every word of `words.txt`.
+`py/gato_rules.py` is a plain interpreter that defines what the rules mean. The engine in `engine/` ([Blood](https://blood-lang.org/)) must agree with it on every word of `words.txt`.
 
 ## Adding a language
 
-1. Write `pack.toml` and `rules.txt`, and take `numbers.txt` from CLDR with `node src/cldr.ts` if its rules are right for the language.
+1. Write `pack.toml` and `rules.txt`, and take `numbers.txt` from CLDR with `py/gato_cldr.py` if its rules are right for the language.
 2. Is the spelling regular? Then stop at rules and exceptions. `data/teach.py` finds exceptions if there is a converter to learn from.
 3. If not, write a script like those in `data/` that makes a table with one label per letter from permissive data, train with `training/tag.py`, and let `data/exceptions.py` list the frequent words that the net gets wrong.
 4. Compare with data that was not used to build the pack, and look at totals only, or the score stops meaning anything. ShareAlike lists such as WikiPron may be used here and nowhere else.
@@ -80,7 +80,7 @@ A pack should stay under 100 kB compressed with regular spelling, 500 kB with a 
 
 The engine is written in Blood 0.0.24 without any package. `engine/unicode.py` writes its Unicode tables.
 
-Language authors need neither compiler, only `dist/g2p.wasm`. To build it, install Blood 0.0.24 and Clang 16 or later with `wasm-ld`, then run `engine/build.sh`. Then `pnpm install`, `node src/build.ts <languages>` and `pnpm test`. `node --test --test-name-pattern='^es:' 'test/*.test.ts'` tests one language.
+Language authors need neither compiler, only `dist/g2p.wasm`. To build it, install Blood 0.0.24 and Clang 16 or later with `wasm-ld`, then run `engine/build.sh`. Then `uv run --python 3.13 py/gato_build.py <languages>` builds packs (all of them without a name), and `uv run --python 3.13 --with wasmtime --with pytest --with pytest-xdist python -m pytest -n 4 test` tests them; `-k "[es]"` tests one language. `pnpm test` covers `src/g2p.ts`, the binding for browsers, and needs `dist/es.pack`.
 
 ## Review sheets
 

@@ -48,7 +48,7 @@ def main():
             count[w] = count.get(w, 0) + int(n)
     (pack / "exceptions.tsv").write_text("".join(f"{w}\t{x}\n" for w, x in rows.items()), encoding="utf8")
     ask = [w for w in sorted(count, key=lambda w: -count[w]) if w in table and w not in rows]
-    said = subprocess.run(["node", ROOT / "test" / "say.ts", a.language], input="\n".join(ask), capture_output=True, text=True, check=True).stdout.split("\n")
+    said = subprocess.run(["uv", "run", "--no-project", "--with", "wasmtime", ROOT / "test" / "say.py", a.language], input="\n".join(ask), capture_output=True, text=True, check=True).stdout.split("\n")
     wrong = [w for w, x in zip(ask, said) if x != table[w]]
     rows.update((w, table[w]) for w in wrong[: a.most])
     (pack / "exceptions.tsv").write_text("".join(f"{w}\t{x}\n" for w, x in sorted(rows.items())), encoding="utf8")

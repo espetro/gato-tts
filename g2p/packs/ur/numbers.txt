@@ -1,4 +1,4 @@
-// From CLDR, common/rbnf (Unicode License v3). Copied by src/cldr.ts.
+// From CLDR, common/rbnf (Unicode License v3). Copied by py/gato_cldr.py.
 %spellout-cardinal:
 -x: منفی >>;
 x.x: << اعشاریہ >>;

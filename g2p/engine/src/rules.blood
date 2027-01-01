@@ -1,4 +1,4 @@
-/// Rewrite rules with contexts, sounds and stress. The interpreter in src/rules.ts defines what they mean.
+/// Rewrite rules with contexts, sounds and stress. The interpreter in py/gato_rules.py defines what they mean.
 namespace g2p.rules
 
 /// The most places that a starred slot takes, so that hostile text stays cheap.

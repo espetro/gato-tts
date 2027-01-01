@@ -8,7 +8,7 @@ sys.path.insert(0, str(ROOT / "py"))
 from gato_g2p import G2P  # noqa: E402
 
 packs = sorted((ROOT / "dist").glob("*.pack"))
-assert len(packs) == len(list((ROOT / "packs").glob("*/pack.toml"))), "build all packs first: node src/build.ts"
+assert len(packs) == len(list((ROOT / "packs").glob("*/pack.toml"))), "build all packs first: python3 py/gato_build.py"
 for pack in packs:
     native, wasm = G2P(sys.argv[1], pack), G2P(ROOT / "dist" / "g2p.wasm", pack)
     folder = ROOT / "packs" / pack.stem

@@ -33,7 +33,7 @@ for path in a.texts:
             count.update(re.findall(r"[^\W\d_]+", unicodedata.normalize("NFC", line).lower()))
 table = ROOT / f"packs/{a.language}/exceptions.tsv"
 table.unlink(missing_ok=True)
-subprocess.run(["node", ROOT / "src/build.ts", a.language], check=True, stdout=subprocess.DEVNULL)
+subprocess.run([sys.executable, ROOT / "py/gato_build.py", a.language], check=True, stdout=subprocess.DEVNULL)
 g = gato_g2p.G2P(ROOT / "dist/g2p.wasm", ROOT / f"dist/{a.language}.pack")
 letters = set(re.search(r"^// letters of the table: (.+)$", (ROOT / f"packs/{a.language}/rules.txt").read_text(encoding="utf8"), re.M)[1])
 rows, seen, same = {}, 0, 0
@@ -47,6 +47,6 @@ for w, n in count.items():
     else:
         rows[w] = said
 table.write_text("".join(f"{w}\t{x}\n" for w, x in sorted(rows.items())), encoding="utf8")
-subprocess.run(["node", ROOT / "src/build.ts", a.language], check=True, stdout=subprocess.DEVNULL)
+subprocess.run([sys.executable, ROOT / "py/gato_build.py", a.language], check=True, stdout=subprocess.DEVNULL)
 pack = (ROOT / f"dist/{a.language}.pack").read_bytes()
 print(f"{len(rows)} words in the table; the rules alone read {same / seen:.1%} of the running text the same; {len(gzip.compress(pack))} bytes compressed")

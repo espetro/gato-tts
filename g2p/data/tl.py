@@ -58,7 +58,7 @@ def written(letters, how):
 
 
 def say(words):
-    run = subprocess.run(["node", ROOT / "test" / "say.ts", "tl"], input="\n".join(words), capture_output=True, text=True, check=True)
+    run = subprocess.run(["uv", "run", "--no-project", "--with", "wasmtime", ROOT / "test" / "say.py", "tl"], input="\n".join(words), capture_output=True, text=True, check=True)
     return run.stdout.split("\n")[: len(words)]
 
 
@@ -102,7 +102,7 @@ def main():
         if w[-1] in V:
             chosen.setdefault(w + "ng", {"last ʔ": "last", "ʔ": "before"}.get(how, how))
     (ROOT / "packs" / "tl" / "exceptions.tsv").unlink(missing_ok=True)
-    subprocess.run(["node", ROOT / "src" / "build.ts", "tl"], check=True, stdout=subprocess.DEVNULL)
+    subprocess.run([sys.executable, ROOT / "py" / "gato_build.py", "tl"], check=True, stdout=subprocess.DEVNULL)
     ours = set(re.findall(r"^(\w+) = ", (ROOT / "packs" / "tl" / "rules.txt").read_text(encoding="utf8"), re.M))
     words = sorted(set(chosen) - ours)
     plain, right = say(words), say([written(w, chosen[w]) for w in words])

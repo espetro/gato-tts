@@ -1,4 +1,4 @@
-"""Scores packs on the sealed benchmarks of tinyg2p (benchmark/ in its repository): uv run test/score.py <benchmark dir> [tag ...]
+"""Scores packs on the sealed benchmarks of tinyg2p (benchmark/ in its repository): uv run --with wasmtime test/score.py <benchmark dir> [tag ...]
 
 Prints totals only. Nobody who writes rules reads the reference readings, so do not print them here."""
 
@@ -13,7 +13,7 @@ OTHER = str.maketrans({"ʣ": "dz", "ʨ": "tɕ", "ʥ": "dʑ", "ɫ": "l"})
 
 
 def read(language: str, lines: list[str]) -> list[str]:
-    out = subprocess.run(["node", HERE / "say.ts", language], input="\n".join(lines), capture_output=True, text=True, check=True)
+    out = subprocess.run([sys.executable, HERE / "say.py", language], input="\n".join(lines), capture_output=True, text=True, check=True)
     return out.stdout.translate(OTHER).split("\n")[: len(lines)]
 
 
