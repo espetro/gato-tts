@@ -80,7 +80,7 @@ A pack should stay under 100 kB compressed with regular spelling, 500 kB with a 
 
 The engine is written in Blood 0.0.24 without any package. `engine/unicode.py` writes its Unicode tables.
 
-Language authors need neither compiler, only `dist/g2p.wasm`. To build it, install Blood 0.0.24 and Clang 16 or later with `wasm-ld`, then run `engine/build.sh`. Then `uv run --python 3.13 py/gato_build.py <languages>` builds packs (all of them without a name), and `uv run --python 3.13 --with wasmtime --with pytest --with pytest-xdist python -m pytest -n 4 test` tests them; `-k "[es]"` tests one language. `pnpm test` covers `src/g2p.ts`, the binding for browsers, and needs `dist/es.pack`.
+Language authors need neither compiler, only `dist/g2p.wasm`. To build it, install Blood 0.0.24 and Clang 16 or later with `wasm-ld`, then run `engine/build.sh`. Then `uv run --python 3.13 py/gato_build.py <languages>` builds packs (all of them without a name), and `uv run --python 3.13 --with wasmtime --with pytest --with pytest-xdist --with num2words python -m pytest -n 4 test` tests them (`num2words` is a second opinion on number readings, used by tests only); `-k "[es]"` tests one language. `pnpm test` covers `src/g2p.ts`, the binding for browsers, and needs `dist/es.pack`.
 
 ## Review sheets
 

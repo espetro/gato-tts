@@ -48,7 +48,7 @@ jobs:
       - name: Build the packs
         run: uv run --no-project --python 3.13 python py/gato_build.py
       - name: Test the engine and the packs
-        run: uv run --no-project --python 3.13 --with wasmtime --with pytest --with pytest-xdist python -m pytest -q -n 4 test
+        run: uv run --no-project --python 3.13 --with wasmtime --with pytest --with pytest-xdist --with num2words python -m pytest -q -n 4 test
       - run: pnpm install --frozen-lockfile
       - name: Test the browser binding
         run: pnpm test
