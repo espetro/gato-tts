@@ -64,7 +64,9 @@ pub struct Numbers {
     pub after: Vec<g2p.data.Pair<str, u64>> = []
     pub times: Vec<Time> = []
     pub dates: Vec<Date> = []
-    /// Marks of an address and their words: @ is arroba.
+    /// Marks of an address and their words: @ is arroba. A longer entry is an abbreviation (dr.) if it ends in a
+    /// point or a stroke, the ending of a domain (.com) if it starts with a point, and else letters of an address
+    /// that are read their own way (www).
     pub spell: Vec<Vec<str>> = []
     pub fractions: Vec<Fraction> = []
     /// Digits of other scripts, zero first.
@@ -504,7 +506,29 @@ priv fn Numbers.part_of(x: Numbers, s: [u32], i: u64, mut out: str) -> Option<u6
     .Some(end)
 }
 
-/// The text with the marks of email and web addresses in words, without the scheme of a web address.
+priv fn abbreviation(mark: str) -> bool {
+    let c = g2p.unicode.chars(mark)
+    c.len() > 1 && c[0] != '.' && (c[c.len() - 1] == '.' || c[c.len() - 1] == '/')
+}
+
+priv fn ending(mark: str) -> bool {
+    let c = g2p.unicode.chars(mark)
+    c.len() > 1 && c[0] == '.'
+}
+
+/// Whether a domain could be written so: letters without accents, digits, points and hyphens. Catalan com is a word.
+priv fn plain(s: [u32], from: u64, to: u64) -> bool {
+    for i in from..to { if !(s[i] < 128u32 && (letter_or_number_at(s, i) || s[i] == '.' || s[i] == '-')) { return false } }
+    letter_or_number_at(s, to - 1)
+}
+
+priv fn add(mut out: Vec<u32>, words: str) { for c in g2p.unicode.chars(words) { out.push(c) } }
+
+/// A space, unless the text is at its start or has one already.
+priv fn space(mut out: Vec<u32>) { if out.len() > 0 && out[out.len() - 1] != ' ' { out.push(' ') } }
+
+/// The text with the marks of email and web addresses in words, without the scheme of a web address, and with
+/// abbreviations written out.
 priv fn Numbers.addresses(x: Numbers, s: [u32]) -> Vec<u32> {
     if x.spell.len() == 0 { return s.to_vec() }
     let out: Vec<u32> = []
@@ -523,24 +547,65 @@ priv fn Numbers.addresses(x: Numbers, s: [u32]) -> Vec<u32> {
         if stands(s, from, "www.") is .Some(_) { web = true }
         let mail = false
         for k in from + 1..end { if s[k] == '@' && letter_or_number_at(s, k - 1) && letter_or_number_at(s, k + 1) { mail = true } }
+        for m in x.spell {
+            if !ending(m[0]) { continue }
+            for k in from + 1..end {
+                if stands(s, k, m[0]) is .Some(len) { if plain(s, from, k) && !letter_or_number_at(s, k + len) { web = true } }
+            }
+        }
         if !web && !mail {
-            for k in i..end { out.push(s[k]) }
+            let k = i
+            while k < end {
+                let found = false
+                if k == 0 || !letter_or_number_at(s, k - 1) {
+                    for m in x.spell {
+                        if !abbreviation(m[0]) { continue }
+                        if stands(s, k, m[0]) is .Some(len) {
+                            add(mut out, m[1])
+                            if k + len == s.len() && s[k + len - 1] == '.' { out.push('.') } // it also ends the sentence
+                            k += len
+                            found = true
+                            break
+                        }
+                    }
+                }
+                if !found { out.push(s[k]); k += 1 }
+            }
             i = end
             continue
         }
         // Marks at the end belong to the sentence.
         let last = end
         while last > from && !letter_or_number_at(s, last - 1) { last -= 1 }
-        for k in from..last {
+        let k = from
+        while k < last {
+            let found = false
+            if letter_at(s, k) && (k == from || !letter_at(s, k - 1)) {
+                for m in x.spell {
+                    if abbreviation(m[0]) || ending(m[0]) || g2p.unicode.chars(m[0]).len() < 2 { continue }
+                    if stands(s, k, m[0]) is .Some(len) {
+                        if letter_at(s, k + len) { continue }
+                        space(mut out)
+                        add(mut out, m[1])
+                        space(mut out)
+                        k += len
+                        found = true
+                        break
+                    }
+                }
+            }
+            if found { continue }
             let mark = g2p.unicode.text([s[k]])
             if x.spell.find_index({ m => m[0] == mark }) is .Some(m) {
-                out.push(' ')
-                for c in g2p.unicode.chars(x.spell[m][1]) { out.push(c) }
-                out.push(' ')
+                space(mut out)
+                add(mut out, x.spell[m][1])
+                space(mut out)
             } else {
                 out.push(s[k])
             }
+            k += 1
         }
+        if out.len() > 0 && out[out.len() - 1] == ' ' { let _ = out.pop() ?? ' ' }
         for k in last..end { if s[k] != '/' { out.push(s[k]) } }
         i = end
     }

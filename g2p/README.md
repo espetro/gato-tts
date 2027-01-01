@@ -42,7 +42,7 @@ All of them read numbers. Most packs are drafts: they agree with our converters 
 - `numbers.txt`: number rules in the notation of CLDR. The `[numbers]` section of `rules.txt` says which of them to use for years, ordinals, decimals, units, clock times, dates and fractions. `price = sign last` says 3,75 € as "three euros seventy-five", `decimals = pairs` reads two decimals as one number, and `roman-after` and `roman-before` list the words beside which Roman numerals are numbers (`siglo XX`).
   - `after <words> = %set` picks the set by the word before a number (`las` asks for the feminine in Spanish).
   - `time = %hour|join|%minute|zero` reads `21:30`, and `time-after <words>` does so after those words. `date = %day|join|%year` reads `03/05/2027` and `2027-05-03`, with the twelve names in a `months` line above it.
-  - `spell @ = word` says the marks of email and web addresses. `fraction 4 = %set one|more` reads `3/4`.
+  - `spell @ = word` says the marks of email and web addresses. A longer entry is an abbreviation (`spell dr. = doctor`, `spell c/ = carrer`), the ending of a domain (`spell .com = punt com`), or letters in an address that are read their own way (`spell pdf = pe de efa`). `fraction 4 = %set one|more` reads `3/4`.
   - A unit or cent with four forms, `one|few|many|fraction`, follows the Polish rule for plurals.
 - `exceptions.tsv`: words that the rules or the net read wrong, with their phones.
 - `lexicon.tsv`: words with a price, to split text that has no spaces.
