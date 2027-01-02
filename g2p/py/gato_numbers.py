@@ -152,11 +152,17 @@ def parse_numbers(r: Rules, source: str) -> dict:
             if len(months) != 12:
                 raise PackError(f"line {line}: a date needs twelve months before it")
             more["dates"] = [{"day": index(cell(0)), "join": cell(1), "year": index(cell(2, cell(0))), "months": months}]
+            if cell(3) == "year first":
+                more["dates"][0]["first"] = True
         elif word == "spell" and len(rest) == 1:
             more.setdefault("spell", []).append([rest[0], value])
         elif word == "fraction" and len(rest) == 1:
             m = re.fullmatch(r"(%[A-Za-z0-9_-]+)\s+(.+)", value) or fail()
             more.setdefault("fractions", []).append({"of": int(rest[0]), "set": index(m[1]), "forms": _forms(m[2].split("|"))})
+        elif key == "endings":
+            more.setdefault("endings", []).extend(value.split())
+        elif word == "joint" and len(rest) == 2:
+            more.setdefault("joints", []).append([*rest, value])
         elif key == "price" and value == "sign last":
             more["last"] = True
         elif key == "decimals" and value == "pairs":

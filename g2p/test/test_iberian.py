@@ -24,6 +24,18 @@ CASES = [
     ("gl", "Son as 9h30.", "son as nove e trinta."),
     ("eu", "Argia % 12 igo da.", "argia ehuneko hamabi igo da."),
     ("eu", "Argia %12 igo da.", "argia ehuneko hamabi igo da."),
+    ("eu", "Trena 18:30ean irteten da eta 21:05ean iristen da.", "trena hemezortzi eta hogeita hamarrean irteten da eta hogeita bat eta bostean iristen da."),
+    ("eu", "9:45etan, 14:00etan edo 10:00etan.", "bederatzi eta berrogeita bostetan, hamalauretan edo hamarretan."),
+    ("eu", "2027ko martxoaren 3an, 5etik 10era.", "bi mila eta hogeita zazpiko martxoaren hiruan, bostetik hamarrera."),
+    ("eu", "2010eko, 2010-eko eta 1985eko.", "bi mila eta hamarreko, bi mila eta hamarreko eta mila bederatziehun eta laurogeita bosteko."),
+    ("eu", "2.403.118tik 2.511.006ra handitu da.", "bi milioi laurehun eta hiru mila ehun eta hemezortzitik bi milioi bostehun eta hamaika mila eta seira handitu da."),
+    ("eu", "Epea 2027/3/15 egunean amaitzen da.", "epea bi mila eta hogeita zazpiko martxoaren hamabost egunean amaitzen da."),
+    ("eu", "2010/12/01ean, 15/3/2027 eta 2027-03-15.", "bi mila eta hamarreko abenduaren batean, bi mila eta hogeita zazpiko martxoaren hamabost eta bi mila eta hogeita zazpiko martxoaren hamabost."),
+    ("eu", "Afaria 18,50 euro da, hau 18,50 € eta 64 €-ko.", "afaria hemezortzi koma berrogeita hamar euro da, hau hemezortzi euro eta berrogeita hamar zentimo eta hirurogeita lau euroko."),
+    ("eu", "% 20ko jaitsiera, 30 km-ra.", "ehuneko hogeiko jaitsiera, hogeita hamar kilometrora."),
+    ("eu", "XXI. mendean, XVI. mendeko, Felipe VI.a eta 3.ean.", "hogeita batgarren mendean, hamaseigarren mendeko, felipe seigarrena eta hirugarrenean."),
+    ("eu", "5garren, 3garrena eta 1000ak.", "bosgarren, hirugarrena eta milak."),
+    ("eu", "3 eta 4 dira, 5 etxe.", "hiru eta lau dira, bost etxe."),
     ("eu", "Ikusi www.euskadi.eus orria.", "ikusi uve bikoitza uve bikoitza uve bikoitza puntu euskadi puntu eus orria."),
 ]
 

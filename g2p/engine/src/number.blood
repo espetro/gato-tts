@@ -25,7 +25,14 @@ pub struct Time { pub after: str, pub hour: u64, pub join: str, pub minute: u64,
 
 /// How to say a date, 03/05/2027: the day, the month, a word and the year.
 @derive(std.Json)
-pub struct Date { pub day: u64, pub join: str, pub year: u64, pub months: Vec<str> }
+pub struct Date {
+    pub day: u64
+    pub join: str
+    pub year: u64
+    pub months: Vec<str>
+    /// The year is said first, with the word as its ending, and the day last. 2027/3/15 is then a date too.
+    pub first: bool = false
+}
 
 /// A denominator: the set for the number above it and the forms of its name.
 @derive(std.Json)
@@ -71,6 +78,10 @@ pub struct Numbers {
     /// that are read their own way (www).
     pub spell: Vec<Vec<str>> = []
     pub fractions: Vec<Fraction> = []
+    /// Endings that are written on the digits and said as part of the last word, perhaps after a hyphen: 5etik.
+    pub endings: Vec<str> = []
+    /// How a word and its ending meet: the end of the word, the start of the ending and what both become.
+    pub joints: Vec<Vec<str>> = []
     /// Digits of other scripts, zero first.
     pub digits: Vec<str>
     /// Words stand without spaces around them.
@@ -154,6 +165,7 @@ pub fn Numbers.check(x: Numbers) -> bool {
     for t in x.times { if t.hour >= n || t.minute >= n { return false } }
     for d in x.dates { if d.day >= n || d.year >= n || d.months.len() != 12 { return false } }
     for u in x.spell { if u.len() != 2 || u[0].len() == 0 { return false } }
+    for j in x.joints { if j.len() != 3 { return false } }
     for f in x.fractions { if f.set >= n || f.forms.len() != 2 && f.forms.len() != 4 { return false } }
     for u in x.ahead { if u.len() != 2 || g2p.data.only(u[0]) is .None { return false } }
     for u in x.point { if u.len() != 2 || g2p.data.only(u[0]) is .None { return false } }
@@ -298,19 +310,82 @@ priv fn Numbers.numeral(x: Numbers, w: [u32]) -> u64 {
     0
 }
 
+/// The ending written at i, perhaps after a hyphen, and the place after it.
+priv fn Numbers.ending_at(x: Numbers, s: [u32], i: u64) -> Option<(str, u64)> {
+    if x.endings.len() == 0 { return .None }
+    let from = i + one_if(s, i, '-')
+    let end = from
+    while letter_at(s, end) { end += 1 }
+    if end == from || letter_or_number_at(s, end) { return .None }
+    let word = g2p.unicode.text(s[from..end])
+    for e in x.endings { if e == word { return .Some((move word, end)) } }
+    .None
+}
+
+/// Puts an ending on the last word.
+priv fn Numbers.glue(x: Numbers, mut out: str, ending: str) {
+    let word = g2p.unicode.chars(out)
+    while word.len() > 0 && word[word.len() - 1] == ' ' { let _ = word.pop() ?? ' ' }
+    let e = g2p.unicode.chars(ending)
+    let n = word.len()
+    for j in x.joints {
+        let last = g2p.unicode.chars(j[0])
+        if last.len() > n { continue }
+        if stands(word, n - last.len(), j[0]) is .None { continue }
+        if stands(e, 0, j[1]) is .Some(k) {
+            out = g2p.unicode.text(word[0..n - last.len()])
+            out.push(j[2])
+            out.push(g2p.unicode.text(e[k..e.len()]))
+            return
+        }
+    }
+    out = g2p.unicode.text(word)
+    out.push(ending)
+}
+
+/// Puts the ending written at i, if there is one, on the last word, and returns the place after it.
+priv fn Numbers.attach(x: Numbers, s: [u32], i: u64, mut out: str) -> u64 {
+    let .Some((ending, end)) = x.ending_at(s, i) else { return i }
+    x.glue(mut out, ending)
+    end
+}
+
+/// The text with the digits of Roman numerals that are ordinals by their dot: XXI. mendea. Needs the capitals.
+priv fn Numbers.numerals_in(x: Numbers, s: [u32]) -> Vec<u32> {
+    let out: Vec<u32> = []
+    let i: u64 = 0
+    while i < s.len() {
+        if !letter_or_number_at(s, i) { out.push(s[i]); i += 1; continue }
+        let end = i
+        while letter_or_number_at(s, end) { end += 1 }
+        let (n, k) = roman(s[i..end])
+        if k > 0 && k == end - i && x.ordinal_dot(s, end) {
+            for c in g2p.unicode.chars("${n}") { out.push(c) }
+        } else {
+            for c in s[i..end] { out.push(c) }
+        }
+        i = end
+    }
+    out
+}
+
+/// Whether the dot at i makes an ordinal: a small letter follows after a space, or an ending at once.
+priv fn Numbers.ordinal_dot(x: Numbers, s: [u32], i: u64) -> bool {
+    if one_if(s, i, '.') == 0 { return false }
+    if one_if(s, i + 1, ' ') == 1 { return letter_at(s, i + 2) && is_small(s[i + 2]) }
+    letter_at(s, i + 1) && x.ending_at(s, i + 1) is .Some(_)
+}
+
 /// The text with U+E000 for the dot of a number that a small letter follows, in a pack that reads it as an ordinal:
-/// 3. solairua. The dot that ends a sentence has a capital after it, so this needs the capitals.
+/// 3. solairua, 3.ean. The dot that ends a sentence has a capital after it, so this needs the capitals.
 pub fn Numbers.dots_in(x: Numbers, s: [u32]) -> Vec<u32> {
     let out = s.to_vec()
+    if s.len() == 0 { return out }
     let wanted = false
     for o in x.ordinals { if o.a == "\u{E000}" { wanted = true } }
     if !wanted { return out }
-    let i: u64 = 1
-    while i + 2 < s.len() {
-        let small = letter_at(s, i + 2) && g2p.unicode.lower([s[i + 2]].to_vec())[0] == s[i + 2]
-        if s[i] == '.' && s[i + 1] == ' ' && is_digit(s, i - 1) && small { out[i] = 0xE000u32 }
-        i += 1
-    }
+    if x.endings.len() > 0 { out = x.numerals_in(s) }
+    for i in 1..out.len() { if is_digit(out, i - 1) && x.ordinal_dot(out, i) { out[i] = 0xE000u32 } }
     out
 }
 
@@ -478,13 +553,14 @@ priv fn Numbers.calendar(x: Numbers, s: [u32], i: u64, mut out: str) -> Option<u
     if first >= s.len() { return .None }
     let mark = s[first]
     if mark != '/' && mark != '.' && mark != '-' { return .None }
-    if a == 4 && mark != '-' { return .None }
+    let d = x.dates[0]
+    if a == 4 && mark != '-' && !(d.first && mark == '/') { return .None }
     let b = digits_at(s, first + 1)
     if b < 1 || b > 2 { return .None }
     let second = first + 1 + b
     if second >= s.len() || s[second] != mark { return .None }
     let c = digits_at(s, second + 1)
-    if a == 4 && c != 2 || a != 4 && c != 4 { return .None }
+    if a == 4 && c != 2 && !(d.first && c == 1) || a != 4 && c != 4 { return .None }
     let end = second + 1 + c
     if end + 1 < s.len() && s[end] == mark && is_digit(s, end + 1) { return .None }
     let left = value(s[i..first])
@@ -493,8 +569,16 @@ priv fn Numbers.calendar(x: Numbers, s: [u32], i: u64, mut out: str) -> Option<u
     let day = if a == 4 { right } else { left }
     let year = if a == 4 { left } else { right }
     if day < 1 || day > 31 || month < 1 || month > 12 { return .None }
-    let d = x.dates[0]
     let words: Vec<str> = []
+    if d.first {
+        let w = x.word(d.year, year)
+        x.glue(mut w, d.join)
+        words.push(move w)
+        words.push(d.months[month - 1].clone())
+        words.push(x.word(d.day, day))
+        x.say(mut out, x.join(words), letter_or_number_at(s, end))
+        return .Some(end)
+    }
     words.push(x.word(d.day, day))
     words.push(d.months[month - 1].clone())
     words.push(d.join.clone())
@@ -653,7 +737,7 @@ pub fn Numbers.expand(x: Numbers, text: [u32]) -> str {
                 i = end + gap
             } else {
                 x.say(mut out, form(x.units[k][1..x.units[k].len()], count, decimal), letter_or_number_at(s, end))
-                i = end
+                i = x.attach(s, end, mut out)
             }
             continue
         }
@@ -683,7 +767,7 @@ pub fn Numbers.expand(x: Numbers, text: [u32]) -> str {
         if written.is_none() { written = x.part_of(s, i, mut out) }
         if written is .Some(end) {
             unit = .None
-            i = end
+            i = x.attach(s, end, mut out)
             continue
         }
         let words: Vec<str> = []
@@ -691,7 +775,7 @@ pub fn Numbers.expand(x: Numbers, text: [u32]) -> str {
         i = x.number(s, i, mut words)
         if x.money(s, start, mut out) is .Some(end) {
             unit = .None
-            i = end
+            i = x.attach(s, end, mut out)
             continue
         }
         let (n, fraction) = x.amount(s, start, i)
@@ -711,6 +795,7 @@ pub fn Numbers.expand(x: Numbers, text: [u32]) -> str {
         }
         if !x.solid && ends_in_word(out) { out.push(" ") }
         out.push(x.join(words))
+        i = x.attach(s, i, mut out)
         if !x.solid && letter_or_number_at(s, i) { out.push(" ") }
     }
     out
@@ -850,7 +935,7 @@ priv fn Numbers.number(x: Numbers, s: [u32], from: u64, mut words: Vec<str>) -> 
 /// The set for the number n that ends at i, how many letters after it are read with it, and whether they are the ending
 /// of an ordinal number.
 priv fn Numbers.set_at(x: Numbers, s: [u32], from: u64, i: u64, n: u64, plain: bool) -> (u64, u64, bool) {
-    for o in x.ordinals { if stands(s, i, o.a) is .Some(k) { if !letter_at(s, i + k) { return (o.b, k, true) } } }
+    for o in x.ordinals { if stands(s, i, o.a) is .Some(k) { if !letter_at(s, i + k) || x.ending_at(s, i + k) is .Some(_) { return (o.b, k, true) } } }
     let dot = one_if(s, i, '.')
     if one_if(s, i + dot, ' ') == 1 {
         for o in x.before { if stands(s, i + dot + 1, o.a) is .Some(k) { if !letter_at(s, i + dot + 1 + k) { return (o.b, dot, false) } } }
