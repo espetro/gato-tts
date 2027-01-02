@@ -230,6 +230,7 @@ join = -
 [numbers]
 cardinal = %cardinal
 ordinal º .º = %ordinal
+ordinal ª .ª = %ordinal-feminine
 group = . U+00A0 U+202F
 point , = coma
 minus = menos

@@ -11,6 +11,7 @@ CASES = [
     ("gl", "O prazo remata o 15/3/2027.", "o prazo remata o quince de marzo de dous mil vinte e sete."),
     ("gl", "Pesa 3 kg.", "pesa tres quilos."),
     ("gl", "Envíao a info@exemplo.gal.", "envíao a info arroba exemplo punto gal."),
+    ("gl", "Vive no 3º piso, na 2ª porta.", "vive no terceiro piso, na segunda porta."),
     ("eu", "Argia % 12 igo da.", "argia ehuneko hamabi igo da."),
     ("eu", "Argia %12 igo da.", "argia ehuneko hamabi igo da."),
     ("eu", "Ikusi www.euskadi.eus orria.", "ikusi uve bikoitza uve bikoitza uve bikoitza puntu euskadi puntu eus orria."),

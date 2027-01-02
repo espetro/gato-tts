@@ -57,3 +57,16 @@
 9: noveno;
 10: décimo;
 11: =%cardinal=;
+%ordinal-feminine:
+0: =%cardinal=;
+1: primeira;
+2: segunda;
+3: terceira;
+4: cuarta;
+5: quinta;
+6: sexta;
+7: sétima;
+8: oitava;
+9: novena;
+10: décima;
+11: =%cardinal=;
