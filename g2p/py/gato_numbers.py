@@ -156,6 +156,13 @@ def parse_numbers(r: Rules, source: str) -> dict:
                 more["dates"][0]["first"] = True
         elif word == "spell" and len(rest) == 1:
             more.setdefault("spell", []).append([rest[0], value])
+        elif word == "name" and len(rest) == 1:
+            more.setdefault("names", []).append([_nfc(rest[0]), value])
+        elif word == "capitals":
+            letters = dict(more.get("names", []))
+            for x in rest:
+                said = " ".join(letters.get(c) or fail() for c in x) if value == "spelled" else value
+                more.setdefault("capitals", []).append([_nfc(x), said])
         elif word == "fraction" and len(rest) == 1:
             m = re.fullmatch(r"(%[A-Za-z0-9_-]+)\s+(.+)", value) or fail()
             more.setdefault("fractions", []).append({"of": int(rest[0]), "set": index(m[1]), "forms": _forms(m[2].split("|"))})

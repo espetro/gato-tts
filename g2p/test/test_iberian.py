@@ -46,6 +46,13 @@ CASES = [
     ("eu", "Garcia dk. etorri da, adib. 9 h barru.", "garcia doktorea etorri da, adibidez bederatzi ordu barru."),
     ("eu", "Ikusi a.eus/b?id=7&n=2.", "ikusi a puntu eus barra b galdera ikurra id berdin zazpi ampersand n berdin bi."),
     ("es", "Abre a las 9 h y son 21 h.", "abre a las nueve horas y son veintiuna horas."),
+    ("ca", "El PSC, la UAB, TV3 i l'OTAN.", "el pé essa cé, la ú à bé, té vé tres i l'otan."),
+    ("ca", "El DNI en PDF, 10 KM, 5 kg. SR. Puig, CCOO.", "el dé ena í en pé dé efa, deu quilòmetres, cinc quilos. senyor puig, comissions obreres."),
+    ("ca", "Emet 3 t de CO2, capítol XV, en XML.", "emet tres t de cé ó dos, capítol xv, en ics ema ela."),
+    ("gl", "A UE, a TVG e o IVE.", "a ú é, a té uve gue e o ive."),
+    ("eu", "EHUko ikasleak, PDFak eta EAE-ko BEZa.", "e hatxe uko ikasleak, pe de efeak eta e a eko beza."),
+    ("eu", "XXI. mendean, ETBn.", "hogeita batgarren mendean, e te ben."),
+    ("es", "El DNI y el PSOE en EEUU.", "el dé ene í y el pesoe en estados unidos."),
     ("eu", "Ikusi www.euskadi.eus orria.", "ikusi uve bikoitza uve bikoitza uve bikoitza puntu euskadi puntu eus orria."),
 ]
 

@@ -77,6 +77,10 @@ pub struct Numbers {
     /// point or a stroke, the ending of a domain (.com) if it starts with a point, and else letters of an address
     /// that are read their own way (www).
     pub spell: Vec<Vec<str>> = []
+    /// The names of the letters, to spell a word in capitals without a vowel: PSC.
+    pub names: Vec<Vec<str>> = []
+    /// Other words in capitals and what is said for them, in small letters here: dni, ccoo, co2.
+    pub capitals: Vec<Vec<str>> = []
     pub fractions: Vec<Fraction> = []
     /// Endings that are written on the digits and said as part of the last word, perhaps after a hyphen: 5etik.
     pub endings: Vec<str> = []
@@ -443,6 +447,77 @@ pub fn Numbers.romans_in(x: Numbers, s: [u32]) -> Vec<u32> {
     }
     for c in s[done..s.len()] { out.push(c) }
     out
+}
+
+priv fn is_capital(s: [u32], i: u64) -> bool { i < s.len() && s[i] >= 'A' && s[i] <= 'Z' }
+
+/// The text with words in capitals spelled or written out, where they are not read as words: PSC, DNI. Needs the capitals.
+pub fn Numbers.capitals_in(x: Numbers, s: [u32]) -> Vec<u32> {
+    if x.names.len() == 0 && x.capitals.len() == 0 { return s.to_vec() }
+    let out: Vec<u32> = []
+    let i: u64 = 0
+    while i < s.len() {
+        if g2p.unicode.is_space(s[i]) { out.push(s[i]); i += 1; continue }
+        let stop = i
+        let address = false
+        while stop < s.len() && !g2p.unicode.is_space(s[stop]) {
+            if s[stop] == '@' || s[stop] == '/' || s[stop] == '.' && letter_at(s, stop + 1) { address = true }
+            stop += 1
+        }
+        while i < stop {
+            if !letter_or_number_at(s, i) || address { out.push(s[i]); i += 1; continue }
+            let end = i
+            while letter_or_number_at(s, end) { end += 1 }
+            if x.capital(s, i, mut out) is .Some(next) { i = next; continue }
+            for c in s[i..end] { out.push(c) }
+            i = end
+        }
+    }
+    out
+}
+
+/// Writes the words for the capitals at i, and returns the place after them.
+priv fn Numbers.capital(x: Numbers, s: [u32], i: u64, mut out: Vec<u32>) -> Option<u64> {
+    let end = i
+    while is_capital(s, end) { end += 1 }
+    if end < i + 2 { return .None }
+    let digits = end + digits_at(s, end)
+    let tail: Option<(str, u64)> = .None
+    if digits == end && letter_at(s, end) || one_if(s, end, '-') == 1 {
+        tail = x.ending_at(s, end)
+        if tail is .None && letter_at(s, end) { return .None }
+    }
+    if letter_at(s, digits) && digits > end { return .None }
+    let words: Option<str> = .None
+    let next = end
+    let long = g2p.unicode.text(g2p.unicode.lower(s[i..digits]))
+    let short = g2p.unicode.text(g2p.unicode.lower(s[i..end]))
+    for c in x.capitals {
+        if c[0] == long { words = .Some(c[1].clone()); next = digits; break }
+        if c[0] == short { words = .Some(c[1].clone()) }
+    }
+    if words is .None {
+        if x.names.len() == 0 || end - i > 6 { return .None }
+        for u in x.units { if g2p.unicode.text(g2p.unicode.lower(g2p.unicode.chars(u[0]))) == short { return .None } }
+        for m in x.spell { if one_if(s, end, '.') == 1 && m[0] == "${short}." { return .None } } // SR. PUIG
+        let (_, k) = roman(s[i..end])
+        if k == end - i && short.contains("x") { return .None } // XV
+        let w = ""
+        for c in g2p.unicode.chars(short) {
+            if c == 'a' || c == 'e' || c == 'i' || c == 'o' || c == 'u' { return .None }
+            let letter = g2p.unicode.text([c])
+            let .Some(k) = x.names.find_index({ n => n[0] == letter }) else { return .None }
+            if w.len() > 0 { w.push(" ") }
+            w.push(x.names[k][1])
+        }
+        words = .Some(move w)
+    }
+    let .Some(w) = words else { return .None }
+    add(mut out, w)
+    if tail is .Some((ending, after)) {
+        if next == end { add(mut out, ending); next = after }
+    }
+    .Some(next)
 }
 
 priv fn is_small(c: u32) -> bool { g2p.unicode.text(g2p.unicode.lower([c])) == g2p.unicode.text([c]) }
