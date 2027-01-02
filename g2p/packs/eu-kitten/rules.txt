@@ -1,0 +1,28 @@
+// The phones of the language in Kitten's symbols: one letter for ai, au and ei, and soft b, d and g.
+// The voices were trained on ops/pico/phonemes.py, which must say the same.
+
+[sets]
+V = a e i o u ə ɛ ɔ ˈ
+P = + , . ; : ? ! ¿ ¡ - " ' … % $ €
+NB = m n <P>
+ND = m n l <P>
+NG = m n ŋ <P>
+
+[line]
+¿ ¡ -> 0
+// n also changes across a hyphen: behin-behineko.
+n -> m / _p
+n -> m / _b
+n -> m / _m
+n -> ŋ / _k
+n -> ŋ / _ɡ
+aj -> I
+aw -> W
+ej -> A / _<^V>
+ej -> A / _#
+b -> β / <^NB>_
+b -> β / <^NB>+_
+d -> ð / <^ND>_<^P>
+d -> ð / <^ND>+_<^P>
+ɡ -> ɣ / <^NG>_
+ɡ -> ɣ / <^NG>+_

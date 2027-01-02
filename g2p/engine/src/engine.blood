@@ -57,6 +57,8 @@ priv struct Head {
     rules: Vec<g2p.rules.Rule>
     /// Rules on the finished phones of a stretch of words.
     after: Vec<g2p.rules.Rule>
+    /// Rules on the whole text once it is read, marks included.
+    line: Vec<g2p.rules.Rule> = []
     sounds: Map<str, g2p.rules.Sound>
     stress: g2p.rules.Stress
     links: Vec<Link>
@@ -97,6 +99,7 @@ priv fn load(bytes: [u8]) -> Pack fails { g2p.data.Refused } {
     let parts: [u8] = bytes[4 + n..bytes.len()]
     for r in head.rules { if r.broken(head.sets.len()) { fail g2p.data.refused("a rule is broken") } }
     for r in head.after { if r.broken(head.sets.len()) { fail g2p.data.refused("a rule is broken") } }
+    for r in head.line { if r.broken(head.sets.len()) { fail g2p.data.refused("a rule is broken") } }
     if head.numbers is .Some(x) { if !x.check() { fail g2p.data.refused("number rules point outside their sets") } }
     if !within(head.words, parts) { fail g2p.data.refused("pack too short") }
     if g2p.table.check(part(parts, head.words)) is .Some(why) { fail g2p.data.refused(why) }
@@ -342,7 +345,7 @@ priv fn Pack.ipa(p: Pack, text: str) -> str {
         if line.len() > 0 { line.push(" ") }
         line.push(w)
     }
-    line
+    g2p.rules.rewrite(p.head.line, p.head.sets, move line)
 }
 
 /// Reads the words of a run into out and empties it.

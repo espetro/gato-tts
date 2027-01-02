@@ -1,0 +1,10 @@
+language = "eu-kitten"
+extends = "eu"
+dialect = "Basque as in the eu pack, in the symbols that the Kitten TTS 2 voices were trained on"
+status = "draft: not yet read by a native speaker"
+phones = "a e i o u j w p b t d k ɡ c ɟ f s ʂ ʃ ʦ ꭧ ʧ m n ɲ ŋ l ʎ ʝ ɾ r ˈ ‿ β ð ɣ I W A"
+
+[[sources]]
+name = "ops/pico/phonemes.py"
+license = "Apache-2.0"
+used_for = "the rules on finished phones; our own code"

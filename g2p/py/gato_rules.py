@@ -103,6 +103,8 @@ class Rules:
     links: list[Link] = field(default_factory=list)
     after: list[Rule] = field(default_factory=list)
     """Rules on the finished phones of a stretch of words, with a space between words."""
+    line: list[Rule] = field(default_factory=list)
+    """Rules on the whole text once it is read, marks included."""
     text: dict = field(default_factory=_text)
     numbers: list[tuple[int, str, str]] = field(default_factory=list)
     """(line, key, value) of the numbers section."""
@@ -233,7 +235,7 @@ def parse_rules(source: str, parent: str = "") -> Rules:
         if section == "sets":
             k, v = two()
             r.sets[k] = items(v)
-        elif section in ("rules", "after"):  # "+" in an after rule is the space between two words
+        elif section in ("rules", "after", "line"):  # "+" in an after or line rule is the space between two words
             m = re.fullmatch(r"(.+?) ->(.*?)(?: / (\S*)_(\S*))?", body) or fail(f"not a rule: {body}")
             source_ = ["" if x == "0" else x for x in items(m[1])]  # "0 -> x" puts a letter in
             to = [""] if m[2].strip() == "" else ["" if x == "0" else x for x in items(m[2])]
@@ -247,7 +249,7 @@ def parse_rules(source: str, parent: str = "") -> Rules:
             for side in (rule.left, rule.right):
                 side.slots = [Slot([a.replace("+", " ") for a in s.any], s.star, s.negated) for s in side.slots]
             rule.pairs = [(f.replace("+", " "), t.replace("+", " ")) for f, t in pairs]
-            r.after.append(rule)
+            (r.after if section == "after" else r.line).append(rule)
         elif section == "sounds":
             k, v = two()
 
@@ -387,7 +389,10 @@ def finish(r: Rules, phones: list[str]) -> str:
     s = "".join(phones)
     for rule in r.after:
         s = apply_rule(s, rule)
-    return s.replace(NO_SOUND, "").replace(GAP, " ")
+    s = s.replace(NO_SOUND, "").replace(GAP, " ")
+    for rule in r.line:
+        s = apply_rule(s, rule)
+    return s
 
 
 def _matches(s: str, at: int, x: Anchored, right: bool) -> bool:

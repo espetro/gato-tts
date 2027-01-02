@@ -57,7 +57,7 @@ def check_phones(r: Rules, meta: dict) -> None:
     # A phone that only decides about its neighbours, such as the silent t of petit, has a last rule that takes it away.
     passing = {f for x in r.after
                if not x.left.slots and not x.right.slots and not x.left.edge and not x.right.edge for f, _ in x.pairs}
-    used += [p for x in r.after for _, to in x.pairs for p in to]
+    used += [p for x in [*r.after, *r.line] for _, to in x.pairs for p in to]
     extra = [p for p in dict.fromkeys(used) if p not in declared and p not in passing and p not in "°_ "]
     if extra:
         raise PackError(f"phones missing from pack.toml: {' '.join(extra)}")
@@ -202,7 +202,8 @@ def pack(r: Rules, numbers: str | None = None, exceptions: str | None = None, le
     head = {
         "text": {**t, "letters": raw, "vowels": [c for c in raw if vowelish(c)], "signs": list(t["signs"]),
                  "keep": list(t["keep"]), "join": list(t["join"]), "hosts": list(t["hosts"]), "split": list(t["split"])},
-        "rules": [rule(x) for x in r.rules], "after": [rule(x) for x in r.after], "sets": sets,
+        "rules": [rule(x) for x in r.rules], "after": [rule(x) for x in r.after],
+        **({"line": [rule(x) for x in r.line]} if r.line else {}), "sets": sets,
         "sounds": _digits_first({c: {"plain": "".join(s.plain),
                        **({"stressed": "".join(mark(s.stressed))} if s.stressed is not None else {}),
                        **({"in_stressed": "".join(s.in_stressed)} if s.in_stressed is not None else {})}

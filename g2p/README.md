@@ -58,10 +58,10 @@ All of them read numbers. Most packs are drafts: they agree with our converters 
 - `[sounds]` gives each letter its phones, and after `/` its phones under stress.
 - `[stress]` gives the default place and the endings that move it. `accent` lists the letters that carry it; the last one in a word wins. With `none`, only written accents are stressed.
 - `[words]` lists whole words, as phones or as `@another spelling`. `[unstressed]` lists words without stress, and `[letters]` the names of letters.
-- `[links]` changes sounds between words, and `[after]` has rules on the finished phones of a sentence.
+- `[links]` changes sounds between words, and `[after]` has rules on the finished phones of the words between two marks. `[line]` has rules on the whole text once it is read, marks included, so they also see across a hyphen or an apostrophe.
 - `[split]` belongs to `lexicon.tsv`.
 - `[tests]` and `[texts]` hold more examples: words, and whole sentences.
-- `extends = "id"` in `pack.toml` starts from another pack, as Malay does from Indonesian.
+- `extends = "id"` in `pack.toml` starts from another pack, as Malay does from Indonesian. `ca-kitten`, `gl-kitten` and `eu-kitten` only change the symbols, to those that our Kitten TTS 2 voices were trained on; `test/freeze_kitten.py` writes what they must repeat.
 - Indic scripts: the engine drops combining signs, so `[text]` turns each vowel sign into a full letter after the marker `ꞏ`. See `packs/te/rules.txt`.
 
 `py/gato_rules.py` is a plain interpreter that defines what the rules mean. The engine in `engine/` ([Blood](https://blood-lang.org/)) must agree with it on every word of `words.txt`.

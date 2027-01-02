@@ -1,0 +1,10 @@
+language = "ca-kitten"
+extends = "ca"
+dialect = "Catalan as in the ca pack, in the symbols that the Kitten TTS 2 voices were trained on"
+status = "draft: not yet read by a native speaker"
+phones = "a e ɛ i o ɔ u ə j w p b t d k ɡ f s z ʃ ʒ ʦ ʣ ʧ ʤ m n ɲ ŋ l ʎ ɾ r ˈ β ð ɣ I W A"
+
+[[sources]]
+name = "ops/pico/phonemes.py"
+license = "Apache-2.0"
+used_for = "the rules on finished phones; our own code"
