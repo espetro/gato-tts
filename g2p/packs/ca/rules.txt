@@ -465,6 +465,8 @@ maria məɾˈiə, amor əmˈoɾ, amors əmˈoɾs, exterior əkstəɾiˈoɾ, ˑse
 cardinal = %spellout-numbering
 ordinal r n t è º = %spellout-ordinal-masculine
 ordinal a ª = %spellout-ordinal-feminine
+// Common feminine nouns: the number before one agrees with it. A noun that is not here gets the masculine.
+before casa cases taula taules hora hores vegada vegades setmana setmanes persona persones dona dones nena nenes habitació habitacions planta plantes entrada entrades nit nits tarda tardes pàgina pàgines porta portes cadira cadires paraula paraules lliura lliures unitat unitats ciutat ciutats opció opcions reunió reunions cosa coses peça peces ampolla ampolles tona tones milla milles part parts cançó cançons = %spellout-cardinal-feminine
 group = . U+00A0 U+202F
 point , = coma
 minus = menys

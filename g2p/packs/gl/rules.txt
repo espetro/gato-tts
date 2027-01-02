@@ -229,6 +229,8 @@ join = -
 
 [numbers]
 cardinal = %cardinal
+// Common feminine nouns: the number before one agrees with it. A noun that is not here gets the masculine.
+before casa casas mesa mesas hora horas vez veces semana semanas persoa persoas muller mulleres nena nenas habitación habitacións planta plantas entrada entradas noite noites tarde tardes páxina páxinas porta portas cadeira cadeiras palabra palabras libra libras unidade unidades cidade cidades opción opcións reunión reunións cousa cousas peza pezas botella botellas tonelada toneladas milla millas parte partes canción cancións = %cardinal-feminine
 ordinal º .º = %ordinal
 ordinal ª .ª = %ordinal-feminine
 group = . U+00A0 U+202F

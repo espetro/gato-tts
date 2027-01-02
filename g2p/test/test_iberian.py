@@ -1,4 +1,4 @@
-"""Readings of common written text in Galician and Basque. Written by us; no native speaker has checked them."""
+"""Readings of common written text in Galician, Basque and Catalan. Written by us; no native speaker has checked them."""
 from pathlib import Path
 
 import pytest
@@ -16,6 +16,10 @@ CASES = [
     ("eu", "Etxeak 45. Gero etorri.", "etxeak berrogeita bost. gero etorri."),
     ("eu", "1. eta 5. eta 6. eta 15. aldiz.", "lehen eta bosgarren eta seigarren eta hamabosgarren aldiz."),
     ("eu", "20. eta 21. eta 25. eta 35. mendea.", "hogeigarren eta hogeita batgarren eta hogeita bosgarren eta hogeita hamabosgarren mendea."),
+    ("gl", "Teño 2 casas, 21 mesas e 1 porta.", "teño dúas casas, vinte e unha mesas e unha porta."),
+    ("gl", "Hai 200 persoas e 2000 mulleres, 2 libros.", "hai duascentas persoas e dúas mil mulleres, dous libros."),
+    ("ca", "Tinc 2 cases i 21 taules.", "tinc dues cases i vint-i-una taules."),
+    ("ca", "Són 2 homes, 1 hora i 200 persones.", "són dos homes, una hora i dues-centes persones."),
     ("eu", "Argia % 12 igo da.", "argia ehuneko hamabi igo da."),
     ("eu", "Argia %12 igo da.", "argia ehuneko hamabi igo da."),
     ("eu", "Ikusi www.euskadi.eus orria.", "ikusi uve bikoitza uve bikoitza uve bikoitza puntu euskadi puntu eus orria."),
