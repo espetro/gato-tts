@@ -58,3 +58,19 @@
 801: ' =%cardinal=;
 900: ' eta =%cardinal=;
 901: ' =%cardinal=;
+// Ordinals: the cardinal and garren. lehen, bosgarren and hamabosgarren are their own.
+%ordinal:
+0: =%%ordinal-tail=;
+1: lehen;
+2: =%%ordinal-tail=;
+20/20: hogei[ta >%%ordinal-tail>|garren];
+40/20: berrogei[ta >%%ordinal-tail>|garren];
+60/20: hirurogei[ta >%%ordinal-tail>|garren];
+80/20: laurogei[ta >%%ordinal-tail>|garren];
+100: =%cardinal=garren;
+%%ordinal-tail:
+0: =%cardinal=garren;
+5: bosgarren;
+6: =%cardinal=garren;
+15: hamabosgarren;
+16: =%cardinal=garren;

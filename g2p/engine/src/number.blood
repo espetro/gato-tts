@@ -296,6 +296,22 @@ priv fn Numbers.numeral(x: Numbers, w: [u32]) -> u64 {
     0
 }
 
+/// The text with U+E000 for the dot of a number that a small letter follows, in a pack that reads it as an ordinal:
+/// 3. solairua. The dot that ends a sentence has a capital after it, so this needs the capitals.
+pub fn Numbers.dots_in(x: Numbers, s: [u32]) -> Vec<u32> {
+    let out = s.to_vec()
+    let wanted = false
+    for o in x.ordinals { if o.a == "\u{E000}" { wanted = true } }
+    if !wanted { return out }
+    let i: u64 = 1
+    while i + 2 < s.len() {
+        let small = letter_at(s, i + 2) && g2p.unicode.lower([s[i + 2]].to_vec())[0] == s[i + 2]
+        if s[i] == '.' && s[i + 1] == ' ' && is_digit(s, i - 1) && small { out[i] = 0xE000u32 }
+        i += 1
+    }
+    out
+}
+
 /// The text with the Roman numerals in words that stand by one of the words for them. Needs the capitals.
 pub fn Numbers.romans_in(x: Numbers, s: [u32]) -> Vec<u32> {
     let none = x.romans.len()

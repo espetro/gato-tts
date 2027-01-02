@@ -126,6 +126,8 @@ group = . U+00A0 U+202F
 point , = koma
 minus = minus
 ahead % = ehuneko
+// U+E000 is a dot after a number and before a small letter: 3. solairua.
+ordinal U+E000 = %ordinal
 unit € = euro
 unit $ = dolar
 plus = plus

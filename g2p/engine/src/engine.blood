@@ -150,7 +150,7 @@ priv fn clean(s: [u32]) -> Vec<u32> { g2p.unicode.nfc(g2p.unicode.lower(whole(s)
 priv fn Pack.written(p: Pack, text: str) -> Vec<u32> {
     let s = clean(g2p.unicode.chars(text))
     if p.head.numbers is .Some(x) {
-        s = clean(x.romans_in(whole(g2p.unicode.chars(text))))
+        s = clean(x.dots_in(x.romans_in(whole(g2p.unicode.chars(text)))))
         s = clean(g2p.unicode.chars(x.expand(s)))
     }
     s
