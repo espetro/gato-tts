@@ -638,6 +638,11 @@ pub fn Numbers.expand(x: Numbers, text: [u32]) -> str {
             }
             continue
         }
+        if x.leading(s, i) is .Some((k, end)) {
+            x.say(mut out, x.ahead[k][1], true)
+            i = end
+            continue
+        }
         if (c == '-' || c == 0x2212u32) && is_digit(s, i + 1) && x.minus.len() > 0 && x.bare(s, i) {
             x.say(mut out, x.minus, true)
             i += 1
@@ -694,6 +699,17 @@ pub fn Numbers.expand(x: Numbers, text: [u32]) -> str {
 
 priv fn ends_in_word(s: str) -> bool {
     s.len() > 0 && g2p.unicode.is_letter_or_number(std.text.scalar_at(s, std.text.char_start_before(s, s.len())))
+}
+
+/// A sign of the `ahead` list written before its number, % 12: its number there and the place of the digits.
+priv fn Numbers.leading(x: Numbers, s: [u32], i: u64) -> Option<(u64, u64)> {
+    for k in 0..x.ahead.len() {
+        if stands(s, i, x.ahead[k][0]) is .Some(n) {
+            let end = i + n + one_if(s, i + n, ' ')
+            if is_digit(s, end) && !(i > 0 && is_digit(s, i - 1)) { return .Some((k, end)) }
+        }
+    }
+    .None
 }
 
 /// The sign of money at i: its number in the cents, and its length.
