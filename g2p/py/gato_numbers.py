@@ -144,6 +144,8 @@ def parse_numbers(r: Rules, source: str) -> dict:
             for before in [""] if word == "time" else rest:
                 more.setdefault("times", []).append(
                     {"after": before, "hour": index(hour), "join": cell(1), "minute": index(cell(2, hour) or hour), "zero": cell(3)})
+        elif key == "time-h":
+            more["hour_h"] = True
         elif key == "months":
             months = cells
         elif key == "date":

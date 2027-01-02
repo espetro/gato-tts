@@ -490,6 +490,7 @@ roman-after segle segles jaume pere alfons joan martí ferran felip carles lluí
 roman-after isabel elisabet caterina = %spellout-ordinal-feminine
 after les la = %spellout-cardinal-feminine
 time = %spellout-cardinal-feminine|i|%spellout-numbering
+time-h = yes
 months = de gener|de febrer|de març|d'abril|de maig|de juny|de juliol|d'agost|de setembre|d'octubre|de novembre|de desembre
 date = %spellout-numbering|de|%spellout-numbering
 spell @ = arrova

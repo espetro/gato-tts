@@ -63,6 +63,8 @@ pub struct Numbers {
     /// Words before a number and the set that they call for: las 21.
     pub after: Vec<g2p.data.Pair<str, u64>> = []
     pub times: Vec<Time> = []
+    /// A clock time may be written with h too: 9h30.
+    pub hour_h: bool = false
     pub dates: Vec<Date> = []
     /// Marks of an address and their words: @ is arroba. A longer entry is an abbreviation (dr.) if it ends in a
     /// point or a stroke, the ending of a domain (.com) if it starts with a point, and else letters of an address
@@ -440,7 +442,8 @@ priv fn starts(s: [u32], i: u64) -> bool {
 priv fn Numbers.clock(x: Numbers, s: [u32], i: u64, mut out: str) -> Option<u64> {
     if x.times.len() == 0 || !starts(s, i) { return .None }
     let h = digits_at(s, i)
-    if h > 2 || one_if(s, i + h, ':') == 0 || digits_at(s, i + h + 1) != 2 { return .None }
+    let mark = one_if(s, i + h, ':') == 1 || x.hour_h && one_if(s, i + h, 'h') == 1
+    if h > 2 || !mark || digits_at(s, i + h + 1) != 2 { return .None }
     let end = i + h + 3
     if one_if(s, end, ':') == 1 && is_digit(s, end + 1) { return .None }
     let hour = value(s[i..i + h])
