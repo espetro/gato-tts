@@ -36,6 +36,16 @@ CASES = [
     ("eu", "XXI. mendean, XVI. mendeko, Felipe VI.a eta 3.ean.", "hogeita batgarren mendean, hamaseigarren mendeko, felipe seigarrena eta hirugarrenean."),
     ("eu", "5garren, 3garrena eta 1000ak.", "bosgarren, hirugarrena eta milak."),
     ("eu", "3 eta 4 dira, 5 etxe.", "hiru eta lau dira, bost etxe."),
+    ("ca", "Acaba a les 23.59 h.", "acaba a les vint-i-tres i cinquanta-nou."),
+    ("ca", "Obre de 8 a 21 h, o a les 9:30 h.", "obre de vuit a vint-i-una hores, o a les nou i trenta."),
+    ("ca", "Són 2 h i 1 h, 23.59 euros i 10 homes.", "són dues hores i una hora, vint-i-tres.cinquanta-nou euros i deu homes."),
+    ("ca", "Mira a.cat/b?id=7&idioma=ca?", "mira a punt cat barra b interrogant id igual set ampersand idioma igual ca?"),
+    ("ca", "L'Aj. de Vic i l'Inst. de Salut.", "l'ajuntament de vic i l'institut de salut."),
+    ("gl", "Abre ás 9 h e pecha ás 18.30h.", "abre ás nove horas e pecha ás dezaoito e trinta."),
+    ("gl", "Le a.gal/b?id=7&n=2.", "le a punto gal barra b interrogación id igual sete ampersand n igual dous."),
+    ("eu", "Garcia dk. etorri da, adib. 9 h barru.", "garcia doktorea etorri da, adibidez bederatzi ordu barru."),
+    ("eu", "Ikusi a.eus/b?id=7&n=2.", "ikusi a puntu eus barra b galdera ikurra id berdin zazpi ampersand n berdin bi."),
+    ("es", "Abre a las 9 h y son 21 h.", "abre a las nueve horas y son veintiuna horas."),
     ("eu", "Ikusi www.euskadi.eus orria.", "ikusi uve bikoitza uve bikoitza uve bikoitza puntu euskadi puntu eus orria."),
 ]
 

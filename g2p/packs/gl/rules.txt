@@ -230,7 +230,7 @@ join = -
 [numbers]
 cardinal = %cardinal
 // Common feminine nouns: the number before one agrees with it. A noun that is not here gets the masculine.
-before casa casas mesa mesas hora horas vez veces semana semanas persoa persoas muller mulleres nena nenas habitación habitacións planta plantas entrada entradas noite noites tarde tardes páxina páxinas porta portas cadeira cadeiras palabra palabras libra libras unidade unidades cidade cidades opción opcións reunión reunións cousa cousas peza pezas botella botellas tonelada toneladas milla millas parte partes canción cancións = %cardinal-feminine
+before h casa casas mesa mesas hora horas vez veces semana semanas persoa persoas muller mulleres nena nenas habitación habitacións planta plantas entrada entradas noite noites tarde tardes páxina páxinas porta portas cadeira cadeiras palabra palabras libra libras unidade unidades cidade cidades opción opcións reunión reunións cousa cousas peza pezas botella botellas tonelada toneladas milla millas parte partes canción cancións = %cardinal-feminine
 ordinal º .º = %ordinal
 ordinal ª .ª = %ordinal-feminine
 group = . U+00A0 U+202F
@@ -246,6 +246,7 @@ unit km = quilómetro|quilómetros
 unit m = metro|metros
 unit cm = centímetro|centímetros
 unit mm = milímetro|milímetros
+unit h = hora|horas
 unit km/h = quilómetro por hora|quilómetros por hora
 unit °c ºc = grao|graos
 time = %cardinal|e|%cardinal
@@ -263,6 +264,9 @@ spell . = punto
 spell / = barra
 spell - = guion
 spell _ = guion baixo
+spell ? = interrogación
+spell U+003D = igual
+spell & = ampersand
 spell www = uve dobre uve dobre uve dobre
 spell pdf = pe de efe
 spell html = hache te eme ele

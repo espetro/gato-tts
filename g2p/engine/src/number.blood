@@ -70,7 +70,7 @@ pub struct Numbers {
     /// Words before a number and the set that they call for: las 21.
     pub after: Vec<g2p.data.Pair<str, u64>> = []
     pub times: Vec<Time> = []
-    /// A clock time may be written with h too: 9h30.
+    /// A clock time may be written with h too: 9h30, and with a point if h follows: 9.30 h.
     pub hour_h: bool = false
     pub dates: Vec<Date> = []
     /// Marks of an address and their words: @ is arroba. A longer entry is an abbreviation (dr.) if it ends in a
@@ -517,9 +517,13 @@ priv fn starts(s: [u32], i: u64) -> bool {
 priv fn Numbers.clock(x: Numbers, s: [u32], i: u64, mut out: str) -> Option<u64> {
     if x.times.len() == 0 || !starts(s, i) { return .None }
     let h = digits_at(s, i)
-    let mark = one_if(s, i + h, ':') == 1 || x.hour_h && one_if(s, i + h, 'h') == 1
-    if h > 2 || !mark || digits_at(s, i + h + 1) != 2 { return .None }
+    if h > 2 || digits_at(s, i + h + 1) != 2 { return .None }
     let end = i + h + 3
+    // 23.59 h: the h says that it is a time, and is not read.
+    let sign = end + one_if(s, end, ' ')
+    let hours = x.hour_h && one_if(s, sign, 'h') == 1 && !letter_or_number_at(s, sign + 1)
+    let mark = one_if(s, i + h, ':') == 1 || x.hour_h && one_if(s, i + h, 'h') == 1 || hours && one_if(s, i + h, '.') == 1
+    if !mark { return .None }
     if one_if(s, end, ':') == 1 && is_digit(s, end + 1) { return .None }
     let hour = value(s[i..i + h])
     let minute = value(s[i + h + 1..end])
@@ -540,6 +544,7 @@ priv fn Numbers.clock(x: Numbers, s: [u32], i: u64, mut out: str) -> Option<u64>
         words.push(x.word(t.minute, minute))
     }
     words.retain({ w => w.len() > 0 })
+    let end = if hours { sign + 1 } else { end }
     x.say(mut out, x.join(words), letter_or_number_at(s, end))
     .Some(end)
 }
