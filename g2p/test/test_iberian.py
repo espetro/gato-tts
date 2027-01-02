@@ -52,6 +52,7 @@ CASES = [
     ("gl", "A UE, a TVG e o IVE.", "a ú é, a té uve gue e o ive."),
     ("eu", "EHUko ikasleak, PDFak eta EAE-ko BEZa.", "e hatxe uko ikasleak, pe de efeak eta e a eko beza."),
     ("eu", "XXI. mendean, ETBn.", "hogeita batgarren mendean, e te ben."),
+    ("eu", "CCOOk eta UGTk ETB1en.", "ze ze o ok eta u ge tek e te be baten."),
     ("es", "El DNI y el PSOE en EEUU.", "el dé ene í y el pesoe en estados unidos."),
     ("eu", "Ikusi www.euskadi.eus orria.", "ikusi uve bikoitza uve bikoitza uve bikoitza puntu euskadi puntu eus orria."),
 ]

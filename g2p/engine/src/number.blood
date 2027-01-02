@@ -487,7 +487,7 @@ priv fn Numbers.capital(x: Numbers, s: [u32], i: u64, mut out: Vec<u32>) -> Opti
         tail = x.ending_at(s, end)
         if tail is .None && letter_at(s, end) { return .None }
     }
-    if letter_at(s, digits) && digits > end { return .None }
+    if letter_at(s, digits) && digits > end && x.ending_at(s, digits) is .None { return .None } // ETB2n
     let words: Option<str> = .None
     let next = end
     let long = g2p.unicode.text(g2p.unicode.lower(s[i..digits]))
